@@ -92,6 +92,9 @@
   * GTK: Fix potential crashes when using the "Convert to PNG" menu item.
   * GTK2: Fix assertions and saving issues in rp-config.
     * May affect: v2.0 - v2.9?
+  * GTK: rp-thumbnailer-dbus: Fix an incorrect "assertion 'G_IS_OBJECT (gobject)' failed"
+    warning due to an overzealous g_signal_connect_object() conversion.
+    * Affects: v2.9
 
 * Other changes:
   * 64-bit time_t (using the rp_time_t typedef) is now used regardless of

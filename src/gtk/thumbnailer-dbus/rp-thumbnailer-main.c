@@ -157,8 +157,7 @@ int main(int argc, char *argv[])
 		// Service object is exported.
 
 		// Make sure we quit after the RpThumbnail server is idle for long enough.
-		g_signal_connect_object(thumbnailer, "shutdown",
-			G_CALLBACK(shutdown_rp_thumbnailer_dbus), main_loop, G_CONNECT_DEFAULT);
+		g_signal_connect(thumbnailer, "shutdown", G_CALLBACK(shutdown_rp_thumbnailer_dbus), main_loop);
 
 		// Run the main loop.
 		if (!stop_main_loop) {
