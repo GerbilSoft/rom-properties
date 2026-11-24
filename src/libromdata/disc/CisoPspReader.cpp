@@ -402,6 +402,35 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 		if (d->header.dax.nc_areas > 0) {
 			// Handle the NC (non-compressed) areas.
 			// This table is stored immediately after the index entry table.
+
+			// Verify that the number of nc_areas makes sense.
+			const off64_t fileSize = m_file->size();
+			const off64_t nc_areas_addr = m_file->tell();
+			assert(fileSize > 0);
+			assert(nc_areas_addr >= static_cast<off64_t>(sizeof(DaxHeader)));
+			if (fileSize <= 0 || nc_areas_addr < static_cast<off64_t>(sizeof(DaxHeader))) {
+				// Couldn't get the file size or NC areas position...
+				m_lastError = m_file->lastError();
+				if (m_lastError == 0) {
+					m_lastError = EIO;
+				}
+				m_file.reset();
+				return;
+			}
+
+			const off64_t nc_areas_max_size = fileSize - nc_areas_addr;
+			const off64_t nc_areas_max_count = nc_areas_max_size / sizeof(DaxNCArea);
+			// NOTE: nc_area must be <, not <=, because == would imply that
+			// the entire rest of the file is the NC area table, and there's
+			// no data after it.
+			assert(d->header.dax.nc_areas < nc_areas_max_count);
+			if (d->header.dax.nc_areas >= nc_areas_max_count) {
+				// Too many NC areas...
+				m_lastError = ENOMEM;
+				m_file.reset();
+				return;
+			}
+
 			rp::uvector<DaxNCArea> nc_areas;
 			nc_areas.resize(d->header.dax.nc_areas);
 			expected_size = d->header.dax.nc_areas * sizeof(DaxNCArea);
