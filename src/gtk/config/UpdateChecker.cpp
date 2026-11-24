@@ -177,13 +177,13 @@ rp_update_checker_thread_run(RpUpdateChecker *updChecker)
 	char buf[64+1];
 	char *fgret = fgets(buf, sizeof(buf)-1, f);
 	fclose(f);
-	fgret[sizeof(fgret)-1] = '\0';
 	if (!fgret || rp_ascii_isspace(buf[0])) {
 		g_signal_emit(updChecker, signals[SIGNAL_ERROR], 0,
 			C_("UpdateChecker", "Version file is invalid."));
 		g_signal_emit(updChecker, signals[SIGNAL_FINISHED], 0);
 		return GINT_TO_POINTER(4);
 	}
+	fgret[sizeof(buf)-1] = '\0';
 
 	// Split into 4 elements.
 	gchar **sVersionArray = g_strsplit(buf, ".", 5);
