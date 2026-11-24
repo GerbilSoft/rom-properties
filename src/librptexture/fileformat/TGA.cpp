@@ -190,6 +190,11 @@ int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
 		if (pkt & 0x80) {
 			// High bit is set. This is an RLE packet.
 			// One pixel is duplicated `count` number of times.
+			assert(pSrc + bytespp <= pSrcEnd);
+			if (pSrc + bytespp > pSrcEnd) {
+				// RLE packet extends past the end of the buffer.
+				return -EIO;
+			}
 
 			// Based on Duff's Device.
 			for (; count > 0; count--) {
@@ -206,7 +211,13 @@ int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
 		} else {
 			// High bit is clear. This is a raw packet.
 			// `count` number of pixels follow.
-			const unsigned int cpysize = count * bytespp;
+			const size_t cpysize = static_cast<size_t>(count) * bytespp;
+			assert(pSrc + cpysize <= pSrcEnd);
+			if (pSrc + cpysize > pSrcEnd) {
+				// Raw data extends past the end of the buffer.
+				return -EIO;
+			}
+
 			memcpy(pDest, pSrc, cpysize);
 			pDest += cpysize;
 			pSrc += cpysize;
