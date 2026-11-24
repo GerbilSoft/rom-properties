@@ -181,8 +181,8 @@ int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
 		const uint8_t pkt = *pSrc++;
 		// Low 7 bits indicate number of pixels.
 		// [0,127]; add 1 for [1,128].
-		unsigned int count = (pkt & 0x7F) + 1;
-		if (pDest + (count * bytespp) > pDestEnd) {
+		uint8_t count = (pkt & 0x7F) + 1;
+		if (pDest + (static_cast<size_t>(count) * bytespp) > pDestEnd) {
 			// Buffer overflow!
 			return -EIO;
 		}
@@ -211,7 +211,7 @@ int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
 		} else {
 			// High bit is clear. This is a raw packet.
 			// `count` number of pixels follow.
-			const size_t cpysize = static_cast<size_t>(count) * bytespp;
+			const unsigned int cpysize = count * bytespp;
 			assert(pSrc + cpysize <= pSrcEnd);
 			if (pSrc + cpysize > pSrcEnd) {
 				// Raw data extends past the end of the buffer.
