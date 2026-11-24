@@ -34,6 +34,9 @@ G_STMT_START { \
 	} \
 } G_STMT_END
 
+// Maximum number of thumbnails to queue at once.
+#define MAX_THUMBNAILS_IN_QUEUE 16
+
 /* Property identifiers. */
 typedef enum {
 	PROP_0,
@@ -368,6 +371,15 @@ rp_thumbnailer_queue(SpecializedThumbnailer1 *skeleton,
 		// Can't queue anything else.
 		g_dbus_method_invocation_return_error(invocation,
 			G_DBUS_ERROR, G_DBUS_ERROR_NO_SERVER, "Service is shutting down.");
+		return true;
+	}
+
+	// Do we already have a full queue?
+	if (g_queue_get_length(&thumbnailer->request_queue) >= MAX_THUMBNAILS_IN_QUEUE) {
+		// Queue is full.
+		// FIXME: Better way to return this error?
+		g_dbus_method_invocation_return_error(invocation,
+			G_DBUS_ERROR, G_DBUS_ERROR_LIMITS_EXCEEDED, "Queue is full.");
 		return true;
 	}
 
