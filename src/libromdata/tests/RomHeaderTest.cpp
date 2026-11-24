@@ -483,6 +483,14 @@ INSTANTIATE_TEST_SUITE_P(ADX_SADX, RomHeaderTest,
 		"Audio/ADX.SADX.json.tar.zst"))
 	, RomHeaderTest::test_case_suffix_generator);
 
+// SPC
+INSTANTIATE_TEST_SUITE_P(SPC, RomHeaderTest,
+	testing::ValuesIn(RomHeaderTest::ReadTestCasesFromDisk(
+		"Audio/SPC.bin.tar.zst",
+		"Audio/SPC.txt.tar.zst",
+		"Audio/SPC.json.tar.zst"))
+	, RomHeaderTest::test_case_suffix_generator);
+
 /* Console */
 
 INSTANTIATE_TEST_SUITE_P(Atari7800, RomHeaderTest,
