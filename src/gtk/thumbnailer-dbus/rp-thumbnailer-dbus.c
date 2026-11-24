@@ -463,7 +463,7 @@ rp_thumbnailer_process(RpThumbnailer *thumbnailer)
 	g_return_val_if_fail(RP_IS_THUMBNAILER(thumbnailer), FALSE);
 
 	// Process one thumbnail.
-	const struct request_info *req = (struct request_info*)g_queue_pop_head(&thumbnailer->request_queue);
+	const struct request_info *const req = (struct request_info*)g_queue_pop_head(&thumbnailer->request_queue);
 	if (req == NULL) {
 		// Nothing in the queue.
 		goto cleanup;
@@ -554,7 +554,10 @@ cleanup:
 
 	// req was allocated using g_malloc() before it was
 	// added to the queue. We'll need to free it here.
-	g_free((gpointer)req);
+	if (req) {
+		g_free(req->uri);
+		g_free((gpointer)req);
+	}
 
 	// Return TRUE if we still have more thumbnails queued.
 	const bool isEmpty = g_queue_is_empty(&thumbnailer->request_queue);
