@@ -989,12 +989,16 @@ int Xbox360_XEX_Private::initPeReader(void)
 						? secInfo.xex2.load_address
 						: secInfo.xex1.load_address));
 
-				const uint32_t xdbf_physaddr = pResInfo->vaddr - load_address;
-				if (xdbf_physaddr + pResInfo->size <= image_size) {
-					lzx_xdbfSection.resize(pResInfo->size);
-					memcpy(lzx_xdbfSection.data(),
-						decompressed_exe.get() + xdbf_physaddr,
-						pResInfo->size);
+				if (pResInfo->vaddr >= load_address) {
+					const uint32_t xdbf_physaddr = pResInfo->vaddr - load_address;
+					if (xdbf_physaddr <= image_size &&
+					    pResInfo->size <= image_size - xdbf_physaddr)
+					{
+						lzx_xdbfSection.resize(pResInfo->size);
+						memcpy(lzx_xdbfSection.data(),
+							decompressed_exe.get() + xdbf_physaddr,
+							pResInfo->size);
+					}
 				}
 			}
 
