@@ -25,9 +25,9 @@ namespace LibWin32UI {
 
 /**
  * Create or open a registry key.
- * @param hKeyRoot Root key.
- * @param path Path of the registry key.
- * @param samDesired Desired access rights.
+ * @param hKeyRoot Root key
+ * @param path Path of the registry key
+ * @param samDesired Desired access rights
  * @param create If true, create the key if it doesn't exist.
  */
 RegKey::RegKey(HKEY hKeyRoot, LPCTSTR path, REGSAM samDesired, bool create)
@@ -35,6 +35,13 @@ RegKey::RegKey(HKEY hKeyRoot, LPCTSTR path, REGSAM samDesired, bool create)
 	, m_lOpenRes(ERROR_SUCCESS)
 	, m_samDesired(samDesired)
 {
+	assert(hKeyRoot != nullptr);
+	assert(hKeyRoot != INVALID_HANDLE_VALUE);
+	if (!hKeyRoot || hKeyRoot == INVALID_HANDLE_VALUE) {
+		m_lOpenRes = ERROR_INVALID_HANDLE;
+		return;
+	}
+
 	if (create) {
 		// REG_CREATE
 		m_lOpenRes = RegCreateKeyEx(hKeyRoot, path, 0, nullptr, 0,
@@ -42,33 +49,6 @@ RegKey::RegKey(HKEY hKeyRoot, LPCTSTR path, REGSAM samDesired, bool create)
 	} else {
 		// REG_OPEN
 		m_lOpenRes = RegOpenKeyEx(hKeyRoot, path, 0, samDesired, &m_hKey);
-	}
-
-	if (m_lOpenRes != ERROR_SUCCESS) {
-		// Error creating or opening the key.
-		m_hKey = nullptr;
-	}
-}
-
-/**
- * Create or open a registry key.
- * @param root Root key.
- * @param path Path of the registry key.
- * @param samDesired Desired access rights.
- * @param create If true, create the key if it doesn't exist.
- */
-RegKey::RegKey(const RegKey &root, LPCTSTR path, REGSAM samDesired, bool create)
-	: m_hKey(nullptr)
-	, m_lOpenRes(ERROR_SUCCESS)
-	, m_samDesired(samDesired)
-{
-	if (create) {
-		// REG_CREATE
-		m_lOpenRes = RegCreateKeyEx(root.handle(), path, 0, nullptr, 0,
-			samDesired, nullptr, &m_hKey, nullptr);
-	} else {
-		// REG_OPEN
-		m_lOpenRes = RegOpenKeyEx(root.handle(), path, 0, samDesired, &m_hKey);
 	}
 
 	if (m_lOpenRes != ERROR_SUCCESS) {
@@ -598,16 +578,19 @@ LONG RegKey::RegisterFileType(LPCTSTR fileType, RegKey **pHkey_Assoc)
 	// otherwise, we only need write access.
 	const REGSAM samDesired = (pHkey_Assoc ? KEY_READ | KEY_WRITE : KEY_WRITE);
 
-	unique_ptr<RegKey> pHkcr_fileType(new RegKey(HKEY_CLASSES_ROOT, fileType, samDesired, true));
-	if (!pHkcr_fileType->isOpen()) {
+	tstring fullPath = _T("SOFTWARE\\Classes");
+	fullPath += _T('\\');
+	fullPath += fileType;
+
+	unique_ptr<RegKey> pHklm_Classes_fileType(new RegKey(HKEY_LOCAL_MACHINE, fullPath.c_str(), samDesired, true));
+	if (!pHklm_Classes_fileType->isOpen()) {
 		// Error opening the key.
-		LONG lResult = pHkcr_fileType->lOpenRes();
-		return lResult;
+		return pHklm_Classes_fileType->lOpenRes();
 	}
 
 	if (pHkey_Assoc) {
 		// Return the RegKey.
-		*pHkey_Assoc = pHkcr_fileType.release();
+		*pHkey_Assoc = pHklm_Classes_fileType.release();
 	}
 
 	return ERROR_SUCCESS;
@@ -629,36 +612,41 @@ LONG RegKey::RegisterComObject(HINSTANCE hInstance, REFCLSID rclsid,
 	if (lResult <= 0)
 		return ERROR_INVALID_PARAMETER;
 
-	// Open HKCR\CLSID.
-	RegKey hkcr_CLSID(HKEY_CLASSES_ROOT, _T("CLSID"), KEY_WRITE, false);
-	if (!hkcr_CLSID.isOpen())
-		return hkcr_CLSID.lOpenRes();
+	// Open "HKLM\\SOFTWARE\\Classes\\CLSID".
+	RegKey hklm_Classes_CLSID(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\CLSID"), KEY_WRITE, false);
+	if (!hklm_Classes_CLSID.isOpen()) {
+		return hklm_Classes_CLSID.lOpenRes();
+	}
 
 	// Create a key using the CLSID.
-	RegKey hkcr_Obj_CLSID(hkcr_CLSID, szClsid, KEY_WRITE, true);
-	if (!hkcr_Obj_CLSID.isOpen())
-		return hkcr_Obj_CLSID.lOpenRes();
+	RegKey hklm_Obj_CLSID(hklm_Classes_CLSID, szClsid, KEY_WRITE, true);
+	if (!hklm_Obj_CLSID.isOpen()) {
+		return hklm_Obj_CLSID.lOpenRes();
+	}
 	// Set the default value to the descirption of the COM object.
-	lResult = hkcr_Obj_CLSID.write(nullptr, description);
-	if (lResult != ERROR_SUCCESS)
+	lResult = hklm_Obj_CLSID.write(nullptr, description);
+	if (lResult != ERROR_SUCCESS) {
 		return lResult;
+	}
 
 #ifndef NDEBUG
 	// Debug build: Disable process isolation to make debugging easier.
-	lResult = hkcr_Obj_CLSID.write_dword(_T("DisableProcessIsolation"), 1);
-	if (lResult != ERROR_SUCCESS)
+	lResult = hklm_Obj_CLSID.write_dword(_T("DisableProcessIsolation"), 1);
+	if (lResult != ERROR_SUCCESS) {
 		return lResult;
+	}
 #else
 	// Release build: Enable process isolation for increased robustness.
-	lResult = hkcr_Obj_CLSID.deleteValue(_T("DisableProcessIsolation"));
-	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND)
+	lResult = hklm_Obj_CLSID.deleteValue(_T("DisableProcessIsolation"));
+	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 		return lResult;
+	}
 #endif
 
 	// Create an InprocServer32 subkey.
-	RegKey hkcr_InprocServer32(hkcr_Obj_CLSID, _T("InprocServer32"), KEY_WRITE, true);
-	if (!hkcr_InprocServer32.isOpen()) {
-		return hkcr_InprocServer32.lOpenRes();
+	RegKey hklm_InprocServer32(hklm_Obj_CLSID, _T("InprocServer32"), KEY_WRITE, true);
+	if (!hklm_InprocServer32.isOpen()) {
+		return hklm_InprocServer32.lOpenRes();
 	}
 
 	// Set the default value to the filename of the specified DLL.
@@ -676,23 +664,26 @@ LONG RegKey::RegisterComObject(HINSTANCE hInstance, REFCLSID rclsid,
 		}
 		return lResult;
 	} else {
-		lResult = hkcr_InprocServer32.write(nullptr, dll_filename);
-		if (lResult != ERROR_SUCCESS)
+		lResult = hklm_InprocServer32.write(nullptr, dll_filename);
+		if (lResult != ERROR_SUCCESS) {
 			return lResult;
+		}
 	}
 
 	// Set the threading model to Apartment.
 	// Reference: https://docs.microsoft.com/en-us/windows/win32/shell/reg-shell-exts
-	lResult = hkcr_InprocServer32.write(_T("ThreadingModel"), _T("Apartment"));
-	if (lResult != ERROR_SUCCESS)
+	lResult = hklm_InprocServer32.write(_T("ThreadingModel"), _T("Apartment"));
+	if (lResult != ERROR_SUCCESS) {
 		return lResult;
+	}
 
 	// Create a ProgID subkey.
-	RegKey hkcr_Obj_CLSID_ProgID(hkcr_Obj_CLSID, _T("ProgID"), KEY_WRITE, true);
-	if (!hkcr_Obj_CLSID_ProgID.isOpen())
-		return hkcr_Obj_CLSID_ProgID.lOpenRes();
+	RegKey hklm_Obj_CLSID_ProgID(hklm_Obj_CLSID, _T("ProgID"), KEY_WRITE, true);
+	if (!hklm_Obj_CLSID_ProgID.isOpen()) {
+		return hklm_Obj_CLSID_ProgID.lOpenRes();
+	}
 	// Set the default value.
-	return hkcr_Obj_CLSID_ProgID.write(nullptr, progID);
+	return hklm_Obj_CLSID_ProgID.write(nullptr, progID);
 }
 
 /**
@@ -736,29 +727,33 @@ LONG RegKey::UnregisterComObject(REFCLSID rclsid, LPCTSTR progID)
 	if (lResult <= 0)
 		return ERROR_INVALID_PARAMETER;
 
-	// Open HKCR\CLSID.
-	RegKey hkcr_CLSID(HKEY_CLASSES_ROOT, _T("CLSID"), KEY_WRITE, false);
-	if (!hkcr_CLSID.isOpen())
-		return hkcr_CLSID.lOpenRes();
+	// Open "HKLM\\SOFTWARE\\Classes\\CLSID".
+	RegKey hklm_Classes_CLSID(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\CLSID"), KEY_WRITE, false);
+	if (!hklm_Classes_CLSID.isOpen()) {
+		return hklm_Classes_CLSID.lOpenRes();
+	}
 
         // Delete the CLSID key.
 	// NOTE: deleteSubKey() may return ERROR_FILE_NOT_FOUND,
 	// which indicates the object was already unregistered.
-	lResult = hkcr_CLSID.deleteSubKey(szClsid);
-	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND)
+	lResult = hklm_Classes_CLSID.deleteSubKey(szClsid);
+	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 		return lResult;
+	}
 
 	// Open the approved shell extensions key.
 	RegKey hklm_Approved(HKEY_LOCAL_MACHINE,
 		_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved"),
 		KEY_WRITE, false);
-	if (!hklm_Approved.isOpen())
+	if (!hklm_Approved.isOpen()) {
 		return hklm_Approved.lOpenRes();
+	}
 
 	// Remove the value for the specified CLSID.
 	lResult = hklm_Approved.deleteValue(szClsid);
-	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND)
+	if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 		return lResult;
+	}
 
 	// TODO: Check progID and remove CLSID if it's present.
 	return ERROR_SUCCESS;

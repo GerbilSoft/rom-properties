@@ -24,9 +24,9 @@ class RegKey
 public:
 	/**
 	 * Create or open a registry key.
-	 * @param hKeyRoot Root key.
-	 * @param path Path of the registry key.
-	 * @param samDesired Desired access rights.
+	 * @param hKeyRoot Root key
+	 * @param path Path of the registry key
+	 * @param samDesired Desired access rights
 	 * @param create If true, create the key if it doesn't exist.
 	 */
 	RegKey(HKEY hKeyRoot, LPCTSTR path, REGSAM samDesired, bool create = false);
@@ -38,7 +38,9 @@ public:
 	 * @param samDesired Desired access rights.
 	 * @param create If true, create the key if it doesn't exist.
 	 */
-	RegKey(const RegKey &root, LPCTSTR path, REGSAM samDesired, bool create = false);
+	RegKey(const RegKey &root, LPCTSTR path, REGSAM samDesired, bool create = false)
+		: RegKey(root.handle(), path, samDesired, create)
+	{}
 
 	~RegKey();
 
