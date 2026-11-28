@@ -346,7 +346,7 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 	// First, check "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
 	if (!hklm_Classes.isOpen()) {
-		// Error opening HKEY_CLASSES_ROOT.
+		// Error opening "HKLM\\SOFTWARE\\Classes".
 		return hklm_Classes.lOpenRes();
 	}
 
@@ -640,20 +640,20 @@ STDAPI DllRegisterServer(void)
 	// These are usually ".DEFAULT" or "well-known" SIDs.
 	user_SIDs.remove_if(process_HKU_subkey);
 
-	// Open HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE.
-	RegKey hkcr(HKEY_CLASSES_ROOT, nullptr, KEY_READ|KEY_WRITE, false);
-	if (!hkcr.isOpen()) return SELFREG_E_CLASS;
+	// Open HKEY_LOCAL_MACHINE and "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm(HKEY_LOCAL_MACHINE, nullptr, KEY_READ, false);
 	if (!hklm.isOpen()) return SELFREG_E_CLASS;
+	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
+	if (!hkcr.isOpen()) return SELFREG_E_CLASS;
 
 	// Remove the ProgID if it exists, since we aren't using it anymore.
-	hkcr.deleteSubKey(RP_ProgID);
+	hklm_Classes.deleteSubKey(RP_ProgID);
 
 	// Register all supported file extensions.
 	const vector<RomDataFactory::ExtInfo> &vec_exts = RomDataFactory::supportedFileExtensions();
 	for (const auto &ext : vec_exts) {
 		// Register the file type handlers for this file extension globally.
-		lResult = RegisterFileType(hkcr, &hklm, ext);
+		lResult = RegisterFileType(hklm_Classes, &hklm, ext);
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 		// Register user file types if necessary.
@@ -666,36 +666,36 @@ STDAPI DllRegisterServer(void)
 	// Register RP_ShellPropSheetExt for all file types.
 	// Fixes an issue where it doesn't show up for .dds if
 	// Visual Studio 2017 is installed.
-	lResult = RP_ShellPropSheetExt::RegisterFileType(hkcr, _T("*"));
+	lResult = RP_ShellPropSheetExt::RegisterFileType(hklm_Classes, _T("*"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Register RP_ShellPropSheetExt for disk drives.
 	// TODO: Icon/thumbnail handling?
-	lResult = RP_ShellPropSheetExt::RegisterFileType(hkcr, _T("Drive"));
+	lResult = RP_ShellPropSheetExt::RegisterFileType(hklm_Classes, _T("Drive"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Register RP_ShellPropSheetExt and thumbnailers for directories.
-	lResult = RP_ShellPropSheetExt::RegisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ShellPropSheetExt::RegisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ExtractIcon::RegisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ExtractIcon::RegisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ExtractImage::RegisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ExtractImage::RegisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	// NOTE: IThumbnailProvider does not work on directories.
 	// Unregistering it in case it was registered before.
-	lResult = RP_ThumbnailProvider::UnregisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ThumbnailProvider::UnregisterFileType(hklm_Classes, _T("Directory"));
 	//if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Register RP_XAttrView for all file types.
 	// TODO: Also for drives?
-	lResult = RP_XAttrView::RegisterFileType(hkcr, _T("*"));
+	lResult = RP_XAttrView::RegisterFileType(hklm_Classes, _T("*"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Register RP_ColumnProvider for "Folder".
 	// It doesn't work for anything else, contrary to almost all documentation...
 	// NOTE: "Folder" == file folder; "Directory" == *all* folders.
 	// Reference: https://web.archive.org/web/20071213223408/https://www.codeproject.com/KB/shell/shellextguide8.aspx
-	lResult = RP_ColumnProvider::RegisterFileType(hkcr, _T("Folder"));
+	lResult = RP_ColumnProvider::RegisterFileType(hklm_Classes, _T("Folder"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	/** Fixes for previous versions **/
@@ -705,15 +705,15 @@ STDAPI DllRegisterServer(void)
 	// - LibRomData::MachO: ".dylib.bundle" [v1.4]
 	// These extensions will be explicitly deleted here.
 	// NOTE: Ignoring any errors to prevent `regsvr32` from failing.
-	hkcr.deleteSubKey(_T("*.vxd"));
-	hkcr.deleteSubKey(_T(".dylib.bundle"));
+	hklm_Classes.deleteSubKey(_T("*.vxd"));
+	hklm_Classes.deleteSubKey(_T(".dylib.bundle"));
 
-	// Unregister ourselves in any "HKCR\\Applications" entries,
+	// Unregister ourselves in any "HKLM\\SOFTWARE\\Classes\\Applications" entries,
 	// and similarly for users. This was an error that caused
 	// various brokenness with UserChoice on Windows 8+.
-	RegKey hkcr_Applications(HKEY_CLASSES_ROOT, _T("Applications"), KEY_READ, false);
-	if (hkcr_Applications.isOpen()) {
-		UnregisterFromApplications(hkcr_Applications);
+	RegKey hklm_Classes_Applications(hklm_Classes, _T("Applications"), KEY_READ, false);
+	if (hklm_Classes_Applications.isOpen()) {
+		UnregisterFromApplications(hklm_Classes_Applications);
 	}
 
 	// Per-user versions of the above.
@@ -850,9 +850,9 @@ STDAPI DllUnregisterServer(void)
 	// Unregister ourselves in any "HKLM\\SOFTWARE\\Classes\\Applications" entries,
 	// and similarly for users. This was an error that caused
 	// various brokenness with UserChoice on Windows 8+.
-	RegKey hkcr_Applications(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\Applications"), KEY_READ, false);
-	if (hkcr_Applications.isOpen()) {
-		UnregisterFromApplications(hkcr_Applications);
+	RegKey hklm_Classes_Applications(hklm_Classes, _T("Applications"), KEY_READ, false);
+	if (hklm_Classes_Applications.isOpen()) {
+		UnregisterFromApplications(hklm_Classes_Applications);
 	}
 
 	// Per-user versions of the above.
