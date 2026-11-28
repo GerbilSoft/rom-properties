@@ -60,12 +60,12 @@ const TCHAR RP_ProgID[] = _T("rom-properties");
 
 /**
  * Register file type handlers.
- * @param hkcr HKEY_CLASSES_ROOT, or user-specific Classes key.
- * @param pHklm HKEY_LOCAL_MACHINE, or user-specific root. (If nullptr, skip RP_PropertyStore.)
+ * @param hkClasses Classes key (either "HKLM\\SOFTWARE\\Classes" or a user-specific Classes key.)
+ * @param phkRoot HKEY_LOCAL_MACHINE, or user-specific root. (If nullptr, skip RP_PropertyStore.)
  * @param extInfo RomDataFactory::ExtInfo
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-static LONG RegisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::ExtInfo &extInfo)
+static LONG RegisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomDataFactory::ExtInfo &extInfo)
 {
 	LONG lResult;
 
@@ -91,14 +91,14 @@ static LONG RegisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::
 
 	// Unregister the property page handler.
 	// We're now registering it for all files instead. ("*")
-	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// If "OpenWithProgids/rom-properties" is set, remove it.
 	// We're setting RP_PropertyStore settings per file extension
 	// to prevent issues opening .cmd files on some versions of
 	// Windows 10. (Works on Win7 SP1 and Win10 LTSC 1809...)
-	RegKey hkey_ext(hkcr, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
+	RegKey hkey_ext(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
 	if (hkey_ext.isOpen()) {
 		RegKey hkey_OpenWithProgids(hkey_ext, _T("OpenWithProgids"), KEY_READ|KEY_WRITE, false);
 		if (hkey_OpenWithProgids.isOpen()) {
@@ -116,30 +116,30 @@ static LONG RegisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::
 	// Register the property store handler.
 	// TODO: Register for all files?
 	if (extInfo.attrs & RomDataFactory::RDA_HAS_METADATA) {
-		lResult = RP_PropertyStore::RegisterFileType(hkcr, pHklm, t_ext.c_str());
+		lResult = RP_PropertyStore::RegisterFileType(hkClasses, phkRoot, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	}
 #else /* HAVE_RP_PROPERTYSTORE_DEPS */
-	// MinGW-w64: Suppress pHklm warnings, since it's unused.
-	((void)pHklm);
+	// MinGW-w64: Suppress phkRoot warnings, since it's unused.
+	((void)phkRoot);
 #endif /* HAVE_RP_PROPERTYSTORE_DEPS */
 
 	if (extInfo.attrs & RomDataFactory::RDA_HAS_THUMBNAIL) {
 		// Register the thumbnail handlers.
-		lResult = RP_ExtractIcon::RegisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ExtractIcon::RegisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-		lResult = RP_ExtractImage::RegisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ExtractImage::RegisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-		lResult = RP_ThumbnailProvider::RegisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ThumbnailProvider::RegisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	} else {
 		// No thumbnail handlers.
 		// Unregister the handlers if they were previously registered.
-		lResult = RP_ExtractIcon::UnregisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ExtractIcon::UnregisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-		lResult = RP_ExtractImage::UnregisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ExtractImage::UnregisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-		lResult = RP_ThumbnailProvider::UnregisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ThumbnailProvider::UnregisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	}
 
@@ -157,12 +157,12 @@ static LONG RegisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::
 
 	if (is_texture) {
 		// Register the context menu handler.
-		lResult = RP_ContextMenu::RegisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ContextMenu::RegisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	} else {
 		// Not a texture file extension.
 		// Unregister the handler if it was previously registered.
-		lResult = RP_ContextMenu::UnregisterFileType(hkcr, t_ext.c_str());
+		lResult = RP_ContextMenu::UnregisterFileType(hkClasses, t_ext.c_str());
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	}
 
@@ -172,19 +172,19 @@ static LONG RegisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::
 
 /**
  * Unregister file type handlers.
- * @param hkcr HKEY_CLASSES_ROOT, or user-specific Classes key.
- * @param pHklm HKEY_LOCAL_MACHINE, or user-specific root. (If nullptr, skip RP_PropertyStore.)
+ * @param hkClasses Classes key (either "HKLM\\SOFTWARE\\Classes" or a user-specific Classes key.)
+ * @param phkRoot HKEY_LOCAL_MACHINE, or user-specific root. (If nullptr, skip RP_PropertyStore.)
  * @param extInfo RomDataFactory::ExtInfo
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-static LONG UnregisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory::ExtInfo &extInfo)
+static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomDataFactory::ExtInfo &extInfo)
 {
 	LONG lResult;
 
 	// Open the file type key if it's present.
 	const tstring t_ext = U82T_str(extInfo.ext);
 
-	RegKey hkey_fileType(hkcr, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
+	RegKey hkey_fileType(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
 	if (!hkey_fileType.isOpen()) {
 		// Not open...
 		if (hkey_fileType.lOpenRes() == ERROR_FILE_NOT_FOUND) {
@@ -209,24 +209,24 @@ static LONG UnregisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory
 	}
 
 	// Unregister all classes.
-	lResult = RP_ExtractIcon::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ExtractIcon::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ExtractImage::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ExtractImage::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ThumbnailProvider::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ThumbnailProvider::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 #ifdef HAVE_RP_PROPERTYSTORE_DEPS
-	lResult = RP_PropertyStore::UnregisterFileType(hkcr, pHklm, t_ext.c_str());
+	lResult = RP_PropertyStore::UnregisterFileType(hkClasses, phkRoot, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 #else /* HAVE_RP_PROPERTYSTORE_DEPS */
-	// MinGW-w64: Suppress pHklm warnings, since it's unused.
-	((void)pHklm);
+	// MinGW-w64: Suppress phkRoot warnings, since it's unused.
+	((void)phkRoot);
 #endif /* HAVE_RP_PROPERTYSTORE_DEPS */
-	lResult = RP_ContextMenu::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_ContextMenu::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_XAttrView::UnregisterFileType(hkcr, t_ext.c_str());
+	lResult = RP_XAttrView::UnregisterFileType(hkClasses, t_ext.c_str());
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Delete keys if they're empty.
@@ -247,7 +247,7 @@ static LONG UnregisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory
 	}
 
 	// Remove "OpenWithProgids/rom-properties" if it's present.
-	RegKey hkey_ext(hkcr, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
+	RegKey hkey_ext(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
 	if (hkey_ext.isOpen()) {
 		RegKey hkey_OpenWithProgids(hkey_ext, _T("OpenWithProgids"), KEY_READ|KEY_WRITE, false);
 		if (hkey_OpenWithProgids.isOpen()) {
@@ -265,7 +265,7 @@ static LONG UnregisterFileType(RegKey &hkcr, RegKey *pHklm, const RomDataFactory
 	// If so, we should check for empty keys there, too.
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
-		RegKey hkey_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
+		RegKey hkey_ProgID(hkClasses, progID.c_str(), KEY_READ|KEY_WRITE, false);
 		for (const TCHAR *keyToDel : keysToDel) {
 			// Check if the key is empty.
 			RegKey hkey_del(hkey_ProgID, keyToDel, KEY_READ, false);
@@ -341,14 +341,13 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 		return ERROR_SUCCESS;
 	}
 
-	// Check both "HKCR" and "HKU\\[sid]".
-	// It turns out they aren't identical.
+	// Check both "HKLM\\SOFTWARE\\Classes" and "HKU\\[sid]\\SOFTWARE\\Classes".
 
-	// First, check HKCR.
-	RegKey hkcr(HKEY_CLASSES_ROOT, nullptr, KEY_READ|KEY_WRITE, false);
-	if (!hkcr.isOpen()) {
+	// First, check "HKLM\\SOFTWARE\\Classes".
+	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
+	if (!hklm_Classes.isOpen()) {
 		// Error opening HKEY_CLASSES_ROOT.
-		return hkcr.lOpenRes();
+		return hklm_Classes.lOpenRes();
 	}
 
 	// Use an ExtInfo with the progID instead of the extension.
@@ -358,26 +357,26 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 		ext_info.attrs
 	);
 
-	// Does HKCR\\progID exist?
-	RegKey hkcr_ProgID(HKEY_CLASSES_ROOT, progID.c_str(), KEY_WRITE, false);
-	if (hkcr_ProgID.isOpen()) {
-		LONG lResult = RegisterFileType(hkcr, nullptr, progID_info);
+	// Does "HKLM\\SOFTWARE\\Classes\\progID" exist?
+	RegKey hklm_Classes_ProgID(hklm_Classes, progID.c_str(), KEY_WRITE, false);
+	if (hklm_Classes_ProgID.isOpen()) {
+		LONG lResult = RegisterFileType(hklm_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
 		}
 	} else {
 		// ERROR_FILE_NOT_FOUND is acceptable.
 		// Anything else is an error.
-		if (hkcr_ProgID.lOpenRes() != ERROR_FILE_NOT_FOUND) {
-			return hkcr_ProgID.lOpenRes();
+		if (hklm_Classes_ProgID.lOpenRes() != ERROR_FILE_NOT_FOUND) {
+			return hklm_Classes_ProgID.lOpenRes();
 		}
 	}
 
-	// Next, check "HKU\\[sid]".
+	// Next, check "HKU\\[sid]\\SOFTWARE\\Classes".
 	RegKey hku(HKEY_USERS, sid.c_str(), KEY_READ, false);
-	RegKey hku_cr(hku, _T("Software\\Classes"), KEY_WRITE, false);
-	if (hku.isOpen() && hku_cr.isOpen()) {
-		LONG lResult = RegisterFileType(hku_cr, nullptr, progID_info);
+	RegKey hku_Classes(hku, _T("SOFTWARE\\Classes"), KEY_WRITE, false);
+	if (hku.isOpen() && hku_Classes.isOpen()) {
+		LONG lResult = RegisterFileType(hku_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
 		}
@@ -386,8 +385,8 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 		// Anything else is an error.
 		if (hku.lOpenRes() != ERROR_FILE_NOT_FOUND) {
 			return hku.lOpenRes();
-		} else if (hku_cr.lOpenRes() != ERROR_FILE_NOT_FOUND) {
-			return hku_cr.lOpenRes();
+		} else if (hku_Classes.lOpenRes() != ERROR_FILE_NOT_FOUND) {
+			return hku_Classes.lOpenRes();
 		}
 	}
 
@@ -415,14 +414,13 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 		return ERROR_SUCCESS;
 	}
 
-	// Check both "HKCR" and "HKU\\[sid]".
-	// It turns out they aren't identical.
+	// Check both "HKLM\\SOFTWARE\\Classes" and "HKU\\[sid]\\SOFTWARE\\Classes".
 
-	// First, check HKCR.
-	RegKey hkcr(HKEY_CLASSES_ROOT, nullptr, KEY_READ|KEY_WRITE, false);
-	if (!hkcr.isOpen()) {
-		// Error opening HKEY_CLASSES_ROOT.
-		return hkcr.lOpenRes();
+	// First, check "HKLM\\SOFTWARE\\Classes".
+	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
+	if (!hklm_Classes.isOpen()) {
+		// Error opening "HKLM\\SOFTWARE\\Classes".
+		return hklm_Classes.lOpenRes();
 	}
 
 	// Use an ExtInfo with the progID instead of the extension.
@@ -432,26 +430,26 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 		ext_info.attrs
 	);
 
-	// Does HKCR\\progID exist?
-	RegKey hkcr_ProgID(HKEY_CLASSES_ROOT, progID.c_str(), KEY_WRITE, false);
-	if (hkcr_ProgID.isOpen()) {
-		LONG lResult = UnregisterFileType(hkcr, nullptr, progID_info);
+	// Does "HKLM\\SOFTWARE\\Classes\\progID" exist?
+	RegKey hklm_Classes_ProgID(hklm_Classes, progID.c_str(), KEY_WRITE, false);
+	if (hklm_Classes_ProgID.isOpen()) {
+		LONG lResult = UnregisterFileType(hklm_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
 		}
 	} else {
 		// ERROR_FILE_NOT_FOUND is acceptable.
 		// Anything else is an error.
-		if (hkcr_ProgID.lOpenRes() != ERROR_FILE_NOT_FOUND) {
-			return hkcr_ProgID.lOpenRes();
+		if (hklm_Classes_ProgID.lOpenRes() != ERROR_FILE_NOT_FOUND) {
+			return hklm_Classes_ProgID.lOpenRes();
 		}
 	}
 
-	// Next, check "HKU\\[sid]".
+	// Next, check "HKU\\[sid]\\SOFTWARE\\Classes".
 	RegKey hku(HKEY_USERS, sid.c_str(), KEY_READ, false);
-	RegKey hku_cr(HKEY_USERS, _T("Software\\Classes"), KEY_WRITE, false);
-	if (hku.isOpen() && hku_cr.isOpen()) {
-		LONG lResult = UnregisterFileType(hku_cr, nullptr, progID_info);
+	RegKey hku_Classes(HKEY_USERS, _T("SOFTWARE\\Classes"), KEY_WRITE, false);
+	if (hku.isOpen() && hku_Classes.isOpen()) {
+		LONG lResult = UnregisterFileType(hku_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
 		}
@@ -460,8 +458,8 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 		// Anything else is an error.
 		if (hku.lOpenRes() != ERROR_FILE_NOT_FOUND) {
 			return hku.lOpenRes();
-		} else if (hku_cr.lOpenRes() != ERROR_FILE_NOT_FOUND) {
-			return hku_cr.lOpenRes();
+		} else if (hku_Classes.lOpenRes() != ERROR_FILE_NOT_FOUND) {
+			return hku_Classes.lOpenRes();
 		}
 	}
 
@@ -783,17 +781,17 @@ STDAPI DllUnregisterServer(void)
 	// These are usually ".DEFAULT" or "well-known" SIDs.
 	user_SIDs.remove_if(process_HKU_subkey);
 
-	// Open HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE.
-	RegKey hkcr(HKEY_CLASSES_ROOT, nullptr, KEY_READ|KEY_WRITE, false);
-	if (!hkcr.isOpen()) return SELFREG_E_CLASS;
+	// Open HKEY_LOCAL_MACHINE and "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm(HKEY_LOCAL_MACHINE, nullptr, KEY_READ, false);
 	if (!hklm.isOpen()) return SELFREG_E_CLASS;
+	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
+	if (!hklm_Classes.isOpen()) return SELFREG_E_CLASS;
 
 	// Unregister all supported file types.
 	const vector<RomDataFactory::ExtInfo> vec_exts = RomDataFactory::supportedFileExtensions();
 	for (const auto &ext : vec_exts) {
 		// Unregister the file type handlers for this file extension globally.
-		lResult = UnregisterFileType(hkcr, &hklm, ext);
+		lResult = UnregisterFileType(hklm_Classes, &hklm, ext);
 		if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 		// Unregister user file types if necessary.
@@ -804,40 +802,40 @@ STDAPI DllUnregisterServer(void)
 	}
 
 	// Unregister RP_ShellPropSheetExt for all file types.
-	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkcr, _T("*"));
+	lResult = RP_ShellPropSheetExt::UnregisterFileType(hklm_Classes, _T("*"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Unregister RP_ShellPropSheetExt for disk drives.
 	// TODO: Icon/thumbnail handling?
-	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkcr, _T("Drive"));
+	lResult = RP_ShellPropSheetExt::UnregisterFileType(hklm_Classes, _T("Drive"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Unregister RP_ShellPropSheetExt and thumbnailers for directories.
-	lResult = RP_ShellPropSheetExt::UnregisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ShellPropSheetExt::UnregisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ExtractIcon::UnregisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ExtractIcon::UnregisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
-	lResult = RP_ExtractImage::UnregisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ExtractImage::UnregisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 	// NOTE: IThumbnailProvider does not work on directories.
 	// Unregistering it in case it was registered before.
-	lResult = RP_ThumbnailProvider::UnregisterFileType(hkcr, _T("Directory"));
+	lResult = RP_ThumbnailProvider::UnregisterFileType(hklm_Classes, _T("Directory"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Unregister RP_XAttrView for all file types.
 	// TODO: Also for drives, if we add registration for it.
-	lResult = RP_XAttrView::UnregisterFileType(hkcr, _T("*"));
+	lResult = RP_XAttrView::UnregisterFileType(hklm_Classes, _T("*"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Unregister RP_ColumnProvider for "Folder".
 	// It doesn't work for anything else, contrary to almost all documentation...
 	// NOTE: "Folder" == file folder; "Directory" == *all* folders.
 	// Reference: https://web.archive.org/web/20071213223408/https://www.codeproject.com/KB/shell/shellextguide8.aspx
-	lResult = RP_ColumnProvider::UnregisterFileType(hkcr, _T("Folder"));
+	lResult = RP_ColumnProvider::UnregisterFileType(hklm_Classes, _T("Folder"));
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
 
 	// Remove the ProgID.
-	hkcr.deleteSubKey(RP_ProgID);
+	hklm_Classes.deleteSubKey(RP_ProgID);
 
 	/** Fixes for previous versions **/
 
@@ -846,13 +844,13 @@ STDAPI DllUnregisterServer(void)
 	// - LibRomData::MachO: ".dylib.bundle" [v1.4]
 	// These extensions will be explicitly deleted here.
 	// NOTE: Ignoring any errors to prevent `regsvr32` from failing.
-	hkcr.deleteSubKey(_T("*.vxd"));
-	hkcr.deleteSubKey(_T(".dylib.bundle"));
+	hklm_Classes.deleteSubKey(_T("*.vxd"));
+	hklm_Classes.deleteSubKey(_T(".dylib.bundle"));
 
-	// Unregister ourselves in any "HKCR\\Applications" entries,
+	// Unregister ourselves in any "HKLM\\SOFTWARE\\Classes\\Applications" entries,
 	// and similarly for users. This was an error that caused
 	// various brokenness with UserChoice on Windows 8+.
-	RegKey hkcr_Applications(HKEY_CLASSES_ROOT, _T("Applications"), KEY_READ, false);
+	RegKey hkcr_Applications(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\Applications"), KEY_READ, false);
 	if (hkcr_Applications.isOpen()) {
 		UnregisterFromApplications(hkcr_Applications);
 	}
