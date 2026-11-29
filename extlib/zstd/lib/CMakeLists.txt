@@ -354,7 +354,7 @@ if (ZSTD_BUILD_SHARED)
                 )
         ENDIF(WIN32)
         UNSET(DEBUG_FILENAME)
-    ENDIF(INSTALL_DEBUG)
+    ENDIF(INSTALL_DEBUG AND TARGET libzstd_shared)
 endif ()
 
 if (ZSTD_BUILD_STATIC)
