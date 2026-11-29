@@ -51,9 +51,6 @@ using std::string;
 using std::vector;
 using std::wstring;
 
-// libfmt
-#include "rp-libfmt.h"
-
 // Program ID for COM object registration.
 extern const TCHAR RP_ProgID[];
 const TCHAR RP_ProgID[] = _T("rom-properties");
@@ -297,9 +294,12 @@ static tstring GetUserFileAssoc(const tstring &sid, const char *ext)
 	// Check if the user has already associated this file extension.
 	// TODO: Check all users.
 
-	tstring ts_regPath = fmt::format(
-		FSTR(_T("{:s}\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\{:s}\\UserChoice")),
-			sid, U82T_str(ext));
+	tstring ts_regPath;
+	ts_regPath.reserve(128);
+	ts_regPath = sid;
+	ts_regPath += _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\");
+	ts_regPath += U82T_str(ext);
+	ts_regPath += _T("\\UserChoice");
 
 	// FIXME: This will NOT update profiles that aren't loaded.
 	// Other profiles will need to be loaded manually, or those users
