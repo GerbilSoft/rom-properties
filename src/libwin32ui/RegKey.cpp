@@ -86,12 +86,13 @@ void RegKey::close(void)
  */
 tstring RegKey::read(LPCTSTR lpValueName, LPDWORD lpType) const
 {
+	tstring ts_ret;
 	if (!m_hKey) {
 		// Handle is invalid.
 		if (lpType) {
 			*lpType = REG_NONE;
 		}
-		return {};
+		return ts_ret;
 	}
 
 	// Determine the required buffer size.
@@ -109,16 +110,16 @@ tstring RegKey::read(LPCTSTR lpValueName, LPDWORD lpType) const
 		if (lpType) {
 			*lpType = REG_NONE;
 		}
-		return {};
+		return ts_ret;
 	}
 
 	// Allocate a buffer and get the data.
-	unique_ptr<TCHAR[]> tbuf(new TCHAR[cbData/sizeof(TCHAR)]);
+	ts_ret.resize(cbData / sizeof(TCHAR));
 	lResult = RegQueryValueEx(m_hKey,
 		lpValueName,		// lpValueName
 		nullptr,		// lpReserved
 		&dwType,		// lpType
-		(LPBYTE)tbuf.get(),	// lpData
+		(LPBYTE)ts_ret.data(),	// lpData
 		&cbData);		// lpcbData
 	if (lResult != ERROR_SUCCESS ||
 	    (dwType != REG_SZ && dwType != REG_EXPAND_SZ)) {
@@ -126,7 +127,8 @@ tstring RegKey::read(LPCTSTR lpValueName, LPDWORD lpType) const
 		if (lpType) {
 			*lpType = REG_NONE;
 		}
-		return {};
+		ts_ret.clear();
+		return ts_ret;
 	}
 
 	// Save the key type.
@@ -134,22 +136,23 @@ tstring RegKey::read(LPCTSTR lpValueName, LPDWORD lpType) const
 		*lpType = dwType;
 	}
 
-	// Convert cbData to cchData.
-	DWORD cchData = cbData / sizeof(tbuf[0]);
-
 	// Check for NULL terminators.
+	size_t cchData = ts_ret.size();
 	for (; cchData > 0; cchData--) {
-		if (tbuf[cchData-1] != 0)
+		if (ts_ret[cchData-1] != 0) {
 			break;
+		}
 	}
 
 	if (cchData == 0) {
 		// No actual string data.
-		return {};
+		ts_ret.clear();
+		return ts_ret;
 	}
 
 	// Return the string.
-	return tstring(tbuf.get(), cchData);
+	ts_ret.resize(cchData);
+	return ts_ret;
 }
 
 /**
@@ -213,9 +216,8 @@ tstring RegKey::read_expand(LPCTSTR lpValueName, LPDWORD lpType) const
 
 	// Temporarily allocate a buffer large enough for the string,
 	// then call ExpandEnvironmentStrings() again.
-	// TODO: Resize ts_ret instead of using tbuf?
-	unique_ptr<TCHAR[]> tbuf(new TCHAR[cchExpand]);
-	cchExpand = ExpandEnvironmentStrings(tstr.c_str(), tbuf.get(), cchExpand);
+	ts_ret.resize(cchExpand);
+	cchExpand = ExpandEnvironmentStrings(tstr.c_str(), ts_ret.data(), cchExpand);
 	if (cchExpand == 0) {
 		// Error expanding the strings.
 		if (lpType) {
@@ -228,7 +230,23 @@ tstring RegKey::read_expand(LPCTSTR lpValueName, LPDWORD lpType) const
 	if (lpType) {
 		*lpType = REG_EXPAND_SZ;
 	}
-	ts_ret.assign(tbuf.get(), cchExpand-1);
+
+	// Check for NULL terminators.
+	size_t cchData = ts_ret.size();
+	for (; cchData > 0; cchData--) {
+		if (ts_ret[cchData-1] != 0) {
+			break;
+		}
+	}
+
+	if (cchData == 0) {
+		// No actual string data.
+		ts_ret.clear();
+		return ts_ret;
+	}
+
+	// Return the string.
+	ts_ret.resize(cchData);
 	return ts_ret;
 }
 
