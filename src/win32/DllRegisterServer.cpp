@@ -644,7 +644,7 @@ STDAPI DllRegisterServer(void)
 	RegKey hklm(HKEY_LOCAL_MACHINE, nullptr, KEY_READ, false);
 	if (!hklm.isOpen()) return SELFREG_E_CLASS;
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
-	if (!hkcr.isOpen()) return SELFREG_E_CLASS;
+	if (!hklm_Classes.isOpen()) return SELFREG_E_CLASS;
 
 	// Remove the ProgID if it exists, since we aren't using it anymore.
 	hklm_Classes.deleteSubKey(RP_ProgID);
