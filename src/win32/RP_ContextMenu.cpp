@@ -128,7 +128,7 @@ int RP_ContextMenu_Private::convert_to_png(LPCTSTR source_filename)
 
 	// Save the image using RpPngWriter.
 	RpPngWriter pngWriter(output_filename.c_str(), img);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		// Could not open the PNG writer.
 		return RPCT_ERROR_OUTPUT_FILE_FAILED;
 	}

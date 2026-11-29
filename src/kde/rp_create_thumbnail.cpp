@@ -144,7 +144,7 @@ Q_DECL_EXPORT int RP_C_API rp_create_thumbnail2(const char *source_file, const c
 
 	RpPngWriter pngWriter(output_file,
 		outParams.retImg.width(), height, format);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		// Could not open the PNG writer.
 		return RPCT_ERROR_OUTPUT_FILE_FAILED;
 	}

@@ -516,7 +516,7 @@ G_MODULE_EXPORT int RP_C_API rp_create_thumbnail2(
 	RpPngWriter pngWriter(f_out,
 		outParams.thumbSize.width, outParams.thumbSize.height,
 		rp_image::Format::ARGB32);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		// Could not open the PNG writer.
 		ret = RPCT_ERROR_OUTPUT_FILE_FAILED;
 		goto cleanup;

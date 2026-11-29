@@ -225,6 +225,14 @@ public:
 	bool isOpen(void) const;
 
 	/**
+	 * operator bool() overload for isOpen().
+	 */
+	inline operator bool(void) const
+	{
+		return isOpen();
+	}
+
+	/**
 	 * Get the last error.
 	 * @return Last POSIX error, or 0 if no error.
 	 */

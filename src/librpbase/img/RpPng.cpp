@@ -549,7 +549,7 @@ int save(const IRpFilePtr &file, const rp_image_const_ptr &img)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(file, img);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
@@ -581,7 +581,7 @@ int save(const char *filename, const rp_image_const_ptr &img)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(filename, img);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
@@ -614,7 +614,7 @@ int save(const wchar_t *filename, const rp_image_const_ptr &img)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(filename, img);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
@@ -658,7 +658,7 @@ int save(const IRpFilePtr &file, const IconAnimDataConstPtr &iconAnimData)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(file, iconAnimData);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
@@ -699,7 +699,7 @@ int save(const char *filename, const IconAnimDataConstPtr &iconAnimData)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(filename, iconAnimData);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
@@ -741,7 +741,7 @@ int save(const wchar_t *filename, const IconAnimDataConstPtr &iconAnimData)
 
 	// Create a PNG writer.
 	RpPngWriter pngWriter(filename, iconAnimData);
-	if (!pngWriter.isOpen()) {
+	if (!pngWriter) {
 		return -pngWriter.lastError();
 	}
 
