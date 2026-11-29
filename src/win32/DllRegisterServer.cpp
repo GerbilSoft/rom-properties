@@ -263,18 +263,21 @@ static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomData
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkey_ProgID(hkClasses, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		for (const TCHAR *keyToDel : keysToDel) {
-			// Check if the key is empty.
-			RegKey hkey_del(hkey_ProgID, keyToDel, KEY_READ, false);
-			if (!hkey_del.isOpen())
-				continue;
+		if (hkey_ProgID.isOpen()) {
+			for (const TCHAR *keyToDel : keysToDel) {
+				// Check if the key is empty.
+				RegKey hkey_del(hkey_ProgID, keyToDel, KEY_READ, false);
+				if (!hkey_del.isOpen()) {
+					continue;
+				}
 
-			// Check if the key is empty.
-			// TODO: Error handling.
-			if (hkey_del.isKeyEmpty()) {
-				// No subkeys. Delete this key.
-				hkey_del.close();
-				hkey_ProgID.deleteSubKey(keyToDel);
+				// Check if the key is empty.
+				// TODO: Error handling.
+				if (hkey_del.isKeyEmpty()) {
+					// No subkeys. Delete this key.
+					hkey_del.close();
+					hkey_ProgID.deleteSubKey(keyToDel);
+				}
 			}
 		}
 	}
