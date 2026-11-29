@@ -33,14 +33,14 @@ LONG RP_ExtractIcon_Private::RegisterFileType(RegKey &hkey_Assoc)
 
 	// Create/open the "DefaultIcon" key.
 	RegKey hkcr_DefaultIcon(hkey_Assoc, _T("DefaultIcon"), KEY_READ|KEY_WRITE, true);
-	if (!hkcr_DefaultIcon.isOpen()) {
+	if (!hkcr_DefaultIcon) {
 		return hkcr_DefaultIcon.lOpenRes();
 	}
 
 	// Create/open the "ShellEx\\IconHandler" key.
 	// NOTE: This will recursively create the keys if necessary.
 	RegKey hkcr_IconHandler(hkey_Assoc, _T("ShellEx\\IconHandler"), KEY_READ|KEY_WRITE, true);
-	if (!hkcr_IconHandler.isOpen()) {
+	if (!hkcr_IconHandler) {
 		return hkcr_IconHandler.lOpenRes();
 	}
 
@@ -54,7 +54,7 @@ LONG RP_ExtractIcon_Private::RegisterFileType(RegKey &hkey_Assoc)
 			// Something else is registered.
 			// Copy it to the fallback key.
 			RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_WRITE, true);
-			if (!hkcr_RP_Fallback.isOpen()) {
+			if (!hkcr_RP_Fallback) {
 				return hkcr_RP_Fallback.lOpenRes();
 			}
 			LONG lResult = hkcr_RP_Fallback.write(_T("DefaultIcon"), defaultIcon, dwTypeDefaultIcon);
@@ -70,7 +70,7 @@ LONG RP_ExtractIcon_Private::RegisterFileType(RegKey &hkey_Assoc)
 		// Not an icon handler.
 		// Copy it to the fallback key.
 		RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_WRITE, true);
-		if (!hkcr_RP_Fallback.isOpen()) {
+		if (!hkcr_RP_Fallback) {
 			return hkcr_RP_Fallback.lOpenRes();
 		}
 
@@ -124,7 +124,7 @@ LONG RP_ExtractIcon::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -141,7 +141,7 @@ LONG RP_ExtractIcon::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -174,7 +174,7 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	// Open the "DefaultIcon" key.
 	tstring defaultIcon;
 	RegKey hkcr_DefaultIcon(hkey_Assoc, _T("DefaultIcon"), KEY_READ|KEY_WRITE, false);
-	if (hkcr_DefaultIcon.isOpen()) {
+	if (hkcr_DefaultIcon) {
 		defaultIcon = hkcr_DefaultIcon.read(nullptr);
 	} else {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
@@ -188,7 +188,7 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	// Open the "ShellEx\\IconHandler" key.
 	tstring iconHandler;
 	RegKey hkcr_IconHandler(hkey_Assoc, _T("ShellEx\\IconHandler"), KEY_READ|KEY_WRITE, false);
-	if (hkcr_IconHandler.isOpen()) {
+	if (hkcr_IconHandler) {
 		iconHandler = hkcr_IconHandler.read(nullptr);
 	} else {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
@@ -215,13 +215,13 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	DWORD dwTypeDefaultIcon = 0, dwTypeIconHandler = 0;
 	tstring defaultIcon_fb, iconHandler_fb;
 	RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ|KEY_WRITE, false);
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		// Read the fallbacks.
 		defaultIcon_fb = hkcr_RP_Fallback.read(_T("DefaultIcon"), &dwTypeDefaultIcon);
 		iconHandler_fb = hkcr_RP_Fallback.read(_T("IconHandler"), &dwTypeIconHandler);
 	}
 
-	if (hkcr_DefaultIcon.isOpen()) {
+	if (hkcr_DefaultIcon) {
 		if (!defaultIcon_fb.empty()) {
 			// Restore the DefaultIcon.
 			LONG lResult = hkcr_DefaultIcon.write(nullptr, defaultIcon_fb, dwTypeDefaultIcon);
@@ -238,7 +238,7 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 		}
 	}
 
-	if (hkcr_IconHandler.isOpen()) {
+	if (hkcr_IconHandler) {
 		if (!iconHandler_fb.empty()) {
 			// Restore the IconHandler.
 			LONG lResult = hkcr_IconHandler.write(nullptr, iconHandler_fb, dwTypeIconHandler);
@@ -248,7 +248,7 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 		} else {
 			// Open the "ShellEx" key.
 			RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ|KEY_WRITE, false);
-			if (hkcr_ShellEx.isOpen()) {
+			if (hkcr_ShellEx) {
 				// Delete the IconHandler.
 				// FIXME: Windows 7 isn't properly deleting this in some cases...
 				// (".3gp" extension; owned by WMP11)
@@ -268,7 +268,7 @@ LONG RP_ExtractIcon_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	}
 
 	// Remove the fallbacks.
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		LONG lResult = hkcr_RP_Fallback.deleteValue(_T("DefaultIcon"));
 		if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 			return lResult;
@@ -308,7 +308,7 @@ LONG RP_ExtractIcon::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -331,7 +331,7 @@ LONG RP_ExtractIcon::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.

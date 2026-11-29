@@ -38,7 +38,7 @@ LONG RP_XAttrView::RegisterFileType_int(RegKey &hkey_Assoc)
 	tstring keyname = _T("ShellEx\\PropertySheetHandlers\\");
 	keyname += psh_name;
 	RegKey hkcr_PropSheet(hkey_Assoc, keyname.c_str(), KEY_WRITE, true);
-	if (!hkcr_PropSheet.isOpen()) {
+	if (!hkcr_PropSheet) {
 		return hkcr_PropSheet.lOpenRes();
 	}
 
@@ -62,7 +62,7 @@ LONG RP_XAttrView::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -79,7 +79,7 @@ LONG RP_XAttrView::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -109,7 +109,7 @@ LONG RP_XAttrView::UnregisterFileType_int(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx" key.
 	RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ, false);
-	if (!hkcr_ShellEx.isOpen()) {
+	if (!hkcr_ShellEx) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ShellEx.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -120,7 +120,7 @@ LONG RP_XAttrView::UnregisterFileType_int(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx\\PropertySheetHandlers" key.
 	RegKey hkcr_PropSheetHandlers(hkcr_ShellEx, _T("PropertySheetHandlers"), KEY_READ, false);
-	if (!hkcr_PropSheetHandlers.isOpen()) {
+	if (!hkcr_PropSheetHandlers) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_PropSheetHandlers.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -131,7 +131,7 @@ LONG RP_XAttrView::UnregisterFileType_int(RegKey &hkey_Assoc)
 
 	// Open the "XAttrView" property sheet handler key.
 	RegKey hkcr_PropSheet(hkcr_PropSheetHandlers, psh_name, KEY_READ, false);
-	if (!hkcr_PropSheet.isOpen()) {
+	if (!hkcr_PropSheet) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_PropSheet.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -190,7 +190,7 @@ LONG RP_XAttrView::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -213,7 +213,7 @@ LONG RP_XAttrView::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.

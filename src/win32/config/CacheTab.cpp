@@ -158,7 +158,7 @@ CacheTabPrivate::CacheTabPrivate()
 {
 	// Determine which dialog we should use.
 	RegKey hKey(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Thumbnail Cache"), KEY_READ, false);
-	if (hKey.isOpen()) {
+	if (hKey) {
 		// Windows Vista Thumbnail Cache cleaner is available.
 		isVista = true;
 	} else {
@@ -456,7 +456,7 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 
 	// Open the registry key for the thumbnail cache cleaner.
 	RegKey hKey(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Thumbnail Cache"), KEY_READ, false);
-	if (!hKey.isOpen()) {
+	if (!hKey) {
 		// Failed to open the registry key.
 		SetWindowText(hStatusLabel, fmt::format(
 			FRUN(TC_("CacheTab|Win32", "ERROR: Thumbnail Cache cleaner not found. (res == {:d})")),

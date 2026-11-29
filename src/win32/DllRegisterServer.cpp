@@ -96,9 +96,9 @@ static LONG RegisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomDataFa
 	// to prevent issues opening .cmd files on some versions of
 	// Windows 10. (Works on Win7 SP1 and Win10 LTSC 1809...)
 	RegKey hkey_ext(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
-	if (hkey_ext.isOpen()) {
+	if (hkey_ext) {
 		RegKey hkey_OpenWithProgids(hkey_ext, _T("OpenWithProgids"), KEY_READ|KEY_WRITE, false);
-		if (hkey_OpenWithProgids.isOpen()) {
+		if (hkey_OpenWithProgids) {
 			hkey_OpenWithProgids.deleteValue(RP_ProgID);
 			if (hkey_OpenWithProgids.isKeyEmpty()) {
 				// OpenWithProgids is empty. Delete it.
@@ -182,7 +182,7 @@ static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomData
 	const tstring t_ext = U82T_str(extInfo.ext);
 
 	RegKey hkey_fileType(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
-	if (!hkey_fileType.isOpen()) {
+	if (!hkey_fileType) {
 		// Not open...
 		if (hkey_fileType.lOpenRes() == ERROR_FILE_NOT_FOUND) {
 			// Key not found.
@@ -231,8 +231,9 @@ static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomData
 	for (LPCTSTR keyToDel : keysToDel) {
 		// Check if the key is empty.
 		RegKey hkey_del(hkey_fileType, keyToDel, KEY_READ, false);
-		if (!hkey_del.isOpen())
+		if (!hkey_del) {
 			continue;
+		}
 
 		// Check if the key is empty.
 		// TODO: Error handling.
@@ -245,9 +246,9 @@ static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomData
 
 	// Remove "OpenWithProgids/rom-properties" if it's present.
 	RegKey hkey_ext(hkClasses, t_ext.c_str(), KEY_READ|KEY_WRITE, false);
-	if (hkey_ext.isOpen()) {
+	if (hkey_ext) {
 		RegKey hkey_OpenWithProgids(hkey_ext, _T("OpenWithProgids"), KEY_READ|KEY_WRITE, false);
-		if (hkey_OpenWithProgids.isOpen()) {
+		if (hkey_OpenWithProgids) {
 			hkey_OpenWithProgids.deleteValue(RP_ProgID);
 			if (hkey_OpenWithProgids.isKeyEmpty()) {
 				// OpenWithProgids is empty. Delete it.
@@ -263,11 +264,11 @@ static LONG UnregisterFileType(RegKey &hkClasses, RegKey *phkRoot, const RomData
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkey_ProgID(hkClasses, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (hkey_ProgID.isOpen()) {
+		if (hkey_ProgID) {
 			for (const TCHAR *keyToDel : keysToDel) {
 				// Check if the key is empty.
 				RegKey hkey_del(hkey_ProgID, keyToDel, KEY_READ, false);
-				if (!hkey_del.isOpen()) {
+				if (!hkey_del) {
 					continue;
 				}
 
@@ -309,7 +310,7 @@ static tstring GetUserFileAssoc(const tstring &sid, const char *ext)
 	// will have to register the DLL themselves.
 	// Reference: http://windowsitpro.com/scripting/how-can-i-update-all-profiles-machine-even-if-theyre-not-currently-loaded
 	RegKey hkcu_UserChoice(HKEY_USERS, ts_regPath.c_str(), KEY_READ, false);
-	if (!hkcu_UserChoice.isOpen()) {
+	if (!hkcu_UserChoice) {
 		// ERROR_FILE_NOT_FOUND is acceptable.
 		// Anything else is an error.
 		if (hkcu_UserChoice.lOpenRes() == ERROR_FILE_NOT_FOUND) {
@@ -348,7 +349,7 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 
 	// First, check "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
-	if (!hklm_Classes.isOpen()) {
+	if (!hklm_Classes) {
 		// Error opening "HKLM\\SOFTWARE\\Classes".
 		return hklm_Classes.lOpenRes();
 	}
@@ -362,7 +363,7 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 
 	// Does "HKLM\\SOFTWARE\\Classes\\progID" exist?
 	RegKey hklm_Classes_ProgID(hklm_Classes, progID.c_str(), KEY_WRITE, false);
-	if (hklm_Classes_ProgID.isOpen()) {
+	if (hklm_Classes_ProgID) {
 		LONG lResult = RegisterFileType(hklm_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
@@ -378,7 +379,7 @@ static LONG RegisterUserFileType(const tstring &sid, const RomDataFactory::ExtIn
 	// Next, check "HKU\\[sid]\\SOFTWARE\\Classes".
 	RegKey hku(HKEY_USERS, sid.c_str(), KEY_READ, false);
 	RegKey hku_Classes(hku, _T("SOFTWARE\\Classes"), KEY_WRITE, false);
-	if (hku.isOpen() && hku_Classes.isOpen()) {
+	if (hku && hku_Classes) {
 		LONG lResult = RegisterFileType(hku_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
@@ -421,7 +422,7 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 
 	// First, check "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
-	if (!hklm_Classes.isOpen()) {
+	if (!hklm_Classes) {
 		// Error opening "HKLM\\SOFTWARE\\Classes".
 		return hklm_Classes.lOpenRes();
 	}
@@ -435,7 +436,7 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 
 	// Does "HKLM\\SOFTWARE\\Classes\\progID" exist?
 	RegKey hklm_Classes_ProgID(hklm_Classes, progID.c_str(), KEY_WRITE, false);
-	if (hklm_Classes_ProgID.isOpen()) {
+	if (hklm_Classes_ProgID) {
 		LONG lResult = UnregisterFileType(hklm_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
@@ -451,7 +452,7 @@ static LONG UnregisterUserFileType(const tstring &sid, const RomDataFactory::Ext
 	// Next, check "HKU\\[sid]\\SOFTWARE\\Classes".
 	RegKey hku(HKEY_USERS, sid.c_str(), KEY_READ, false);
 	RegKey hku_Classes(HKEY_USERS, _T("SOFTWARE\\Classes"), KEY_WRITE, false);
-	if (hku.isOpen() && hku_Classes.isOpen()) {
+	if (hku && hku_Classes) {
 		LONG lResult = UnregisterFileType(hku_Classes, nullptr, progID_info);
 		if (lResult != ERROR_SUCCESS) {
 			return lResult;
@@ -488,8 +489,9 @@ static LONG UnregisterFromApplications(RegKey& hkcr)
 
 	for (const tstring &subKey : lstSubKeys) {
 		RegKey hkey_app(hkcr, subKey.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkey_app.isOpen())
+		if (!hkey_app) {
 			continue;
+		}
 
 		// Unregister from this Application.
 		// NOTE: Not checking results.
@@ -633,7 +635,7 @@ STDAPI DllRegisterServer(void)
 
 	// Enumerate user hives.
 	RegKey hku(HKEY_USERS, nullptr, KEY_READ, false);
-	if (!hku.isOpen()) return SELFREG_E_CLASS;
+	if (!hku) return SELFREG_E_CLASS;
 	forward_list<tstring> user_SIDs;
 	lResult = hku.enumSubKeys(user_SIDs);
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
@@ -645,9 +647,9 @@ STDAPI DllRegisterServer(void)
 
 	// Open HKEY_LOCAL_MACHINE and "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm(HKEY_LOCAL_MACHINE, nullptr, KEY_READ, false);
-	if (!hklm.isOpen()) return SELFREG_E_CLASS;
+	if (!hklm) return SELFREG_E_CLASS;
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
-	if (!hklm_Classes.isOpen()) return SELFREG_E_CLASS;
+	if (!hklm_Classes) return SELFREG_E_CLASS;
 
 	// Remove the ProgID if it exists, since we aren't using it anymore.
 	hklm_Classes.deleteSubKey(RP_ProgID);
@@ -715,7 +717,7 @@ STDAPI DllRegisterServer(void)
 	// and similarly for users. This was an error that caused
 	// various brokenness with UserChoice on Windows 8+.
 	RegKey hklm_Classes_Applications(hklm_Classes, _T("Applications"), KEY_READ, false);
-	if (hklm_Classes_Applications.isOpen()) {
+	if (hklm_Classes_Applications) {
 		UnregisterFromApplications(hklm_Classes_Applications);
 	}
 
@@ -727,7 +729,7 @@ STDAPI DllRegisterServer(void)
 		ts_regPath += _T("\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts");
 
 		RegKey hkuvxd(HKEY_USERS, ts_regPath.c_str(), KEY_WRITE, false);
-		if (hkuvxd.isOpen()) {
+		if (hkuvxd) {
 			hkuvxd.deleteSubKey(_T("*.vxd"));
 			hkuvxd.deleteSubKey(_T(".dylib.bundle"));
 		}
@@ -737,7 +739,7 @@ STDAPI DllRegisterServer(void)
 		ts_regPath += _T("\\SOFTWARE\\Classes\\Applications");
 
 		RegKey hku_Applications(HKEY_USERS, ts_regPath.c_str(), KEY_READ|KEY_WRITE, false);
-		if (hku_Applications.isOpen()) {
+		if (hku_Applications) {
 			UnregisterFromApplications(hku_Applications);
 		}
 	}
@@ -773,7 +775,7 @@ STDAPI DllUnregisterServer(void)
 
 	// Enumerate user hives.
 	RegKey hku(HKEY_USERS, nullptr, KEY_READ, false);
-	if (!hku.isOpen()) return SELFREG_E_CLASS;
+	if (!hku) return SELFREG_E_CLASS;
 	forward_list<tstring> user_SIDs;
 	lResult = hku.enumSubKeys(user_SIDs);
 	if (lResult != ERROR_SUCCESS) return SELFREG_E_CLASS;
@@ -785,9 +787,9 @@ STDAPI DllUnregisterServer(void)
 
 	// Open HKEY_LOCAL_MACHINE and "HKLM\\SOFTWARE\\Classes".
 	RegKey hklm(HKEY_LOCAL_MACHINE, nullptr, KEY_READ, false);
-	if (!hklm.isOpen()) return SELFREG_E_CLASS;
+	if (!hklm) return SELFREG_E_CLASS;
 	RegKey hklm_Classes(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes"), KEY_READ|KEY_WRITE, false);
-	if (!hklm_Classes.isOpen()) return SELFREG_E_CLASS;
+	if (!hklm_Classes) return SELFREG_E_CLASS;
 
 	// Unregister all supported file types.
 	const vector<RomDataFactory::ExtInfo> vec_exts = RomDataFactory::supportedFileExtensions();
@@ -853,7 +855,7 @@ STDAPI DllUnregisterServer(void)
 	// and similarly for users. This was an error that caused
 	// various brokenness with UserChoice on Windows 8+.
 	RegKey hklm_Classes_Applications(hklm_Classes, _T("Applications"), KEY_READ, false);
-	if (hklm_Classes_Applications.isOpen()) {
+	if (hklm_Classes_Applications) {
 		UnregisterFromApplications(hklm_Classes_Applications);
 	}
 
@@ -865,7 +867,7 @@ STDAPI DllUnregisterServer(void)
 		ts_regPath += _T("\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts");
 
 		RegKey hkuvxd(HKEY_USERS, ts_regPath.c_str(), KEY_WRITE, false);
-		if (hkuvxd.isOpen()) {
+		if (hkuvxd) {
 			hkuvxd.deleteSubKey(_T("*.vxd"));
 			hkuvxd.deleteSubKey(_T(".dylib.bundle"));
 		}
@@ -875,7 +877,7 @@ STDAPI DllUnregisterServer(void)
 		ts_regPath += _T("\\SOFTWARE\\Classes\\Applications");
 
 		RegKey hku_Applications(HKEY_USERS, ts_regPath.c_str(), KEY_READ | KEY_WRITE, false);
-		if (hku_Applications.isOpen()) {
+		if (hku_Applications) {
 			UnregisterFromApplications(hku_Applications);
 		}
 	}

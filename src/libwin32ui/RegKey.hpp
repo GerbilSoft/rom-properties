@@ -68,6 +68,14 @@ public:
 	}
 
 	/**
+	 * operator bool() overload for isOpen().
+	 */
+	inline operator bool(void) const
+	{
+		return (m_hKey != nullptr);
+	}
+
+	/**
 	 * Get the return value of RegCreateKeyEx() or RegOpenKeyEx().
 	 * @return Return value.
 	 */

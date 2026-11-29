@@ -37,7 +37,7 @@ HRESULT RP_ExtractImage_Private::Fallback_int(RegKey &hkey_Assoc, HBITMAP *phBmp
 {
 	// Is RP_Fallback present?
 	RegKey hkey_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ, false);
-	if (!hkey_RP_Fallback.isOpen()) {
+	if (!hkey_RP_Fallback) {
 		return hkey_RP_Fallback.lOpenRes();
 	}
 
@@ -144,7 +144,7 @@ HRESULT RP_ExtractImage_Private::Fallback(HBITMAP *phBmpImage)
 
 	// Open the file type key in HKCR.
 	RegKey hkey_Assoc(HKEY_CLASSES_ROOT, filetype_key, KEY_READ, false);
-	if (!hkey_Assoc.isOpen()) {
+	if (!hkey_Assoc) {
 		return hkey_Assoc.lOpenRes();
 	}
 
@@ -154,7 +154,7 @@ HRESULT RP_ExtractImage_Private::Fallback(HBITMAP *phBmpImage)
 		// Custom ProgID is registered.
 		// TODO: Get the correct top-level registry key.
 		RegKey hkcr_ProgID(HKEY_CLASSES_ROOT, progID.c_str(), KEY_READ, false);
-		if (hkcr_ProgID.isOpen()) {
+		if (hkcr_ProgID) {
 			HRESULT hr = Fallback_int(hkcr_ProgID, phBmpImage);
 			if (SUCCEEDED(hr)) {
 				// ProgID image extracted.

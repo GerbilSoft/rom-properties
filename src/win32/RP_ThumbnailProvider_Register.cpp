@@ -36,7 +36,7 @@ LONG RP_ThumbnailProvider_Private::RegisterFileType(RegKey &hkey_Assoc)
 	// Create/open the "ShellEx\\{IID_IThumbnailProvider}" key.
 	// NOTE: This will recursively create the keys if necessary.
 	RegKey hkcr_IThumbnailProvider(hkey_Assoc, _T("ShellEx\\" IID_IThumbnailProvider_String), KEY_READ|KEY_WRITE, true);
-	if (!hkcr_IThumbnailProvider.isOpen()) {
+	if (!hkcr_IThumbnailProvider) {
 		return hkcr_IThumbnailProvider.lOpenRes();
 	}
 
@@ -56,7 +56,7 @@ LONG RP_ThumbnailProvider_Private::RegisterFileType(RegKey &hkey_Assoc)
 		// even if IThumbnailProvider fails.
 
 		RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_WRITE, true);
-		if (!hkcr_RP_Fallback.isOpen()) {
+		if (!hkcr_RP_Fallback) {
 			return hkcr_RP_Fallback.lOpenRes();
 		}
 		LONG lResult = hkcr_RP_Fallback.write(_T("IThumbnailProvider"), clsid_reg);
@@ -109,7 +109,7 @@ LONG RP_ThumbnailProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -126,7 +126,7 @@ LONG RP_ThumbnailProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -158,7 +158,7 @@ LONG RP_ThumbnailProvider_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx" key.
 	RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ, false);
-	if (!hkcr_ShellEx.isOpen()) {
+	if (!hkcr_ShellEx) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ShellEx.lOpenRes();
 		if (lResult != ERROR_FILE_NOT_FOUND) {
@@ -168,7 +168,7 @@ LONG RP_ThumbnailProvider_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the {IID_IThumbnailProvider} key.
 	unique_ptr<RegKey> phkcr_IThumbnailProvider;
-	if (hkcr_ShellEx.isOpen()) {
+	if (hkcr_ShellEx) {
 		phkcr_IThumbnailProvider.reset(new RegKey(hkcr_ShellEx, IID_IThumbnailProvider_String, KEY_READ|KEY_WRITE, false));
 		if (phkcr_IThumbnailProvider->isOpen()) {
 			// Check if the default value matches the CLSID.
@@ -193,7 +193,7 @@ LONG RP_ThumbnailProvider_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	DWORD dwTypeTreatment = 0;
 	DWORD treatment = 0;
 	RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ|KEY_WRITE, false);
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		// Read the fallbacks.
 		clsid_reg = hkcr_RP_Fallback.read(_T("IThumbnailProvider"));
 		treatment = hkcr_RP_Fallback.read_dword(_T("Treatment"), &dwTypeTreatment);
@@ -244,7 +244,7 @@ LONG RP_ThumbnailProvider_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	}
 
 	// Remove the fallbacks.
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		LONG lResult = hkcr_RP_Fallback.deleteValue(_T("IThumbnailProvider"));
 		if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 			return lResult;
@@ -284,7 +284,7 @@ LONG RP_ThumbnailProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTST
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -307,7 +307,7 @@ LONG RP_ThumbnailProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTST
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.

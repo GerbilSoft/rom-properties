@@ -48,7 +48,7 @@ tstring RP_PropertyStore_Private::GetPreviewDetailsString(void)
 	tstring s_previewDetails(PreviewDetails, _countof(PreviewDetails)-1);
 
 	RegKey hkcr_All(HKEY_CLASSES_ROOT, _T("*"), KEY_READ, false);
-	if (!hkcr_All.isOpen()) {
+	if (!hkcr_All) {
 		// Unable to open "*".
 		// Use the PreviewDetails as-is.
 		return s_previewDetails;
@@ -92,7 +92,7 @@ std::tstring RP_PropertyStore_Private::GetInfoTipString(void)
 		_T("System.Media.SampleRate");
 
 	RegKey hkcr_All(HKEY_CLASSES_ROOT, _T("*"), KEY_READ, false);
-	if (!hkcr_All.isOpen()) {
+	if (!hkcr_All) {
 		// Unable to open "*".
 		// Use the InfoTip as-is.
 		// NOTE: Assigning to `InfoTip` for named-return-value optimization.
@@ -171,7 +171,7 @@ LONG RP_PropertyStore::RegisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pHkl
 	// TODO: Determine which fields are actually supported by the specific extension.
 	// TODO: RP_Fallback handling?
 	RegKey hkey_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkey_ext.isOpen())
+	if (!hkey_ext)
 		return hkey_ext.lOpenRes();
 	LONG lResult = hkey_ext.write(_T("PreviewDetails"), s_previewDetails);
 	if (lResult != ERROR_SUCCESS) return lResult;
@@ -186,13 +186,13 @@ LONG RP_PropertyStore::RegisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pHkl
 		// Open the "PropertyHandlers" key.
 		// NOTE: This key might not exist on ReactOS, so we'll need to create it.
 		RegKey hklm_PropertyHandlers(*pHklm, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PropertySystem\\PropertyHandlers"), KEY_READ, true);
-		if (!hklm_PropertyHandlers.isOpen()) {
+		if (!hklm_PropertyHandlers) {
 			return hklm_PropertyHandlers.lOpenRes();
 		}
 
 		// Open the file extension key.
 		RegKey hklmph_ext(hklm_PropertyHandlers, ext, KEY_READ|KEY_WRITE, true);
-		if (!hklmph_ext.isOpen()) {
+		if (!hklmph_ext) {
 			return hklmph_ext.lOpenRes();
 		}
 		hklm_PropertyHandlers.close();
@@ -251,13 +251,13 @@ LONG RP_PropertyStore::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pH
 	if (pHklm) {
 		// Open the "PropertyHandlers" key.
 		RegKey hklm_PropertyHandlers(*pHklm, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PropertySystem\\PropertyHandlers"), KEY_READ, false);
-		if (!hklm_PropertyHandlers.isOpen()) {
+		if (!hklm_PropertyHandlers) {
 			return hklm_PropertyHandlers.lOpenRes();
 		}
 
 		// Open the file extension key.
 		RegKey hklmph_ext(hklm_PropertyHandlers, ext, KEY_READ|KEY_WRITE, false);
-		if (hklmph_ext.isOpen()) {
+		if (hklmph_ext) {
 			// If our GUID is present as the property sheet handler,
 			// remove it.
 			const tstring def_value = hklmph_ext.read(nullptr);

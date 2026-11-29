@@ -173,7 +173,7 @@ LONG RP_ExtractIcon_Private::Fallback_int(RegKey &hkey_Assoc,
 {
 	// Is RP_Fallback present?
 	RegKey hkey_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ, false);
-	if (!hkey_RP_Fallback.isOpen()) {
+	if (!hkey_RP_Fallback) {
 		return hkey_RP_Fallback.lOpenRes();
 	}
 
@@ -282,7 +282,7 @@ LONG RP_ExtractIcon_Private::Fallback(HICON *phiconLarge, HICON *phiconSmall, UI
 
 	// Open the file type key in HKCR.
 	RegKey hkcr_Assoc(HKEY_CLASSES_ROOT, filetype_key, KEY_READ, false);
-	if (!hkcr_Assoc.isOpen()) {
+	if (!hkcr_Assoc) {
 		return hkcr_Assoc.lOpenRes();
 	}
 
@@ -292,7 +292,7 @@ LONG RP_ExtractIcon_Private::Fallback(HICON *phiconLarge, HICON *phiconSmall, UI
 		// Custom ProgID is registered.
 		// TODO: Get the correct top-level registry key.
 		RegKey hkcr_ProgID(HKEY_CLASSES_ROOT, progID.c_str(), KEY_READ, false);
-		if (hkcr_ProgID.isOpen()) {
+		if (hkcr_ProgID) {
 			LONG lResult = Fallback_int(hkcr_ProgID, phiconLarge, phiconSmall, nIconSize);
 			if (lResult == ERROR_SUCCESS) {
 				// ProgID icon extracted.

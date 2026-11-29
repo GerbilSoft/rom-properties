@@ -36,7 +36,7 @@ LONG RP_ExtractImage_Private::RegisterFileType(RegKey &hkey_Assoc)
 	// Create/open the "ShellEx\\{IID_IExtractImage}" key.
 	// NOTE: This will recursively create the keys if necessary.
 	RegKey hkcr_IExtractImage(hkey_Assoc, _T("ShellEx\\") IID_IExtractImage_String, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_IExtractImage.isOpen()) {
+	if (!hkcr_IExtractImage) {
 		return hkcr_IExtractImage.lOpenRes();
 	}
 
@@ -46,7 +46,7 @@ LONG RP_ExtractImage_Private::RegisterFileType(RegKey &hkey_Assoc)
 		// Something else is registered.
 		// Copy it to the fallback key.
 		RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_WRITE, true);
-		if (!hkcr_RP_Fallback.isOpen()) {
+		if (!hkcr_RP_Fallback) {
 			return hkcr_RP_Fallback.lOpenRes();
 		}
 		LONG lResult = hkcr_RP_Fallback.write(_T("IExtractImage"), clsid_reg);
@@ -79,7 +79,7 @@ LONG RP_ExtractImage::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -96,7 +96,7 @@ LONG RP_ExtractImage::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -128,7 +128,7 @@ LONG RP_ExtractImage_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx" key.
 	RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ, false);
-	if (!hkcr_ShellEx.isOpen()) {
+	if (!hkcr_ShellEx) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ShellEx.lOpenRes();
 		if (lResult != ERROR_FILE_NOT_FOUND) {
@@ -138,7 +138,7 @@ LONG RP_ExtractImage_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the {IID_IExtractImage} key.
 	unique_ptr<RegKey> phkcr_IExtractImage;
-	if (hkcr_ShellEx.isOpen()) {
+	if (hkcr_ShellEx) {
 		phkcr_IExtractImage.reset(new RegKey(hkcr_ShellEx, IID_IExtractImage_String, KEY_READ|KEY_WRITE, false));
 		if (phkcr_IExtractImage->isOpen()) {
 			// Check if the default value matches the CLSID.
@@ -160,7 +160,7 @@ LONG RP_ExtractImage_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	// Restore the fallbacks if we have any.
 	tstring clsid_reg;
 	RegKey hkcr_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ|KEY_WRITE, false);
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		// Read the fallback.
 		clsid_reg = hkcr_RP_Fallback.read(_T("IExtractImage"));
 	}
@@ -190,7 +190,7 @@ LONG RP_ExtractImage_Private::UnregisterFileType(RegKey &hkey_Assoc)
 	}
 
 	// Remove the fallbacks.
-	if (hkcr_RP_Fallback.isOpen()) {
+	if (hkcr_RP_Fallback) {
 		LONG lResult = hkcr_RP_Fallback.deleteValue(_T("IExtractImage"));
 		if (lResult != ERROR_SUCCESS && lResult != ERROR_FILE_NOT_FOUND) {
 			return lResult;
@@ -226,7 +226,7 @@ LONG RP_ExtractImage::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -249,7 +249,7 @@ LONG RP_ExtractImage::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.

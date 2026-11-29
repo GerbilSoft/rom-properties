@@ -44,7 +44,7 @@ HRESULT RP_ThumbnailProvider_Private::Fallback_int(RegKey &hkey_Assoc,
 {
 	// Is RP_Fallback present?
 	RegKey hkey_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ, false);
-	if (!hkey_RP_Fallback.isOpen()) {
+	if (!hkey_RP_Fallback) {
 		return HRESULT_FROM_WIN32(hkey_RP_Fallback.lOpenRes());
 	}
 
@@ -125,7 +125,7 @@ HRESULT RP_ThumbnailProvider_Private::Fallback(UINT cx, HBITMAP *phbmp, WTS_ALPH
 
 	// Open the filetype key in HKCR.
 	RegKey hkey_Assoc(HKEY_CLASSES_ROOT, U82T(ext), KEY_READ, false);
-	if (!hkey_Assoc.isOpen()) {
+	if (!hkey_Assoc) {
 		return HRESULT_FROM_WIN32(hkey_Assoc.lOpenRes());
 	}
 
@@ -135,7 +135,7 @@ HRESULT RP_ThumbnailProvider_Private::Fallback(UINT cx, HBITMAP *phbmp, WTS_ALPH
 		// Custom ProgID is registered.
 		// TODO: Get the correct top-level registry key.
 		RegKey hkcr_ProgID(HKEY_CLASSES_ROOT, progID.c_str(), KEY_READ, false);
-		if (hkcr_ProgID.isOpen()) {
+		if (hkcr_ProgID) {
 			HRESULT hr = Fallback_int(hkcr_ProgID, cx, phbmp, pdwAlpha);
 			if (SUCCEEDED(hr)) {
 				// ProgID thumbnail extracted.

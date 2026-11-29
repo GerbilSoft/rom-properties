@@ -239,7 +239,7 @@ HBITMAP RP_ContextMenu_Private::getPngIcon(void)
 	// Get the icon used for PNG files.
 	// NOTE: Assuming it's ".png" -> "pngfile". Not handling other cases.
 	RegKey hkcr_png(HKEY_CLASSES_ROOT, _T(".png"), KEY_READ, false);
-	if (!hkcr_png.isOpen()) {
+	if (!hkcr_png) {
 		return nullptr;
 	}
 
@@ -251,7 +251,7 @@ HBITMAP RP_ContextMenu_Private::getPngIcon(void)
 
 	ts_class_name += _T("\\DefaultIcon");
 	RegKey hkcr_defaultIcon(HKEY_CLASSES_ROOT, ts_class_name.c_str(), KEY_READ, false);
-	if (!hkcr_defaultIcon.isOpen()) {
+	if (!hkcr_defaultIcon) {
 		return nullptr;
 	}
 

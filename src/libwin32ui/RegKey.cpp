@@ -632,13 +632,13 @@ LONG RegKey::RegisterComObject(HINSTANCE hInstance, REFCLSID rclsid,
 
 	// Open "HKLM\\SOFTWARE\\Classes\\CLSID".
 	RegKey hklm_Classes_CLSID(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\CLSID"), KEY_WRITE, false);
-	if (!hklm_Classes_CLSID.isOpen()) {
+	if (!hklm_Classes_CLSID) {
 		return hklm_Classes_CLSID.lOpenRes();
 	}
 
 	// Create a key using the CLSID.
 	RegKey hklm_Obj_CLSID(hklm_Classes_CLSID, szClsid, KEY_WRITE, true);
-	if (!hklm_Obj_CLSID.isOpen()) {
+	if (!hklm_Obj_CLSID) {
 		return hklm_Obj_CLSID.lOpenRes();
 	}
 	// Set the default value to the descirption of the COM object.
@@ -663,7 +663,7 @@ LONG RegKey::RegisterComObject(HINSTANCE hInstance, REFCLSID rclsid,
 
 	// Create an InprocServer32 subkey.
 	RegKey hklm_InprocServer32(hklm_Obj_CLSID, _T("InprocServer32"), KEY_WRITE, true);
-	if (!hklm_InprocServer32.isOpen()) {
+	if (!hklm_InprocServer32) {
 		return hklm_InprocServer32.lOpenRes();
 	}
 
@@ -697,7 +697,7 @@ LONG RegKey::RegisterComObject(HINSTANCE hInstance, REFCLSID rclsid,
 
 	// Create a ProgID subkey.
 	RegKey hklm_Obj_CLSID_ProgID(hklm_Obj_CLSID, _T("ProgID"), KEY_WRITE, true);
-	if (!hklm_Obj_CLSID_ProgID.isOpen()) {
+	if (!hklm_Obj_CLSID_ProgID) {
 		return hklm_Obj_CLSID_ProgID.lOpenRes();
 	}
 	// Set the default value.
@@ -723,7 +723,7 @@ LONG RegKey::RegisterApprovedExtension(REFCLSID rclsid, LPCTSTR description)
 	RegKey hklm_Approved(HKEY_LOCAL_MACHINE,
 		_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved"),
 		KEY_WRITE, true);
-	if (!hklm_Approved.isOpen())
+	if (!hklm_Approved)
 		return hklm_Approved.lOpenRes();
 
 	// Create a value for the specified CLSID.
@@ -747,7 +747,7 @@ LONG RegKey::UnregisterComObject(REFCLSID rclsid, LPCTSTR progID)
 
 	// Open "HKLM\\SOFTWARE\\Classes\\CLSID".
 	RegKey hklm_Classes_CLSID(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Classes\\CLSID"), KEY_WRITE, false);
-	if (!hklm_Classes_CLSID.isOpen()) {
+	if (!hklm_Classes_CLSID) {
 		return hklm_Classes_CLSID.lOpenRes();
 	}
 
@@ -763,7 +763,7 @@ LONG RegKey::UnregisterComObject(REFCLSID rclsid, LPCTSTR progID)
 	RegKey hklm_Approved(HKEY_LOCAL_MACHINE,
 		_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved"),
 		KEY_WRITE, false);
-	if (!hklm_Approved.isOpen()) {
+	if (!hklm_Approved) {
 		return hklm_Approved.lOpenRes();
 	}
 

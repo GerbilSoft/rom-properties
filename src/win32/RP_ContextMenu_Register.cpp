@@ -40,7 +40,7 @@ LONG RP_ContextMenu_Private::RegisterFileType(RegKey &hkey_Assoc)
 	tstring keyname = _T("ShellEx\\ContextMenuHandlers\\");
 	keyname += RP_ProgID;
 	RegKey hkcr_RpContextMenu(hkey_Assoc, keyname.c_str(), KEY_WRITE, true);
-	if (!hkcr_RpContextMenu.isOpen()) {
+	if (!hkcr_RpContextMenu) {
 		return hkcr_RpContextMenu.lOpenRes();
 	}
 
@@ -64,7 +64,7 @@ LONG RP_ContextMenu::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -81,7 +81,7 @@ LONG RP_ContextMenu::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -111,7 +111,7 @@ LONG RP_ContextMenu_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx" key.
 	RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ, false);
-	if (!hkcr_ShellEx.isOpen()) {
+	if (!hkcr_ShellEx) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ShellEx.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -122,7 +122,7 @@ LONG RP_ContextMenu_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx\\PropertySheetHandlers" key.
 	RegKey hkcr_ContextMenuHandlers(hkcr_ShellEx, _T("ContextMenuHandlers"), KEY_READ, false);
-	if (!hkcr_ContextMenuHandlers.isOpen()) {
+	if (!hkcr_ContextMenuHandlers) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ContextMenuHandlers.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -133,7 +133,7 @@ LONG RP_ContextMenu_Private::UnregisterFileType(RegKey &hkey_Assoc)
 
 	// Open the "rom-properties" property sheet handler key.
 	RegKey hkcr_RpContextMenu(hkcr_ContextMenuHandlers, RP_ProgID, KEY_READ, false);
-	if (!hkcr_RpContextMenu.isOpen()) {
+	if (!hkcr_RpContextMenu) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_RpContextMenu.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -192,7 +192,7 @@ LONG RP_ContextMenu::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -215,7 +215,7 @@ LONG RP_ContextMenu::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.

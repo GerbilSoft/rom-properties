@@ -27,7 +27,7 @@ LONG RP_ShellIconOverlayIdentifier::RegisterShellIconOverlayIdentifier(void)
 {
 	// Register as a shell icon overlay handler.
 	RegKey hklm_SIOI(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellIconOverlayIdentifiers"), KEY_READ, false);
-	if (!hklm_SIOI.isOpen())
+	if (!hklm_SIOI)
 		return hklm_SIOI.lOpenRes();
 
 	// Delete the old handler in case it's present.
@@ -35,7 +35,7 @@ LONG RP_ShellIconOverlayIdentifier::RegisterShellIconOverlayIdentifier(void)
 
 	// Create the handler for rom-properties.
 	RegKey hklm_rpi(hklm_SIOI, RP_OverlayHandler, KEY_READ|KEY_WRITE, true);
-	if (!hklm_rpi.isOpen())
+	if (!hklm_rpi)
 		return hklm_rpi.lOpenRes();
 
 	return hklm_rpi.write(nullptr, CLSID_RP_ShellIconOverlayIdentifier_String);
@@ -49,7 +49,7 @@ LONG RP_ShellIconOverlayIdentifier::UnregisterShellIconOverlayIdentifier(void)
 {
 	// Remove the shell icon overlay handler.
 	RegKey hklm_SIOI(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellIconOverlayIdentifiers"), KEY_READ, false);
-	if (hklm_SIOI.isOpen()) {
+	if (hklm_SIOI) {
 		hklm_SIOI.deleteSubKey(RP_OverlayHandler);
 
 		// Delete the old one in case it's present.

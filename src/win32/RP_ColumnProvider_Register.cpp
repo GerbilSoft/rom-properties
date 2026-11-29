@@ -39,7 +39,7 @@ LONG RP_ColumnProvider_Private::RegisterFileType_int(RegKey &hkey_Assoc)
 	tstring keyname = _T("ShellEx\\ColumnHandlers\\");
 	keyname += CLSID_RP_ColumnProvider_String;
 	RegKey hkcr_RpColumnProvider(hkey_Assoc, keyname.c_str(), KEY_WRITE, true);
-	if (!hkcr_RpColumnProvider.isOpen()) {
+	if (!hkcr_RpColumnProvider) {
 		return hkcr_RpColumnProvider.lOpenRes();
 	}
 
@@ -57,7 +57,7 @@ LONG RP_ColumnProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 {
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, true);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		return hkcr_ext.lOpenRes();
 	}
 
@@ -74,7 +74,7 @@ LONG RP_ColumnProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
@@ -104,7 +104,7 @@ LONG RP_ColumnProvider_Private::UnregisterFileType_int(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx" key.
 	RegKey hkcr_ShellEx(hkey_Assoc, _T("ShellEx"), KEY_READ, false);
-	if (!hkcr_ShellEx.isOpen()) {
+	if (!hkcr_ShellEx) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ShellEx.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -115,7 +115,7 @@ LONG RP_ColumnProvider_Private::UnregisterFileType_int(RegKey &hkey_Assoc)
 
 	// Open the "ShellEx\\ColumnHandlers" key.
 	RegKey hkcr_ColumnHandlers(hkcr_ShellEx, _T("ColumnHandlers"), KEY_READ, false);
-	if (!hkcr_ColumnHandlers.isOpen()) {
+	if (!hkcr_ColumnHandlers) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		LONG lResult = hkcr_ColumnHandlers.lOpenRes();
 		if (lResult == ERROR_FILE_NOT_FOUND) {
@@ -162,7 +162,7 @@ LONG RP_ColumnProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR e
 
 	// Open the file extension key.
 	RegKey hkcr_ext(hkcr, ext, KEY_READ|KEY_WRITE, false);
-	if (!hkcr_ext.isOpen()) {
+	if (!hkcr_ext) {
 		// ERROR_FILE_NOT_FOUND is acceptable here.
 		// In that case, it means we aren't registered.
 		LONG lResult = hkcr_ext.lOpenRes();
@@ -185,7 +185,7 @@ LONG RP_ColumnProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR e
 	if (!progID.empty()) {
 		// Custom ProgID is registered.
 		RegKey hkcr_ProgID(hkcr, progID.c_str(), KEY_READ|KEY_WRITE, false);
-		if (!hkcr_ProgID.isOpen()) {
+		if (!hkcr_ProgID) {
 			lResult = hkcr_ProgID.lOpenRes();
 			if (lResult == ERROR_FILE_NOT_FOUND) {
 				// ProgID not found. This is okay.
