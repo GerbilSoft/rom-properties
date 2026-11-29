@@ -816,7 +816,7 @@ int RP_ShellPropSheetExt_Private::initBitfield(_In_ HWND hWndTab,
 			// Reset the column widths first.
 			// TODO: Better way to clear a vector?
 			// TODO: Skip the last element?
-			memset(col_widths.data(), 0, col_widths.size() * sizeof(int));
+			std::fill(col_widths.begin(), col_widths.end(), 0);
 		}
 
 		if (elemsPerRow == 1) {
