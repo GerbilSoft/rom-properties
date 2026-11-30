@@ -108,10 +108,10 @@ IF(BUILD_GTK4)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk4 RomDataViewTest.cpp)
 	SET(RomDataViewTest_gtk4_XVFB ON)
+	SET(RomDataViewTest_gtk4_XVFB_ARGS -s "-extension MIT-SHM")
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk4 PRIVATE rptest romdata)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk4 PUBLIC rom-properties-gtk4_LIB)
-	# FIXME: This test is hanging on GitHub's CI...
-	#LIST(APPEND GTK_TESTS RomDataViewTest_gtk4)
+	LIST(APPEND GTK_TESTS RomDataViewTest_gtk4)
 ENDIF(BUILD_GTK4)
 
 FOREACH(_target ${GTK_TESTS})
