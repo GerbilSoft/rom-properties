@@ -211,6 +211,8 @@ static constexpr int16_t syscall_wl_gtk[] = {
 	SCMP_SYS(geteuid), SCMP_SYS(getuid),
 	SCMP_SYS(getegid), SCMP_SYS(getgid),
 	SCMP_SYS(getpeername),
+	SCMP_SYS(shmget), SCMP_SYS(shmat),
+	SCMP_SYS(shmctl), SCMP_SYS(shmdt),
 
 	// On 32-bit systems, we need access to 32-bit UID functions.
 	SCMP_SYS(geteuid32), SCMP_SYS(getuid32),
