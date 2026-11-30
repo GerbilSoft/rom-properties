@@ -26,6 +26,7 @@ only_commits:
     - '**/*.cmd'
     - '**/*.sh'
     - extlib/**/*
+    - locale/**/*
     - src/**/*
 
 # Ignore the l10n_master branch from Crowdin.
