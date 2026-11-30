@@ -401,13 +401,13 @@ typedef gint gtk_cbo_index_t;
  * @param label Label with '&' mnemonic.
  * @return GtkCheckButton
  */
-GtkWidget *rp_gtk_check_button_new_with_mnemonic(const char *label);
+GtkWidget *rp_gtk_check_button_new_with_mnemonic(const char *label) G_GNUC_MALLOC;
 
 /**
  * gtk_label_new_with_mnemonic() wrapper that uses '&' for mnemonics.
  * @param label Label with '&' mnemonic.
  * @return GtkLabel
  */
-GtkWidget *rp_gtk_label_new_with_mnemonic(const char *label);
+GtkWidget *rp_gtk_label_new_with_mnemonic(const char *label) G_GNUC_MALLOC;
 
 G_END_DECLS

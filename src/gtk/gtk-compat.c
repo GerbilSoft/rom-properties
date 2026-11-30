@@ -57,7 +57,7 @@ void rp_gtk_main_clipboard_set_text(const char *text)
 
 /** rom-properties GTK function wrappers **/
 
-static inline gchar *label_mnemonic_convert(const char *label)
+static inline G_GNUC_MALLOC gchar *label_mnemonic_convert(const char *label)
 {
 	gchar *const str = g_strdup(label);
 	gchar *const p = strchr(str, '&');
