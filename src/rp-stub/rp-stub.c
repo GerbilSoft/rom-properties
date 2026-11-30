@@ -40,7 +40,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "tcharx.h"	// for DIR_SEP_CHR
+#include "tcharx.h"	// for RP_DIR_SEPARATOR
 
 // for __GLIBC__
 #ifdef HAVE_FEATURES_H
@@ -426,7 +426,7 @@ int main(int argc, char *argv[])
 				} else {
 					// If the dot is after the last slash, we already have a file extension.
 					// Otherwise, we don't have one, and need to add it.
-					char *const slashpos = strrchr(output_file, DIR_SEP_CHR);
+					char *const slashpos = strrchr(output_file, RP_DIR_SEPARATOR);
 					if (slashpos < dotpos) {
 						// We already have a file extension.
 						strcpy(dotpos, ".png");

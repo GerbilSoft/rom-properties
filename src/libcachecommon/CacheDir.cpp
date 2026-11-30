@@ -16,11 +16,11 @@ using std::string;
 #ifdef _WIN32
 #  include "libwin32common/userdirs.hpp"
 #  define OS_NAMESPACE LibWin32Common
-#  define DIR_SEP_CHR '\\'
+#  define RP_DIR_SEPARATOR '\\'
 #else
 #  include "libunixcommon/userdirs.hpp"
 #  define OS_NAMESPACE LibUnixCommon
-#  define DIR_SEP_CHR '/'
+#  define RP_DIR_SEPARATOR '/'
 #endif
 
 namespace LibCacheCommon {
@@ -44,8 +44,9 @@ static void initCacheDirectory(void)
 	}
 
 	// Add a trailing slash if necessary.
-	if (cache_dir.back() != DIR_SEP_CHR)
-		cache_dir += DIR_SEP_CHR;
+	if (cache_dir.back() != RP_DIR_SEPARATOR) {
+		cache_dir += RP_DIR_SEPARATOR;
+	}
 #ifdef _WIN32
 	// Append "rom-properties\\cache".
 	cache_dir += "rom-properties\\cache";

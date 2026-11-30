@@ -179,8 +179,8 @@ public:
 		if (filename.empty())
 			return filename;
 
-		if (filename.back() != DIR_SEP_CHR) {
-			filename += DIR_SEP_CHR;
+		if (filename.back() != RP_DIR_SEPARATOR) {
+			filename += RP_DIR_SEPARATOR;
 		}
 		filename += ACH_BIN_FILENAME;
 		return filename;

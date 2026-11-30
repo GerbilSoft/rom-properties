@@ -65,8 +65,8 @@ static bool getStoreFileOriginInfo(void)
 		return default_value;
 	}
 	// Add a trailing slash if necessary.
-	if (conf_filename.back() != DIR_SEP_CHR) {
-		conf_filename += DIR_SEP_CHR;
+	if (conf_filename.back() != RP_DIR_SEPARATOR) {
+		conf_filename += RP_DIR_SEPARATOR;
 	}
 	conf_filename += _T("rom-properties\\rom-properties.conf");
 

@@ -206,7 +206,7 @@ tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileT
 
 		case AmiiboBinFileType::System: {
 #if defined(DIR_INSTALL_SHARE)
-			tfilename = _T(DIR_INSTALL_SHARE) _T(DIR_SEP_STR) _T(AMIIBO_BIN_FILENAME);
+			tfilename = _T(DIR_INSTALL_SHARE) RP_DIR_SEPARATOR_TS _T(AMIIBO_BIN_FILENAME);
 #elif defined(_WIN32)
 			TCHAR dll_filename[MAX_PATH];
 			SetLastError(ERROR_SUCCESS);	// required for XP
@@ -221,7 +221,7 @@ tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileT
 
 			// Remove the last backslash.
 			tfilename.assign(dll_filename);
-			size_t bs_pos = tfilename.rfind(DIR_SEP_CHR);
+			size_t bs_pos = tfilename.rfind(RP_DIR_SEPARATOR_T);
 			if (bs_pos == string::npos) {
 				// No backslash...
 				tfilename.clear();
@@ -237,7 +237,7 @@ tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileT
 			// Not in the DLL directory.
 			// Check parent directory.
 			tfilename.resize(bs_pos);
-			bs_pos = tfilename.rfind(DIR_SEP_CHR);
+			bs_pos = tfilename.rfind(RP_DIR_SEPARATOR_T);
 			if (bs_pos == string::npos) {
 				// No backslash...
 				tfilename.clear();
@@ -259,8 +259,8 @@ tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileT
 		case AmiiboBinFileType::User:
 			tfilename = U82T(FileSystem::getConfigDirectory());
 			if (!tfilename.empty()) {
-				if (tfilename.back() != DIR_SEP_CHR) {
-					tfilename += DIR_SEP_CHR;
+				if (tfilename.back() != RP_DIR_SEPARATOR_T) {
+					tfilename += RP_DIR_SEPARATOR_T;
 				}
 			}
 			tfilename += _T(AMIIBO_BIN_FILENAME);

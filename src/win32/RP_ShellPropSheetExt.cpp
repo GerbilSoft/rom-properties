@@ -127,7 +127,7 @@ void RP_ShellPropSheetExt_Private::loadImages(void)
 	tstring dragFilename;
 	{
 		// Get just the filename portion, i.e. no subdirectories.
-		const TCHAR *const slashPos = _tcsrchr(tfilename, DIR_SEP_CHR);
+		const TCHAR *const slashPos = _tcsrchr(tfilename, RP_DIR_SEPARATOR_T);
 		if (slashPos) {
 			// Skip the backslash.
 			dragFilename.assign(slashPos + 1);

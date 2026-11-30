@@ -91,7 +91,7 @@ IRpFile *T_openRelatedFile_rawptr(const CharType *filename, const CharType *base
 
 	// Get the directory portion of the filename.
 	ct_string_view sv_dir(filename);
-	const size_t slash_pos = sv_dir.rfind(DIR_SEP_CHR);
+	const size_t slash_pos = sv_dir.rfind(RP_DIR_SEPARATOR);
 	if (slash_pos != string::npos) {
 		sv_dir = ct_string_view(filename, slash_pos + 1);
 	} else {

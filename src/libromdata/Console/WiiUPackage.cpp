@@ -179,7 +179,7 @@ IDiscReaderPtr WiiUPackagePrivate::openContentFile(unsigned int idx)
 	// Attempt to open the content.
 	const WUP_Content_Entry &entry = contentsTable[idx];
 	tstring ts_path(nus.path);
-	ts_path += DIR_SEP_CHR;
+	ts_path += RP_DIR_SEPARATOR_T;
 	const size_t orig_path_size = ts_path.size();
 
 	// Try with lowercase hex first.
@@ -250,7 +250,7 @@ std::tstring WiiUPackagePrivate::host_system_filename(const char *filename) cons
 
 	// Extracted package format. Open the file directly.
 	ts_full_filename.assign(nus.path);
-	ts_full_filename += DIR_SEP_CHR;
+	ts_full_filename += RP_DIR_SEPARATOR_T;
 
 	// Remove leading slashes, if present.
 	while (*filename == _T('/')) {
@@ -270,7 +270,7 @@ std::tstring WiiUPackagePrivate::host_system_filename(const char *filename) cons
 	// Replace all slashes with backslashes.
 	const auto start_iter = ts_full_filename.begin() + old_sz;
 	std::transform(start_iter, ts_full_filename.end(), start_iter, [](TCHAR c) noexcept -> TCHAR {
-		return (c == '/') ? DIR_SEP_CHR : c;
+		return (c == _T('/')) ? RP_DIR_SEPARATOR_T : c;
 	});
 #endif /* _WIN32 */
 
@@ -644,7 +644,7 @@ void WiiUPackage::init(void)
 			return;
 		}
 		ts_path = nus.path;
-		ts_path += DIR_SEP_CHR;
+		ts_path += RP_DIR_SEPARATOR_T;
 	}
 
 	d->isValid = ((int)d->packageType >= 0);
@@ -659,12 +659,12 @@ void WiiUPackage::init(void)
 	int ticketFormatVersion = -1;
 
 	// TODO: Skip this for .wua?
-	// TODO: Use '/' instead of DIR_SEP_CHR for .wua?
+	// TODO: Use '/' instead of RP_DIR_SEPARATOR_T for .wua?
 	const size_t orig_path_size = ts_path.size();
 
 	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
 		ts_path += _T("code");
-		ts_path += DIR_SEP_CHR;
+		ts_path += RP_DIR_SEPARATOR_T;
 	}
 	ts_path += _T("title.tik");
 
@@ -711,7 +711,7 @@ void WiiUPackage::init(void)
 	ts_path.resize(orig_path_size);
 	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
 		ts_path += _T("code");
-		ts_path += DIR_SEP_CHR;
+		ts_path += RP_DIR_SEPARATOR_T;
 	}
 	ts_path += _T("title.tmd");
 

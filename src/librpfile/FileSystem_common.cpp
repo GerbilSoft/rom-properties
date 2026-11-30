@@ -50,8 +50,8 @@ static void initConfigDirectories(void)
 	config_dir = OS_NAMESPACE::getConfigDirectory();
 	if (!config_dir.empty()) {
 		// Add a trailing slash if necessary.
-		if (config_dir.back() != DIR_SEP_CHR) {
-			config_dir += DIR_SEP_CHR;
+		if (config_dir.back() != RP_DIR_SEPARATOR) {
+			config_dir += RP_DIR_SEPARATOR;
 		}
 		// Append "rom-properties".
 		config_dir += "rom-properties";
@@ -102,7 +102,7 @@ const char *file_ext(const char *filename)
 		return nullptr;
 
 	const char *const dotpos = strrchr(filename, '.');
-	const char *const slashpos = strrchr(filename, DIR_SEP_CHR);
+	const char *const slashpos = strrchr(filename, RP_DIR_SEPARATOR);
 	if (!dotpos || dotpos[1] == '\0' ||
 	    (slashpos && dotpos <= slashpos))
 	{
@@ -127,7 +127,7 @@ const wchar_t *file_ext(const wchar_t *filename)
 		return nullptr;
 
 	const wchar_t *const dotpos = wcsrchr(filename, '.');
-	const wchar_t *const slashpos = wcsrchr(filename, DIR_SEP_CHR);
+	const wchar_t *const slashpos = wcsrchr(filename, RP_DIR_SEPARATOR_W);
 	if (!dotpos || dotpos[1] == L'\0' ||
 	    (slashpos && dotpos <= slashpos))
 	{
@@ -156,7 +156,7 @@ std::string replace_ext(const char *filename, const char *ext)
 	s_ret.assign(filename);
 
 	const size_t dotpos = s_ret.rfind('.');
-	const size_t slashpos = s_ret.rfind(DIR_SEP_CHR);
+	const size_t slashpos = s_ret.rfind(RP_DIR_SEPARATOR);
 	if (dotpos == string::npos ||
 	    dotpos >= s_ret.size()-1 ||
 	    (slashpos != string::npos && dotpos <= slashpos))

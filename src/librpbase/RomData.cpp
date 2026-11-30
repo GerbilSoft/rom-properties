@@ -511,7 +511,7 @@ bool RomDataPrivate::T_isDirSupported_allFiles_static(const CharType *path, cons
 	}
 
 	std::basic_string<CharType> s_path(path);
-	s_path += DIR_SEP_CHR;
+	s_path += RP_DIR_SEPARATOR;
 	const size_t path_orig_size = s_path.size();
 
 	// Check for the required files.
@@ -555,7 +555,7 @@ bool RomDataPrivate::T_isDirSupported_anyFile_static(const CharType *path, const
 	}
 
 	std::basic_string<CharType> s_path(path);
-	s_path += DIR_SEP_CHR;
+	s_path += RP_DIR_SEPARATOR;
 	const size_t path_orig_size = s_path.size();
 
 	// Check for the required files.

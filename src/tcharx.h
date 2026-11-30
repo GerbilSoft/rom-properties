@@ -142,9 +142,15 @@ typedef char TCHAR;
 
 // Directory separator character.
 #ifdef _WIN32
-#  define DIR_SEP_CHR _T('\\')
-#  define DIR_SEP_STR _T("\\")
+#  define RP_DIR_SEPARATOR	'\\'
+#  define RP_DIR_SEPARATOR_S 	"\\"
+#  define RP_DIR_SEPARATOR_W	L'\\'
+#  define RP_DIR_SEPARATOR_WS 	L"\\"
+#  define RP_DIR_SEPARATOR_T	_T('\\')
+#  define RP_DIR_SEPARATOR_TS 	_T("\\")
 #else /* !_WIN32 */
-#  define DIR_SEP_CHR _T('/')
-#  define DIR_SEP_STR _T("/")
+#  define RP_DIR_SEPARATOR	'/'
+#  define RP_DIR_SEPARATOR_S	"/"
+#  define RP_DIR_SEPARATOR_T	_T('/')
+#  define RP_DIR_SEPARATOR_TS	_T("/")
 #endif /* _WIN32 */

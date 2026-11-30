@@ -16,7 +16,7 @@
 // C includes
 #include <stdlib.h>
 #include <string.h>
-#include "tcharx.h"	// for DIR_SEP_CHR
+#include "tcharx.h"	// for RP_DIR_SEPARATOR
 
 // Supported MIME types
 // TODO: Consolidate with the KF5 service menu?
@@ -43,7 +43,7 @@ int rp_menu_provider_convert_to_png(const gchar *source_uri)
 	} else {
 		// If the dot is after the last slash, we already have a file extension.
 		// Otherwise, we don't have one, and need to add it.
-		gchar *const slashpos = strrchr(output_uri, DIR_SEP_CHR);
+		gchar *const slashpos = strrchr(output_uri, RP_DIR_SEPARATOR);
 		if (slashpos < dotpos) {
 			// We already have a file extension.
 			strcpy(dotpos, ".png");

@@ -654,7 +654,7 @@ btnOptions_triggered_signal_handler(RpOptionsMenuButton *menuButton,
 		string init_dir, init_name;
 		if (!fullFilename.empty()) {
 			// Split the directory and basename.
-			const size_t slash_pos = fullFilename.rfind(DIR_SEP_CHR);
+			const size_t slash_pos = fullFilename.rfind(RP_DIR_SEPARATOR);
 			if (slash_pos != string::npos) {
 				// Full path. Set the directory and filename separately.
 				init_name.assign(&fullFilename[slash_pos + 1]);

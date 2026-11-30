@@ -32,10 +32,10 @@ using std::wstring_view;
 #ifdef _WIN32
 #  include "libwin32common/RpWin32_sdk.h"
 #  include <io.h>	/* for R_OK */
-#  define DIR_SEP_CHR '\\'
-#  define DIR_SEP_WCHR L'\\'
+#  define RP_DIR_SEPARATOR	'\\'
+#  define RP_DIR_SEPARATOR_W	L'\\'
 #else /* !_WIN32 */
-#  define DIR_SEP_CHR '/'
+#  define RP_DIR_SEPARATOR	'/'
 #  include <unistd.h>	/* for R_OK */
 #endif /* _WIN32 */
 
@@ -354,8 +354,8 @@ string getCacheFilename(string_view cacheKey)
 		// Get the cache filename.
 		// This is the cache directory plus the cache key.
 		cacheFilename.assign(cache_dir);
-		if (cacheFilename.back() != DIR_SEP_CHR) {
-			cacheFilename += DIR_SEP_CHR;
+		if (cacheFilename.back() != RP_DIR_SEPARATOR) {
+			cacheFilename += RP_DIR_SEPARATOR;
 		}
 		cacheFilename += filteredCacheKey;
 	}
@@ -366,8 +366,8 @@ string getCacheFilename(string_view cacheKey)
 	// directory. This is useful in cases where the thumbnailer cannot
 	// download files, e.g. bubblewrap.
 	string cacheFilename_sys = DIR_INSTALL_CACHE;
-	if (cacheFilename_sys.back() != DIR_SEP_CHR) {
-		cacheFilename_sys += DIR_SEP_CHR;
+	if (cacheFilename_sys.back() != RP_DIR_SEPARATOR) {
+		cacheFilename_sys += RP_DIR_SEPARATOR;
 	}
 	cacheFilename_sys += filteredCacheKey;
 
@@ -435,8 +435,8 @@ wstring getCacheFilename(wstring_view cacheKey)
 	// Get the cache filename.
 	// This is the cache directory plus the cache key.
 	cacheFilename_user = U82W_str(cache_dir);
-	if (cacheFilename_user.back() != DIR_SEP_WCHR) {
-		cacheFilename_user += DIR_SEP_WCHR;
+	if (cacheFilename_user.back() != RP_DIR_SEPARATOR_W) {
+		cacheFilename_user += RP_DIR_SEPARATOR_W;
 	}
 	cacheFilename_user += filteredCacheKey;
 	return cacheFilename_user;

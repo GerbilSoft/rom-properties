@@ -92,8 +92,8 @@ int ndscrypt_load_blowfish_bin(BlowfishKey bfkey)
 		// Unable to get the configuration directory.
 		return -ENOENT;
 	}
-	if (bin_filename.back() != DIR_SEP_CHR) {
-		bin_filename += DIR_SEP_CHR;
+	if (bin_filename.back() != RP_DIR_SEPARATOR) {
+		bin_filename += RP_DIR_SEPARATOR;
 	}
 	bin_filename += filenames[bfkey];
 

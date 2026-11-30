@@ -728,8 +728,8 @@ extern "C" int gtest_main(int argc, TCHAR *argv[])
 	TCHAR amiibo_data_bin_path[4096];
 	amiibo_data_bin_path[0] = _T('\0');
 #define AMIIBO_DATA_BIN_BASE _T("amiibo-data.bin")
-#define AMIIBO_DATA_BIN_WITH_BIN_DIR _T("bin") DIR_SEP_STR AMIIBO_DATA_BIN_BASE
-#define AMIIBO_DATA_BIN_WITH_DOTDOT_DOTDOT_DOTDOT_BIN_DIR _T("..") DIR_SEP_STR _T("..") DIR_SEP_STR _T("..") DIR_SEP_STR AMIIBO_DATA_BIN_WITH_BIN_DIR
+#define AMIIBO_DATA_BIN_WITH_BIN_DIR _T("bin") RP_DIR_SEPARATOR_TS AMIIBO_DATA_BIN_BASE
+#define AMIIBO_DATA_BIN_WITH_DOTDOT_DOTDOT_DOTDOT_BIN_DIR _T("..") RP_DIR_SEPARATOR_TS _T("..") RP_DIR_SEPARATOR_TS _T("..") RP_DIR_SEPARATOR_TS AMIIBO_DATA_BIN_WITH_BIN_DIR
 	if (!_taccess(AMIIBO_DATA_BIN_BASE, R_OK)) {
 		// Found in the current directory.
 		if (!_tgetcwd(amiibo_data_bin_path, ARRAY_SIZE(amiibo_data_bin_path))) {
@@ -737,7 +737,7 @@ extern "C" int gtest_main(int argc, TCHAR *argv[])
 			return EXIT_FAILURE;
 		}
 		if (_tcslen(amiibo_data_bin_path) < (ARRAY_SIZE(amiibo_data_bin_path) - 32)) {
-			_tcscat(amiibo_data_bin_path, DIR_SEP_STR AMIIBO_DATA_BIN_BASE);
+			_tcscat(amiibo_data_bin_path, RP_DIR_SEPARATOR_TS AMIIBO_DATA_BIN_BASE);
 		}
 	} else if (!_taccess(AMIIBO_DATA_BIN_WITH_BIN_DIR, R_OK)) {
 		// Found in the current directory.
@@ -746,7 +746,7 @@ extern "C" int gtest_main(int argc, TCHAR *argv[])
 			return EXIT_FAILURE;
 		}
 		if (_tcslen(amiibo_data_bin_path) < (ARRAY_SIZE(amiibo_data_bin_path) - 32)) {
-			_tcscat(amiibo_data_bin_path, DIR_SEP_STR AMIIBO_DATA_BIN_WITH_BIN_DIR);
+			_tcscat(amiibo_data_bin_path, RP_DIR_SEPARATOR_TS AMIIBO_DATA_BIN_WITH_BIN_DIR);
 		}
 	}
 #ifndef _WIN32
@@ -757,7 +757,7 @@ extern "C" int gtest_main(int argc, TCHAR *argv[])
 			return EXIT_FAILURE;
 		}
 		if (_tcslen(amiibo_data_bin_path) < (ARRAY_SIZE(amiibo_data_bin_path) - 32)) {
-			_tcscat(amiibo_data_bin_path, DIR_SEP_STR AMIIBO_DATA_BIN_WITH_DOTDOT_DOTDOT_DOTDOT_BIN_DIR);
+			_tcscat(amiibo_data_bin_path, RP_DIR_SEPARATOR_TS AMIIBO_DATA_BIN_WITH_DOTDOT_DOTDOT_DOTDOT_BIN_DIR);
 		}
 	}
 #endif /* !_WIN32 */

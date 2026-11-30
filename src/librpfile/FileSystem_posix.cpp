@@ -55,10 +55,10 @@ int rmkdir(const string &path, int mode)
 	string path8 = path;
 
 	// Find all slashes and ensure the directory component exists.
-	size_t slash_pos = path8.find(DIR_SEP_CHR, 0);
+	size_t slash_pos = path8.find(RP_DIR_SEPARATOR, 0);
 	if (slash_pos == 0) {
 		// Root is always present.
-		slash_pos = path8.find(DIR_SEP_CHR, 1);
+		slash_pos = path8.find(RP_DIR_SEPARATOR, 1);
 	}
 
 	while (slash_pos != string::npos) {
@@ -77,11 +77,11 @@ int rmkdir(const string &path, int mode)
 		}
 
 		// Put the slash back in.
-		path8[slash_pos] = DIR_SEP_CHR;
+		path8[slash_pos] = RP_DIR_SEPARATOR;
 		slash_pos++;
 
 		// Find the next slash.
-		slash_pos = path8.find(DIR_SEP_CHR, slash_pos);
+		slash_pos = path8.find(RP_DIR_SEPARATOR, slash_pos);
 	}
 
 	// rmkdir() succeeded.

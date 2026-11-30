@@ -211,7 +211,7 @@ int rmkdir(const wstring &path, int mode)
 	// Find all backslashes and ensure the directory component exists.
 	// (Skip the drive letter and root backslash.)
 	size_t slash_pos = 4;
-	while ((slash_pos = wpath.find(static_cast<char16_t>(DIR_SEP_CHR), slash_pos)) != wstring::npos) {
+	while ((slash_pos = wpath.find(static_cast<char16_t>(RP_DIR_SEPARATOR_W), slash_pos)) != wstring::npos) {
 		// Temporarily NULL out this slash.
 		wpath[slash_pos] = _T('\0');
 
@@ -229,7 +229,7 @@ int rmkdir(const wstring &path, int mode)
 		}
 
 		// Put the slash back in.
-		wpath[slash_pos] = DIR_SEP_CHR;
+		wpath[slash_pos] = RP_DIR_SEPARATOR_W;
 		slash_pos++;
 	}
 

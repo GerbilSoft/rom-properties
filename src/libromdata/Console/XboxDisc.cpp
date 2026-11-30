@@ -275,7 +275,7 @@ IRpFilePtr XboxDiscPrivate::open(const char *filename)
 	// Extracted disc file system.
 	// Append the filename to the selected path and try to open it.
 	tstring ts_full_filename(this->path);
-	ts_full_filename += DIR_SEP_CHR;
+	ts_full_filename += RP_DIR_SEPARATOR_T;
 
 	// Remove leading slashes, if present.
 	while (*filename == _T('/')) {
@@ -292,7 +292,7 @@ IRpFilePtr XboxDiscPrivate::open(const char *filename)
 	// Replace all slashes with backslashes.
 	const auto start_iter = ts_full_filename.begin() + old_sz;
 	std::transform(start_iter, ts_full_filename.end(), start_iter, [](TCHAR c) noexcept -> TCHAR {
-		return (c == '/') ? DIR_SEP_CHR : c;
+		return (c == _T('/')) ? RP_DIR_SEPARATOR_T : c;
 	});
 #endif /* _WIN32 */
 
