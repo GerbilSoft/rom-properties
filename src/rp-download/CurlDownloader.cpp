@@ -255,11 +255,11 @@ int CurlDownloader::download(void)
 
 	// Set options for curl's "easy" mode.
 	pcurl_easy_setopt(curl, CURLOPT_URL, T2U8(m_url));
-	pcurl_easy_setopt(curl, CURLOPT_NOPROGRESS, true);
+	pcurl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
 	// Fail on HTTP errors. (>= 400)
-	pcurl_easy_setopt(curl, CURLOPT_FAILONERROR, true);
+	pcurl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
 	// Redirection is required for https://amiibo.life/nfc/%08X-%08X
-	pcurl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, true);
+	pcurl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 	pcurl_easy_setopt(curl, CURLOPT_MAXREDIRS, 8L);
 	// Request file modification time.
 	pcurl_easy_setopt(curl, CURLOPT_FILETIME, 1L);
