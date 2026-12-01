@@ -347,10 +347,12 @@ gtk_widget_set_margin_end(GtkWidget *widget, gint margin)
 static inline void
 gtk_widget_set_margin(GtkWidget *widget, gint margin)
 {
+	g_object_freeze_notify(G_OBJECT(widget));
 	gtk_widget_set_margin_start(widget, margin);
 	gtk_widget_set_margin_end(widget, margin);
 	gtk_widget_set_margin_top(widget, margin);
 	gtk_widget_set_margin_bottom(widget, margin);
+	g_object_thaw_notify(G_OBJECT(widget));
 }
 #endif /* GTK_CHECK_VERSION(2, 91, 0) */
 

@@ -17,20 +17,31 @@
 #if !GTK_CHECK_VERSION(3, 89, 3)
 GtkWidget *gtk_widget_get_first_child(GtkWidget *widget)
 {
-	GtkWidget *ret = NULL;
+	// Check for GtkBin first.
+	// We can skip the GList processing if it's GtkBin.
+	if (GTK_IS_BIN(widget)) {
+		return gtk_bin_get_child(GTK_BIN(widget));
+	}
 
 	// Assuming this is a GtkContainer.
 	assert(GTK_IS_CONTAINER(widget));
+	if (!GTK_IS_CONTAINER(widget)) {
+		return NULL;
+	}
+
 	GList *const widgetList = gtk_container_get_children(GTK_CONTAINER(widget));
-	if (!widgetList)
-		return ret;
+	if (!widgetList) {
+		return NULL;
+	}
 
 	// NOTE: First widget in the list matches the first widget in the
 	// UI file, contrary to the bitfield stuff in RomDataView...
+	GtkWidget *ret = NULL;
 	GList *const widgetIter = g_list_first(widgetList);
 	assert(widgetIter != NULL);
-	if (widgetIter)
+	if (widgetIter) {
 		ret = GTK_WIDGET(widgetIter->data);
+	}
 
 	g_list_free(widgetList);
 	return ret;
