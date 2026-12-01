@@ -89,6 +89,7 @@ IF(BUILD_GTK3)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk3 RomDataViewTest.cpp)
 	SET(RomDataViewTest_gtk3_XVFB ON)
+	SET(RomDataViewTest_gtk3_XVFB_ARGS -s "-extension MIT-SHM")
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk3 PRIVATE rptest romdata)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk3 PUBLIC rom-properties-gtk3_LIB)
 	LIST(APPEND GTK_TESTS RomDataViewTest_gtk3)
@@ -107,10 +108,10 @@ IF(BUILD_GTK4)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk4 RomDataViewTest.cpp)
 	SET(RomDataViewTest_gtk4_XVFB ON)
+	SET(RomDataViewTest_gtk4_XVFB_ARGS -s "-extension MIT-SHM")
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk4 PRIVATE rptest romdata)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk4 PUBLIC rom-properties-gtk4_LIB)
-	# FIXME: This test is hanging on GitHub's CI...
-	#LIST(APPEND GTK_TESTS RomDataViewTest_gtk4)
+	LIST(APPEND GTK_TESTS RomDataViewTest_gtk4)
 ENDIF(BUILD_GTK4)
 
 FOREACH(_target ${GTK_TESTS})
@@ -120,7 +121,7 @@ FOREACH(_target ${GTK_TESTS})
 
 	IF(USE_XVFB AND ${_target}_XVFB)
 		# Use Xvfb for this test.
-		ADD_TEST(NAME ${_target} COMMAND ${XVFB_RUN} -a $<TARGET_FILE:${_target}> --gtest_brief)
+		ADD_TEST(NAME ${_target} COMMAND ${XVFB_RUN} -a ${${_target}_XVFB_ARGS} $<TARGET_FILE:${_target}> --gtest_brief)
 		SET_PROPERTY(TEST ${_target} PROPERTY ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;DISPLAY=;WAYLAND_DISPLAY=")
 	ELSE(USE_XVFB AND ${_target}_XVFB)
 		# Xvfb is not required.
