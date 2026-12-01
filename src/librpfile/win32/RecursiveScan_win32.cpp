@@ -593,9 +593,11 @@ int recursiveScan(RecursiveScanState_t &state,
 
 	if (fbi.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
 		// It's a reparse point! Not supported!
+		ntDllDlopen.pfn_NtClose(hDir);
 		return RSE_FOUND_SYMBOLIC_LINK;
 	} else if (!(fbi.FileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
 		// Not a directory...
+		ntDllDlopen.pfn_NtClose(hDir);
 		return -ENOTDIR;
 	}
 
