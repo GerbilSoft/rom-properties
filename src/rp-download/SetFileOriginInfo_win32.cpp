@@ -29,9 +29,12 @@
 using std::string;
 using std::tstring;
 
-#ifdef UNICODE
 // for _get_osfhandle()
 #include <io.h>
+
+#ifdef UNICODE
+// for STATUS_NOT_SUPPORTED
+#  include <ntstatus.h>
 #endif /* UNICODE */
 
 // FIXME: RTL_CONSTANT_STRING macro is in ntdef.h,
@@ -84,6 +87,96 @@ static bool getStoreFileOriginInfo(void)
 	return true;
 }
 
+#if UNICODE
+/**
+ * Write the "Zone.Identifier" alternate data stream.
+ * @param hFile	[in] Open NT file handle
+ * @param url	[in] File URL
+ * @return NTSTATUS
+ */
+static NTSTATUS writeZoneIdentifierAds(HANDLE hFile, LPCWSTR url)
+{
+	// Create an ADS named "Zone.Identifier".
+	// References:
+	// - https://cqureacademy.com/blog/alternate-data-streams
+	// - https://stackoverflow.com/questions/46141321/open-alternate-data-stream-ads-from-file-handle-or-file-id
+	// - https://stackoverflow.com/a/46141949
+
+	// NOTE: ntdll.lib isn't present in all build environments.
+	// Use NtDllDlopen instead.
+	if (ntDllDlopen.init() != 0) {
+		// No NTDLL.DLL? Maybe this is Win9x...
+		return STATUS_NOT_SUPPORTED;
+	}
+
+	IO_STATUS_BLOCK iosb;
+	UNICODE_STRING ObjectName = RTL_CONSTANT_STRING(L":Zone.Identifier");
+
+	OBJECT_ATTRIBUTES oa;
+	InitializeObjectAttributes(&oa, &ObjectName, 0, hFile, nullptr);
+
+	HANDLE hAds = nullptr;
+	NTSTATUS status = ntDllDlopen.pfn_NtCreateFile(
+		&hAds,				// FileHandle
+		FILE_GENERIC_WRITE | DELETE,	// DesiredAccess
+		&oa,				// ObjectAttributes
+		&iosb,				// IoStatusBlock
+		nullptr,			// AllocationSize
+		FILE_ATTRIBUTE_NORMAL,		// FileAttributes
+		FILE_SHARE_READ,		// ShareAccess
+		FILE_OVERWRITE_IF,		// CreateDisposition
+		FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,	// CreateOptions
+		nullptr,			// EaBuffer
+		0);				// EaLength
+
+	if (!NT_SUCCESS(status)) {
+		// Error opening the ADS.
+		return status;
+	}
+
+	// Write a zone identifier.
+	// NOTE: Assuming UTF-8 encoding.
+	// FIXME: Chromium has some shenanigans for Windows 10.
+	// Reference: https://github.com/chromium/chromium/blob/55f44515cd0b9e7739b434d1c62f4b7e321cd530/components/services/quarantine/quarantine_win.cc
+	static constexpr char zoneID_hdr[] = "[ZoneTransfer]\r\nZoneID=3\r\nHostUrl=";
+	string s_zoneID;
+	s_zoneID.reserve(sizeof(zoneID_hdr) + _tcslen(url) + 2 + 16);
+	s_zoneID = zoneID_hdr;
+	s_zoneID += T2U8_str(url);
+	s_zoneID += "\r\n";
+
+	status = ntDllDlopen.pfn_NtWriteFile(
+		hAds,					// FileHandle
+		nullptr,				// Event
+		nullptr,				// ApcRoutine
+		nullptr,				// ApcContext
+		&iosb,					// IoStatusBlock
+		s_zoneID.data(),			// Buffer
+		static_cast<ULONG>(s_zoneID.size()),	// Length
+		nullptr,				// ByteOffset
+		nullptr);				// Key
+
+	if (!NT_SUCCESS(status)) {
+		// Error writing the stream data.
+
+		// Set its disposition to delete on close.
+		// TODO: Error handling if it fails?
+		FILE_DISPOSITION_INFORMATION fDisInfo;
+		fDisInfo.DoDeleteFile = TRUE;
+		// TODO: What to do with the returned NTSTATUS value?
+		(void)ntDllDlopen.pfn_NtSetInformationFile(
+			hAds,					// FileHandle
+			&iosb,					// IoStatusBlock
+			&fDisInfo,				// FileInformation
+			static_cast<ULONG>(sizeof(fDisInfo)),	// Length
+			FileDispositionInformation);		// FileInformationClass
+	}
+
+	ntDllDlopen.pfn_NtClose(hAds);
+	return status;
+}
+#endif /* UNICODE */
+
 /**
  * Set the file origin info.
  * This uses xattrs on Linux and ADS on Windows.
@@ -111,86 +204,13 @@ int setFileOriginInfo(FILE *file, const TCHAR *url, rp_time_t mtime)
 #ifdef UNICODE
 	// Check if storeFileOriginInfo is enabled.
 	const bool storeFileOriginInfo = getStoreFileOriginInfo();
-	if (storeFileOriginInfo) do {
-		// Create an ADS named "Zone.Identifier".
-		// References:
-		// - https://cqureacademy.com/blog/alternate-data-streams
-		// - https://stackoverflow.com/questions/46141321/open-alternate-data-stream-ads-from-file-handle-or-file-id
-		// - https://stackoverflow.com/a/46141949
-
-		// NOTE: ntdll.lib isn't present in all build environments.
-		// Use NtDllDlopen instead.
-		if (ntDllDlopen.init() != 0) {
-			// No NTDLL.DLL? Maybe this is Win9x...
-			break;
-		}
-
-		IO_STATUS_BLOCK iosb;
-		UNICODE_STRING ObjectName = RTL_CONSTANT_STRING(L":Zone.Identifier");
-
-		OBJECT_ATTRIBUTES oa;
-		InitializeObjectAttributes(&oa, &ObjectName, 0, hFile, nullptr);
-
-		HANDLE hAds = nullptr;
-		NTSTATUS status = ntDllDlopen.pfn_NtCreateFile(
-			&hAds,				// FileHandle
-			FILE_GENERIC_WRITE | DELETE,	// DesiredAccess
-			&oa,				// ObjectAttributes
-			&iosb,				// IoStatusBlock
-			nullptr,			// AllocationSize
-			FILE_ATTRIBUTE_NORMAL,		// FileAttributes
-			FILE_SHARE_READ,		// ShareAccess
-			FILE_OVERWRITE_IF,		// CreateDisposition
-			FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,	// CreateOptions
-			nullptr,			// EaBuffer
-			0);				// EaLength
-
+	if (storeFileOriginInfo) {
+		NTSTATUS status = writeZoneIdentifierAds(hFile, url);
 		if (!NT_SUCCESS(status)) {
-			// Error opening the ADS.
+			// Error writing the ADS.
 			err = NTSTATUS_to_posix(status);
-			break;
 		}
-
-		// Write a zone identifier.
-		// NOTE: Assuming UTF-8 encoding.
-		// FIXME: Chromium has some shenanigans for Windows 10.
-		// Reference: https://github.com/chromium/chromium/blob/55f44515cd0b9e7739b434d1c62f4b7e321cd530/components/services/quarantine/quarantine_win.cc
-		static constexpr char zoneID_hdr[] = "[ZoneTransfer]\r\nZoneID=3\r\nHostUrl=";
-		string s_zoneID;
-		s_zoneID.reserve(sizeof(zoneID_hdr) + _tcslen(url) + 2 + 16);
-		s_zoneID = zoneID_hdr;
-		s_zoneID += T2U8_str(url);
-		s_zoneID += "\r\n";
-
-		status = ntDllDlopen.pfn_NtWriteFile(
-			hAds,					// FileHandle
-			nullptr,				// Event
-			nullptr,				// ApcRoutine
-			nullptr,				// ApcContext
-			&iosb,					// IoStatusBlock
-			s_zoneID.data(),			// Buffer
-			static_cast<ULONG>(s_zoneID.size()),	// Length
-			nullptr,				// ByteOffset
-			nullptr);				// Key
-
-		if (!NT_SUCCESS(status)) {
-			// Error writing the stream data.
-			err = NTSTATUS_to_posix(status);
-
-			// Set its disposition to delete on close.
-			// TODO: Error handling if it fails?
-			FILE_DISPOSITION_INFORMATION fDisInfo;
-			fDisInfo.DoDeleteFile = TRUE;
-			status = ntDllDlopen.pfn_NtSetInformationFile(
-				hAds,					// FileHandle
-				&iosb,					// IoStatusBlock
-				&fDisInfo,				// FileInformation
-				static_cast<ULONG>(sizeof(fDisInfo)),	// Length
-				FileDispositionInformation);		// FileInformationClass
-		}
-
-		ntDllDlopen.pfn_NtClose(hAds);
-	} while (0);
+	}
 #endif /* UNICODE */
 
 	if (mtime >= 0) {
