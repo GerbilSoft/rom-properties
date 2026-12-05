@@ -133,17 +133,18 @@ int setFileOriginInfo(FILE *file, const TCHAR *url, rp_time_t mtime)
 
 		HANDLE hAds = nullptr;
 		NTSTATUS status = ntDllDlopen.pfn_NtCreateFile(
-			&hAds,			// FileHandle
-			FILE_GENERIC_WRITE,	// DesiredAccess
-			&oa,			// ObjectAttributes
-			&iosb,			// IoStatusBlock
-			nullptr,		// AllocationSize
-			FILE_ATTRIBUTE_NORMAL,	// FileAttributes
-			FILE_SHARE_READ,	// ShareAccess
-			FILE_OVERWRITE_IF,	// CreateDisposition
+			&hAds,				// FileHandle
+			FILE_GENERIC_WRITE | DELETE,	// DesiredAccess
+			&oa,				// ObjectAttributes
+			&iosb,				// IoStatusBlock
+			nullptr,			// AllocationSize
+			FILE_ATTRIBUTE_NORMAL,		// FileAttributes
+			FILE_SHARE_READ,		// ShareAccess
+			FILE_OVERWRITE_IF,		// CreateDisposition
 			FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,	// CreateOptions
-			nullptr,		// EaBuffer
-			0);			// EaLength
+			nullptr,			// EaBuffer
+			0);				// EaLength
+
 		if (!NT_SUCCESS(status)) {
 			// Error opening the ADS.
 			err = NTSTATUS_to_posix(status);
@@ -168,17 +169,27 @@ int setFileOriginInfo(FILE *file, const TCHAR *url, rp_time_t mtime)
 			nullptr,				// ApcContext
 			&iosb,					// IoStatusBlock
 			s_zoneID.data(),			// Buffer
-			static_cast<DWORD>(s_zoneID.size()),	// Length
+			static_cast<ULONG>(s_zoneID.size()),	// Length
 			nullptr,				// ByteOffset
 			nullptr);				// Key
-		ntDllDlopen.pfn_NtClose(hAds);
 
 		if (!NT_SUCCESS(status)) {
 			// Error writing the stream data.
-			// Delete the stream.
-			ntDllDlopen.pfn_NtDeleteFile(&oa);
 			err = NTSTATUS_to_posix(status);
+
+			// Set its disposition to delete on close.
+			// TODO: Error handling if it fails?
+			FILE_DISPOSITION_INFORMATION fDisInfo;
+			fDisInfo.DoDeleteFile = TRUE;
+			status = ntDllDlopen.pfn_NtSetInformationFile(
+				hAds,					// FileHandle
+				&iosb,					// IoStatusBlock
+				&fDisInfo,				// FileInformation
+				static_cast<ULONG>(sizeof(fDisInfo)),	// Length
+				FileDispositionInformation);		// FileInformationClass
 		}
+
+		ntDllDlopen.pfn_NtClose(hAds);
 	} while (0);
 #endif /* UNICODE */
 
