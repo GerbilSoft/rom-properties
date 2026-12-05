@@ -520,8 +520,9 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 	unsigned int clearCount = 0;	// Number of drives actually cleared. (S_OK)
 	for (unsigned int bit = 0; bit < 26; bit++) {
 		const uint32_t mask = (1U << bit);
-		if (!(driveLetters & mask))
+		if (!(driveLetters & mask)) {
 			continue;
+		}
 
 		// TODO: Add operator HKEY() to RegKey?
 		LPWSTR pwszDisplayName = nullptr;
@@ -552,6 +553,7 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 			pCallback->Release();
 			EnableWindow(hClearSysThumbs, TRUE);
 			EnableWindow(hClearRpDl, TRUE);
+			SetFocus(hClearSysThumbs);
 			SetCursor(LoadCursor(nullptr, IDC_ARROW));
 			MessageBeep(MB_ICONERROR);
 			return 7;
@@ -568,6 +570,7 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 			pCallback->Release();
 			EnableWindow(hClearSysThumbs, TRUE);
 			EnableWindow(hClearRpDl, TRUE);
+			SetFocus(hClearSysThumbs);
 			SetCursor(LoadCursor(nullptr, IDC_ARROW));
 			MessageBeep(MB_ICONERROR);
 			return 8;
@@ -590,6 +593,7 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 	pCallback->Release();
 	EnableWindow(hClearSysThumbs, TRUE);
 	EnableWindow(hClearRpDl, TRUE);
+	SetFocus(hClearSysThumbs);
 	SetCursor(LoadCursor(nullptr, IDC_ARROW));
 	MessageBeep(MB_ICONINFORMATION);
 	return 0;
@@ -662,6 +666,7 @@ int CacheTabPrivate::clearRomPropertiesCache(void)
 		SendMessage(hProgressBar, PBM_SETPOS, 1, 0);
 		EnableWindow(hClearSysThumbs, TRUE);
 		EnableWindow(hClearRpDl, TRUE);
+		SetFocus(hClearRpDl);
 		SetCursor(LoadCursor(nullptr, IDC_ARROW));
 		MessageBeep(MB_ICONINFORMATION);
 		return 0;
@@ -703,6 +708,7 @@ int CacheTabPrivate::clearRomPropertiesCache(void)
 		SendMessage(hProgressBar, PBM_SETPOS, 1, 0);
 		EnableWindow(hClearSysThumbs, TRUE);
 		EnableWindow(hClearRpDl, TRUE);
+		SetFocus(hClearRpDl);
 		SetCursor(LoadCursor(nullptr, IDC_ARROW));
 		// FIXME: Not working...
 		SendMessage(hProgressBar, PBM_SETSTATE, PBST_ERROR, 0);
@@ -715,6 +721,7 @@ int CacheTabPrivate::clearRomPropertiesCache(void)
 		SendMessage(hProgressBar, PBM_SETPOS, 1, 0);
 		EnableWindow(hClearSysThumbs, TRUE);
 		EnableWindow(hClearRpDl, TRUE);
+		SetFocus(hClearRpDl);
 		SetCursor(LoadCursor(nullptr, IDC_ARROW));
 		MessageBeep(MB_ICONINFORMATION);
 		return 0;
@@ -788,6 +795,7 @@ int CacheTabPrivate::clearRomPropertiesCache(void)
 
 	EnableWindow(hClearSysThumbs, TRUE);
 	EnableWindow(hClearRpDl, TRUE);
+	SetFocus(hClearRpDl);
 	SetCursor(LoadCursor(nullptr, IDC_ARROW));
 	return 0;
 }
