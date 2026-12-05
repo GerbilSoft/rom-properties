@@ -211,6 +211,34 @@ static int recursiveScan_int_nonNT(RecursiveScanState_t &state,
 }
 
 /**
+ * Get file attributes from an open NT file handle.
+ *
+ * NOTE: ntDllDlopen.init() must have been called before
+ * calling this function!
+ *
+ * @param file		[in] Open NT file handle
+ * @param pAttrs	[out] Pointer to store the file attributes
+ * @return NTSTATUS
+ */
+static NTSTATUS getFileAttributes_NT(_In_ HANDLE hFile, _Out_ ULONG *pAttrs)
+{
+	IO_STATUS_BLOCK iosb;
+	FILE_BASIC_INFORMATION fbi;
+
+	NTSTATUS status = ntDllDlopen.pfn_NtQueryInformationFile(
+		hFile,		// FileHandle
+		&iosb,		// IoStatusBlock
+		&fbi,		// FileInformation
+		sizeof(fbi),	// Length
+		FileBasicInformation);
+	if (NT_SUCCESS(status)) {
+		*pAttrs = fbi.FileAttributes;
+	}
+
+	return status;
+}
+
+/**
  * Recursively scan a directory for cache files to delete.
  * This finds *.png, *.jpg, *.jxl, and "version.txt".
  *
@@ -423,23 +451,18 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 					}
 
 					// Verify that this is a regular directory and not a reparse point.
-					FILE_BASIC_INFORMATION fbi;
-					status = ntDllDlopen.pfn_NtQueryInformationFile(
-						hSubDir,		// FileHandle
-						&iosb,		// IoStatusBlock
-						&fbi,		// FileInformation
-						sizeof(fbi),	// Length
-						FileBasicInformation);
+					ULONG attrs = 0;
+					status = getFileAttributes_NT(hSubDir, &attrs);
 					if (!NT_SUCCESS(status)) {
 						// Failed to get attributes.
 						ntDllDlopen.pfn_NtClose(hDir);
 						return -NTSTATUS_to_posix(status);
 					}
 
-					if (fbi.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+					if (attrs & FILE_ATTRIBUTE_REPARSE_POINT) {
 						// It's a reparse point! Not supported!
 						return RSE_FOUND_SYMBOLIC_LINK;
-					} else if (!(fbi.FileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+					} else if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
 						// Not a directory...
 						return -ENOTDIR;
 					}
@@ -578,24 +601,19 @@ int recursiveScan(RecursiveScanState_t &state,
 	}
 
 	// Verify that this is a regular directory and not a reparse point.
-	FILE_BASIC_INFORMATION fbi;
-	status = ntDllDlopen.pfn_NtQueryInformationFile(
-		hDir,		// FileHandle
-		&iosb,		// IoStatusBlock
-		&fbi,		// FileInformation
-		sizeof(fbi),	// Length
-		FileBasicInformation);
+	ULONG attrs = 0;
+	status = getFileAttributes_NT(hDir, &attrs);
 	if (!NT_SUCCESS(status)) {
 		// Failed to get attributes.
 		ntDllDlopen.pfn_NtClose(hDir);
 		return -NTSTATUS_to_posix(status);
 	}
 
-	if (fbi.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+	if (attrs & FILE_ATTRIBUTE_REPARSE_POINT) {
 		// It's a reparse point! Not supported!
 		ntDllDlopen.pfn_NtClose(hDir);
 		return RSE_FOUND_SYMBOLIC_LINK;
-	} else if (!(fbi.FileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+	} else if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
 		// Not a directory...
 		ntDllDlopen.pfn_NtClose(hDir);
 		return -ENOTDIR;
