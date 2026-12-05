@@ -226,16 +226,65 @@ static NTSTATUS getFileAttributes_NT(_In_ HANDLE hFile, _Out_ ULONG *pAttrs)
 	FILE_BASIC_INFORMATION fbi;
 
 	NTSTATUS status = ntDllDlopen.pfn_NtQueryInformationFile(
-		hFile,		// FileHandle
-		&iosb,		// IoStatusBlock
-		&fbi,		// FileInformation
-		sizeof(fbi),	// Length
-		FileBasicInformation);
+		hFile,					// FileHandle
+		&iosb,					// IoStatusBlock
+		&fbi,					// FileInformation
+		static_cast<ULONG>(sizeof(fbi)),	// Length
+		FileBasicInformation);			// FileInformationClass
 	if (NT_SUCCESS(status)) {
 		*pAttrs = fbi.FileAttributes;
 	}
 
 	return status;
+}
+
+/**
+ * Delete a file using NtSetFileInformation.
+ *
+ * NOTE: ntDllDlopen.init() must have been called before
+ * calling this function!
+ *
+ * @param hFile		[in] Open NT file handle
+ * @param bRemoveRO	[in] If true, remove the legacy read-only attribute first.
+ * @return NTSTATUS
+ */
+static NTSTATUS deleteFile_NT(_In_ HANDLE hFile, _In_ bool bRemoveRO)
+{
+	IO_STATUS_BLOCK iosb;
+
+	if (bRemoveRO) {
+		// If the file has the legacy read-only attribute set, we have to remove it.
+		// TODO: FileDispositionInformationEx was added in Win10 1709,
+		// and has an option to ignore the read-only attribute.
+		ULONG attrs = 0;
+		NTSTATUS status = getFileAttributes_NT(hFile, &attrs);
+		if (!NT_SUCCESS(status)) {
+			return status;
+		}
+
+		if (attrs & FILE_ATTRIBUTE_READONLY) {
+			// Read-only is set. Remove it.
+			FILE_BASIC_INFORMATION fbi = {{}, {}, {}, {}, (attrs & ~FILE_ATTRIBUTE_READONLY)};
+			status = ntDllDlopen.pfn_NtSetInformationFile(
+				hFile,					// FileHandle
+				&iosb,					// IoStatusBlock
+				&fbi,					// FileInformation
+				static_cast<ULONG>(sizeof(fbi)),	// Length
+				FileBasicInformation);		// FileInformationClass
+			if (!NT_SUCCESS(status)) {
+				return status;
+			}
+		}
+	}
+
+	FILE_DISPOSITION_INFORMATION fDisInfo;
+	fDisInfo.DoDeleteFile = TRUE;
+	return ntDllDlopen.pfn_NtSetInformationFile(
+		hFile,					// FileHandle
+		&iosb,					// IoStatusBlock
+		&fDisInfo,				// FileInformation
+		static_cast<ULONG>(sizeof(fDisInfo)),	// Length
+		FileDispositionInformation);		// FileInformationClass
 }
 
 /**
@@ -331,7 +380,7 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			}
 
 			// Check if this is a regular file.
-			const uint8_t d_type = FileSystem::win32_attrs_to_d_type(fdi->FileAttributes);
+			uint8_t d_type = FileSystem::win32_attrs_to_d_type(fdi->FileAttributes);
 			switch (d_type) {
 				default:
 					// Not supported.
@@ -383,14 +432,95 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			}
 
 		isok:
-			UNICODE_STRING us_path;
-			us_path.Length = static_cast<USHORT>(fdi->FileNameLength);
-			us_path.MaximumLength = us_path.Length;
-			us_path.Buffer = const_cast<PWSTR>(&fdi->FileName[0]);
+			UNICODE_STRING us_path = {
+				static_cast<USHORT>(fdi->FileNameLength),	// Length
+				static_cast<USHORT>(fdi->FileNameLength),	// MaximumLength
+				const_cast<PWSTR>(&fdi->FileName[0])		// Buffer
+			};
 
+			// Open the file with just FILE_READ_ATTRIBUTES
+			// so we can determine if it's a file or a directory.
 			OBJECT_ATTRIBUTES oa;
 			InitializeObjectAttributes(&oa, &us_path, 0, hDir, nullptr);
+			HANDLE hFile = nullptr;
+			status = ntDllDlopen.pfn_NtOpenFile(
+				&hFile,				// FileHandle
+				FILE_READ_ATTRIBUTES | DELETE,	// DesiredAccess
+				&oa,				// ObjectAttributes
+				&iosb,				// IoStatusBlock
+				FILE_SHARE_VALID_FLAGS,		// ShareAccess [TODO]
+				FILE_OPEN_REPARSE_POINT);	// OpenOptions
+			if (!NT_SUCCESS(status)) {
+				// Unable to open the file.
+				switch (d_type) {
+					default:
+						assert(!"Should not happen...");
+						break;
+					case DT_REG:
+						state.fileErrs++;
+						break;
+					case DT_DIR:
+						state.dirErrs++;
+						break;
+				}
 
+				if (callback) {
+					callback(state, user_data);
+				}
+
+				// Next entry.
+				// TODO: Consolidate "next FDI entry" code.
+				if (fdi->NextEntryOffset == 0) {
+					// No more entries in the buffer.
+					break;
+				}
+				curEntryOffset += fdi->NextEntryOffset;
+				if (curEntryOffset + sizeof(FILE_DIRECTORY_INFORMATION) > buf.size()) {
+					// Next entry is out of bounds?
+					break;
+				}
+				fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
+				continue;
+			}
+
+			// Determine the file type, again.
+			ULONG attrs = 0;
+			status = getFileAttributes_NT(hFile, &attrs);
+			if (!NT_SUCCESS(status)) {
+				// Failed to get the file attributes...
+				ntDllDlopen.pfn_NtClose(hFile);
+				switch (d_type) {
+					default:
+						assert(!"Should not happen...");
+						break;
+					case DT_REG:
+						state.fileErrs++;
+						break;
+					case DT_DIR:
+						state.dirErrs++;
+						break;
+				}
+
+				if (callback) {
+					callback(state, user_data);
+				}
+
+				// Next entry.
+				// TODO: Consolidate "next FDI entry" code.
+				if (fdi->NextEntryOffset == 0) {
+					// No more entries in the buffer.
+					break;
+				}
+				curEntryOffset += fdi->NextEntryOffset;
+				if (curEntryOffset + sizeof(FILE_DIRECTORY_INFORMATION) > buf.size()) {
+					// Next entry is out of bounds?
+					break;
+				}
+				fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
+				continue;
+			}
+
+			d_type = FileSystem::win32_attrs_to_d_type(attrs);
 			switch (d_type) {
 				default:
 					assert(!"Should not happen...");
@@ -399,34 +529,7 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 				case DT_REG:
 					if (mode == RecursiveScanMode::ScanAndDelete) {
 						// Delete this file.
-						// Check if the file has the legacy read-only attribute set.
-						status = STATUS_SUCCESS;
-						if (fdi->FileAttributes & FILE_ATTRIBUTE_READONLY) {
-							// Read-only is set. Remove it.
-							// NOTE: We don't need to explicitly specify OBJ_CASE_INSENSITIVE here
-							// because we're using the filename directly from the directory.
-							HANDLE hFile = nullptr;
-							status = ntDllDlopen.pfn_NtOpenFile(
-								&hFile,		// FileHandle
-								FILE_WRITE_ATTRIBUTES,	// DesiredAccess
-								&oa,			// ObjectAttributes
-								&iosb,			// IoStatusBlock
-								FILE_SHARE_VALID_FLAGS,	// ShareAccess [TODO]
-								FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);		// OpenOptions
-							if (NT_SUCCESS(status)) {
-								FILE_BASIC_INFORMATION fbi = {{}, {}, {}, {}, fdi->FileAttributes & ~FILE_ATTRIBUTE_READONLY};
-								status = ntDllDlopen.pfn_NtSetInformationFile(
-									hFile,	// FileHandle
-									&iosb,	// IoStatusBlock
-									&fbi,	// FileInformation
-									static_cast<ULONG>(sizeof(fbi)),	// Length
-									FileBasicInformation);	// FileInformationClass
-							}
-						}
-						if (NT_SUCCESS(status)) {
-							status = ntDllDlopen.pfn_NtDeleteFile(&oa);
-						}
-
+						status = deleteFile_NT(hFile, true);
 						if (!NT_SUCCESS(status)) {
 							// Error clearing the read-only attribute
 							// and/or deleting the file.
@@ -436,59 +539,52 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 					break;
 
 				case DT_DIR: {
-					// Recursively scan this directory.
+					// Recursively scan this subdirectory.
+					// NOTE: Need to re-open with directory-specific access flags.
+					UNICODE_STRING us_nullPath = {0, 0, nullptr};
+					OBJECT_ATTRIBUTES oa;
+					InitializeObjectAttributes(&oa, &us_nullPath, 0, hFile, nullptr);
 					HANDLE hSubDir = nullptr;
 					status = ntDllDlopen.pfn_NtOpenFile(
 						&hSubDir,		// FileHandle
-						FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY | FILE_TRAVERSE | DELETE, // DesiredAccess
+						FILE_READ_ATTRIBUTES | DELETE | FILE_LIST_DIRECTORY | FILE_TRAVERSE, // DesiredAccess
 						&oa,			// ObjectAttributes
 						&iosb,			// IoStatusBlock
 						FILE_SHARE_VALID_FLAGS,	// ShareAccess [TODO]
 						FILE_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT);		// OpenOptions
 					if (!NT_SUCCESS(status)) {
-						// Failed to open the subdirectory...
+						// Failed to re-open the subdirectory...
+						ntDllDlopen.pfn_NtClose(hFile);
 						return -NTSTATUS_to_posix(status);
 					}
 
-					// Verify that this is a regular directory and not a reparse point.
-					ULONG attrs = 0;
-					status = getFileAttributes_NT(hSubDir, &attrs);
-					if (!NT_SUCCESS(status)) {
-						// Failed to get attributes.
-						ntDllDlopen.pfn_NtClose(hDir);
-						return -NTSTATUS_to_posix(status);
-					}
-
-					if (attrs & FILE_ATTRIBUTE_REPARSE_POINT) {
-						// It's a reparse point! Not supported!
-						return RSE_FOUND_SYMBOLIC_LINK;
-					} else if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
-						// Not a directory...
-						return -ENOTDIR;
-					}
+					// Directory vs. reparse point has already been checked
+					// with the d_type check, and since we re-opened by handle,
+					// it couldn't have changed.
 
 					// Start the recursive scan.
 					// NOTE: Unlike the POSIX version, recursiveScan_int_NT will *not*
 					// close hDir before returning, so we have to close it ourselves.
 					int ret = recursiveScan_int_NT(state, hSubDir, mode, user_data, callback);
+					ntDllDlopen.pfn_NtClose(hSubDir);
 					if (ret != 0) {
 						// recursiveScan() failed. Return immediately.
-						ntDllDlopen.pfn_NtClose(hSubDir);
+						ntDllDlopen.pfn_NtClose(hFile);
 						return ret;
 					}
 
 					if (mode == RecursiveScanMode::ScanAndDelete) {
 						// Remove this directory.
-						status = ntDllDlopen.pfn_NtDeleteFile(&oa);
+						status = deleteFile_NT(hFile, false);
 						if (!NT_SUCCESS(status)) {
 							// Error removing the directory...
 							state.dirErrs++;
 						}
 					}
-					ntDllDlopen.pfn_NtClose(hSubDir);
 					break;
 				}
 			}
+			ntDllDlopen.pfn_NtClose(hFile);
 
 			if (callback) {
 				callback(state, user_data);
@@ -578,10 +674,11 @@ int recursiveScan(RecursiveScanState_t &state,
 
 	// Open the directory using NT API.
 	// NOTE: Length is in *bytes*, not characters.
-	UNICODE_STRING us_path;
-	us_path.Length = static_cast<USHORT>(ts_path.size() * sizeof(TCHAR));
-	us_path.MaximumLength = us_path.Length + sizeof(TCHAR);
-	us_path.Buffer = const_cast<PWSTR>(ts_path.c_str());
+	UNICODE_STRING us_path = {
+		static_cast<USHORT>(ts_path.size() * sizeof(TCHAR)),			// Length
+		static_cast<USHORT>(ts_path.size() * sizeof(TCHAR)) + sizeof(TCHAR),	// MaximumLength
+		const_cast<PWSTR>(ts_path.c_str())					// Buffer
+	};
 
 	OBJECT_ATTRIBUTES oa;
 	InitializeObjectAttributes(&oa, &us_path, OBJ_CASE_INSENSITIVE, nullptr, nullptr);

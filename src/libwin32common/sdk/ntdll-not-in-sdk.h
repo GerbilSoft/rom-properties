@@ -161,6 +161,15 @@ __kernel_entry NTSTATUS NTAPI NtQueryInformationFile(
 	FILE_INFORMATION_CLASS_NT FileInformationClass
 );
 
+#ifndef __MINGW32__
+// https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/ns-ntddk-_file_disposition_information
+// NOTE: Conflicts with DeleteFile() from Win32.
+// MinGW-w64 uses "DoDeleteFile" instead, so we'll use that here.
+typedef struct _FILE_DISPOSITION_INFORMATION {
+	BOOLEAN DoDeleteFile;
+} FILE_DISPOSITION_INFORMATION;
+#endif /* !__MINGW32__ */
+
 // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-ntsetinformationfile
 __kernel_entry NTSTATUS NTAPI NtSetInformationFile(
 	HANDLE                    FileHandle,
