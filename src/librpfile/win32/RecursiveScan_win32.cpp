@@ -356,16 +356,11 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 		// Process the entries in the buffer.
 		// NOTE: fdi->FileNameLength is in *bytes*, not TCHARs!
 		ULONG curEntryOffset = 0;
+		bool isFirstFile = true;
 		const FILE_DIRECTORY_INFORMATION *fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(buf.data());
 		while (true) {
-			// Convert to TCHAR length to make things easier to work with.
-			assert(fdi->FileNameLength % 2 == 0);
-			const ULONG tfnamelen = fdi->FileNameLength / sizeof(TCHAR);
-
-			// Skip "." and "..".
-			if ((tfnamelen == 1 && fdi->FileName[0] == _T('.')) ||
-			    (tfnamelen == 2 && !memcmp(fdi->FileName, _T(".."), 2*sizeof(TCHAR))))
-			{
+			if (!isFirstFile) {
+				// Get the next entry in the buffer.
 				if (fdi->NextEntryOffset == 0) {
 					// No more entries in the buffer.
 					break;
@@ -376,6 +371,17 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 					break;
 				}
 				fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
+			}
+			isFirstFile = false;
+
+			// Convert to TCHAR length to make things easier to work with.
+			assert(fdi->FileNameLength % 2 == 0);
+			const ULONG tfnamelen = fdi->FileNameLength / sizeof(TCHAR);
+
+			// Skip "." and "..".
+			if ((tfnamelen == 1 && fdi->FileName[0] == _T('.')) ||
+			    (tfnamelen == 2 && !memcmp(fdi->FileName, _T(".."), 2*sizeof(TCHAR))))
+			{
 				continue;
 			}
 
@@ -469,17 +475,6 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 				}
 
 				// Next entry.
-				// TODO: Consolidate "next FDI entry" code.
-				if (fdi->NextEntryOffset == 0) {
-					// No more entries in the buffer.
-					break;
-				}
-				curEntryOffset += fdi->NextEntryOffset;
-				if (curEntryOffset + sizeof(FILE_DIRECTORY_INFORMATION) > buf.size()) {
-					// Next entry is out of bounds?
-					break;
-				}
-				fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
 				continue;
 			}
 
@@ -506,17 +501,6 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 				}
 
 				// Next entry.
-				// TODO: Consolidate "next FDI entry" code.
-				if (fdi->NextEntryOffset == 0) {
-					// No more entries in the buffer.
-					break;
-				}
-				curEntryOffset += fdi->NextEntryOffset;
-				if (curEntryOffset + sizeof(FILE_DIRECTORY_INFORMATION) > buf.size()) {
-					// Next entry is out of bounds?
-					break;
-				}
-				fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
 				continue;
 			}
 
@@ -591,16 +575,6 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			}
 
 			// Next entry.
-			if (fdi->NextEntryOffset == 0) {
-				// No more entries in the buffer.
-				break;
-			}
-			curEntryOffset += fdi->NextEntryOffset;
-			if (curEntryOffset + sizeof(FILE_DIRECTORY_INFORMATION) > buf.size()) {
-				// Next entry is out of bounds?
-				break;
-			}
-			fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(&buf[curEntryOffset]);
 		}
 	}
 
