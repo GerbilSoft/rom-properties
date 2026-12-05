@@ -210,6 +210,7 @@ static int recursiveScan_int_nonNT(RecursiveScanState_t &state,
 	return 0;
 }
 
+#ifdef UNICODE
 /**
  * Get file attributes from an open NT file handle.
  *
@@ -354,7 +355,7 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 		restartScan = false;
 
 		// Process the entries in the buffer.
-		// NOTE: fdi->FileNameLength is in *bytes*, not TCHARs!
+		// NOTE: fdi->FileNameLength is in *bytes*, not WCHARs!
 		ULONG curEntryOffset = 0;
 		bool isFirstFile = true;
 		const FILE_DIRECTORY_INFORMATION *fdi = reinterpret_cast<const FILE_DIRECTORY_INFORMATION*>(buf.data());
@@ -374,13 +375,13 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			}
 			isFirstFile = false;
 
-			// Convert to TCHAR length to make things easier to work with.
+			// Convert to WCHAR length to make things easier to work with.
 			assert(fdi->FileNameLength % 2 == 0);
-			const ULONG tfnamelen = fdi->FileNameLength / sizeof(TCHAR);
+			const ULONG tfnamelen = fdi->FileNameLength / sizeof(WCHAR);
 
 			// Skip "." and "..".
 			if ((tfnamelen == 1 && fdi->FileName[0] == _T('.')) ||
-			    (tfnamelen == 2 && !memcmp(fdi->FileName, _T(".."), 2*sizeof(TCHAR))))
+			    (tfnamelen == 2 && !memcmp(fdi->FileName, _T(".."), 2*sizeof(WCHAR))))
 			{
 				continue;
 			}
@@ -424,7 +425,7 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 
 				// NOTE: The last filename in a batch of entries might not be
 				// NULL-terminated, so we have to use _tcsnicmp() here.
-				const TCHAR *pExt = &fdi->FileName[tfnamelen-4];
+				const WCHAR *pExt = &fdi->FileName[tfnamelen-4];
 				if (_tcsnicmp(pExt, _T(".png"), 4) != 0 &&
 				    _tcsnicmp(pExt, _T(".jpg"), 4) != 0 &&
 				    _tcsnicmp(pExt, _T(".jxl"), 4) != 0 &&
@@ -601,6 +602,7 @@ static inline bool isWindowsNT(void)
 
 	return (osvi.dwPlatformId == VER_PLATFORM_WIN32_NT);
 }
+#endif /* UNICODE */
 
 /**
  * Recursively scan a directory for cache files to delete.
@@ -619,6 +621,7 @@ int recursiveScan(RecursiveScanState_t &state,
 	const TCHAR *path, RecursiveScanMode mode,
 	void *user_data, RecursiveScanCallback_t callback)
 {
+#ifdef UNICODE
 	// TODO: init once?
 	if (ntDllDlopen.init() != 0) {
 		// NTDLL could not be initialized...
@@ -649,8 +652,8 @@ int recursiveScan(RecursiveScanState_t &state,
 	// Open the directory using NT API.
 	// NOTE: Length is in *bytes*, not characters.
 	UNICODE_STRING us_path = {
-		static_cast<USHORT>(ts_path.size() * sizeof(TCHAR)),			// Length
-		static_cast<USHORT>(ts_path.size() * sizeof(TCHAR)) + sizeof(TCHAR),	// MaximumLength
+		static_cast<USHORT>(ts_path.size() * sizeof(WCHAR)),			// Length
+		static_cast<USHORT>((ts_path.size() * sizeof(WCHAR)) + sizeof(WCHAR)),	// MaximumLength
 		const_cast<PWSTR>(ts_path.c_str())					// Buffer
 	};
 
@@ -696,6 +699,11 @@ int recursiveScan(RecursiveScanState_t &state,
 	int ret = recursiveScan_int_NT(state, hDir, mode, user_data, callback);
 	ntDllDlopen.pfn_NtClose(hDir);
 	return ret;
+#else /* !UNICODE */
+	// The NTDLL version is Unicode only.
+	// Use the path-based fallback in ANSI versions.
+	return recursiveScan_int_nonNT(state, path, mode, user_data, callback);
+#endif /* UNICODE */
 }
 
 }
