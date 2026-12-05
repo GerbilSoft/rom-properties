@@ -48,7 +48,6 @@ public:
 
 	NTDLL_DEF_PTR(NtClose);
 	NTDLL_DEF_PTR(NtCreateFile);
-	NTDLL_DEF_PTR(NtDeleteFile);
 	NTDLL_DEF_PTR(NtOpenFile);
 	NTDLL_DEF_PTR(NtQueryDirectoryFile);
 	NTDLL_DEF_PTR(NtQueryInformationFile);

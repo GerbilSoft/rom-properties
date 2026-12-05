@@ -16,11 +16,6 @@ extern "C" {
 #  define __kernel_entry
 #endif
 
-// https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-zwdeletefile
-__kernel_entry NTSTATUS NTAPI NtDeleteFile(
-	POBJECT_ATTRIBUTES ObjectAttributes
-);
-
 // NOTE: winternl.h does define FILE_INFORMATION_CLASS,
 // but the official Windows SDK only has FileDirectoryInformation...
 // MinGW-w64 *does* have the other entries.
