@@ -312,8 +312,9 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 	// Assuming hDir has already had its attributes checked to
 	// ensure it is a directory and not a reparse point.
 
-	// Directory entry buffer (64 KB initial starting size; 4 MB maximum)
-	static constexpr size_t BUF_SIZE_INIT = 64U * 1024U;
+	// Directory entry buffer (16 KiB initial starting size; 4 MiB maximum)
+	// sizeof(FILE_DIRECTORY_INFORMATION) = 64 + WCHAR filename
+	static constexpr size_t BUF_SIZE_INIT = 16U * 1024U;
 	static constexpr size_t BUF_SIZE_MAX = 4096U * 1024U;
 	rp::uvector<uint8_t> buf;
 	buf.resize(BUF_SIZE_INIT);
