@@ -339,7 +339,8 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			// Finished scanning files.
 			break;
 		} else if (status == STATUS_BUFFER_OVERFLOW ||
-			   status == STATUS_INFO_LENGTH_MISMATCH)
+		           status == STATUS_BUFFER_TOO_SMALL ||
+		           status == STATUS_INFO_LENGTH_MISMATCH)
 		{
 			// Need to increase the buffer size and restart the scan.
 			// (Should only happen on the first run...)
