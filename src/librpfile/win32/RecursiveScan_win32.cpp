@@ -15,8 +15,10 @@
 
 // libwin32common
 #include "libwin32common/RpWin32_sdk.h"
-#include "libwin32common/NtDllDlopen.hpp"
 #include "libwin32common/w32err.hpp"
+#ifdef UNICODE
+#  include "libwin32common/NtDllDlopen.hpp"
+#endif
 
 #include <ntstatus.h>
 #include <winternl.h>	// for NT API
@@ -49,7 +51,9 @@ extern "C" {
 
 namespace LibRpFile {
 
+#ifdef UNICODE
 static LibWin32Common::NtDllDlopen ntDllDlopen;
+#endif /* UNICODE */
 
 /**
  * Recursively scan a directory for cache files to delete.

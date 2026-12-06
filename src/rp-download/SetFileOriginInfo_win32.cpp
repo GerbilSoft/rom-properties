@@ -13,7 +13,6 @@
 #endif /* !_WIN32 */
 
 // libwin32common
-#include "libwin32common/NtDllDlopen.hpp"
 #include "libwin32common/userdirs.hpp"
 #include "libwin32common/w32err.hpp"
 #include "libwin32common/w32time.h"
@@ -33,6 +32,7 @@ using std::tstring;
 #include <io.h>
 
 #ifdef UNICODE
+#  include "libwin32common/NtDllDlopen.hpp"
 // for STATUS_NOT_SUPPORTED
 #  include <ntstatus.h>
 #endif /* UNICODE */
@@ -44,7 +44,9 @@ using std::tstring;
 
 namespace RpDownload {
 
+#ifdef UNICODE
 static LibWin32Common::NtDllDlopen ntDllDlopen;
+#endif /* UNICODE */
 
 /**
  * Get the storeFileOriginInfo setting from rom-properties.conf.
