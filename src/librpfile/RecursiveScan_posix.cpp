@@ -32,6 +32,11 @@
 using std::pair;
 using std::tstring;
 
+#ifndef O_DIRECTORY
+#  warning O_DIRECTORY is not available on this system; recursiveScan() may have a TOCTOU race condition.
+#  define O_DIRECTORY 0
+#endif /* !O_DIRECTORY */
+
 // RecursiveScan isn't used by libromdata directly,
 // so use some linker hax to force linkage.
 extern "C" {
