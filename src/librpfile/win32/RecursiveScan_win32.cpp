@@ -383,11 +383,11 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 
 			// Convert to WCHAR length to make things easier to work with.
 			assert(fdi->FileNameLength % 2 == 0);
-			const ULONG tfnamelen = fdi->FileNameLength / sizeof(WCHAR);
+			const ULONG wfnamelen = fdi->FileNameLength / sizeof(WCHAR);
 
 			// Skip "." and "..".
-			if ((tfnamelen == 1 && fdi->FileName[0] == _T('.')) ||
-			    (tfnamelen == 2 && !memcmp(fdi->FileName, _T(".."), 2*sizeof(WCHAR))))
+			if ((wfnamelen == 1 && fdi->FileName[0] == L'.') ||
+			    (wfnamelen == 2 && !memcmp(fdi->FileName, L"..", 2*sizeof(WCHAR))))
 			{
 				continue;
 			}
@@ -419,23 +419,23 @@ static int recursiveScan_int_NT(RecursiveScanState_t &state,
 			// Check the filename to see if we should delete it.
 			if (d_type == DT_REG) {
 				// Thumbs.db files can be deleted.
-				if (tfnamelen == 9 && !_tcsnicmp(fdi->FileName, _T("Thumbs.db"), 9)) {
+				if (wfnamelen == 9 && !_wcsnicmp(fdi->FileName, L"Thumbs.db", 9)) {
 					goto isok;
 				}
 
 				// Check the extension.
-				if (tfnamelen <= 4) {
+				if (wfnamelen <= 4) {
 					// Filename is too short. This is bad.
 					return RSE_FOUND_UNEXPECTED_FILE_EXT;
 				}
 
 				// NOTE: The last filename in a batch of entries might not be
-				// NULL-terminated, so we have to use _tcsnicmp() here.
-				const WCHAR *pExt = &fdi->FileName[tfnamelen-4];
-				if (_tcsnicmp(pExt, _T(".png"), 4) != 0 &&
-				    _tcsnicmp(pExt, _T(".jpg"), 4) != 0 &&
-				    _tcsnicmp(pExt, _T(".jxl"), 4) != 0 &&
-				    (tfnamelen != 11 || _tcsnicmp(fdi->FileName, _T("version.txt"), 11) != 0))
+				// NULL-terminated, so we have to use _wcsnicmp() here.
+				const WCHAR *pExt = &fdi->FileName[wfnamelen-4];
+				if (_wcsnicmp(pExt, L".png", 4) != 0 &&
+				    _wcsnicmp(pExt, L".jpg", 4) != 0 &&
+				    _wcsnicmp(pExt, L".jxl", 4) != 0 &&
+				    (wfnamelen != 11 || _wcsnicmp(fdi->FileName, L"version.txt", 11) != 0))
 				{
 					// Extension is not valid.
 					return RSE_FOUND_UNEXPECTED_FILE_EXT;
