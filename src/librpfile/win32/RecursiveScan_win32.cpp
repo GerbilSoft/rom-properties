@@ -643,12 +643,12 @@ int recursiveScan(RecursiveScanState_t &state,
 	// NtOpenFile() requires "\\??\\", whereas
 	// Win32 extended paths use "\\\\?\\".
 	// We'll need to copy the path and adjust it.
-	tstring ts_path;
-	if (!_tcsncmp(path, _T("\\\\?\\"), 4)) {
+	wstring ws_path;
+	if (!_wcsncmp(path, L"\\\\?\\", 4)) {
 		// path starts with "\\\\?\\".
 		// Copy and adjust.
-		ts_path = path;
-		ts_path[1] = _T('?');
+		ws_path = path;
+		ws_path[1] = L'?';
 	} else {
 		// FIXME: If it's an absolute path, prepend "\\??\\".
 		// Otherwise, we need to adjust it...
@@ -658,9 +658,9 @@ int recursiveScan(RecursiveScanState_t &state,
 	// Open the directory using NT API.
 	// NOTE: Length is in *bytes*, not characters.
 	UNICODE_STRING us_path = {
-		static_cast<USHORT>(ts_path.size() * sizeof(WCHAR)),			// Length
-		static_cast<USHORT>((ts_path.size() * sizeof(WCHAR)) + sizeof(WCHAR)),	// MaximumLength
-		const_cast<PWSTR>(ts_path.c_str())					// Buffer
+		static_cast<USHORT>(ws_path.size() * sizeof(WCHAR)),			// Length
+		static_cast<USHORT>((ws_path.size() * sizeof(WCHAR)) + sizeof(WCHAR)),	// MaximumLength
+		const_cast<PWSTR>(ws_path.c_str())					// Buffer
 	};
 
 	OBJECT_ATTRIBUTES oa;
