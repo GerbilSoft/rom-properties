@@ -26,9 +26,15 @@
 #include <cassert>
 #include <cerrno>
 #include <cstdlib>
+#include <cstring>
 
 // C++ STL classes
 using std::string;
+
+#ifndef O_DIRECTORY
+#  warning O_DIRECTORY is not available on this system; rmkdir() may have a TOCTOU race condition.
+#  define O_DIRECTORY 0
+#endif /* !O_DIRECTORY */
 
 // DT_* enumeration
 #include "d_type.h"
@@ -51,40 +57,92 @@ namespace LibRpFile { namespace FileSystem {
  */
 int rmkdir(const string &path, int mode)
 {
-	// Linux (and most other systems) use UTF-8 natively.
-	string path8 = path;
-
-	// Find all slashes and ensure the directory component exists.
-	size_t slash_pos = path8.find(RP_DIR_SEPARATOR, 0);
-	if (slash_pos == 0) {
-		// Root is always present.
-		slash_pos = path8.find(RP_DIR_SEPARATOR, 1);
+	assert(!path.empty());
+	if (unlikely(path.empty())) {
+		return -EINVAL;
 	}
 
-	while (slash_pos != string::npos) {
-		// Temporarily NULL out this slash.
-		path8[slash_pos] = 0;
+	// If this is an absolute path, start at "/".
+	// Otherwise, start at ".".
+	const char *const basedir = likely(path[0] == RP_DIR_SEPARATOR) ? "/" : ".";
+	int dfd = open(basedir, O_RDONLY | O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC);
+	if (dfd < 0) {
+		// Error opening the root directory...
+		return -errno;
+	}
 
-		// Attempt to create this directory.
-		if (::mkdir(path8.c_str(), mode) != 0) {
-			// Could not create the directory.
+	// Check if the last character is a trailing slash.
+	// strtok_r() ignores trailing delimiters.
+	const bool hasTrailingSlash = (path.back() == RP_DIR_SEPARATOR);
+
+	// Need to strdup() the string in order to use it with strtok_r().
+	char *const path_dup = strdup(path.c_str());
+
+	// Find all slashes and ensure the directory component exists.
+	// NOTE: Ignoring the last directory component, since that should be a filename.
+	char *saveptr = nullptr;
+	const char *token = strtok_r(path_dup, RP_DIR_SEPARATOR_S, &saveptr);
+	while (token) {
+		// Get the next token in advance.
+		const char *next_token = strtok_r(nullptr, RP_DIR_SEPARATOR_S, &saveptr);
+		if (!next_token) {
+			// No more tokens. This is the last path component.
+			// NOTE: strtok_r() ignores trailing delimiters, so if
+			// a trailing slash is present, we'll still process this
+			// path component.
+			if (!hasTrailingSlash) {
+				break;
+			}
+		}
+
+		// Empty components *should* be ignored, but we'll double-check anyway.
+		if (token[0] == '\0') {
+			token = next_token;
+			continue;
+		}
+
+		// Attempt to create this subdirectory.
+		bool mkdirIsEExist = false;
+		if (mkdirat(dfd, token, mode) != 0) {
+			// Could not create the subdirectory.
 			// If it exists already, that's fine.
 			// Otherwise, something went wrong.
-			if (errno != EEXIST) {
+			if (errno == EEXIST) {
+				mkdirIsEExist = true;
+			} else {
 				// Something went wrong.
+				close(dfd);
+				free(path_dup);
 				return -errno;
 			}
 		}
 
-		// Put the slash back in.
-		path8[slash_pos] = RP_DIR_SEPARATOR;
-		slash_pos++;
+		// Open the subdirectory.
+		// NOTE: Only using O_NOFOLLOW if mkdirat() succeeded.
+		// If mkdirat() failed with EEXIST, then something's already there.
+		const int openat_flags = (mkdirIsEExist)
+			? (O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+			: (O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+		int subdfd = openat(dfd, token, openat_flags);
+		if (subdfd < 0) {
+			// Unable to open the subdirectory...
+			int ret = -errno;
+			close(dfd);
+			free(path_dup);
+			return ret;
+		}
 
-		// Find the next slash.
-		slash_pos = path8.find(RP_DIR_SEPARATOR, slash_pos);
+		// Close the previous directory and continue with the new subdirectory.
+		close(dfd);
+		dfd = subdfd;
+
+		// Next token.
+		token = next_token;
 	}
 
 	// rmkdir() succeeded.
+	close(dfd);
+	free(path_dup);
 	return 0;
 }
 
