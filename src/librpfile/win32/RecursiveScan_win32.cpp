@@ -644,7 +644,7 @@ int recursiveScan(RecursiveScanState_t &state,
 	// Win32 extended paths use "\\\\?\\".
 	// We'll need to copy the path and adjust it.
 	wstring ws_path;
-	if (!_wcsncmp(path, L"\\\\?\\", 4)) {
+	if (!wcsncmp(path, L"\\\\?\\", 4)) {
 		// path starts with "\\\\?\\".
 		// Copy and adjust.
 		ws_path = path;
