@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class ISOPrivate final : public RomDataPrivate
+class ISO::Private final : public RomData::Private
 {
 public:
-	explicit ISOPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ISOPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -137,7 +137,7 @@ public:
 	{
 		// Wrapper for RomData::pvd_time_to_unix_time(),
 		// which doesn't take an ISO_PVD_DateTime_t struct.
-		return RomDataPrivate::pvd_time_to_unix_time(&pvd_time->notz, pvd_time->tz_offset);
+		return RomData::Private::pvd_time_to_unix_time(&pvd_time->notz, pvd_time->tz_offset);
 	}
 
 	/**
@@ -149,7 +149,7 @@ public:
 	{
 		// Wrapper for RomData::pvd_time_to_unix_time(),
 		// which doesn't take an HSFS_PVD_DateTime_t struct.
-		return RomDataPrivate::pvd_time_to_unix_time(&pvd_time->notz, 0);
+		return RomData::Private::pvd_time_to_unix_time(&pvd_time->notz, 0);
 	}
 
 	/**
@@ -256,10 +256,10 @@ public:
 
 ROMDATA_IMPL(ISO)
 
-/** ISOPrivate **/
+/** ISO::Private **/
 
 /* RomDataInfo */
-const array<const char*, 5+1> ISOPrivate::exts = {{
+const array<const char*, 5+1> ISO::Private::exts = {{
 	".iso",		// ISO
 	".iso9660",	// ISO (listed in shared-mime-info)
 	".bin",		// BIN (2352-byte)
@@ -270,7 +270,7 @@ const array<const char*, 5+1> ISOPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> ISOPrivate::mimeTypes = {{
+const array<const char*, 3+1> ISO::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/vnd.efi.iso",
 
@@ -282,11 +282,11 @@ const array<const char*, 3+1> ISOPrivate::mimeTypes = {{
 	// TODO: Is there a separate MIME for High Sierra or CD-i?
 	nullptr
 }};
-const RomDataInfo ISOPrivate::romDataInfo = {
+const RomDataInfo ISO::Private::romDataInfo = {
 	"ISO", exts.data(), mimeTypes.data()
 };
 
-ISOPrivate::ISOPrivate(const IRpFilePtr &file)
+ISO::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, jolietSVDType(JolietSVDType::None)
@@ -307,7 +307,7 @@ ISOPrivate::ISOPrivate(const IRpFilePtr &file)
 /**
  * Check additional volume descirptors.
  */
-void ISOPrivate::checkVolumeDescriptors(void)
+void ISO::Private::checkVolumeDescriptors(void)
 {
 	// Check for additional descriptors.
 	// First, we want to find the volume descriptor terminator.
@@ -451,7 +451,7 @@ void ISOPrivate::checkVolumeDescriptors(void)
  * Read the El Torito boot catalog.
  * @param lba Boot catalog LBA
  */
-void ISOPrivate::readBootCatalog(uint32_t lba)
+void ISO::Private::readBootCatalog(uint32_t lba)
 {
 	assert(lba != 0);
 	if (lba == 0)
@@ -538,7 +538,7 @@ void ISOPrivate::readBootCatalog(uint32_t lba)
  * @param pvd PVD
  */
 template<typename T>
-void ISOPrivate::addPVDCommon(const T *pvd)
+void ISO::Private::addPVDCommon(const T *pvd)
 {
 	// NOTE: CD-i discs only have the BE fields filled in.
 	// If the host-endian value is zero, check the swap-endian version.
@@ -608,7 +608,7 @@ void ISOPrivate::addPVDCommon(const T *pvd)
  * @param pvd PVD
  */
 template<typename T>
-void ISOPrivate::addPVDTimestamps(const T *pvd)
+void ISO::Private::addPVDTimestamps(const T *pvd)
 {
 	// TODO: Show the original timezone?
 	// For now, converting to UTC and showing as local time.
@@ -644,7 +644,7 @@ void ISOPrivate::addPVDTimestamps(const T *pvd)
  * @param pvd PVD
  */
 template<typename T>
-void ISOPrivate::addPVDCommon_metaData(RomMetaData *metaData, const T *pvd)
+void ISO::Private::addPVDCommon_metaData(RomMetaData *metaData, const T *pvd)
 {
 	// TODO: More properties?
 
@@ -665,7 +665,7 @@ void ISOPrivate::addPVDCommon_metaData(RomMetaData *metaData, const T *pvd)
  * @param pvd PVD
  */
 template<typename T>
-void ISOPrivate::addPVDTimestamps_metaData(RomMetaData *metaData, const T *pvd)
+void ISO::Private::addPVDTimestamps_metaData(RomMetaData *metaData, const T *pvd)
 {
 	// TODO: More properties?
 
@@ -678,7 +678,7 @@ void ISOPrivate::addPVDTimestamps_metaData(RomMetaData *metaData, const T *pvd)
  * Open the ISO-9660 partition.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ISOPrivate::openIsoPartition(void)
+int ISO::Private::openIsoPartition(void)
 {
 	if (isoPartition) {
 		// ISO-9660 partition is already open.
@@ -707,7 +707,7 @@ int ISOPrivate::openIsoPartition(void)
  * @param value		[in] Value
  * @return 0 to continue; 1 to stop.
  */
-int ISOPrivate::parse_autorun_inf(void *user, const char *section, const char *name, const char *value)
+int ISO::Private::parse_autorun_inf(void *user, const char *section, const char *name, const char *value)
 {
 	// TODO: Character encoding? Assuming ASCII.
 
@@ -733,7 +733,7 @@ int ISOPrivate::parse_autorun_inf(void *user, const char *section, const char *n
 		[](char c) noexcept -> char { return rp_ascii_tolower(c); });
 
 	// Save the value for later.
-	ISOPrivate *const d = static_cast<ISOPrivate*>(user);
+	Private *const d = static_cast<Private*>(user);
 	auto ret = d->autorun_inf.emplace(std::move(s_name), value);
 	// NOTE: This will stop processing if a duplicate key is found.
 	return (ret.second ? 0 : 1);
@@ -744,7 +744,7 @@ int ISOPrivate::parse_autorun_inf(void *user, const char *section, const char *n
  * AUTORUN.INF will be loaded into autorun_inf.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ISOPrivate::loadAutorunInf(void)
+int ISO::Private::loadAutorunInf(void)
 {
 	if (!autorun_inf.empty()) {
 		// AUTORUN.INF is already loaded.
@@ -796,7 +796,7 @@ int ISOPrivate::loadAutorunInf(void)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr ISOPrivate::loadIcon(void)
+rp_image_const_ptr ISO::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -902,7 +902,7 @@ rp_image_const_ptr ISOPrivate::loadIcon(void)
  * @param file Open ROM image.
  */
 ISO::ISO(const IRpFilePtr &file)
-	: super(new ISOPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(ISO);
@@ -927,7 +927,7 @@ ISO::ISO(const IRpFilePtr &file)
 	// NOTE: Not using isRomSupported_static(), since this function
 	// only checks the file extension.
 	d->discType = d->checkPVD();
-	if (d->discType > ISOPrivate::DiscType::Unknown) {
+	if (d->discType > Private::DiscType::Unknown) {
 		// Found the PVD using 2048-byte sectors.
 		d->cdromSectorInfo.mode = 1;
 		d->cdromSectorInfo.sector_size = ISO_SECTOR_SIZE_MODE1_COOKED;
@@ -947,8 +947,8 @@ ISO::ISO(const IRpFilePtr &file)
 			}
 
 			const uint8_t *const pData = cdromSectorDataPtr(&sector);
-			d->discType = static_cast<ISOPrivate::DiscType>(ISO::checkPVD(pData));
-			if (d->discType > ISOPrivate::DiscType::Unknown) {
+			d->discType = static_cast<Private::DiscType>(ISO::checkPVD(pData));
+			if (d->discType > Private::DiscType::Unknown) {
 				// Found the correct sector size.
 				memcpy(&d->pvd, pData, sizeof(d->pvd));
 				d->cdromSectorInfo.mode = sector.mode;
@@ -970,7 +970,7 @@ ISO::ISO(const IRpFilePtr &file)
 	d->isValid = true;
 
 	// Check for additional volume descriptors.
-	if (d->discType == ISOPrivate::DiscType::ISO9660) {
+	if (d->discType == Private::DiscType::ISO9660) {
 		d->checkVolumeDescriptors();
 	}
 }
@@ -1003,7 +1003,7 @@ int ISO::checkPVD(const uint8_t *data)
 	    !memcmp(pvd_iso->header.identifier, ISO_VD_MAGIC, sizeof(pvd_iso->header.identifier)))
 	{
 		// This is an ISO-9660 PVD.
-		return static_cast<int>(ISOPrivate::DiscType::ISO9660);
+		return static_cast<int>(Private::DiscType::ISO9660);
 	}
 
 	// Check for a High Sierra PVD.
@@ -1013,7 +1013,7 @@ int ISO::checkPVD(const uint8_t *data)
 	    !memcmp(pvd_hsfs->header.identifier, HSFS_VD_MAGIC, sizeof(pvd_hsfs->header.identifier)))
 	{
 		// This is a High Sierra PVD.
-		return static_cast<int>(ISOPrivate::DiscType::HighSierra);
+		return static_cast<int>(Private::DiscType::HighSierra);
 	}
 
 	// Check for a CD-i PVD.
@@ -1022,11 +1022,11 @@ int ISO::checkPVD(const uint8_t *data)
 	    !memcmp(pvd_iso->header.identifier, CDi_VD_MAGIC, sizeof(pvd_iso->header.identifier)))
 	{
 		// This is a CD-i PVD.
-		return static_cast<int>(ISOPrivate::DiscType::CDi);
+		return static_cast<int>(Private::DiscType::CDi);
 	}
 
 	// Not supported.
-	return static_cast<int>(ISOPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 /**
@@ -1037,8 +1037,8 @@ int ISO::checkPVD(const uint8_t *data)
  */
 void ISO::addMetaData_PVD(RomMetaData *metaData, const struct _ISO_Primary_Volume_Descriptor *pvd)
 {
-	ISOPrivate::addPVDCommon_metaData(metaData, pvd);
-	ISOPrivate::addPVDTimestamps_metaData(metaData, pvd);
+	Private::addPVDCommon_metaData(metaData, pvd);
+	Private::addPVDTimestamps_metaData(metaData, pvd);
 }
 
 /**
@@ -1055,7 +1055,7 @@ int ISO::isRomSupported_static(const DetectInfo *info)
 		return -1;
 	}
 
-	for (const char *const *ext = ISOPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {
@@ -1094,7 +1094,7 @@ const char *ISO::systemName(unsigned int type) const
 	}};
 
 	unsigned int sysID = 0;
-	if (static_cast<int>(d->discType) >= 0 && d->discType < ISOPrivate::DiscType::Max) {
+	if (static_cast<int>(d->discType) >= 0 && d->discType < Private::DiscType::Max) {
 		sysID = static_cast<unsigned int>(d->discType);
 	}
 	return sysNames[sysID][type & SYSNAME_TYPE_MASK];
@@ -1238,7 +1238,7 @@ int ISO::loadFieldData(void)
 	// TODO: Verify subchannels and other modes later.
 	// Reference: https://www.gnu.org/software/ccd2cue/manual/html_node/MODE-_0028Compact-Disc-fields_0029.html
 	string sector_format;
-	if (unlikely(d->discType == ISOPrivate::DiscType::CDi)) {
+	if (unlikely(d->discType == Private::DiscType::CDi)) {
 		// CD-i uses its own sector format.
 		fmt::format_to(std::back_inserter(sector_format), FSTR("CDI/{:d}"), cdsi->sector_size);
 	} else {
@@ -1252,7 +1252,7 @@ int ISO::loadFieldData(void)
 	d->fields.addField_string(C_("ISO", "Sector Format"), sector_format);
 
 	switch (d->discType) {
-		case ISOPrivate::DiscType::ISO9660: {
+		case Private::DiscType::ISO9660: {
 			// ISO-9660
 			d->fields.setTabName(0, C_("ISO", "ISO-9660 PVD"));
 
@@ -1282,7 +1282,7 @@ int ISO::loadFieldData(void)
 
 			// Joliet SVD
 			const char *const s_joliet_title = C_("ISO", "Joliet");
-			if (d->jolietSVDType == ISOPrivate::JolietSVDType::None) {
+			if (d->jolietSVDType == Private::JolietSVDType::None) {
 				d->fields.addField_string(s_joliet_title, C_("ISO|JolietSVDType", "Not Present"));
 			} else {
 				d->fields.addField_string(s_joliet_title,
@@ -1291,7 +1291,7 @@ int ISO::loadFieldData(void)
 			break;
 		}
 
-		case ISOPrivate::DiscType::HighSierra:
+		case Private::DiscType::HighSierra:
 			// High Sierra
 			d->fields.setTabName(0, C_("ISO", "High Sierra PVD"));
 
@@ -1302,7 +1302,7 @@ int ISO::loadFieldData(void)
 			d->addPVDTimestamps(&d->pvd.hsfs);
 			break;
 
-		case ISOPrivate::DiscType::CDi:
+		case Private::DiscType::CDi:
 			// CD-i
 			d->fields.setTabName(0, C_("ISO", "CD-i PVD"));
 
@@ -1367,17 +1367,17 @@ int ISO::loadMetaData(void)
 
 	switch (d->discType) {
 		default:
-		case ISOPrivate::DiscType::Unknown:
+		case Private::DiscType::Unknown:
 			assert(!"Unknown disc type.");
 			break;
 
-		case ISOPrivate::DiscType::ISO9660:
-		case ISOPrivate::DiscType::CDi:
+		case Private::DiscType::ISO9660:
+		case Private::DiscType::CDi:
 			d->addPVDCommon_metaData(&d->metaData, &d->pvd.iso);
 			d->addPVDTimestamps_metaData(&d->metaData, &d->pvd.iso);
 			break;
 
-		case ISOPrivate::DiscType::HighSierra:
+		case Private::DiscType::HighSierra:
 			d->addPVDCommon_metaData(&d->metaData, &d->pvd.hsfs);
 			d->addPVDTimestamps_metaData(&d->metaData, &d->pvd.hsfs);
 			break;
@@ -1424,7 +1424,7 @@ int ISO::checkViewedAchievements(void) const
 	int ret = 0;
 
 	// Check for a CD-i disc image.
-	if (d->discType == ISOPrivate::DiscType::CDi) {
+	if (d->discType == Private::DiscType::CDi) {
 		pAch->unlock(Achievements::ID::ViewedCDiDiscImage);
 		ret++;
 	}

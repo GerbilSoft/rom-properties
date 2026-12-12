@@ -47,13 +47,13 @@ using std::unique_ptr;
 
 namespace LibRpBase {
 
-class AchievementsPrivate
+class Achievements::Private
 {
 public:
-	AchievementsPrivate();
+	explicit Private();
 
 public:
-	RP_DISABLE_COPY(AchievementsPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Static Achievements instance.
@@ -199,10 +199,10 @@ public:
 	int load(void);
 };
 
-/** AchievementsPrivate **/
+/** Achievements::Private **/
 
 // Achievement information.
-const array<AchievementsPrivate::AchInfo_t, 6> AchievementsPrivate::achInfo = {{
+const array<Achievements::Private::AchInfo_t, 6> Achievements::Private::achInfo = {{
 	{
 		NOP_C_("Achievements", "You are now a developer!"),
 		NOP_C_("Achievements", "Viewed a debug-encrypted file."),
@@ -238,20 +238,20 @@ const array<AchievementsPrivate::AchInfo_t, 6> AchievementsPrivate::achInfo = {{
 // Achievements filename and magic number
 #if defined(NDEBUG) || defined(FORCE_OBFUSCATE)
 // Release version is obfuscated.
-const char AchievementsPrivate::ACH_BIN_MAGIC[] = "RPACH10R";
-const char AchievementsPrivate::ACH_BIN_FILENAME[] = "ach.bin";
+const char Achievements::Private::ACH_BIN_MAGIC[] = "RPACH10R";
+const char Achievements::Private::ACH_BIN_FILENAME[] = "ach.bin";
 #else /* !NDEBUG && !FORCE_OBFUSCATE */
 // Debug version is not obfuscated.
-const char AchievementsPrivate::ACH_BIN_MAGIC[] = "RPACH10D";
-const char AchievementsPrivate::ACH_BIN_FILENAME[] = "achd.bin";
+const char Achievements::Private::ACH_BIN_MAGIC[] = "RPACH10D";
+const char Achievements::Private::ACH_BIN_FILENAME[] = "achd.bin";
 #endif /* NDEBUG || FORCE_OBFUSCATE*/
 
 // Singleton instance
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-Achievements AchievementsPrivate::instance;
+Achievements Achievements::Private::instance;
 
-AchievementsPrivate::AchievementsPrivate()
+Achievements::Private::Private()
 	: notifyFunc(nullptr)
 	, user_data(nullptr)
 	, loaded(false)
@@ -262,7 +262,7 @@ AchievementsPrivate::AchievementsPrivate()
  * @param vec rp::uvector<>
  * @param val Value
  */
-void AchievementsPrivate::appendVarlenInt(rp::uvector<uint8_t> &vec, uint64_t val)
+void Achievements::Private::appendVarlenInt(rp::uvector<uint8_t> &vec, uint64_t val)
 {
 	vec.reserve(vec.size() + 8);
 
@@ -284,7 +284,7 @@ void AchievementsPrivate::appendVarlenInt(rp::uvector<uint8_t> &vec, uint64_t va
  * @return Number of bytes processed, or 0 on error.
  */
 template<typename T>
-int AchievementsPrivate::parseVarlenInt(T &val, const uint8_t *p, const uint8_t *const p_end)
+int Achievements::Private::parseVarlenInt(T &val, const uint8_t *p, const uint8_t *const p_end)
 {
 	int bytesParsed = 0;	// maximum: 5 for 32-bit, 10 for 64-bit
 	uint8_t shamt = 0;	// next shift amount
@@ -318,7 +318,7 @@ int AchievementsPrivate::parseVarlenInt(T &val, const uint8_t *p, const uint8_t 
  * @param buf Data buffer.
  * @param size Size. (must be a multiple of 2)
  */
-void AchievementsPrivate::doObfuscate(uint16_t iv, uint8_t *buf, size_t size)
+void Achievements::Private::doObfuscate(uint16_t iv, uint8_t *buf, size_t size)
 {
 	assert(size % 2 == 0);
 	uint16_t *buf16 = reinterpret_cast<uint16_t*>(buf);
@@ -355,7 +355,7 @@ void AchievementsPrivate::doObfuscate(uint16_t iv, uint8_t *buf, size_t size)
  * Save the achievements data.
  * @return 0 on success; negative POSIX error code on error.
  */
-int AchievementsPrivate::save(void) const
+int Achievements::Private::save(void) const
 {
 	Hash crc32Hash(Hash::Algorithm::CRC32);
 	if (!crc32Hash.isUsable()) {
@@ -489,7 +489,7 @@ int AchievementsPrivate::save(void) const
 	}
 
 	// Achievements written.
-	const_cast<AchievementsPrivate*>(this)->loaded = true;
+	const_cast<Private*>(this)->loaded = true;
 	return 0;
 }
 
@@ -497,7 +497,7 @@ int AchievementsPrivate::save(void) const
  * Load the achievements data.
  * @return 0 on success; negative POSIX error code on error.
  */
-int AchievementsPrivate::load(void)
+int Achievements::Private::load(void)
 {
 	Hash crc32Hash(Hash::Algorithm::CRC32);
 	if (!crc32Hash.isUsable()) {
@@ -718,7 +718,7 @@ int AchievementsPrivate::load(void)
 /** Achievements **/
 
 Achievements::Achievements()
-	: d_ptr(new AchievementsPrivate())
+	: d_ptr(new Private())
 {
 	// TODO: Load achievements.
 }
@@ -740,7 +740,7 @@ Achievements::~Achievements()
 Achievements *Achievements::instance(void)
 {
 	// Initialize the singleton instance.
-	Achievements *const q = &AchievementsPrivate::instance;
+	Achievements *const q = &Private::instance;
 
 	// TODO: Load achievements.
 	RP_UNUSED(q);
@@ -807,14 +807,14 @@ int Achievements::unlock(ID id, int bit)
 
 	// Check the type.
 	bool unlocked = false;
-	const AchievementsPrivate::AchInfo_t &achInfo = d->achInfo[(int)id];
-	AchievementsPrivate::AchData_t &achData = d->mapAchData[id];
+	const Private::AchInfo_t &achInfo = d->achInfo[(int)id];
+	Private::AchData_t &achData = d->mapAchData[id];
 	switch (achInfo.type) {
 		default:
 			assert(!"Achievement type not supported.");
 			return -EINVAL;
 
-		case AchievementsPrivate::AT_COUNT: {
+		case Private::AT_COUNT: {
 			// Check if we've already reached the required count.
 			uint8_t count = achData.count;
 			if (count >= achInfo.count) {
@@ -834,7 +834,7 @@ int Achievements::unlock(ID id, int bit)
 			break;
 		}
 
-		case AchievementsPrivate::AT_BITFIELD: {
+		case Private::AT_BITFIELD: {
 			// Bitfield value.
 			assert(bit >= 0);
 			assert(bit < achInfo.count);
@@ -902,18 +902,18 @@ rp_time_t Achievements::isUnlocked(ID id) const
 	// Make sure achievements have been loaded.
 	RP_D(const Achievements);
 	if (!d->loaded) {
-		const_cast<AchievementsPrivate*>(d)->load();
+		const_cast<Private*>(d)->load();
 	}
 
 	// Check the type.
 	rp_time_t timestamp = -1;
-	const AchievementsPrivate::AchInfo_t *const achInfo = &d->achInfo[(int)id];
+	const Private::AchInfo_t *const achInfo = &d->achInfo[(int)id];
 	switch (achInfo->type) {
 		default:
 			assert(!"Achievement type not supported.");
 			return -EINVAL;
 
-		case AchievementsPrivate::AT_COUNT: {
+		case Private::AT_COUNT: {
 			// Check if we've already reached the required count.
 			auto iter = d->mapAchData.find(id);
 			if (iter != d->mapAchData.end()) {
@@ -925,7 +925,7 @@ rp_time_t Achievements::isUnlocked(ID id) const
 			break;
 		}
 
-		case AchievementsPrivate::AT_BITFIELD: {
+		case Private::AT_BITFIELD: {
 			// Check if we've already filled the bitfield.
 			// TODO: Verify 32-bit and 64-bit operation for values 32 and 64.
 			auto iter = d->mapAchData.find(id);
@@ -958,7 +958,7 @@ const char *Achievements::getName(ID id) const
 	}
 
 	RP_D(const Achievements);
-	const AchievementsPrivate::AchInfo_t *const achInfo = &d->achInfo[(int)id];
+	const Private::AchInfo_t *const achInfo = &d->achInfo[(int)id];
 	return pgettext_expr("Achievements", achInfo->name);
 }
 
@@ -977,7 +977,7 @@ const char *Achievements::getDescUnlocked(ID id) const
 	}
 
 	RP_D(const Achievements);
-	const AchievementsPrivate::AchInfo_t *const achInfo = &d->achInfo[(int)id];
+	const Private::AchInfo_t *const achInfo = &d->achInfo[(int)id];
 	return pgettext_expr("Achievements", achInfo->desc_unlk);
 }
 

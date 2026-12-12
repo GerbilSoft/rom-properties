@@ -25,13 +25,10 @@
 // Windows API
 #include <shellapi.h>
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ShellIconOverlayIdentifierPrivate RP_ShellIconOverlayIdentifier_Private
-
-class RP_ShellIconOverlayIdentifier_Private
+class RP_ShellIconOverlayIdentifier::Private
 {
 public:
-	RP_DISABLE_COPY(RP_ShellIconOverlayIdentifier_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// UAC shield icon variables

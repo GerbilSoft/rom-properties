@@ -22,15 +22,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class RpTextureWrapperPrivate final : public RomDataPrivate
+class RpTextureWrapper::Private final : public RomData::Private
 {
 public:
-	explicit RpTextureWrapperPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(RpTextureWrapperPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -46,22 +46,22 @@ public:
 ROMDATA_IMPL(RpTextureWrapper)
 ROMDATA_IMPL_IMG_TYPES(RpTextureWrapper)
 
-/** RpTextureWrapperPrivate **/
+/** RpTextureWrapper::Private **/
 
 /* RomDataInfo */
 // NOTE: RomDataFactory queries extensions and MIME types from
 // FileFormatFactory directly, so these aren't used.
-const array<const char*, 0+1> RpTextureWrapperPrivate::exts = {{
+const array<const char*, 0+1> RpTextureWrapper::Private::exts = {{
 	nullptr
 }};
-const array<const char*, 0+1> RpTextureWrapperPrivate::mimeTypes = {{
+const array<const char*, 0+1> RpTextureWrapper::Private::mimeTypes = {{
 	nullptr
 }};
-const RomDataInfo RpTextureWrapperPrivate::romDataInfo = {
+const RomDataInfo RpTextureWrapper::Private::romDataInfo = {
 	"RpTextureWrapper", exts.data(), mimeTypes.data()
 };
 
-RpTextureWrapperPrivate::RpTextureWrapperPrivate(const IRpFilePtr &file)
+RpTextureWrapper::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {}
 
@@ -81,7 +81,7 @@ RpTextureWrapperPrivate::RpTextureWrapperPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 RpTextureWrapper::RpTextureWrapper(const IRpFilePtr &file)
-	: super(new RpTextureWrapperPrivate(file))
+	: super(new RpTextureWrapper::Private(file))
 {
 	// This class handles texture files.
 	RP_D(RpTextureWrapper);

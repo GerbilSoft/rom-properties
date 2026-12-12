@@ -34,13 +34,13 @@ using std::unique_ptr;
 
 namespace LibRpBase {
 
-class CBCReaderPrivate
+class CBCReader::Private
 {
 public:
-	CBCReaderPrivate(CBCReader *q, off64_t offset, off64_t length, const uint8_t *key, const uint8_t *iv);
+	explicit Private(CBCReader *q, off64_t offset, off64_t length, const uint8_t *key, const uint8_t *iv);
 
 public:
-	RP_DISABLE_COPY(CBCReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	const off64_t offset;		// Encrypted data start offset, in bytes.
@@ -59,9 +59,9 @@ public:
 #endif /* ENABLE_DECRYPTION */
 };
 
-/** CBCReaderPrivate **/
+/** CBCReader::Private **/
 
-CBCReaderPrivate::CBCReaderPrivate(CBCReader *q, off64_t offset, off64_t length, const uint8_t *key, const uint8_t *iv)
+CBCReader::Private::Private(CBCReader *q, off64_t offset, off64_t length, const uint8_t *key, const uint8_t *iv)
 	: offset(offset)
 	, length(length)
 	, pos(0)
@@ -138,7 +138,7 @@ CBCReaderPrivate::CBCReaderPrivate(CBCReader *q, off64_t offset, off64_t length,
 CBCReader::CBCReader(const IRpFilePtr &file, off64_t offset, off64_t length,
 		const uint8_t *key, const uint8_t *iv)
 	: super(file)
-	, d_ptr(new CBCReaderPrivate(this, offset, length, key, iv))
+	, d_ptr(new Private(this, offset, length, key, iv))
 { }
 
 CBCReader::~CBCReader()

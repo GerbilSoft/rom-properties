@@ -109,39 +109,39 @@ static int DelayLoad_test_zlib_and_png(void)
 }
 #endif /* defined(_MSC_VER) && (defined(ZLIB_IS_DLL) || defined(PNG_IS_DLL)) */
 
-class RpPngWriterPrivate
+class RpPngWriter::Private
 {
 public:
-	RpPngWriterPrivate(const IRpFilePtr &theFile, int width, int height, rp_image::Format format);
-	RpPngWriterPrivate(const IRpFilePtr &theFile, const rp_image_const_ptr &img);
-	RpPngWriterPrivate(const IRpFilePtr &theFile, const IconAnimDataConstPtr &iconAnimData);
+	Private(const IRpFilePtr &theFile, int width, int height, rp_image::Format format);
+	Private(const IRpFilePtr &theFile, const rp_image_const_ptr &img);
+	Private(const IRpFilePtr &theFile, const IconAnimDataConstPtr &iconAnimData);
 
-	RpPngWriterPrivate(const char *filename, int width, int height, rp_image::Format format)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), width, height, format)
+	Private(const char *filename, int width, int height, rp_image::Format format)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), width, height, format)
 	{}
-	RpPngWriterPrivate(const char *filename, const rp_image_const_ptr &img)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), img)
+	Private(const char *filename, const rp_image_const_ptr &img)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), img)
 	{}
-	RpPngWriterPrivate(const char *filename, const IconAnimDataConstPtr &iconAnimData)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), iconAnimData)
+	Private(const char *filename, const IconAnimDataConstPtr &iconAnimData)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), iconAnimData)
 	{}
 
 #ifdef _WIN32
-	RpPngWriterPrivate(const wchar_t *filename, int width, int height, rp_image::Format format)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), width, height, format)
+	Private(const wchar_t *filename, int width, int height, rp_image::Format format)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), width, height, format)
 	{}
-	RpPngWriterPrivate(const wchar_t *filename, const rp_image_const_ptr &img)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), img)
+	Private(const wchar_t *filename, const rp_image_const_ptr &img)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), img)
 	{}
-	RpPngWriterPrivate(const wchar_t *filename, const IconAnimDataConstPtr &iconAnimData)
-		: RpPngWriterPrivate(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), iconAnimData)
+	Private(const wchar_t *filename, const IconAnimDataConstPtr &iconAnimData)
+		: Private(IRpFilePtr(filename ? new RpFile(filename, RpFile::FM_CREATE_WRITE) : nullptr), iconAnimData)
 	{}
 #endif /* _WIN32 */
 
-	~RpPngWriterPrivate();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RpPngWriterPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Last error value
@@ -328,9 +328,9 @@ public:
 	int write_IDAT_APNG(void);
 };
 
-/** RpPngWriterPrivate **/
+/** RpPngWriter::Private **/
 
-RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, int width, int height, rp_image::Format format)
+RpPngWriter::Private::Private(const IRpFilePtr &theFile, int width, int height, rp_image::Format format)
 	: lastError(0)
 	, imageTag(ImageTag::Invalid), IHDR_written(false)
 	, file(theFile), png_ptr(nullptr), info_ptr(nullptr)
@@ -399,7 +399,7 @@ RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, int width, int
 	cache.format = format;
 }
 
-RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, const rp_image_const_ptr &img)
+RpPngWriter::Private::Private(const IRpFilePtr &theFile, const rp_image_const_ptr &img)
 	: lastError(0)
 	, imageTag(ImageTag::Invalid), IHDR_written(false)
 	, file(theFile), png_ptr(nullptr), info_ptr(nullptr)
@@ -460,7 +460,7 @@ RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, const rp_image
 	this->data = std::move(img);
 }
 
-RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, const IconAnimDataConstPtr &iconAnimData)
+RpPngWriter::Private::Private(const IRpFilePtr &theFile, const IconAnimDataConstPtr &iconAnimData)
 	: lastError(0)
 	, imageTag(ImageTag::Invalid), IHDR_written(false)
 	, file(theFile), png_ptr(nullptr), info_ptr(nullptr)
@@ -549,7 +549,7 @@ RpPngWriterPrivate::RpPngWriterPrivate(const IRpFilePtr &theFile, const IconAnim
 	}
 }
 
-RpPngWriterPrivate::~RpPngWriterPrivate()
+RpPngWriter::Private::~Private()
 {
 	this->close();
 }
@@ -559,7 +559,7 @@ RpPngWriterPrivate::~RpPngWriterPrivate()
  * This is called by the constructor.
  * @return 0 on success; non-zero on error.
  */
-int RpPngWriterPrivate::init_png_write_structs(void)
+int RpPngWriter::Private::init_png_write_structs(void)
 {
 	// Initialize libpng.
 	png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
@@ -582,7 +582,7 @@ int RpPngWriterPrivate::init_png_write_structs(void)
 /**
  * Close the PNG image.
  */
-void RpPngWriterPrivate::close(void)
+void RpPngWriter::Private::close(void)
 {
 	// Close libpng.
 	if (png_ptr || info_ptr) {
@@ -611,7 +611,7 @@ void RpPngWriterPrivate::close(void)
  * @param data		[in] Data to write.
  * @param length	[in] Size of data.
  */
-void PNGCAPI RpPngWriterPrivate::png_io_IRpFile_write(png_structp png_ptr, png_bytep data, png_size_t length)
+void PNGCAPI RpPngWriter::Private::png_io_IRpFile_write(png_structp png_ptr, png_bytep data, png_size_t length)
 {
 	// Assuming io_ptr is an IRpFile*.
 	IRpFile *file = static_cast<IRpFile*>(png_get_io_ptr(png_ptr));
@@ -627,7 +627,7 @@ void PNGCAPI RpPngWriterPrivate::png_io_IRpFile_write(png_structp png_ptr, png_b
  * libpng I/O flush handler for IRpFile.
  * @param png_ptr	[in] PNG pointer.
  */
-void PNGCAPI RpPngWriterPrivate::png_io_IRpFile_flush(png_structp png_ptr)
+void PNGCAPI RpPngWriter::Private::png_io_IRpFile_flush(png_structp png_ptr)
 {
 	// Assuming io_ptr is an IRpFile*.
 	IRpFile *const file = static_cast<IRpFile*>(png_get_io_ptr(png_ptr));
@@ -641,7 +641,7 @@ void PNGCAPI RpPngWriterPrivate::png_io_IRpFile_flush(png_structp png_ptr)
  * Write the palette from a CI8 image.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RpPngWriterPrivate::write_CI8_palette(void)
+int RpPngWriter::Private::write_CI8_palette(void)
 {
 	assert(cache.format == rp_image::Format::CI8);
 	if (unlikely(cache.format != rp_image::Format::CI8)) {
@@ -701,7 +701,7 @@ int RpPngWriterPrivate::write_CI8_palette(void)
  * @param is_abgr If true, image data is ABGR instead of ARGB.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RpPngWriterPrivate::write_IDAT(const png_byte *const *row_pointers, bool is_abgr)
+int RpPngWriter::Private::write_IDAT(const png_byte *const *row_pointers, bool is_abgr)
 {
 	assert(file != nullptr);
 	assert(imageTag == ImageTag::Raw || imageTag == ImageTag::RpImage);
@@ -768,7 +768,7 @@ int RpPngWriterPrivate::write_IDAT(const png_byte *const *row_pointers, bool is_
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int RpPngWriterPrivate::write_IDAT(void)
+int RpPngWriter::Private::write_IDAT(void)
 {
 	assert(file != nullptr);
 	assert(imageTag == ImageTag::RpImage);
@@ -815,7 +815,7 @@ int RpPngWriterPrivate::write_IDAT(void)
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int RpPngWriterPrivate::write_IDAT_APNG(void)
+int RpPngWriter::Private::write_IDAT_APNG(void)
 {
 	assert(file != nullptr);
 	assert(imageTag == ImageTag::IconAnimData);
@@ -937,7 +937,7 @@ int RpPngWriterPrivate::write_IDAT_APNG(void)
  * @param format 	[in] Image format
  */
 RpPngWriter::RpPngWriter(const char *filename, int width, int height, rp_image::Format format)
-	: d_ptr(new RpPngWriterPrivate(filename, width, height, format))
+	: d_ptr(new Private(filename, width, height, format))
 {}
 
 #ifdef _WIN32
@@ -959,7 +959,7 @@ RpPngWriter::RpPngWriter(const char *filename, int width, int height, rp_image::
  * @param format 	[in] Image format
  */
 RpPngWriter::RpPngWriter(const wchar_t *filename, int width, int height, rp_image::Format format)
-	: d_ptr(new RpPngWriterPrivate(filename, width, height, format))
+	: d_ptr(new Private(filename, width, height, format))
 {}
 #endif /* _WIN32 */
 
@@ -982,7 +982,7 @@ RpPngWriter::RpPngWriter(const wchar_t *filename, int width, int height, rp_imag
  * @param format 	[in] Image format
  */
 RpPngWriter::RpPngWriter(const IRpFilePtr &file, int width, int height, rp_image::Format format)
-	: d_ptr(new RpPngWriterPrivate(file, width, height, format))
+	: d_ptr(new Private(file, width, height, format))
 { }
 
 /**
@@ -1001,7 +1001,7 @@ RpPngWriter::RpPngWriter(const IRpFilePtr &file, int width, int height, rp_image
  * @param img		[in] rp_image
  */
 RpPngWriter::RpPngWriter(const char *filename, const rp_image_const_ptr &img)
-	: d_ptr(new RpPngWriterPrivate(filename, img))
+	: d_ptr(new Private(filename, img))
 {}
 
 #ifdef _WIN32
@@ -1021,7 +1021,7 @@ RpPngWriter::RpPngWriter(const char *filename, const rp_image_const_ptr &img)
  * @param img		[in] rp_image
  */
 RpPngWriter::RpPngWriter(const wchar_t *filename, const rp_image_const_ptr &img)
-	: d_ptr(new RpPngWriterPrivate(filename, img))
+	: d_ptr(new Private(filename, img))
 {}
 #endif /* _WIN32 */
 
@@ -1042,7 +1042,7 @@ RpPngWriter::RpPngWriter(const wchar_t *filename, const rp_image_const_ptr &img)
  * @param img	[in] rp_image
  */
 RpPngWriter::RpPngWriter(const IRpFilePtr &file, const rp_image_const_ptr &img)
-	: d_ptr(new RpPngWriterPrivate(file, img))
+	: d_ptr(new Private(file, img))
 {}
 
 /**
@@ -1066,7 +1066,7 @@ RpPngWriter::RpPngWriter(const IRpFilePtr &file, const rp_image_const_ptr &img)
  * @param iconAnimData	[in] Animated image data
  */
 RpPngWriter::RpPngWriter(const char *filename, const IconAnimDataConstPtr &iconAnimData)
-	: d_ptr(new RpPngWriterPrivate(filename, iconAnimData))
+	: d_ptr(new Private(filename, iconAnimData))
 {}
 
 #ifdef _WIN32
@@ -1091,7 +1091,7 @@ RpPngWriter::RpPngWriter(const char *filename, const IconAnimDataConstPtr &iconA
  * @param iconAnimData	[in] Animated image data
  */
 RpPngWriter::RpPngWriter(const wchar_t *filename, const IconAnimDataConstPtr &iconAnimData)
-	: d_ptr(new RpPngWriterPrivate(filename, iconAnimData))
+	: d_ptr(new Private(filename, iconAnimData))
 {}
 #endif /* _WIN32 */
 
@@ -1117,7 +1117,7 @@ RpPngWriter::RpPngWriter(const wchar_t *filename, const IconAnimDataConstPtr &ic
  * @param iconAnimData	[in] Animated image data.
  */
 RpPngWriter::RpPngWriter(const IRpFilePtr &file, const IconAnimDataConstPtr &iconAnimData)
-	: d_ptr(new RpPngWriterPrivate(file, iconAnimData))
+	: d_ptr(new Private(file, iconAnimData))
 {}
 
 RpPngWriter::~RpPngWriter()
@@ -1247,7 +1247,7 @@ int RpPngWriter::write_IHDR(void)
 			return -d->lastError;
 	}
 
-	if (d->imageTag == RpPngWriterPrivate::ImageTag::IconAnimData) {
+	if (d->imageTag == Private::ImageTag::IconAnimData) {
 		// Write an acTL chunk to indicate that this is an APNG image.
 		const int seq_count = std::get<IconAnimDataConstPtr>(d->data)->seq_count;
 		png_set_acTL(d->png_ptr, d->info_ptr, seq_count, 0);
@@ -1284,8 +1284,8 @@ int RpPngWriter::write_IHDR(void)
 int RpPngWriter::write_IHDR(const rp_image::sBIT_t *sBIT, const uint32_t *palette, unsigned int palette_len)
 {
 	RP_D(RpPngWriter);
-	assert(d->imageTag == RpPngWriterPrivate::ImageTag::Raw);
-	if (d->imageTag != RpPngWriterPrivate::ImageTag::Raw) {
+	assert(d->imageTag == Private::ImageTag::Raw);
+	if (d->imageTag != Private::ImageTag::Raw) {
 		// Can't be used for this type.
 		return -EINVAL;
 	}
@@ -1496,8 +1496,8 @@ int RpPngWriter::write_IDAT(const uint8_t *const *row_pointers, bool is_abgr)
 	}
 
 	RP_D(RpPngWriter);
-	assert(d->imageTag == RpPngWriterPrivate::ImageTag::Raw);
-	if (unlikely(d->imageTag != RpPngWriterPrivate::ImageTag::Raw)) {
+	assert(d->imageTag == Private::ImageTag::Raw);
+	if (unlikely(d->imageTag != Private::ImageTag::Raw)) {
 		// Can't be used for this type.
 		return -EINVAL;
 	}
@@ -1523,12 +1523,12 @@ int RpPngWriter::write_IDAT(void)
 	RP_D(RpPngWriter);
 	int ret = -1;
 	switch (d->imageTag) {
-		case RpPngWriterPrivate::ImageTag::RpImage:
+		case Private::ImageTag::RpImage:
 			// Write a regular PNG image.
 			ret = d->write_IDAT();
 			break;
 
-		case RpPngWriterPrivate::ImageTag::IconAnimData:
+		case Private::ImageTag::IconAnimData:
 			// Write an animated PNG image.
 			// NOTE: d->isAnimated is only set if APNG is loaded,
 			// so we don't have to check it again here.

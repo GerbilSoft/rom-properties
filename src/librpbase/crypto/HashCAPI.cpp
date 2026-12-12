@@ -64,11 +64,14 @@ namespace LibRpBase {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* CHECK_DELAYLOAD */
 
-class HashPrivate
+class Hash::Private
 {
 public:
-	HashPrivate(Hash::Algorithm algorithm);
-	~HashPrivate();
+	explicit Private(Hash::Algorithm algorithm);
+	~Private();
+
+public:
+	RP_DISABLE_COPY(Private)
 
 public:
 	Hash::Algorithm algorithm;
@@ -95,14 +98,14 @@ public:
 #endif /* CHECK_DELAYLOAD */
 };
 
-/** HashPrivate **/
+/** Hash::Private **/
 
 #ifdef CHECK_DELAYLOAD
-std::once_flag HashPrivate::delay_load_check;
-bool HashPrivate::has_zlib = false;
+std::once_flag Hash::Private::delay_load_check;
+bool Hash::Private::has_zlib = false;
 #endif /* CHECK_DELAYLOAD */
 
-HashPrivate::HashPrivate(Hash::Algorithm algorithm)
+Hash::Private::Private(Hash::Algorithm algorithm)
 	: algorithm(algorithm)
 {
 	if (algorithm == Hash::Algorithm::CRC32) {
@@ -132,7 +135,7 @@ HashPrivate::HashPrivate(Hash::Algorithm algorithm)
 #endif /* ENABLE_DECRYPTION */
 }
 
-HashPrivate::~HashPrivate()
+Hash::Private::~Private()
 {
 #ifdef ENABLE_DECRYPTION
 	if (algorithm != Hash::Algorithm::CRC32) {
@@ -149,7 +152,7 @@ HashPrivate::~HashPrivate()
  * DelayLoad check function for zlib.
  * NOTE: Call this function using std::call_once().
  */
-void HashPrivate::delayload_check_once(void)
+void Hash::Private::delayload_check_once(void)
 {
 	// Delay load verification.
 	has_zlib = (DelayLoad_test_get_crc_table() == 0);
@@ -159,7 +162,7 @@ void HashPrivate::delayload_check_once(void)
 /** Hash **/
 
 Hash::Hash(Algorithm algorithm)
-	: d_ptr(new HashPrivate(algorithm))
+	: d_ptr(new Private(algorithm))
 {
 	// Initialize the hash object.
 	reset();

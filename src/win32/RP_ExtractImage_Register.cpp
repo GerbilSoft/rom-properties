@@ -29,7 +29,7 @@ using std::unique_ptr;
  * @param hkey_Assoc File association key to register under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ExtractImage_Private::RegisterFileType(RegKey &hkey_Assoc)
+LONG RP_ExtractImage::Private::RegisterFileType(RegKey &hkey_Assoc)
 {
 	// Register as the image handler for this file association.
 
@@ -84,7 +84,7 @@ LONG RP_ExtractImage::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	}
 
 	// Register the main association.
-	LONG lResult = RP_ExtractImage_Private::RegisterFileType(hkcr_ext);
+	LONG lResult = Private::RegisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -104,7 +104,7 @@ LONG RP_ExtractImage::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 			}
 			return lResult;
 		}
-		lResult = RP_ExtractImage_Private::RegisterFileType(hkcr_ProgID);
+		lResult = Private::RegisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler registered.
@@ -120,7 +120,7 @@ LONG RP_ExtractImage::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
  * @param hkey_Assoc File association key to unregister under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ExtractImage_Private::UnregisterFileType(RegKey &hkey_Assoc)
+LONG RP_ExtractImage::Private::UnregisterFileType(RegKey &hkey_Assoc)
 {
 	// Unregister as the image handler for this file association.
 	// NOTE: Continuing even if some keys are missing in case there
@@ -221,7 +221,7 @@ LONG RP_ExtractImage::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext
 {
 	if (!ext) {
 		// Unregister from hkcr directly.
-		return RP_ExtractImage_Private::UnregisterFileType(hkcr);
+		return Private::UnregisterFileType(hkcr);
 	}
 
 	// Open the file extension key.
@@ -237,7 +237,7 @@ LONG RP_ExtractImage::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext
 	}
 
 	// Unregister the main association.
-	LONG lResult = RP_ExtractImage_Private::UnregisterFileType(hkcr_ext);
+	LONG lResult = Private::UnregisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -257,7 +257,7 @@ LONG RP_ExtractImage::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext
 			}
 			return lResult;
 		}
-		lResult = RP_ExtractImage_Private::UnregisterFileType(hkcr_ProgID);
+		lResult = Private::UnregisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler unregistered.

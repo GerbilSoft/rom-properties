@@ -51,18 +51,15 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define Xbox360_XEXPrivate Xbox360_XEX_Private
-
-class Xbox360_XEX_Private final : public RomDataPrivate
+class Xbox360_XEX::Private final : public RomData::Private
 {
 public:
-	explicit Xbox360_XEX_Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Xbox360_XEX_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -274,16 +271,16 @@ public:
 ROMDATA_IMPL(Xbox360_XEX)
 ROMDATA_IMPL_systemName(Xbox360_XEX, "Microsoft Xbox 360", "Xbox 360", "X360")
 
-/** Xbox360_XEX_Private **/
+/** Xbox360_XEX::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> Xbox360_XEX_Private::exts = {{
+const array<const char*, 2+1> Xbox360_XEX::Private::exts = {{
 	".xex",		// Executable
 	".xexp",	// Patch
 
 	nullptr
 }};
-const array<const char*, 2+1> Xbox360_XEX_Private::mimeTypes = {{
+const array<const char*, 2+1> Xbox360_XEX::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-xbox360-executable",
@@ -291,12 +288,12 @@ const array<const char*, 2+1> Xbox360_XEX_Private::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo Xbox360_XEX_Private::romDataInfo = {
+const RomDataInfo Xbox360_XEX::Private::romDataInfo = {
 	"Xbox360_XEX", exts.data(), mimeTypes.data()
 };
 
 // Region code bitfield names
-const array<const char*, 7> Xbox360_XEX_Private::region_code_bitfield_names = {{
+const array<const char*, 7> Xbox360_XEX::Private::region_code_bitfield_names = {{
 	NOP_C_("Region", "USA"),
 	NOP_C_("Region", "Japan"),
 	NOP_C_("Region", "China"),
@@ -308,7 +305,7 @@ const array<const char*, 7> Xbox360_XEX_Private::region_code_bitfield_names = {{
 
 #ifdef ENABLE_DECRYPTION
 // Verification key names.
-const std::array<const char*, static_cast<size_t>(Xbox360_XEX::EncryptionKeys::Key_Max)> Xbox360_XEX_Private::EncryptionKeyNames = {{
+const std::array<const char*, static_cast<size_t>(Xbox360_XEX::EncryptionKeys::Key_Max)> Xbox360_XEX::Private::EncryptionKeyNames = {{
 	// XEX1
 	"xbox360-xex1",
 
@@ -316,7 +313,7 @@ const std::array<const char*, static_cast<size_t>(Xbox360_XEX::EncryptionKeys::K
 	"xbox360-xex2",
 }};
 
-const uint8_t Xbox360_XEX_Private::EncryptionKeyVerifyData[static_cast<size_t>(Xbox360_XEX::EncryptionKeys::Key_Max)][16] = {
+const uint8_t Xbox360_XEX::Private::EncryptionKeyVerifyData[static_cast<size_t>(Xbox360_XEX::EncryptionKeys::Key_Max)][16] = {
 	// xbox360-xex1
 	{0xB9,0x41,0x44,0x80,0xA4,0xE1,0x94,0x82,
 	 0xA2,0x9B,0xCD,0x7E,0xC4,0x68,0xB8,0xF0},
@@ -327,7 +324,7 @@ const uint8_t Xbox360_XEX_Private::EncryptionKeyVerifyData[static_cast<size_t>(X
 };
 #endif /* ENABLE_DECRYPTION */
 
-Xbox360_XEX_Private::Xbox360_XEX_Private(const IRpFilePtr &file)
+Xbox360_XEX::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, xexType(XexType::Unknown)
 	, isExecutionIDLoaded(false)
@@ -345,7 +342,7 @@ Xbox360_XEX_Private::Xbox360_XEX_Private(const IRpFilePtr &file)
  * @param header_id Optional header ID.
  * @return Optional header table entry, or nullptr if not found.
  */
-const XEX2_Optional_Header_Tbl *Xbox360_XEX_Private::getOptHdrTblEntry(uint32_t header_id) const
+const XEX2_Optional_Header_Tbl *Xbox360_XEX::Private::getOptHdrTblEntry(uint32_t header_id) const
 {
 	if (optHdrTbl.empty()) {
 		// No optional headers...
@@ -381,7 +378,7 @@ const XEX2_Optional_Header_Tbl *Xbox360_XEX_Private::getOptHdrTblEntry(uint32_t 
  * @param pOut32	[out] Pointer to uint32_t to store the DWORD.
  * @return Number of bytes read on success; 0 on error.
  */
-size_t Xbox360_XEX_Private::getOptHdrData(uint32_t header_id, uint32_t *pOut32)
+size_t Xbox360_XEX::Private::getOptHdrData(uint32_t header_id, uint32_t *pOut32)
 {
 	assert(pOut32 != nullptr);
 	assert((header_id & 0xFF) <= 0x01);
@@ -433,7 +430,7 @@ size_t Xbox360_XEX_Private::getOptHdrData(uint32_t header_id, uint32_t *pOut32)
  * @param header_id	[in] Optional header ID.
  * @return rp::uvector<uint8_t> (empty on error)
  */
-rp::uvector<uint8_t> Xbox360_XEX_Private::getOptHdrData(uint32_t header_id)
+rp::uvector<uint8_t> Xbox360_XEX::Private::getOptHdrData(uint32_t header_id)
 {
 	rp::uvector<uint8_t> vec;
 
@@ -495,7 +492,7 @@ rp::uvector<uint8_t> Xbox360_XEX_Private::getOptHdrData(uint32_t header_id)
  * @param resource_id Resource ID. (If not specified, use the title ID.)
  * @return Resource information, or nullptr on error.
  */
-const XEX2_Resource_Info *Xbox360_XEX_Private::getXdbfResInfo(const char *resource_id)
+const XEX2_Resource_Info *Xbox360_XEX::Private::getXdbfResInfo(const char *resource_id)
 {
 	if (static_cast<int>(xexType) < 0) {
 		// Invalid XEX type.
@@ -595,7 +592,7 @@ const XEX2_Resource_Info *Xbox360_XEX_Private::getXdbfResInfo(const char *resour
  * Initialize the PE executable reader.
  * @return 0 on success (saved in this->peReader); negative POSIX error code on error.
  */
-int Xbox360_XEX_Private::initPeReader(void)
+int Xbox360_XEX::Private::initPeReader(void)
 {
 	if (peReader) {
 		// PE Reader is already initialized.
@@ -673,7 +670,7 @@ int Xbox360_XEX_Private::initPeReader(void)
 		keyData[1].length = zero16.size();
 
 		// Determine which retail key to use.
-		const uint32_t image_flags = (xexType != Xbox360_XEX_Private::XexType::XEX1)
+		const uint32_t image_flags = (xexType != XexType::XEX1)
 			? be32_to_cpu(secInfo.xex2.image_flags)
 			: be32_to_cpu(secInfo.xex1.image_flags);
 		// TODO: Xeika key?
@@ -1042,7 +1039,7 @@ int Xbox360_XEX_Private::initPeReader(void)
  * @param pId Media ID or disc profile ID. (16 bytes)
  * @return Formatted ID.
  */
-string Xbox360_XEX_Private::formatMediaID(const uint8_t *pId)
+string Xbox360_XEX::Private::formatMediaID(const uint8_t *pId)
 {
 	static constexpr array<char, 16> hex_lookup = {{
 		'0','1','2','3','4','5','6','7',
@@ -1070,7 +1067,7 @@ string Xbox360_XEX_Private::formatMediaID(const uint8_t *pId)
  * @param age_ratings RomFields::age_ratings_t
  * @param game_ratings XEX2_Game_Ratings
  */
-void Xbox360_XEX_Private::convertGameRatings(
+void Xbox360_XEX::Private::convertGameRatings(
 	RomFields::age_ratings_t &age_ratings,
 	XEX2_Game_Ratings game_ratings)
 {
@@ -1174,7 +1171,7 @@ void Xbox360_XEX_Private::convertGameRatings(
  * Get the minimum kernel version required for this XEX.
  * @return Minimum kernel version, or 0 on error.
  */
-Xbox360_Version_t Xbox360_XEX_Private::getMinKernelVersion(void)
+Xbox360_Version_t Xbox360_XEX::Private::getMinKernelVersion(void)
 {
 	Xbox360_Version_t rver;
 	rver.u32 = 0;
@@ -1218,7 +1215,7 @@ Xbox360_Version_t Xbox360_XEX_Private::getMinKernelVersion(void)
 	return rver;
 }
 
-const char *Xbox360_XEX_Private::getEncryptionKeyName(void) const
+const char *Xbox360_XEX::Private::getEncryptionKeyName(void) const
 {
 	if (fileFormatInfo.encryption_type == cpu_to_be16(XEX2_ENCRYPTION_TYPE_NONE)) {
 		// No encryption.
@@ -1254,11 +1251,11 @@ const char *Xbox360_XEX_Private::getEncryptionKeyName(void) const
  * Uses a format that matches d->region_code_bitfield_names.
  * @return Region code bitfield
  */
-unsigned int Xbox360_XEX_Private::getRegionCodeBitfield(void) const
+unsigned int Xbox360_XEX::Private::getRegionCodeBitfield(void) const
 {
 	// Convert region code to a bitfield.
 	const uint32_t region_code_xbx = be32_to_cpu(
-		(xexType != Xbox360_XEX_Private::XexType::XEX1)
+		(xexType != XexType::XEX1)
 			? secInfo.xex2.region_code
 			: secInfo.xex1.region_code);
 
@@ -1291,7 +1288,7 @@ unsigned int Xbox360_XEX_Private::getRegionCodeBitfield(void) const
  * Initialize the EXE object.
  * @return EXE object on success; nullptr on error.
  */
-const EXE *Xbox360_XEX_Private::initEXE(void)
+const EXE *Xbox360_XEX::Private::initEXE(void)
 {
 	if (pe_exe) {
 		// EXE is already initialized.
@@ -1333,7 +1330,7 @@ const EXE *Xbox360_XEX_Private::initEXE(void)
  * Initialize the Xbox360_XDBF object.
  * @return Xbox360_XDBF object on success; nullptr on error.
  */
-const Xbox360_XDBF *Xbox360_XEX_Private::initXDBF(void)
+const Xbox360_XDBF *Xbox360_XEX::Private::initXDBF(void)
 {
 	if (pe_xdbf) {
 		// XDBF is already initialized.
@@ -1399,10 +1396,10 @@ const Xbox360_XDBF *Xbox360_XEX_Private::initXDBF(void)
  * Get the title ID.
  * @return Title ID, or empty string on error.
  */
-string Xbox360_XEX_Private::getTitleID(void) const
+string Xbox360_XEX::Private::getTitleID(void) const
 {
 	if (!isExecutionIDLoaded) {
-		const_cast<Xbox360_XEX_Private*>(this)->getXdbfResInfo();
+		const_cast<Private*>(this)->getXdbfResInfo();
 		if (!isExecutionIDLoaded) {
 			// Can't get the title ID...
 			return {};
@@ -1434,12 +1431,12 @@ string Xbox360_XEX_Private::getTitleID(void) const
  * Get the publisher.
  * @return Publisher
  */
-string Xbox360_XEX_Private::getPublisher(void) const
+string Xbox360_XEX::Private::getPublisher(void) const
 {
 	string s_ret;
 
 	if (!isExecutionIDLoaded) {
-		const_cast<Xbox360_XEX_Private*>(this)->getXdbfResInfo();
+		const_cast<Private*>(this)->getXdbfResInfo();
 		if (!isExecutionIDLoaded) {
 			// Unable to get the publisher.
 			return s_ret;
@@ -1489,7 +1486,7 @@ string Xbox360_XEX_Private::getPublisher(void) const
  * @param file Open XEX file.
  */
 Xbox360_XEX::Xbox360_XEX(const IRpFilePtr &file)
-	: super(new Xbox360_XEX_Private(file))
+	: super(new Private(file))
 {
 	// This class handles executables.
 	RP_D(Xbox360_XEX);
@@ -1519,7 +1516,7 @@ Xbox360_XEX::Xbox360_XEX(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for Xbox360_XEX)
 		0		// szFile (not needed for Xbox360_XEX)
 	};
-	d->xexType = static_cast<Xbox360_XEX_Private::XexType>(isRomSupported_static(&info));
+	d->xexType = static_cast<Private::XexType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->xexType) >= 0);
 
 	if (!d->isValid) {
@@ -1559,7 +1556,7 @@ Xbox360_XEX::Xbox360_XEX(const IRpFilePtr &file)
 		if (size != sizeof(d->secInfo)) {
 			// Seek and/or read error.
 			d->file.reset();
-			d->xexType = Xbox360_XEX_Private::XexType::Unknown;
+			d->xexType = Private::XexType::Unknown;
 			d->isValid = false;
 			return;
 		}
@@ -1575,7 +1572,7 @@ Xbox360_XEX::Xbox360_XEX(const IRpFilePtr &file)
 
 	// Is PAL?
 	const uint32_t region_code_xbx = be32_to_cpu(
-		(d->xexType != Xbox360_XEX_Private::XexType::XEX1
+		(d->xexType != Private::XexType::XEX1
 			? d->secInfo.xex2.region_code
 			: d->secInfo.xex1.region_code));
 	if (region_code_xbx & (XEX2_REGION_CODE_PAL_AU_NZ | XEX2_REGION_CODE_PAL_OTHER)) {
@@ -1630,22 +1627,22 @@ int Xbox360_XEX::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(Xbox360_XEX_Private::XexType::Unknown);
+		return static_cast<int>(Private::XexType::Unknown);
 	}
 
 	// Check for XEX.
-	Xbox360_XEX_Private::XexType xexType;
+	Private::XexType xexType;
 	const XEX2_Header *const xex2Header =
 		reinterpret_cast<const XEX2_Header*>(info->header.pData);
 	if (xex2Header->magic == cpu_to_be32(XEX2_MAGIC)) {
 		// We have an XEX2 file.
-		xexType = Xbox360_XEX_Private::XexType::XEX2;
+		xexType = Private::XexType::XEX2;
 	} else if (xex2Header->magic == cpu_to_be32(XEX1_MAGIC)) {
 		// We have an XEX1 file.
-		xexType = Xbox360_XEX_Private::XexType::XEX1;
+		xexType = Private::XexType::XEX1;
 	} else {
 		// Not supported.
-		xexType = Xbox360_XEX_Private::XexType::Unknown;
+		xexType = Private::XexType::Unknown;
 	}
 
 	return static_cast<int>(xexType);
@@ -1658,7 +1655,7 @@ int Xbox360_XEX::isRomSupported_static(const DetectInfo *info)
 uint32_t Xbox360_XEX::supportedImageTypes(void) const
 {
 	RP_D(const Xbox360_XEX);
-	const Xbox360_XDBF *const pe_xdbf = const_cast<Xbox360_XEX_Private*>(d)->initXDBF();
+	const Xbox360_XDBF *const pe_xdbf = const_cast<Private*>(d)->initXDBF();
 	if (pe_xdbf) {
 		return pe_xdbf->supportedImageTypes();
 	}
@@ -1676,7 +1673,7 @@ vector<RomData::ImageSizeDef> Xbox360_XEX::supportedImageSizes(ImageType imageTy
 	ASSERT_supportedImageSizes(imageType);
 
 	RP_D(const Xbox360_XEX);
-	const Xbox360_XDBF *const pe_xdbf = const_cast<Xbox360_XEX_Private*>(d)->initXDBF();
+	const Xbox360_XDBF *const pe_xdbf = const_cast<Private*>(d)->initXDBF();
 	if (pe_xdbf) {
 		return pe_xdbf->supportedImageSizes(imageType);
 	}
@@ -1698,7 +1695,7 @@ uint32_t Xbox360_XEX::imgpf(ImageType imageType) const
 	ASSERT_imgpf(imageType);
 
 	RP_D(const Xbox360_XEX);
-	const Xbox360_XDBF *const pe_xdbf = const_cast<Xbox360_XEX_Private*>(d)->initXDBF();
+	const Xbox360_XDBF *const pe_xdbf = const_cast<Private*>(d)->initXDBF();
 	if (pe_xdbf) {
 		return pe_xdbf->imgpf(imageType);
 	}
@@ -1730,14 +1727,14 @@ int Xbox360_XEX::loadFieldData(void)
 	const XEX2_Header *const xex2Header = &d->xex2Header;
 
 	// Maximum of 14 fields, not including RomData subclasses.
-	const char *const s_xexType = (d->xexType != Xbox360_XEX_Private::XexType::XEX1 ? "XEX2" : "XEX1");
+	const char *const s_xexType = (d->xexType != Private::XexType::XEX1 ? "XEX2" : "XEX1");
 	d->fields.reserve(14);
 	d->fields.setTabName(0, s_xexType);
 
 	// Image flags.
 	// NOTE: Same for both XEX1 and XEX2 according to Xenia.
 	// TODO: Show image flags as-is?
-	const uint32_t image_flags = (d->xexType != Xbox360_XEX_Private::XexType::XEX1)
+	const uint32_t image_flags = (d->xexType != Private::XexType::XEX1)
 		? be32_to_cpu(d->secInfo.xex2.image_flags)
 		: be32_to_cpu(d->secInfo.xex1.image_flags);
 
@@ -1810,7 +1807,7 @@ int Xbox360_XEX::loadFieldData(void)
 	} else {
 		s_minver = C_("RomData", "Unknown");
 	}
-	if (d->xexType == Xbox360_XEX_Private::XexType::XEX1) {
+	if (d->xexType == Private::XexType::XEX1) {
 		// Indicate that an XEX1 kernel is needed.
 		s_minver += " (XEX1)";
 	}
@@ -1879,7 +1876,7 @@ int Xbox360_XEX::loadFieldData(void)
 		}};
 
 		uint32_t media_types = be32_to_cpu(
-			(d->xexType != Xbox360_XEX_Private::XexType::XEX1
+			(d->xexType != Private::XexType::XEX1
 				? d->secInfo.xex2.allowed_media_types
 				: d->secInfo.xex1.allowed_media_types));
 
@@ -1927,7 +1924,7 @@ int Xbox360_XEX::loadFieldData(void)
 	// Media ID
 	d->fields.addField_string(C_("RomData", "Media ID"),
 		d->formatMediaID(
-			(d->xexType != Xbox360_XEX_Private::XexType::XEX1
+			(d->xexType != Private::XexType::XEX1
 				? d->secInfo.xex2.xgd2_media_id
 				: d->secInfo.xex1.xgd2_media_id)),
 		RomFields::STRF_MONOSPACE);
@@ -2020,7 +2017,7 @@ int Xbox360_XEX::loadFieldData(void)
 	// EXE or XDBF sections.
 	if (!(xex2Header->module_flags & XEX2_MODULE_FLAG_PATCH_DELTA)) {
 		// Can we get the EXE section?
-		const EXE *const pe_exe = const_cast<Xbox360_XEX_Private*>(d)->initEXE();
+		const EXE *const pe_exe = const_cast<Private*>(d)->initEXE();
 		if (pe_exe) {
 			// Add the fields.
 			const RomFields *const exeFields = pe_exe->fields();
@@ -2097,7 +2094,7 @@ int Xbox360_XEX::loadMetaData(void)
 	// Media ID
 	d->metaData.addMetaData_string(Property::MediaID,
 		d->formatMediaID(
-			(d->xexType != Xbox360_XEX_Private::XexType::XEX1
+			(d->xexType != Private::XexType::XEX1
 				? d->secInfo.xex2.xgd2_media_id
 				: d->secInfo.xex1.xgd2_media_id)));
 
@@ -2186,7 +2183,7 @@ int Xbox360_XEX::checkViewedAchievements(void) const
 	}
 
 	// Check the EXE for achievements.
-	const EXE *exe = const_cast<Xbox360_XEX_Private*>(d)->initEXE();
+	const EXE *exe = const_cast<Private*>(d)->initEXE();
 	if (exe) {
 		ret += exe->checkViewedAchievements();
 	}
@@ -2217,7 +2214,7 @@ const char *Xbox360_XEX::encryptionKeyName_static(int keyIdx)
 	assert(keyIdx < static_cast<int>(EncryptionKeys::Key_Max));
 	if (keyIdx < 0 || keyIdx >= static_cast<int>(EncryptionKeys::Key_Max))
 		return nullptr;
-	return Xbox360_XEX_Private::EncryptionKeyNames[keyIdx];
+	return Private::EncryptionKeyNames[keyIdx];
 }
 
 /**
@@ -2231,7 +2228,7 @@ const uint8_t *Xbox360_XEX::encryptionVerifyData_static(int keyIdx)
 	assert(keyIdx < static_cast<int>(EncryptionKeys::Key_Max));
 	if (keyIdx < 0 || keyIdx >= static_cast<int>(EncryptionKeys::Key_Max))
 		return nullptr;
-	return Xbox360_XEX_Private::EncryptionKeyVerifyData[keyIdx];
+	return Private::EncryptionKeyVerifyData[keyIdx];
 }
 #endif /* ENABLE_DECRYPTION */
 

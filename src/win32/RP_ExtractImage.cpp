@@ -23,10 +23,10 @@ using namespace LibRomData;
 using std::string;
 using std::wstring;
 
-/** RP_ExtractImage_Private **/
+/** RP_ExtractImage::Private **/
 #include "RP_ExtractImage_p.hpp"
 
-RP_ExtractImage_Private::RP_ExtractImage_Private()
+RP_ExtractImage::Private::Private()
 	: dwRecClrDepth(0)
 	, dwFlags(0)
 {
@@ -37,7 +37,7 @@ RP_ExtractImage_Private::RP_ExtractImage_Private()
 /** RP_ExtractImage **/
 
 RP_ExtractImage::RP_ExtractImage()
-	: d_ptr(new RP_ExtractImage_Private())
+	: d_ptr(new Private())
 {}
 
 RP_ExtractImage::~RP_ExtractImage()

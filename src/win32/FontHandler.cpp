@@ -30,14 +30,14 @@ using std::vector;
 #include "libwin32common/sdk/windowsx_ts.h"
 #include "libwin32common/w32err.hpp"
 
-class FontHandlerPrivate
+class FontHandler::Private
 {
 public:
-	explicit FontHandlerPrivate(HWND hWnd);
-	~FontHandlerPrivate();
+	explicit Private(HWND hWnd);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(FontHandlerPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Window used for the dialog font.
@@ -152,16 +152,16 @@ public:
 	int updateFonts(bool force = false);
 };
 
-/** FontHandlerPrivate **/
+/** FontHandler::Private **/
 
-FontHandlerPrivate::FontHandlerPrivate(HWND hWnd)
+FontHandler::Private::Private(HWND hWnd)
 	: hWnd(hWnd)
 	, hFontBold(nullptr)
 	, hFontMono(nullptr)
 	, bPrevIsClearType(false)
 {}
 
-FontHandlerPrivate::~FontHandlerPrivate()
+FontHandler::Private::~Private()
 {
 	if (hFontBold) {
 		DeleteFont(hFontBold);
@@ -178,7 +178,7 @@ FontHandlerPrivate::~FontHandlerPrivate()
  * @param FontType Font type
  * @param lParam Pointer to unordered_set<tstring> to store matching fonts.
  */
-int CALLBACK FontHandlerPrivate::MonospacedFontEnumProc(
+int CALLBACK FontHandler::Private::MonospacedFontEnumProc(
 	_In_ const LOGFONT *lpelfe,
 	_In_ const TEXTMETRIC *lpntme,
 	_In_ DWORD FontType,
@@ -208,7 +208,7 @@ int CALLBACK FontHandlerPrivate::MonospacedFontEnumProc(
  * @param FontType Font type
  * @param lParam Pointer to unordered_set<tstring> to store matching fonts.
  */
-int CALLBACK FontHandlerPrivate::NTLGFontEnumProc(
+int CALLBACK FontHandler::Private::NTLGFontEnumProc(
 	_In_ const LOGFONT *lpelfe,
 	_In_ const TEXTMETRIC *lpntme,
 	_In_ DWORD FontType,
@@ -235,7 +235,7 @@ int CALLBACK FontHandlerPrivate::NTLGFontEnumProc(
  * @param plfFontMono Pointer to LOGFONT to store the font name in.
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::findMonospacedFont(LOGFONT *plfFontMono)
+int FontHandler::Private::findMonospacedFont(LOGFONT *plfFontMono)
 {
 	// Enumerate all monospaced fonts.
 	// Reference: http://www.catch22.net/tuts/fixed-width-font-enumeration
@@ -311,7 +311,7 @@ int FontHandlerPrivate::findMonospacedFont(LOGFONT *plfFontMono)
  * @param plfFontNTLG Pointer to LOGFONT to store the font name in.
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::findNTLGFont(LOGFONT *plfFontNTLG)
+int FontHandler::Private::findNTLGFont(LOGFONT *plfFontNTLG)
 {
 	// Enumerate all monospaced fonts.
 	// Reference: http://www.catch22.net/tuts/fixed-width-font-enumeration
@@ -378,7 +378,7 @@ int FontHandlerPrivate::findNTLGFont(LOGFONT *plfFontNTLG)
  * Get the current ClearType setting.
  * @return Current ClearType setting.
  */
-bool FontHandlerPrivate::isClearTypeEnabled(void)
+bool FontHandler::Private::isClearTypeEnabled(void)
 {
 	// Get the current ClearType setting.
 	bool bIsClearType = false;
@@ -398,7 +398,7 @@ bool FontHandlerPrivate::isClearTypeEnabled(void)
  * (Re)Initialize the bold font.
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::initBoldFont(void)
+int FontHandler::Private::initBoldFont(void)
 {
 	if (!hWnd) {
 		// No window. Delete the font.
@@ -455,7 +455,7 @@ int FontHandlerPrivate::initBoldFont(void)
  * (Re)Initialize the monospaced font.
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::initMonospacedFont(void)
+int FontHandler::Private::initMonospacedFont(void)
 {
 	if (!hWnd) {
 		// No window. Delete the font.
@@ -520,7 +520,7 @@ int FontHandlerPrivate::initMonospacedFont(void)
  * (Re)Initialize the Nintendo Rodin NTLG font.
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::initNTLGFont(void)
+int FontHandler::Private::initNTLGFont(void)
 {
 	if (!hWnd) {
 		// No window. Delete the font.
@@ -586,7 +586,7 @@ int FontHandlerPrivate::initNTLGFont(void)
  * @param force Force update. (Use for WM_THEMECHANGED.)
  * @return 0 on success; negative POSIX error code on error.
  */
-int FontHandlerPrivate::updateFonts(bool force)
+int FontHandler::Private::updateFonts(bool force)
 {
 	if (!hWnd) {
 		// No window. Delete the fonts.
@@ -635,7 +635,7 @@ int FontHandlerPrivate::updateFonts(bool force)
 /** FontHandler **/
 
 FontHandler::FontHandler(HWND hWnd)
-	: d_ptr(new FontHandlerPrivate(hWnd))
+	: d_ptr(new Private(hWnd))
 {}
 
 FontHandler::~FontHandler()
@@ -719,8 +719,8 @@ void FontHandler::addBoldControl(HWND hWnd)
 	if (!d->hFontBold) {
 		d->initBoldFont();
 	}
-	d->vecControls.push_back(FontHandlerPrivate::ControlData_t(
-		hWnd, FontHandlerPrivate::ControlFormatting::Bold));
+	d->vecControls.push_back(Private::ControlData_t(
+		hWnd, Private::ControlFormatting::Bold));
 	if (d->hFontBold) {
 		SetWindowFont(hWnd, d->hFontBold, false);
 	}
@@ -737,8 +737,8 @@ void FontHandler::addMonoControl(HWND hWnd)
 	if (!d->hFontMono) {
 		d->initMonospacedFont();
 	}
-	d->vecControls.push_back(FontHandlerPrivate::ControlData_t(
-		hWnd, FontHandlerPrivate::ControlFormatting::Monospace));
+	d->vecControls.push_back(Private::ControlData_t(
+		hWnd, Private::ControlFormatting::Monospace));
 	if (d->hFontMono) {
 		SetWindowFont(hWnd, d->hFontMono, false);
 	}
@@ -755,8 +755,8 @@ void FontHandler::addNTLGControl(HWND hWnd)
 	if (!d->hFontNTLG) {
 		d->initNTLGFont();
 	}
-	d->vecControls.push_back(FontHandlerPrivate::ControlData_t(
-		hWnd, FontHandlerPrivate::ControlFormatting::NTLG));
+	d->vecControls.push_back(Private::ControlData_t(
+		hWnd, Private::ControlFormatting::NTLG));
 	if (d->hFontNTLG) {
 		SetWindowFont(hWnd, d->hFontNTLG, false);
 	}

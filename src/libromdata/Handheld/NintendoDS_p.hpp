@@ -8,11 +8,13 @@
 
 #pragma once
 
+#include "RomData_p.hpp"
+#include "NintendoDS.hpp"
+
 #include "common.h"
 #include "nds_structs.h"
 
 // RomData subclasses
-#include "RomData_p.hpp"
 #include "NintendoDS_BNR.hpp"
 
 // Other rom-properties libraries
@@ -28,15 +30,15 @@
 
 namespace LibRomData {
 
-class NintendoDSPrivate final : public LibRpBase::RomDataPrivate
+class NintendoDS::Private final : public LibRpBase::RomData::Private
 {
 public:
-	NintendoDSPrivate(const LibRpFile::IRpFilePtr &file, bool cia);
+	explicit Private(const LibRpFile::IRpFilePtr &file, bool cia);
 
 private:
-	typedef LibRpBase::RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(NintendoDSPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/

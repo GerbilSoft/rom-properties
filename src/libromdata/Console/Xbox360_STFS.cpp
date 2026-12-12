@@ -41,18 +41,15 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define Xbox360_STFSPrivate Xbox360_STFS_Private
-
-class Xbox360_STFS_Private final : public RomDataPrivate
+class Xbox360_STFS::Private final : public RomData::Private
 {
 public:
-	explicit Xbox360_STFS_Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Xbox360_STFS_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -181,28 +178,28 @@ ROMDATA_IMPL(Xbox360_STFS)
 ROMDATA_IMPL_IMG_TYPES(Xbox360_STFS)
 ROMDATA_IMPL_systemName(Xbox360_STFS, "Microsoft Xbox 360", "Xbox 360", "X360")
 
-/** Xbox360_STFS_Private **/
+/** Xbox360_STFS::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> Xbox360_STFS_Private::exts = {{
+const array<const char*, 3+1> Xbox360_STFS::Private::exts = {{
 	".stfs",	// FIXME: Not actually used...
 	".fxs",		// Fallout
 	".exs",		// Skyrim
 
 	nullptr
 }};
-const array<const char*, 1+1> Xbox360_STFS_Private::mimeTypes = {{
+const array<const char*, 1+1> Xbox360_STFS::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-xbox360-stfs",
 
 	nullptr
 }};
-const RomDataInfo Xbox360_STFS_Private::romDataInfo = {
+const RomDataInfo Xbox360_STFS::Private::romDataInfo = {
 	"Xbox360_STFS", exts.data(), mimeTypes.data()
 };
 
-Xbox360_STFS_Private::Xbox360_STFS_Private(const IRpFilePtr &file)
+Xbox360_STFS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, stfsType(StfsType::Unknown)
 	, headers_loaded(0)
@@ -218,7 +215,7 @@ Xbox360_STFS_Private::Xbox360_STFS_Private(const IRpFilePtr &file)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr Xbox360_STFS_Private::loadIcon(void)
+rp_image_const_ptr Xbox360_STFS::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -292,7 +289,7 @@ rp_image_const_ptr Xbox360_STFS_Private::loadIcon(void)
  * Get the default language code for the multi-string fields.
  * @return Language code, e.g. 'en' or 'es'.
  */
-inline uint32_t Xbox360_STFS_Private::getDefaultLC(void) const
+inline uint32_t Xbox360_STFS::Private::getDefaultLC(void) const
 {
 	// Get the system language.
 	// TODO: Does STFS have a default language field?
@@ -319,7 +316,7 @@ inline uint32_t Xbox360_STFS_Private::getDefaultLC(void) const
  * @param header Header ID. (See StfsPresent_e.)
  * @return 0 on success; negative POSIX error code on error.
  */
-int Xbox360_STFS_Private::loadHeader(unsigned int header)
+int Xbox360_STFS::Private::loadHeader(unsigned int header)
 {
 	// TODO: Ensure that only a single bit is set.
 	assert(header != 0);
@@ -373,7 +370,7 @@ int Xbox360_STFS_Private::loadHeader(unsigned int header)
  * @param dataBlockNumber Data block number.
  * @return physBlockNumber Physical block number.
  */
-int32_t Xbox360_STFS_Private::dataBlockNumberToPhys(int dataBlockNumber)
+int32_t Xbox360_STFS::Private::dataBlockNumberToPhys(int dataBlockNumber)
 {
 	// Reference: https://github.com/Free60Project/wiki/blob/master/STFS.md
 	int blockShift;
@@ -418,7 +415,7 @@ int32_t Xbox360_STFS_Private::dataBlockNumberToPhys(int dataBlockNumber)
  * Load the file table.
  * @return 0 on success; negative POSIX error code on error.
  */
-int Xbox360_STFS_Private::loadFileTable(void)
+int Xbox360_STFS::Private::loadFileTable(void)
 {
 	if (!fileTable.empty()) {
 		// File table is already loaded.
@@ -434,7 +431,7 @@ int Xbox360_STFS_Private::loadFileTable(void)
 	}
 
 	// Make sure the STFS metadata is loaded.
-	int ret = loadHeader(Xbox360_STFS_Private::STFS_PRESENT_METADATA);
+	int ret = loadHeader(STFS_PRESENT_METADATA);
 	if (ret != 0) {
 		// Not loaded and unable to load.
 		return ret;
@@ -487,7 +484,7 @@ int Xbox360_STFS_Private::loadFileTable(void)
  * Open the default executable.
  * @return Default executable on success; nullptr on error.
  */
-Xbox360_XEX *Xbox360_STFS_Private::openDefaultXex(void)
+Xbox360_XEX *Xbox360_STFS::Private::openDefaultXex(void)
 {
 	if (this->xex) {
 		return this->xex.get();
@@ -595,7 +592,7 @@ Xbox360_XEX *Xbox360_STFS_Private::openDefaultXex(void)
  *
  * @return Title
  */
-string Xbox360_STFS_Private::getTitle(void) const
+string Xbox360_STFS::Private::getTitle(void) const
 {
 	// TODO: Also check for Japanese characters.
 	// If found, this is *not* an incorrect conversion.
@@ -636,7 +633,7 @@ string Xbox360_STFS_Private::getTitle(void) const
  * Get the title ID.
  * @return Title ID, or empty string on error.
  */
-string Xbox360_STFS_Private::getTitleID(void) const
+string Xbox360_STFS::Private::getTitleID(void) const
 {
 	// FIXME: Verify behavior on big-endian.
 	// TODO: Consolidate implementations into a shared function.
@@ -675,7 +672,7 @@ string Xbox360_STFS_Private::getTitleID(void) const
  * @param file Open STFS file.
  */
 Xbox360_STFS::Xbox360_STFS(const IRpFilePtr &file)
-	: super(new Xbox360_STFS_Private(file))
+	: super(new Private(file))
 {
 	// This class handles application packages.
 	// TODO: Change to Save File if the content is a save file.
@@ -703,7 +700,7 @@ Xbox360_STFS::Xbox360_STFS(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for Xbox360_STFS)
 		0		// szFile (not needed for Xbox360_STFS)
 	};
-	d->stfsType = static_cast<Xbox360_STFS_Private::StfsType>(isRomSupported_static(&info));
+	d->stfsType = static_cast<Private::StfsType>(isRomSupported_static(&info));
 	d->isValid = ((int)d->stfsType >= 0);
 
 	if (!d->isValid) {
@@ -748,26 +745,26 @@ int Xbox360_STFS::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(Xbox360_STFS_Private::StfsType::Unknown);
+		return static_cast<int>(Private::StfsType::Unknown);
 	}
 
-	Xbox360_STFS_Private::StfsType stfsType = Xbox360_STFS_Private::StfsType::Unknown;
+	Private::StfsType stfsType = Private::StfsType::Unknown;
 
 	// Check for STFS.
 	const STFS_Package_Header *const stfsHeader =
 		reinterpret_cast<const STFS_Package_Header*>(info->header.pData);
 	if (stfsHeader->magic == cpu_to_be32(STFS_MAGIC_CON)) {
 		// We have a console-signed STFS package.
-		stfsType = Xbox360_STFS_Private::StfsType::CON;
+		stfsType = Private::StfsType::CON;
 	} else if (stfsHeader->magic == cpu_to_be32(STFS_MAGIC_PIRS)) {
 		// We have an MS-signed STFS package. (non-Xbox Live)
-		stfsType = Xbox360_STFS_Private::StfsType::PIRS;
+		stfsType = Private::StfsType::PIRS;
 	} else if (stfsHeader->magic == cpu_to_be32(STFS_MAGIC_LIVE)) {
 		// We have an MS-signed STFS package. (Xbox Live)
-		stfsType = Xbox360_STFS_Private::StfsType::LIVE;
+		stfsType = Private::StfsType::LIVE;
 	}
 
-	if (stfsType == Xbox360_STFS_Private::StfsType::Unknown) {
+	if (stfsType == Private::StfsType::Unknown) {
 		// Not supported.
 		return static_cast<int>(stfsType);
 	}
@@ -777,10 +774,10 @@ int Xbox360_STFS::isRomSupported_static(const DetectInfo *info)
 	switch (stfsType) {
 		default:
 			assert(!"Invalid STFS type...");
-			stfsType = Xbox360_STFS_Private::StfsType::Unknown;
+			stfsType = Private::StfsType::Unknown;
 			break;
 
-		case Xbox360_STFS_Private::StfsType::CON:
+		case Private::StfsType::CON:
 			// Console-signed.
 			// Check a few things.
 
@@ -793,7 +790,7 @@ int Xbox360_STFS::isRomSupported_static(const DetectInfo *info)
 					break;
 				default:
 					// Invalid value.
-					stfsType = Xbox360_STFS_Private::StfsType::Unknown;
+					stfsType = Private::StfsType::Unknown;
 					break;
 			}
 
@@ -804,12 +801,12 @@ int Xbox360_STFS::isRomSupported_static(const DetectInfo *info)
 			    stfsHeader->console.datestamp[5] != '-')
 			{
 				// Not dashes. This isn't an Xbox 360 package.
-				stfsType = Xbox360_STFS_Private::StfsType::Unknown;
+				stfsType = Private::StfsType::Unknown;
 			}
 			break;
 
-		case Xbox360_STFS_Private::StfsType::PIRS:
-		case Xbox360_STFS_Private::StfsType::LIVE: {
+		case Private::StfsType::PIRS:
+		case Private::StfsType::LIVE: {
 			// MS-signed package.
 			// Make sure the padding is empty.
 			// This area overlaps the Nintendo DS logo section,
@@ -820,7 +817,7 @@ int Xbox360_STFS::isRomSupported_static(const DetectInfo *info)
 				if (*pPadding != 0) {
 					// Not empty.
 					// This is not padding.
-					stfsType = Xbox360_STFS_Private::StfsType::Unknown;
+					stfsType = Private::StfsType::Unknown;
 					break;
 				}
 			}
@@ -929,7 +926,7 @@ int Xbox360_STFS::loadFieldData(void)
 	}
 
 	// Make sure the STFS metadata is loaded.
-	int ret = d->loadHeader(Xbox360_STFS_Private::STFS_PRESENT_METADATA);
+	int ret = d->loadHeader(Private::STFS_PRESENT_METADATA);
 	if (ret != 0) {
 		// Not loaded and unable to load.
 		return ret;
@@ -1037,13 +1034,13 @@ int Xbox360_STFS::loadFieldData(void)
 	// File type
 	// TODO: Show console-specific information for 'CON '.
 	const char *const s_package_type_title = C_("Xbox360_STFS", "Package Type");
-	static const array<const char*, static_cast<size_t>(Xbox360_STFS_Private::StfsType::Max)> file_type_tbl = {{
+	static const array<const char*, static_cast<size_t>(Private::StfsType::Max)> file_type_tbl = {{
 		NOP_C_("Xbox360_STFS|FileType", "Console-Specific Package"),
 		NOP_C_("Xbox360_STFS|FileType", "Non-Xbox Live Package"),
 		NOP_C_("Xbox360_STFS|FileType", "Xbox Live Package"),
 	}};
-	if (d->stfsType > Xbox360_STFS_Private::StfsType::Unknown &&
-	    d->stfsType < Xbox360_STFS_Private::StfsType::Max)
+	if (d->stfsType > Private::StfsType::Unknown &&
+	    d->stfsType < Private::StfsType::Max)
 	{
 		d->fields.addField_string(s_package_type_title,
 			pgettext_expr("Xbox360_STFS|FileType",
@@ -1164,7 +1161,7 @@ int Xbox360_STFS::loadMetaData(void)
 	}
 
 	// Make sure the STFS metadata is loaded.
-	int ret = d->loadHeader(Xbox360_STFS_Private::STFS_PRESENT_METADATA);
+	int ret = d->loadHeader(Private::STFS_PRESENT_METADATA);
 	if (ret != 0) {
 		// Not loaded and unable to load.
 		return ret;

@@ -39,12 +39,15 @@ using std::vector;
 
 #include "rp-variant.hpp"
 
-class DILDataObjectPrivate
+class DILDataObject::Private
 {
 public:
-	explicit DILDataObjectPrivate(const rp_image_const_ptr &img);
-	explicit DILDataObjectPrivate(const IconAnimDataConstPtr &iconAnimData);
-	~DILDataObjectPrivate();
+	explicit Private(const rp_image_const_ptr &img);
+	explicit Private(const IconAnimDataConstPtr &iconAnimData);
+	~Private();
+
+public:
+	RP_DISABLE_COPY(Private)
 
 private:
 	/**
@@ -103,9 +106,9 @@ public:
 	int convertImageToHGLOBAL(void);
 };
 
-/** DILDataObjectPrivate **/
+/** DILDataObject::Private **/
 
-DILDataObjectPrivate::DILDataObjectPrivate(const rp_image_const_ptr &img)
+DILDataObject::Private::Private(const rp_image_const_ptr &img)
 	: imgData(img)
 {
 	// Clear the mtime initially.
@@ -115,7 +118,7 @@ DILDataObjectPrivate::DILDataObjectPrivate(const rp_image_const_ptr &img)
 	initDataVectors();
 }
 
-DILDataObjectPrivate::DILDataObjectPrivate(const IconAnimDataConstPtr &iconAnimData)
+DILDataObject::Private::Private(const IconAnimDataConstPtr &iconAnimData)
 	: imgData(iconAnimData)
 {
 	// Clear the mtime initially.
@@ -125,7 +128,7 @@ DILDataObjectPrivate::DILDataObjectPrivate(const IconAnimDataConstPtr &iconAnimD
 	initDataVectors();
 }
 
-DILDataObjectPrivate::~DILDataObjectPrivate()
+DILDataObject::Private::~Private()
 {
 	// Make sure any data set via SetData() is freed.
 	// Also CFSTR_FILECONTENTS.
@@ -137,7 +140,7 @@ DILDataObjectPrivate::~DILDataObjectPrivate()
 /**
  * Initialize the data vectors.
  */
-void DILDataObjectPrivate::initDataVectors(void)
+void DILDataObject::Private::initDataVectors(void)
 {
 	// Initialize vec_formatEtc and vec_stgMedium.
 	// NOTE: Cannot make it static const because CFSTR_* formats have to be
@@ -173,7 +176,7 @@ void DILDataObjectPrivate::initDataVectors(void)
  * @param pformatetc FORMATETC
  * @return Index if supported; -1 if not.
  */
-int DILDataObjectPrivate::lookupFormatEtc(_In_ const FORMATETC *pformatetc) const
+int DILDataObject::Private::lookupFormatEtc(_In_ const FORMATETC *pformatetc) const
 {
 	if (unlikely(!pformatetc)) {
 		return -1;
@@ -199,7 +202,7 @@ int DILDataObjectPrivate::lookupFormatEtc(_In_ const FORMATETC *pformatetc) cons
  * @param hMem HGLOBAL
  * @return dup()'d HGLOBAL
  */
-HGLOBAL DILDataObjectPrivate::dupGlobalMem(HGLOBAL hMem)
+HGLOBAL DILDataObject::Private::dupGlobalMem(HGLOBAL hMem)
 {
 	const SIZE_T len = GlobalSize(hMem);
 	HGLOBAL hRet = GlobalAlloc(GMEM_MOVEABLE, len);
@@ -227,7 +230,7 @@ HGLOBAL DILDataObjectPrivate::dupGlobalMem(HGLOBAL hMem)
  * Get the CFSTR_FILEDESCRIPTORW for the image.
  * @return CFSTR_FILEDESCRIPTORW
  */
-HGLOBAL DILDataObjectPrivate::getFileDescriptorW(void) const
+HGLOBAL DILDataObject::Private::getFileDescriptorW(void) const
 {
 	// Create a CFSTR_FILEDESCRIPTOR for a single virtual file.
 	// NOTE: FILEGROUPDESCRIPTORW contains one FILEDESCRIPTORW.
@@ -248,7 +251,7 @@ HGLOBAL DILDataObjectPrivate::getFileDescriptorW(void) const
 	assert(vec_stgMedium.size() >= static_cast<size_t>(OUR_DATA_COUNT));
 	if (vec_stgMedium.size() >= static_cast<size_t>(OUR_DATA_COUNT)) {
 		if (!vec_stgMedium[2].hGlobal) {
-			const_cast<DILDataObjectPrivate*>(this)->convertImageToHGLOBAL();
+			const_cast<Private*>(this)->convertImageToHGLOBAL();
 		}
 	}
 
@@ -297,7 +300,7 @@ HGLOBAL DILDataObjectPrivate::getFileDescriptorW(void) const
  * Get the CFSTR_FILEDESCRIPTORA for the image.
  * @return CFSTR_FILEDESCRIPTORA
  */
-HGLOBAL DILDataObjectPrivate::getFileDescriptorA(void) const
+HGLOBAL DILDataObject::Private::getFileDescriptorA(void) const
 {
 	// Create a CFSTR_FILEDESCRIPTOR for a single virtual file.
 	// NOTE: FILEGROUPDESCRIPTORA contains one FILEDESCRIPTORA.
@@ -318,7 +321,7 @@ HGLOBAL DILDataObjectPrivate::getFileDescriptorA(void) const
 	assert(vec_stgMedium.size() >= static_cast<size_t>(OUR_DATA_COUNT));
 	if (vec_stgMedium.size() >= static_cast<size_t>(OUR_DATA_COUNT)) {
 		if (!vec_stgMedium[2].hGlobal) {
-			const_cast<DILDataObjectPrivate*>(this)->convertImageToHGLOBAL();
+			const_cast<Private*>(this)->convertImageToHGLOBAL();
 		}
 	}
 
@@ -364,7 +367,7 @@ HGLOBAL DILDataObjectPrivate::getFileDescriptorA(void) const
  * store it in the CFSTR_FILECONTENTS HGLOBAL in vec_stgMedium.
  * @return 0 on success; negative POSIX error code on error.
  */
-int DILDataObjectPrivate::convertImageToHGLOBAL(void)
+int DILDataObject::Private::convertImageToHGLOBAL(void)
 {
 	assert(vec_stgMedium.size() >= static_cast<size_t>(OUR_DATA_COUNT));
 	if (vec_stgMedium.size() < static_cast<size_t>(OUR_DATA_COUNT)) {
@@ -444,11 +447,11 @@ int DILDataObjectPrivate::convertImageToHGLOBAL(void)
 /** DILDataObject **/
 
 DILDataObject::DILDataObject(const LibRpTexture::rp_image_const_ptr &img)
-	: d_ptr(new DILDataObjectPrivate(img))
+	: d_ptr(new Private(img))
 {}
 
 DILDataObject::DILDataObject(const LibRpBase::IconAnimDataConstPtr &iconAnimData)
-	: d_ptr(new DILDataObjectPrivate(iconAnimData))
+	: d_ptr(new Private(iconAnimData))
 {}
 
 DILDataObject::~DILDataObject()

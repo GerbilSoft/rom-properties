@@ -21,9 +21,6 @@
 #include <bcrypt.h>
 #include <winternl.h>
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define AesCAPI_NGPrivate AesCAPI_NG_Private
-
 // C includes (C++ namespace)
 #include <cstdint>
 #include <cstring>
@@ -43,26 +40,180 @@ namespace LibRpBase {
 #define RP_SUPPORTS_WINDOWS_XP 1
 
 #ifdef RP_SUPPORTS_WINDOWS_XP
-namespace Private {
+#  define _BCryptOpenAlgorithmProvider(phAlgorithm, pszAlgId, pszImplementation, dwFlags) \
+	Private::pfnBCryptOpenAlgorithmProvider((phAlgorithm), (pszAlgId), (pszImplementation), (dwFlags))
+#  define _BCryptGetProperty(hObject, pszProperty, pbOutput, cbOutput, pcbResult, dwFlags) \
+	Private::pfnBCryptGetProperty((hObject), (pszProperty), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#  define _BCryptSetProperty(hObject, pszProperty, pbInput, cbInput, dwFlags) \
+	Private::pfnBCryptSetProperty((hObject), (pszProperty), (pbInput), (cbInput), (dwFlags))
+#  define _BCryptCloseAlgorithmProvider(hAlgorithm, dwFlags) \
+	Private::pfnBCryptCloseAlgorithmProvider((hAlgorithm), (dwFlags))
+#  define _BCryptGenerateSymmetricKey(hAlgorithm, phKey, pbKeyObject, cbKeyObject, pbSecret, cbSecret, dwFlags) \
+	Private::pfnBCryptGenerateSymmetricKey((hAlgorithm), (phKey), (pbKeyObject), (cbKeyObject), (pbSecret), (cbSecret), (dwFlags))
+#  define _BCryptDecrypt(hKey, pInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
+	Private::pfnBCryptDecrypt((hKey), (pInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#  define _BCryptDestroyKey(hKey) \
+	Private::pfnBCryptDestroyKey(hKey)
+#  define _BCryptEncrypt(hKey, pbInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
+	Private::pfnBCryptEncrypt((hKey), (pbInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#else /* !RP_SUPPORTS_WINDOWS_XP */
+#  define _BCryptOpenAlgorithmProvider(phAlgorithm, pszAlgId, pszImplementation, dwFlags) \
+	BCryptOpenAlgorithmProvider((phAlgorithm), (pszAlgId), (pszImplementation), (dwFlags))
+#  define _BCryptGetProperty(hObject, pszProperty, pbOutput, cbOutput, pcbResult, dwFlags) \
+	BCryptGetProperty((hObject), (pszProperty), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#  define _BCryptSetProperty(hObject, pszProperty, pbInput, cbInput, dwFlags) \
+	BCryptSetProperty((hObject), (pszProperty), (pbInput), (cbInput), (dwFlags))
+#  define _BCryptCloseAlgorithmProvider(hAlgorithm, dwFlags) \
+	BCryptCloseAlgorithmProvider((hAlgorithm), (dwFlags))
+#  define _BCryptGenerateSymmetricKey(hAlgorithm, phKey, pbKeyObject, cbKeyObject, pbSecret, cbSecret, dwFlags) \
+	BCryptGenerateSymmetricKey((hAlgorithm), (phKey), (pbKeyObject), (cbKeyObject), (pbSecret), (cbSecret), (dwFlags))
+#  define _BCryptDecrypt(hKey, pInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
+	BCryptDecrypt((hKey), (pInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#  define _BCryptDestroyKey(hKey) \
+	BCryptDestroyKey(hKey)
+#  define _BCryptEncrypt(hKey, pbInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
+	BCryptEncrypt((hKey), (pbInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
+#endif /* RP_SUPPORTS_WINDOWS_XP */
 
-// Function pointer macro.
-#define DECL_FUNCPTR(f) __typeof__(f) * pfn##f
-#define DEF_FUNCPTR(f) __typeof__(f) * pfn##f = nullptr
-#define LOAD_FUNCPTR(f) pfn##f = (__typeof__(f)*)GetProcAddress(hBcrypt_dll.get(), #f)
+class AesCAPI_NG::Private
+{
+public:
+	explicit Private();
+	~Private();
 
+public:
+	RP_DISABLE_COPY(Private)
+
+public:
+	// NOTE: While the provider is shared in AesCAPI,
+	// it can't be shared here because properties like
+	// chaining mode and IV are set on the algorithm
+	// handle, not the key.
+	BCRYPT_ALG_HANDLE hAesAlg;
+	BCRYPT_KEY_HANDLE hKey;
+
+	// Key object
+	uint8_t *pbKeyObject;
+	ULONG cbKeyObject;
+
+	// Key data
+	// If the cipher mode is changed, the key
+	// has to be reinitialized.
+	array<uint8_t, 32> key;
+	unsigned int key_len;
+
+	// Chaining mode
+	IAesCipher::ChainingMode chainingMode;
+
+	// CBC: Initialization vector
+	// CTR: Counter
+	array<uint8_t, 16> iv;
+
+#ifdef RP_SUPPORTS_WINDOWS_XP
+public:
+	// Function pointer macro.
+	#define DECL_FUNCPTR(f) __typeof__(f) * pfn##f
+	#define DEF_FUNCPTR(f) __typeof__(f) * AesCAPI_NG::Private::pfn##f = nullptr
+	#define LOAD_FUNCPTR(f) pfn##f = (__typeof__(f)*)GetProcAddress(hBcrypt_dll.get(), #f)
+
+	/** bcrypt.dll handle **/
+	static unique_ptr<HMODULE, HMODULE_deleter> hBcrypt_dll;
+	static std::once_flag once_bcrypt;
+
+	/** bcrypt.dll function pointers **/
+	static DECL_FUNCPTR(BCryptOpenAlgorithmProvider);
+	static DECL_FUNCPTR(BCryptGetProperty);
+	static DECL_FUNCPTR(BCryptSetProperty);
+	static DECL_FUNCPTR(BCryptCloseAlgorithmProvider);
+	static DECL_FUNCPTR(BCryptGenerateSymmetricKey);
+	static DECL_FUNCPTR(BCryptDecrypt);
+	static DECL_FUNCPTR(BCryptDestroyKey);
+	static DECL_FUNCPTR(BCryptEncrypt);
+
+	/**
+	 * Load bcrypt.dll and associated function pointers.
+	 * Called by std::call_once().
+	 *
+	 * Check if hBcrypt_dll is nullptr afterwards.
+	 */
+	static void init_bcrypt(void);
+#endif /* RP_SUPPORTS_WINDOWS_XP */
+};
+
+/** AesCAPI_NG::Private **/
+
+AesCAPI_NG::Private::Private()
+	: hAesAlg(nullptr)
+	, hKey(nullptr)
+	, pbKeyObject(nullptr)
+	, cbKeyObject(0)
+	, key_len(0)
+	, chainingMode(IAesCipher::ChainingMode::ECB)
+{
+	// Clear the key and IV.
+	key.fill(0);
+	iv.fill(0);
+
+#ifdef RP_SUPPORTS_WINDOWS_XP
+	// Attempt to load bcrypt.dll.
+	std::call_once(Private::once_bcrypt, Private::init_bcrypt);
+	if (!Private::hBcrypt_dll) {
+		// Error loading bcrypt.dll.
+		return;
+	}
+#endif /* RP_SUPPORTS_WINDOWS_XP */
+
+	BCRYPT_ALG_HANDLE hAesAlg;
+	NTSTATUS status = _BCryptOpenAlgorithmProvider(
+		&hAesAlg, BCRYPT_AES_ALGORITHM, nullptr, 0);
+	if (NT_SUCCESS(status)) {
+		// Default to ECB chaining.
+		status = _BCryptSetProperty(
+				hAesAlg, 
+				BCRYPT_CHAINING_MODE, 
+				(PBYTE)BCRYPT_CHAIN_MODE_ECB,
+				sizeof(BCRYPT_CHAIN_MODE_ECB), 0);
+		if (NT_SUCCESS(status)) {
+			// Save the algorithm.
+			this->hAesAlg = hAesAlg;
+		} else {
+			// Error setting the chaining mode.
+			_BCryptCloseAlgorithmProvider(hAesAlg, 0);
+		}
+	}
+}
+
+AesCAPI_NG::Private::~Private()
+{
+#ifdef RP_SUPPORTS_WINDOWS_XP
+	if (Private::hBcrypt_dll)
+#endif /* RP_SUPPORTS_WINDOWS_XP */
+	{
+		if (hKey) {
+			_BCryptDestroyKey(hKey);
+		}
+		if (hAesAlg) {
+			_BCryptCloseAlgorithmProvider(hAesAlg, 0);
+		}
+	}
+
+	free(pbKeyObject);
+}
+
+#ifdef RP_SUPPORTS_WINDOWS_XP
 /** bcrypt.dll handle **/
-static unique_ptr<HMODULE, HMODULE_deleter> hBcrypt_dll;
-static std::once_flag once_bcrypt;
+unique_ptr<HMODULE, HMODULE_deleter> AesCAPI_NG::Private::hBcrypt_dll;
+std::once_flag AesCAPI_NG::Private::once_bcrypt;
 
 /** bcrypt.dll function pointers **/
-static DEF_FUNCPTR(BCryptOpenAlgorithmProvider);
-static DEF_FUNCPTR(BCryptGetProperty);
-static DEF_FUNCPTR(BCryptSetProperty);
-static DEF_FUNCPTR(BCryptCloseAlgorithmProvider);
-static DEF_FUNCPTR(BCryptGenerateSymmetricKey);
-static DEF_FUNCPTR(BCryptDecrypt);
-static DEF_FUNCPTR(BCryptDestroyKey);
-static DEF_FUNCPTR(BCryptEncrypt);
+DEF_FUNCPTR(BCryptOpenAlgorithmProvider);
+DEF_FUNCPTR(BCryptGetProperty);
+DEF_FUNCPTR(BCryptSetProperty);
+DEF_FUNCPTR(BCryptCloseAlgorithmProvider);
+DEF_FUNCPTR(BCryptGenerateSymmetricKey);
+DEF_FUNCPTR(BCryptDecrypt);
+DEF_FUNCPTR(BCryptDestroyKey);
+DEF_FUNCPTR(BCryptEncrypt);
 
 /**
  * Load bcrypt.dll and associated function pointers.
@@ -70,7 +221,7 @@ static DEF_FUNCPTR(BCryptEncrypt);
  *
  * Check if hBcrypt_dll is nullptr afterwards.
  */
-static void init_bcrypt(void)
+void AesCAPI_NG::Private::init_bcrypt(void)
 {
 	// Attempt to load bcrypt.dll.
 	hBcrypt_dll.reset(LoadLibraryEx(_T("bcrypt.dll"), nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32));
@@ -115,144 +266,13 @@ static void init_bcrypt(void)
 
 	// bcrypt.dll has been loaded.
 }
-
-}
-
-#  define _BCryptOpenAlgorithmProvider(phAlgorithm, pszAlgId, pszImplementation, dwFlags) \
-	Private::pfnBCryptOpenAlgorithmProvider((phAlgorithm), (pszAlgId), (pszImplementation), (dwFlags))
-#  define _BCryptGetProperty(hObject, pszProperty, pbOutput, cbOutput, pcbResult, dwFlags) \
-	Private::pfnBCryptGetProperty((hObject), (pszProperty), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
-#  define _BCryptSetProperty(hObject, pszProperty, pbInput, cbInput, dwFlags) \
-	Private::pfnBCryptSetProperty((hObject), (pszProperty), (pbInput), (cbInput), (dwFlags))
-#  define _BCryptCloseAlgorithmProvider(hAlgorithm, dwFlags) \
-	Private::pfnBCryptCloseAlgorithmProvider((hAlgorithm), (dwFlags))
-#  define _BCryptGenerateSymmetricKey(hAlgorithm, phKey, pbKeyObject, cbKeyObject, pbSecret, cbSecret, dwFlags) \
-	Private::pfnBCryptGenerateSymmetricKey((hAlgorithm), (phKey), (pbKeyObject), (cbKeyObject), (pbSecret), (cbSecret), (dwFlags))
-#  define _BCryptDecrypt(hKey, pInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
-	Private::pfnBCryptDecrypt((hKey), (pInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
-#  define _BCryptDestroyKey(hKey) \
-	Private::pfnBCryptDestroyKey(hKey)
-#  define _BCryptEncrypt(hKey, pbInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
-	Private::pfnBCryptEncrypt((hKey), (pbInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
-#else /* !RP_SUPPORTS_WINDOWS_XP */
-#  define _BCryptOpenAlgorithmProvider(phAlgorithm, pszAlgId, pszImplementation, dwFlags) \
-	BCryptOpenAlgorithmProvider((phAlgorithm), (pszAlgId), (pszImplementation), (dwFlags))
-#  define _BCryptGetProperty(hObject, pszProperty, pbOutput, cbOutput, pcbResult, dwFlags) \
-	BCryptGetProperty((hObject), (pszProperty), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
-#  define _BCryptSetProperty(hObject, pszProperty, pbInput, cbInput, dwFlags) \
-	BCryptSetProperty((hObject), (pszProperty), (pbInput), (cbInput), (dwFlags))
-#  define _BCryptCloseAlgorithmProvider(hAlgorithm, dwFlags) \
-	BCryptCloseAlgorithmProvider((hAlgorithm), (dwFlags))
-#  define _BCryptGenerateSymmetricKey(hAlgorithm, phKey, pbKeyObject, cbKeyObject, pbSecret, cbSecret, dwFlags) \
-	BCryptGenerateSymmetricKey((hAlgorithm), (phKey), (pbKeyObject), (cbKeyObject), (pbSecret), (cbSecret), (dwFlags))
-#  define _BCryptDecrypt(hKey, pInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
-	BCryptDecrypt((hKey), (pInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
-#  define _BCryptDestroyKey(hKey) \
-	BCryptDestroyKey(hKey)
-#  define _BCryptEncrypt(hKey, pbInput, cbInput, pPaddingInfo, pbIV, cbIV, pbOutput, cbOutput, pcbResult, dwFlags) \
-	BCryptEncrypt((hKey), (pbInput), (cbInput), (pPaddingInfo), (pbIV), (cbIV), (pbOutput), (cbOutput), (pcbResult), (dwFlags))
 #endif /* RP_SUPPORTS_WINDOWS_XP */
-
-class AesCAPI_NG_Private
-{
-public:
-	AesCAPI_NG_Private();
-	~AesCAPI_NG_Private();
-
-public:
-	RP_DISABLE_COPY(AesCAPI_NG_Private)
-
-public:
-	// NOTE: While the provider is shared in AesCAPI,
-	// it can't be shared here because properties like
-	// chaining mode and IV are set on the algorithm
-	// handle, not the key.
-	BCRYPT_ALG_HANDLE hAesAlg;
-	BCRYPT_KEY_HANDLE hKey;
-
-	// Key object
-	uint8_t *pbKeyObject;
-	ULONG cbKeyObject;
-
-	// Key data
-	// If the cipher mode is changed, the key
-	// has to be reinitialized.
-	array<uint8_t, 32> key;
-	unsigned int key_len;
-
-	// Chaining mode
-	IAesCipher::ChainingMode chainingMode;
-
-	// CBC: Initialization vector
-	// CTR: Counter
-	array<uint8_t, 16> iv;
-};
-
-/** AesCAPI_NG_Private **/
-
-AesCAPI_NG_Private::AesCAPI_NG_Private()
-	: hAesAlg(nullptr)
-	, hKey(nullptr)
-	, pbKeyObject(nullptr)
-	, cbKeyObject(0)
-	, key_len(0)
-	, chainingMode(IAesCipher::ChainingMode::ECB)
-{
-	// Clear the key and IV.
-	key.fill(0);
-	iv.fill(0);
-
-#ifdef RP_SUPPORTS_WINDOWS_XP
-	// Attempt to load bcrypt.dll.
-	std::call_once(Private::once_bcrypt, Private::init_bcrypt);
-	if (!Private::hBcrypt_dll) {
-		// Error loading bcrypt.dll.
-		return;
-	}
-#endif /* RP_SUPPORTS_WINDOWS_XP */
-
-	BCRYPT_ALG_HANDLE hAesAlg;
-	NTSTATUS status = _BCryptOpenAlgorithmProvider(
-		&hAesAlg, BCRYPT_AES_ALGORITHM, nullptr, 0);
-	if (NT_SUCCESS(status)) {
-		// Default to ECB chaining.
-		status = _BCryptSetProperty(
-				hAesAlg, 
-				BCRYPT_CHAINING_MODE, 
-				(PBYTE)BCRYPT_CHAIN_MODE_ECB,
-				sizeof(BCRYPT_CHAIN_MODE_ECB), 0);
-		if (NT_SUCCESS(status)) {
-			// Save the algorithm.
-			this->hAesAlg = hAesAlg;
-		} else {
-			// Error setting the chaining mode.
-			_BCryptCloseAlgorithmProvider(hAesAlg, 0);
-		}
-	}
-}
-
-AesCAPI_NG_Private::~AesCAPI_NG_Private()
-{
-#ifdef RP_SUPPORTS_WINDOWS_XP
-	if (Private::hBcrypt_dll)
-#endif /* RP_SUPPORTS_WINDOWS_XP */
-	{
-		if (hKey) {
-			_BCryptDestroyKey(hKey);
-		}
-		if (hAesAlg) {
-			_BCryptCloseAlgorithmProvider(hAesAlg, 0);
-		}
-	}
-
-	free(pbKeyObject);
-}
 
 /** AesCAPI_NG **/
 
 AesCAPI_NG::AesCAPI_NG()
-	: d_ptr(new AesCAPI_NG_Private())
-{ }
+	: d_ptr(new Private())
+{}
 
 AesCAPI_NG::~AesCAPI_NG()
 {

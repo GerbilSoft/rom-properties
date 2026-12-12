@@ -25,15 +25,15 @@ using std::array;
 
 namespace LibRpTexture {
 
-class ValveVTF3Private final : public FileFormatPrivate
+class ValveVTF3::Private final : public FileFormat::Private
 {
 public:
-	ValveVTF3Private(ValveVTF3 *q, const IRpFilePtr &file);
+	explicit Private(ValveVTF3 *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(ValveVTF3Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -57,27 +57,27 @@ public:
 
 FILEFORMAT_IMPL(ValveVTF3)
 
-/** ValveVTF3Private **/
+/** ValveVTF3::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> ValveVTF3Private::exts = {{
+const array<const char*, 1+1> ValveVTF3::Private::exts = {{
 	".vtf",
 	//".vtx",	// TODO: Some files might use the ".vtx" extension.
 
 	nullptr
 }};
-const array<const char*, 1+1> ValveVTF3Private::mimeTypes = {{
+const array<const char*, 1+1> ValveVTF3::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-vtf3",
 
 	nullptr
 }};
-const TextureInfo ValveVTF3Private::textureInfo = {
+const TextureInfo ValveVTF3::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-ValveVTF3Private::ValveVTF3Private(ValveVTF3 *q, const IRpFilePtr &file)
+ValveVTF3::Private::Private(ValveVTF3 *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 {
 	// Clear the VTF3 header struct.
@@ -88,7 +88,7 @@ ValveVTF3Private::ValveVTF3Private(ValveVTF3 *q, const IRpFilePtr &file)
  * Load the image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ValveVTF3Private::loadImage(void)
+rp_image_const_ptr ValveVTF3::Private::loadImage(void)
 {
 	rp_image_ptr img;
 
@@ -191,7 +191,7 @@ rp_image_const_ptr ValveVTF3Private::loadImage(void)
  * @param file Open ROM image.
  */
 ValveVTF3::ValveVTF3(const IRpFilePtr &file)
-	: super(new ValveVTF3Private(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(ValveVTF3);
 	d->mimeType = "image/x-vtf3";	// unofficial, not on fd.o
@@ -292,7 +292,7 @@ rp_image_const_ptr ValveVTF3::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<ValveVTF3Private*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

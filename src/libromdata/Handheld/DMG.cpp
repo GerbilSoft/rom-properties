@@ -35,15 +35,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class DMGPrivate final : public RomDataPrivate
+class DMG::Private final : public RomData::Private
 {
 public:
-	explicit DMGPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(DMGPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -263,10 +263,10 @@ public:
 
 ROMDATA_IMPL(DMG)
 
-/** DMGPrivate **/
+/** DMG::Private **/
 
 /* RomDataInfo */
-const array<const char*, 7+1> DMGPrivate::exts = {{
+const array<const char*, 7+1> DMG::Private::exts = {{
 	".gb",  ".sgb", ".sgb2",
 	".gbc", ".cgb",
 
@@ -278,7 +278,7 @@ const array<const char*, 7+1> DMGPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> DMGPrivate::mimeTypes = {{
+const array<const char*, 3+1> DMG::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-gameboy-rom",
 	"application/x-gameboy-color-rom",
@@ -289,14 +289,14 @@ const array<const char*, 3+1> DMGPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo DMGPrivate::romDataInfo = {
+const RomDataInfo DMG::Private::romDataInfo = {
 	"DMG", exts.data(), mimeTypes.data()
 };
 
 /** Internal ROM data **/
 
 // Cartridge hardware (names; matches the DMG_Hardware enum)
-const array<const char*, (int)DMGPrivate::DMG_Hardware::Max> DMGPrivate::dmg_hardware_names = {{
+const array<const char*, (int)DMG::Private::DMG_Hardware::Max> DMG::Private::dmg_hardware_names = {{
 	"Unknown",
 
 	"ROM", "MBC1", "MBC2", "MBC3",
@@ -305,7 +305,7 @@ const array<const char*, (int)DMGPrivate::DMG_Hardware::Max> DMGPrivate::dmg_har
 	"POCKET CAMERA", // ???
 }};
 
-const array<DMGPrivate::dmg_cart_type, 35> DMGPrivate::dmg_cart_types_start = {{
+const array<DMG::Private::dmg_cart_type, 35> DMG::Private::dmg_cart_types_start = {{
 	{DMG_Hardware::ROM,	0},
 	{DMG_Hardware::MBC1,	0},
 	{DMG_Hardware::MBC1,	DMG_FEATURE_RAM},
@@ -343,7 +343,7 @@ const array<DMGPrivate::dmg_cart_type, 35> DMGPrivate::dmg_cart_types_start = {{
 	{DMG_Hardware::MBC7,	DMG_FEATURE_TILT|DMG_FEATURE_RAM|DMG_FEATURE_BATTERY},
 }};
 
-const array<DMGPrivate::dmg_cart_type, 4> DMGPrivate::dmg_cart_types_end = {{
+const array<DMG::Private::dmg_cart_type, 4> DMG::Private::dmg_cart_types_end = {{
 	{DMG_Hardware::Camera, 0},
 	{DMG_Hardware::TAMA5, 0},
 	{DMG_Hardware::HUC3, 0},
@@ -351,9 +351,9 @@ const array<DMGPrivate::dmg_cart_type, 4> DMGPrivate::dmg_cart_types_end = {{
 }};
 
 // DMG RAM size array
-const array<uint8_t, 6> DMGPrivate::dmg_ram_size = {{0, 2, 8, 32, 128, 64}};
+const array<uint8_t, 6> DMG::Private::dmg_ram_size = {{0, 2, 8, 32, 128, 64}};
 
-DMGPrivate::DMGPrivate(const IRpFilePtr &file)
+DMG::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, copier_offset(0)
@@ -369,7 +369,7 @@ DMGPrivate::DMGPrivate(const IRpFilePtr &file)
  * @param pRomHeader ROM header
  * @return System ID (DMG_System bitfield)
  */
-uint32_t DMGPrivate::systemID(const DMG_RomHeader *pRomHeader)
+uint32_t DMG::Private::systemID(const DMG_RomHeader *pRomHeader)
 {
 	uint32_t ret = 0;
 
@@ -405,7 +405,7 @@ uint32_t DMGPrivate::systemID(const DMG_RomHeader *pRomHeader)
  * @param s_title	[out] Title
  * @param s_gameID	[out] Game ID, or empty string if not available
  */
-void DMGPrivate::getTitleAndGameID(const DMG_RomHeader *pRomHeader, string &s_title, string &s_gameID)
+void DMG::Private::getTitleAndGameID(const DMG_RomHeader *pRomHeader, string &s_title, string &s_gameID)
 {
 	/**
 	 * NOTE: there are two approaches for doing this, when the 15 bytes are all used
@@ -534,7 +534,7 @@ trimTitle:
  * Get the publisher.
  * @return Publisher, or "Unknown (xxx)" if unknown.
  */
-string DMGPrivate::getPublisher(void) const
+string DMG::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -581,7 +581,7 @@ string DMGPrivate::getPublisher(void) const
  * @param pRomHeader ROM header
  * @return Region code, or nullptr if invalid.
  */
-const char *DMGPrivate::getRegionCode(const DMG_RomHeader *pRomHeader)
+const char *DMG::Private::getRegionCode(const DMG_RomHeader *pRomHeader)
 {
 	switch (pRomHeader->region) {
 		case 0:
@@ -601,14 +601,14 @@ const char *DMGPrivate::getRegionCode(const DMG_RomHeader *pRomHeader)
  * @param cfg_rom	[out] Title Screen Mode based on the ROM type only
  * @param cfg_ts	[out] Title Screen Mode for this ROM type as specified by the user.
  */
-void DMGPrivate::getTSMode(Config::DMG_TitleScreen_Mode &cfg_rom, Config::DMG_TitleScreen_Mode &cfg_ts) const
+void DMG::Private::getTSMode(Config::DMG_TitleScreen_Mode &cfg_rom, Config::DMG_TitleScreen_Mode &cfg_ts) const
 {
 	const uint32_t dmg_system = systemID();
 
 	const Config *const config = Config::instance();
-	if (dmg_system & DMGPrivate::DMG_SYSTEM_CGB) {
+	if (dmg_system & DMG_SYSTEM_CGB) {
 		cfg_rom = Config::DMG_TitleScreen_Mode::CGB;
-	} else if (dmg_system & DMGPrivate::DMG_SYSTEM_SGB) {
+	} else if (dmg_system & DMG_SYSTEM_SGB) {
 		cfg_rom = Config::DMG_TitleScreen_Mode::SGB;
 	} else {
 		cfg_rom = Config::DMG_TitleScreen_Mode::DMG;
@@ -629,7 +629,7 @@ void DMGPrivate::getTSMode(Config::DMG_TitleScreen_Mode &cfg_rom, Config::DMG_Ti
 	// unlock SGB mode, it doesn't show up on hardware. It *does* show
 	// up on mGBA, though...
 	if (cfg_ts == Config::DMG_TitleScreen_Mode::SGB &&
-	    !(dmg_system & DMGPrivate::DMG_SYSTEM_SGB))
+	    !(dmg_system & DMG_SYSTEM_SGB))
 	{
 		cfg_ts = Config::DMG_TitleScreen_Mode::DMG;
 	}
@@ -644,9 +644,9 @@ void DMGPrivate::getTSMode(Config::DMG_TitleScreen_Mode &cfg_rom, Config::DMG_Ti
  *
  * @param pRomHeader ROM header
  */
-void DMGPrivate::addFields_romHeader(const DMG_RomHeader *pRomHeader)
+void DMG::Private::addFields_romHeader(const DMG_RomHeader *pRomHeader)
 {
-	const DMGPrivate::dmg_cart_type cart_type = CartType(pRomHeader->cart_type);
+	const dmg_cart_type cart_type = CartType(pRomHeader->cart_type);
 
 	// Title and game ID
 	// NOTE: These have to be handled at the same time because
@@ -706,7 +706,7 @@ void DMGPrivate::addFields_romHeader(const DMG_RomHeader *pRomHeader)
 
 	// Hardware
 	fields.addField_string(C_("DMG", "Hardware"),
-		DMGPrivate::dmg_hardware_names[static_cast<int>(cart_type.hardware)]);
+		dmg_hardware_names[static_cast<int>(cart_type.hardware)]);
 
 	// Features
 	static const array<const char*, 5> feature_bitfield_names = {{
@@ -723,7 +723,7 @@ void DMGPrivate::addFields_romHeader(const DMG_RomHeader *pRomHeader)
 
 	// ROM Size
 	const char *const rom_size_title = C_("DMG", "ROM Size");
-	const int rom_size = DMGPrivate::RomSize(pRomHeader->rom_size);
+	const int rom_size = RomSize(pRomHeader->rom_size);
 	if (rom_size < 0) {
 		fields.addField_string(rom_size_title, C_("RomData", "Unknown"));
 	} else {
@@ -740,9 +740,9 @@ void DMGPrivate::addFields_romHeader(const DMG_RomHeader *pRomHeader)
 
 	// RAM Size
 	const char *const ram_size_title = C_("DMG", "RAM Size");
-	if (pRomHeader->ram_size < DMGPrivate::dmg_ram_size.size()) {
-		const uint8_t ram_size = DMGPrivate::dmg_ram_size[pRomHeader->ram_size];
-		if (ram_size == 0 && cart_type.hardware == DMGPrivate::DMG_Hardware::MBC2) {
+	if (pRomHeader->ram_size < dmg_ram_size.size()) {
+		const uint8_t ram_size = dmg_ram_size[pRomHeader->ram_size];
+		if (ram_size == 0 && cart_type.hardware == DMG_Hardware::MBC2) {
 			fields.addField_string(ram_size_title,
 				// tr: MBC2 internal memory - Not really RAM, but whatever.
 				C_("DMG", "512 x 4 bits"));
@@ -816,7 +816,7 @@ void DMGPrivate::addFields_romHeader(const DMG_RomHeader *pRomHeader)
  * @param file Open ROM file.
  */
 DMG::DMG(const IRpFilePtr &file)
-	: super(new DMGPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(DMG);
 	if (!d->file) {
@@ -850,7 +850,7 @@ DMG::DMG(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for DMG)
 		0		// szFile (not needed for DMG)
 	};
-	d->romType = static_cast<DMGPrivate::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 	d->isValid = ((int)d->romType >= 0);
 	if (!d->isValid) {
 		d->file.reset();
@@ -890,15 +890,15 @@ DMG::DMG(const IRpFilePtr &file)
 			nullptr,	// ext (not needed for DMG)
 			0		// szFile (not needed for DMG)
 		};
-		DMGPrivate::RomType mmm01_romType = static_cast<DMGPrivate::RomType>(isRomSupported_static(&mmm01_info));
+		Private::RomType mmm01_romType = static_cast<Private::RomType>(isRomSupported_static(&mmm01_info));
 		if ((int)mmm01_romType >= 0) {
 			// Found an MMM01 multicart menu header.
 			// NOTE: Some MMM01 multicarts, e.g. "Mani 4 in 1 - Takahashi Meijin no Bouken-jima II",
 			// have the cart_type flag set to MBC3 instead of MMM01. We'll allow both.
 			const DMG_RomHeader *const pMmm01RomHeader =
 				reinterpret_cast<const DMG_RomHeader*>(&mmm01_header.u8[0x100]);
-			const DMGPrivate::dmg_cart_type cart_type = DMGPrivate::CartType(pMmm01RomHeader->cart_type);
-			if (cart_type.hardware == DMGPrivate::DMG_Hardware::MMM01 ||
+			const Private::dmg_cart_type cart_type = Private::CartType(pMmm01RomHeader->cart_type);
+			if (cart_type.hardware == Private::DMG_Hardware::MMM01 ||
 			    pMmm01RomHeader->cart_type == 0x11) /* MBC3 with no extra features */
 			{
 				// Valid hardware type byte.
@@ -951,7 +951,7 @@ int DMG::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(DMGPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	/**
@@ -979,28 +979,28 @@ int DMG::isRomSupported_static(const DetectInfo *info)
 		0x00, 0x1A, 0x00, 0xD5, 0x00, 0x22, 0x00, 0x69
 	}};
 
-	auto check_header_at = [](const uint8_t *pData) -> DMGPrivate::RomType {
+	auto check_header_at = [](const uint8_t *pData) -> Private::RomType {
 		const DMG_RomHeader *const romHeader =
 			reinterpret_cast<const DMG_RomHeader*>(pData);
 		if (!memcmp(romHeader->nintendo, dmg_nintendo_logo.data(), dmg_nintendo_logo.size())) {
 			// Nintendo logo found
 			if (romHeader->cgbflag & 0x80) {
-				return DMGPrivate::RomType::CGB; // CGB supported
+				return Private::RomType::CGB; // CGB supported
 			} else {
-				return DMGPrivate::RomType::DMG;
+				return Private::RomType::DMG;
 			}
 		} else if (!memcmp(romHeader->nintendo, dmg_analogue_pocket_logo.data(), dmg_analogue_pocket_logo.size())) {
 			// Analogue Pocket logo found
-			return DMGPrivate::RomType::AP;
+			return Private::RomType::AP;
 		}
 
 		// No supported logo found
-		return DMGPrivate::RomType::Unknown;
+		return Private::RomType::Unknown;
 	};
 
 	// Check for the ROM header at 0x100. (standard location)
-	DMGPrivate::RomType romType = check_header_at(&info->header.pData[0x100]);
-	if (romType != DMGPrivate::RomType::Unknown) {
+	Private::RomType romType = check_header_at(&info->header.pData[0x100]);
+	if (romType != Private::RomType::Unknown) {
 		return (int)romType;
 	}
 
@@ -1042,7 +1042,7 @@ const char *DMG::systemName(unsigned int type) const
 	// TODO: Abbreviation might be different... (Japan uses DMG/CGB?)
 	static_assert(SYSNAME_TYPE_MASK == 3,
 		"DMG::systemName() array index optimization needs to be updated.");
-	static_assert((int)DMGPrivate::RomType::Max == 3,
+	static_assert((int)Private::RomType::Max == 3,
 		"DMG::systemName() array index optimization needs to be updated.");
 
 	// Bits 0-1: Type. (long, short, abbreviation)
@@ -1159,7 +1159,7 @@ int DMG::loadFieldData(void)
 
 	// DMG ROM header, excluding the RST table.
 	const DMG_RomHeader *const romHeader = &d->romHeader;
-	const DMGPrivate::dmg_cart_type cart_type = DMGPrivate::CartType(romHeader->cart_type);
+	const Private::dmg_cart_type cart_type = Private::CartType(romHeader->cart_type);
 
 	// DMG ROM header:
 	// - 12 regular fields. (TODO: Reserve more for multicarts?)
@@ -1172,9 +1172,9 @@ int DMG::loadFieldData(void)
 
 	// Set the tab name based on the system.
 	const uint32_t dmg_system = d->systemID();
-	if (dmg_system & DMGPrivate::DMG_SYSTEM_CGB) {
+	if (dmg_system & Private::DMG_SYSTEM_CGB) {
 		d->fields.setTabName(0, "CGB");
-	} else if (dmg_system & DMGPrivate::DMG_SYSTEM_SGB) {
+	} else if (dmg_system & Private::DMG_SYSTEM_SGB) {
 		d->fields.setTabName(0, "SGB");
 	} else {
 		d->fields.setTabName(0, "DMG");
@@ -1186,7 +1186,7 @@ int DMG::loadFieldData(void)
 	// Check if this might be an MBC1 multicart.
 	// TODO: "Mani 4 in 1 - Tetris + Alleyway + Yakuman + Tennis (China) (Ja).gb" is MBC3M with 32 KB banks?
 	const int64_t fileSize = d->file->size() - d->copier_offset;
-	const bool may_be_mbc1m = (cart_type.hardware == DMGPrivate::DMG_Hardware::MBC1) &&
+	const bool may_be_mbc1m = (cart_type.hardware == Private::DMG_Hardware::MBC1) &&
 				  (fileSize == 1048576U);
 	if (d->is_mmm01_multicart || may_be_mbc1m) {
 		// MMM01 multicart, or possibly an MBC1M multicart.
@@ -1220,7 +1220,7 @@ int DMG::loadFieldData(void)
 		for (unsigned int addr = base_addr + d->copier_offset; addr < fileSize; addr += bank_increment) {
 			size_t size = d->file->seekAndRead(addr, mmm01_header.u8, sizeof(mmm01_header.u8));
 			if (size == sizeof(mmm01_header)) {
-				DMGPrivate::RomType mmm01_romType = static_cast<DMGPrivate::RomType>(isRomSupported_static(&info));
+				Private::RomType mmm01_romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 				if ((int)mmm01_romType >= 0) {
 					// ROM header is valid.
 					const string s_tab_name = fmt::format(FSTR("0x{:0>5X}"), addr - d->copier_offset);
@@ -1530,7 +1530,7 @@ int DMG::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) const
 
 	if (s_gameID.empty()) {
 		// No game ID.
-		if (dmg_system & DMGPrivate::DMG_SYSTEM_CGB) {
+		if (dmg_system & Private::DMG_SYSTEM_CGB) {
 			// CGB has subdirectories for the region byte.
 			// This game doesn't have a game ID, so use "NoID".
 			img_subdir += "/NoID";

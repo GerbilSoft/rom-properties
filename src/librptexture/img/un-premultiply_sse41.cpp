@@ -15,9 +15,6 @@
 #include <emmintrin.h>
 #include <smmintrin.h>
 
-// Workaround for RP_D() expecting the no-underscore, UpperCamelCase naming convention.
-#define rp_imagePrivate rp_image_private
-
 namespace LibRpTexture {
 
 /**

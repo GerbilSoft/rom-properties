@@ -47,15 +47,15 @@ namespace LibRpTexture {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER && ZLIB_IS_DLL */
 
-class DidjTexPrivate final : public FileFormatPrivate
+class DidjTex::Private final : public FileFormat::Private
 {
 public:
-	DidjTexPrivate(DidjTex *q, const IRpFilePtr &file);
+	explicit Private(DidjTex *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(DidjTexPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -92,27 +92,27 @@ public:
 
 FILEFORMAT_IMPL(DidjTex)
 
-/** DidjTexPrivate **/
+/** DidjTex::Private **/
 
 /* TextureInfo */
-const array<const char*, 2+1> DidjTexPrivate::exts = {{
+const array<const char*, 2+1> DidjTex::Private::exts = {{
 	".tex",		// NOTE: Too generic...
 	".texs",	// NOTE: Has multiple textures.
 
 	nullptr
 }};
-const array<const char*, 1+1> DidjTexPrivate::mimeTypes = {{
+const array<const char*, 1+1> DidjTex::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-didj-texture",
 
 	nullptr
 }};
-const TextureInfo DidjTexPrivate::textureInfo = {
+const TextureInfo DidjTex::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-DidjTexPrivate::DidjTexPrivate(DidjTex *q, const IRpFilePtr &file)
+DidjTex::Private::Private(DidjTex *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, texType(TexType::Unknown)
 {
@@ -124,7 +124,7 @@ DidjTexPrivate::DidjTexPrivate(DidjTex *q, const IRpFilePtr &file)
  * Load the .tex image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr DidjTexPrivate::loadDidjTexImage(void)
+rp_image_const_ptr DidjTex::Private::loadDidjTexImage(void)
 {
 	rp_image_ptr img;
 
@@ -345,7 +345,7 @@ rp_image_const_ptr DidjTexPrivate::loadDidjTexImage(void)
  * @param file Open ROM image.
  */
 DidjTex::DidjTex(const IRpFilePtr &file)
-	: super(new DidjTexPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(DidjTex);
 	d->mimeType = "image/x-didj-texture";	// unofficial, not on fd.o [TODO: .texs?]
@@ -389,7 +389,7 @@ DidjTex::DidjTex(const IRpFilePtr &file)
 			d->file.reset();
 			return;
 		}
-		d->texType = DidjTexPrivate::TexType::TEXS;
+		d->texType = Private::TexType::TEXS;
 		d->textureFormatName = "Leapster Didj .texs";
 	} else {
 		// .tex - total filesize must be equal to compressed size plus header size.
@@ -398,7 +398,7 @@ DidjTex::DidjTex(const IRpFilePtr &file)
 			d->file.reset();
 			return;
 		}
-		d->texType = DidjTexPrivate::TexType::TEX;
+		d->texType = Private::TexType::TEX;
 		d->textureFormatName = "Leapster Didj .tex";
 	}
 
@@ -499,7 +499,7 @@ rp_image_const_ptr DidjTex::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<DidjTexPrivate*>(d)->loadDidjTexImage();
+	return const_cast<Private*>(d)->loadDidjTexImage();
 }
 
 } // namespace LibRpTexture

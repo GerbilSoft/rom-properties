@@ -32,9 +32,9 @@ using std::wstring_view;
 
 namespace LibRpFile {
 
-/** RpFilePrivate **/
+/** RpFile::Private **/
 
-RpFilePrivate::RpFilePrivate(RpFile *q, wstring_view filenameW, IRpFile::FileMode mode)
+RpFile::Private::Private(RpFile *q, wstring_view filenameW, IRpFile::FileMode mode)
 	: q_ptr(q)
 	, file(nullptr)
 	, mode(mode)
@@ -43,7 +43,7 @@ RpFilePrivate::RpFilePrivate(RpFile *q, wstring_view filenameW, IRpFile::FileMod
 	WSTRING_ASSIGN_WSV(this->filenameW, filenameW);
 }
 
-RpFilePrivate::~RpFilePrivate()
+RpFile::Private::~Private()
 {
 	if (file) {
 		CloseHandle(file);
@@ -58,7 +58,7 @@ RpFilePrivate::~RpFilePrivate()
  * @param pdwCreationDisposition	[out] dwCreationDisposition
  * @return 0 on success; non-zero on error.
  */
-inline int RpFilePrivate::mode_to_win32(IRpFile::FileMode mode,
+inline int RpFile::Private::mode_to_win32(IRpFile::FileMode mode,
 	DWORD *pdwDesiredAccess,
 	DWORD *pdwShareMode,
 	DWORD *pdwCreationDisposition)
@@ -103,7 +103,7 @@ static constexpr inline bool isBackslashOrSlash(CharType c)
  * @param p_err		[out] 0 on success; positive POSIX error code on error
  * @return File handle, or NULL on error.
  */
-HANDLE RpFilePrivate::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
+HANDLE RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
 {
 	RP_Q(RpFile);	// for q->m_fileType
 
@@ -280,7 +280,7 @@ HANDLE RpFilePrivate::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int
  * @param mode File mode
  */
 RpFile::RpFile(wstring_view filenameW, FileMode mode)
-	: d_ptr(new RpFilePrivate(this, filenameW, mode))
+	: d_ptr(new Private(this, filenameW, mode))
 {
 	RP_D(RpFile);
 
@@ -308,7 +308,7 @@ RpFile::RpFile(wstring_view filenameW, FileMode mode)
 		// This is a device. Allocate devInfo.
 		// NOTE: This is kept around until RpFile is deleted,
 		// even if the device can't be opeend for some reason.
-		d->devInfo.reset(new RpFilePrivate::DeviceInfo());
+		d->devInfo.reset(new Private::DeviceInfo());
 
 		// Get the disk space.
 		int ret = rereadDeviceSizeOS();
@@ -674,7 +674,7 @@ const char *RpFile::filename(void) const
 	if (unlikely(!d->filename.empty())) {
 		return d->filename.c_str();
 	} else if (likely(!d->filenameW.empty())) {
-		const_cast<RpFilePrivate*>(d)->filename = W2U8_str(d->filenameW);
+		const_cast<Private*>(d)->filename = W2U8_str(d->filenameW);
 		return d->filename.c_str();
 	}
 

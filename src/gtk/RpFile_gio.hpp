@@ -14,7 +14,6 @@
 // C++ STL classes
 #include "rp-string_view.hpp"
 
-class RpFileGioPrivate;
 class RpFileGio final : public LibRpFile::IRpFile
 {
 public:
@@ -32,8 +31,8 @@ public:
 private:
 	typedef LibRpFile::IRpFile super;
 protected:
-	friend class RpFileGioPrivate;
-	RpFileGioPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RpFileGio)
 

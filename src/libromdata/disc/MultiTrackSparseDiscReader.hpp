@@ -19,7 +19,7 @@ namespace LibRomData {
 class NOVTABLE MultiTrackSparseDiscReader : public LibRpBase::SparseDiscReader
 {
 protected:
-	explicit MultiTrackSparseDiscReader(LibRpBase::SparseDiscReaderPrivate *d, const LibRpFile::IRpFilePtr &file)
+	explicit MultiTrackSparseDiscReader(LibRpBase::SparseDiscReader::Private *d, const LibRpFile::IRpFilePtr &file)
 		: super(d, file)
 	{}
 

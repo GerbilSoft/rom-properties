@@ -22,7 +22,6 @@
 
 namespace LibRpBase {
 
-class RpPngWriterPrivate;
 class RP_LIBROMDATA_PUBLIC RpPngWriter
 {
 public:
@@ -212,8 +211,8 @@ public:
 	~RpPngWriter();
 
 private:
-	friend class RpPngWriterPrivate;
-	RpPngWriterPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RpPngWriter)
 

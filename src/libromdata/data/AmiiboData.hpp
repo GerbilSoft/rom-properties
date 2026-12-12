@@ -18,7 +18,6 @@
 
 namespace LibRomData {
 
-class AmiiboDataPrivate;
 class AmiiboData
 {
 protected:
@@ -32,8 +31,8 @@ protected:
 	~AmiiboData();
 
 private:
-	friend class AmiiboDataPrivate;
-	AmiiboDataPrivate *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(AmiiboData)
 

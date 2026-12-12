@@ -33,7 +33,7 @@ _COM_SMARTPTR_TYPEDEF(IExtractImage, IID_IExtractImage);
  * @param phBmpImage
  * @return HRESULT.
  */
-HRESULT RP_ExtractImage_Private::Fallback_int(RegKey &hkey_Assoc, HBITMAP *phBmpImage)
+HRESULT RP_ExtractImage::Private::Fallback_int(RegKey &hkey_Assoc, HBITMAP *phBmpImage)
 {
 	// Is RP_Fallback present?
 	RegKey hkey_RP_Fallback(hkey_Assoc, _T("RP_Fallback"), KEY_READ, false);
@@ -109,7 +109,7 @@ HRESULT RP_ExtractImage_Private::Fallback_int(RegKey &hkey_Assoc, HBITMAP *phBmp
  * @param phBmpImage
  * @return HRESULT.
  */
-HRESULT RP_ExtractImage_Private::Fallback(HBITMAP *phBmpImage)
+HRESULT RP_ExtractImage::Private::Fallback(HBITMAP *phBmpImage)
 {
 	// TODO: Check HKCU first.
 

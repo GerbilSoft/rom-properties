@@ -32,15 +32,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SNESPrivate final : public RomDataPrivate
+class SNES::Private final : public RomData::Private
 {
 public:
-	explicit SNESPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SNESPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -140,10 +140,10 @@ public:
 ROMDATA_IMPL(SNES)
 ROMDATA_IMPL_IMG(SNES)
 
-/** SNESPrivate **/
+/** SNES::Private **/
 
 /* RomDataInfo */
-const array<const char*, 8+1> SNESPrivate::exts = {{
+const array<const char*, 8+1> SNES::Private::exts = {{
 	".smc", ".swc", ".sfc",
 	".fig", ".ufo", ".mgd",
 
@@ -155,7 +155,7 @@ const array<const char*, 8+1> SNESPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> SNESPrivate::mimeTypes = {{
+const array<const char*, 3+1> SNES::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/vnd.nintendo.snes.rom",
 
@@ -168,11 +168,11 @@ const array<const char*, 3+1> SNESPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo SNESPrivate::romDataInfo = {
+const RomDataInfo SNES::Private::romDataInfo = {
 	"SNES", exts.data(), mimeTypes.data()
 };
 
-SNESPrivate::SNESPrivate(const IRpFilePtr &file)
+SNES::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, header_address(0)
@@ -188,7 +188,7 @@ SNESPrivate::SNESPrivate(const IRpFilePtr &file)
  * @param pHasExtraChr	[out,opt] Set to true if the title extends into the mapping byte.
  * @return SNES ROM mapping, or 0 if not valid.
  */
-uint8_t SNESPrivate::getSnesRomMapping(const SNES_RomHeader *romHeader, bool *pIsHiROM, bool *pHasExtraChr)
+uint8_t SNES::Private::getSnesRomMapping(const SNES_RomHeader *romHeader, bool *pIsHiROM, bool *pHasExtraChr)
 {
 	uint8_t rom_mapping = romHeader->snes.rom_mapping;
 	bool isHiROM = false;
@@ -332,7 +332,7 @@ uint8_t SNESPrivate::getSnesRomMapping(const SNES_RomHeader *romHeader, bool *pI
  * @param isHiROM True if the header was read from a HiROM address; false if not.
  * @return True if the SNES/SFC ROM header is valid; false if not.
  */
-bool SNESPrivate::isSnesRomHeaderValid(const SNES_RomHeader *romHeader, bool isHiROM)
+bool SNES::Private::isSnesRomHeaderValid(const SNES_RomHeader *romHeader, bool isHiROM)
 {
 	// Game title: Should be ASCII.
 	// NOTE: Japanese ROMs may be Shift-JIS. (TODO: China, Korea?)
@@ -444,7 +444,7 @@ bool SNESPrivate::isSnesRomHeaderValid(const SNES_RomHeader *romHeader, bool isH
  * @param isHiROM True if the header was read from a HiROM address; false if not.
  * @return True if the BS-X ROM header is valid; false if not.
  */
-bool SNESPrivate::isBsxRomHeaderValid(const SNES_RomHeader *romHeader, bool isHiROM)
+bool SNES::Private::isBsxRomHeaderValid(const SNES_RomHeader *romHeader, bool isHiROM)
 {
 	// TODO: Game title may be ASCII or Shift-JIS.
 	// For now, just make sure the first byte isn't 0 or space.
@@ -548,7 +548,7 @@ bool SNESPrivate::isBsxRomHeaderValid(const SNES_RomHeader *romHeader, bool isHi
  *
  * @return ROM title.
  */
-string SNESPrivate::getRomTitle(void) const
+string SNES::Private::getRomTitle(void) const
 {
 	// NOTE: If the region code is JPN, the title might be encoded in Shift-JIS.
 	// NOTE: Some JPN ROMs have a 'J' game ID but not a JPN region code.
@@ -619,7 +619,7 @@ string SNESPrivate::getRomTitle(void) const
  * Get the publisher.
  * @return Publisher, or "Unknown (xxx)" if unknown.
  */
-string SNESPrivate::getPublisher(void) const
+string SNES::Private::getPublisher(void) const
 {
 	// NOTE: SNES and BS-X have the same addresses for both publisher codes.
 	// Hence, we only need to check SNES.
@@ -670,7 +670,7 @@ string SNESPrivate::getPublisher(void) const
  * @param doFake If true, return a fake ID using the ROM's title.
  * @return Game ID if available; empty string if not.
  */
-string SNESPrivate::getGameID(bool doFake) const
+string SNES::Private::getGameID(bool doFake) const
 {
 	string gameID;
 
@@ -807,7 +807,7 @@ string SNESPrivate::getGameID(bool doFake) const
  * Get the region code.
  * @return Region code, or nullptr on error.
  */
-const char *SNESPrivate::getRegion(void) const
+const char *SNES::Private::getRegion(void) const
 {
 	static const array<const char*, 0x15> RegionCode_str_tbl = {{
 		NOP_C_("Region", "Japan"),
@@ -842,7 +842,7 @@ const char *SNESPrivate::getRegion(void) const
  * Add Nintendo Power fields.
  * @return 0 on success; negative POSIX error code on error.
  */
-int SNESPrivate::addFields_NP(void)
+int SNES::Private::addFields_NP(void)
 {
 	// Read the directory.
 	typedef array<SNES_NP_DirEntry, 8> SNES_NP_Directory;
@@ -987,7 +987,7 @@ int SNESPrivate::addFields_NP(void)
  * @param file Open ROM image.
  */
 SNES::SNES(const IRpFilePtr &file)
-	: super(new SNESPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(SNES);
 	d->mimeType = "application/vnd.nintendo.snes.rom";	// vendor-specific
@@ -1007,10 +1007,10 @@ SNES::SNES(const IRpFilePtr &file)
 	const char *const ext = FileSystem::file_ext(filename);
 	if (ext && ext[0] == '.' && rp_ascii_tolower(ext[1]) == 'b') {
 		// BS-X ROM image.
-		d->romType = SNESPrivate::RomType::BSX;
+		d->romType = Private::RomType::BSX;
 	}
 
-	if (d->romType == SNESPrivate::RomType::Unknown) {
+	if (d->romType == Private::RomType::Unknown) {
 		// Check for BS-X "Memory Pack" headers.
 		static constexpr array<uint16_t, 2> bsx_addrs = {{0x7F00, 0xFF00}};
 		static constexpr array<uint8_t, 6> bsx_mempack_magic = {{'M', 0, 'P', 0, 0, 0}};
@@ -1031,7 +1031,7 @@ SNES::SNES(const IRpFilePtr &file)
 					// ROM cartridge
 					// TODO: Use the size value.
 					// Size is (1024 << (buf[6] & 0x0F))
-					d->romType = SNESPrivate::RomType::BSX;
+					d->romType = Private::RomType::BSX;
 					d->mimeType = "application/x-satellaview-rom";	// unofficial, not on fd.o
 					break;
 				}
@@ -1039,7 +1039,7 @@ SNES::SNES(const IRpFilePtr &file)
 		}
 	}
 
-	if (d->romType == SNESPrivate::RomType::Unknown) {
+	if (d->romType == Private::RomType::Unknown) {
 		// SNES ROMs don't necessarily have a header at the start of the file.
 		// Therefore, we need to do a few reads and guessing.
 
@@ -1152,7 +1152,7 @@ SNES::SNES(const IRpFilePtr &file)
 			}
 		}
 
-		if (d->romType == SNESPrivate::RomType::BSX && !pHeaderAddress->isExHiROM) {
+		if (d->romType == Private::RomType::BSX && !pHeaderAddress->isExHiROM) {
 			// Check for a valid BS-X ROM header first.
 			if (d->isBsxRomHeaderValid(&d->romHeader, pHeaderAddress->isHiROM)) {
 				// BS-X ROM header is valid.
@@ -1162,7 +1162,7 @@ SNES::SNES(const IRpFilePtr &file)
 			} else if (d->isSnesRomHeaderValid(&d->romHeader, pHeaderAddress->isHiROM)) {
 				// SNES/SFC ROM header is valid.
 				d->header_address = pHeaderAddress->address;
-				d->romType = SNESPrivate::RomType::SNES;
+				d->romType = Private::RomType::SNES;
 				break;
 			}
 		} else {
@@ -1170,12 +1170,12 @@ SNES::SNES(const IRpFilePtr &file)
 			if (d->isSnesRomHeaderValid(&d->romHeader, pHeaderAddress->isHiROM)) {
 				// SNES/SFC ROM header is valid.
 				d->header_address = pHeaderAddress->address;
-				d->romType = SNESPrivate::RomType::SNES;
+				d->romType = Private::RomType::SNES;
 				break;
 			} else if (!pHeaderAddress->isExHiROM && d->isBsxRomHeaderValid(&d->romHeader, pHeaderAddress->isHiROM)) {
 				// BS-X ROM header is valid.
 				d->header_address = pHeaderAddress->address;
-				d->romType = SNESPrivate::RomType::BSX;
+				d->romType = Private::RomType::BSX;
 				d->mimeType = "application/x-satellaview-rom";	// unofficial, not on fd.o
 				break;
 			}
@@ -1185,7 +1185,7 @@ SNES::SNES(const IRpFilePtr &file)
 	if (d->header_address == 0) {
 		// No ROM header.
 		d->file.reset();
-		d->romType = SNESPrivate::RomType::Unknown;
+		d->romType = Private::RomType::Unknown;
 		d->isValid = false;
 		return;
 	}
@@ -1207,23 +1207,23 @@ int SNES::isRomSupported_static(const DetectInfo *info)
 	if (!info) {
 		// Either no detection information was specified,
 		// or the file extension is missing.
-		return static_cast<int>(SNESPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// SNES ROMs don't necessarily have a header at the start of the file.
 	// Therefore, we're using the file extension.
 	if (info->ext && info->ext[0] != 0) {
-		for (const char *const *ext = SNESPrivate::exts.data();
+		for (const char *const *ext = Private::exts.data();
 		     *ext != nullptr; ext++)
 		{
 			if (!rp_ascii_strcasecmp(info->ext, *ext)) {
 				// File extension is supported.
 				if ((*ext)[1] == 'b') {
 					// BS-X extension.
-					return static_cast<int>(SNESPrivate::RomType::BSX);
+					return static_cast<int>(Private::RomType::BSX);
 				} else {
 					// SNES/SFC extension.
-					return static_cast<int>(SNESPrivate::RomType::SNES);
+					return static_cast<int>(Private::RomType::SNES);
 				}
 			}
 		}
@@ -1232,7 +1232,7 @@ int SNES::isRomSupported_static(const DetectInfo *info)
 		if (!rp_ascii_strcasecmp(info->ext, ".ic1")) {
 			// File extension is supported.
 			// TODO: Special handling for NSS?
-			return static_cast<int>(SNESPrivate::RomType::SNES);
+			return static_cast<int>(Private::RomType::SNES);
 		}
 	}
 
@@ -1244,19 +1244,19 @@ int SNES::isRomSupported_static(const DetectInfo *info)
 		static constexpr char gdsf3[] = "GAME DOCTOR SF ";
 		if (!memcmp(info->header.pData, gdsf3, sizeof(gdsf3)-1)) {
 			// Game Doctor ROM header.
-			return static_cast<int>(SNESPrivate::RomType::SNES);
+			return static_cast<int>(Private::RomType::SNES);
 		}
 
 		// Check for "SUPERUFO".
 		static constexpr char superufo[] = "SUPERUFO";
 		if (!memcmp(&info->header.pData[8], superufo, sizeof(superufo)-8)) {
 			// Super UFO ROM header.
-			return static_cast<int>(SNESPrivate::RomType::SNES);
+			return static_cast<int>(Private::RomType::SNES);
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(SNESPrivate::RomType::Unknown);
+	return static_cast<int>(Private::RomType::Unknown);
 }
 
 /**
@@ -1297,10 +1297,10 @@ const char *SNES::systemName(unsigned int type) const
 	}};
 
 	switch (d->romType) {
-		case SNESPrivate::RomType::SNES:
+		case Private::RomType::SNES:
 			// SNES/SFC ROM image. Handled later.
 			break;
-		case SNESPrivate::RomType::BSX:
+		case Private::RomType::BSX:
 			// BS-X was only released in Japan, so no
 			// localization is necessary.
 			return sysNames_BSX[idx];
@@ -1463,7 +1463,7 @@ int SNES::loadFieldData(void)
 
 	// Get the field data based on ROM type.
 	switch (d->romType) {
-		case SNESPrivate::RomType::SNES: {
+		case Private::RomType::SNES: {
 			// Super NES / Super Famicom ROM image.
 
 			// ROM mapping.
@@ -1516,7 +1516,7 @@ int SNES::loadFieldData(void)
 			break;
 		}
 
-		case SNESPrivate::RomType::BSX: {
+		case Private::RomType::BSX: {
 			// Satellaview BS-X ROM image.
 
 			// ROM mapping.
@@ -1544,7 +1544,7 @@ int SNES::loadFieldData(void)
 	const string gameID = d->getGameID();
 	if (!gameID.empty()) {
 		d->fields.addField_string(game_id_title, gameID);
-	} else if (d->romType == SNESPrivate::RomType::SNES) {
+	} else if (d->romType == Private::RomType::SNES) {
 		// Unknown game ID.
 		d->fields.addField_string(game_id_title, C_("RomData", "Unknown"));
 	}
@@ -1610,7 +1610,7 @@ int SNES::loadFieldData(void)
 	}
 
 	switch (d->romType) {
-		case SNESPrivate::RomType::SNES: {
+		case Private::RomType::SNES: {
 			// Region code
 			// NOTE: Not listed for BS-X because BS-X is Japan only.
 			const char *const region_title = C_("RomData", "Region Code");
@@ -1631,7 +1631,7 @@ int SNES::loadFieldData(void)
 			break;
 		}
 
-		case SNESPrivate::RomType::BSX: {
+		case Private::RomType::BSX: {
 			// Date
 			// Verify that the date field is valid.
 			// NOTE: Not verifying the low bits. (should be 0)
@@ -1826,7 +1826,7 @@ int SNES::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) const
 		'S', 'D', 'I', 'C', '\0',  'K', 'A', 'N',
 		'B', 'U', 'X', 'Y', 'Z'
 	}};
-	if (d->romType == SNESPrivate::RomType::BSX) {
+	if (d->romType == Private::RomType::BSX) {
 		// BS-X. Use a separate "region".
 		region_code[0] = 'B';
 		region_code[1] = 'S';

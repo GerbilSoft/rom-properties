@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class PlayStationTIMPrivate final : public FileFormatPrivate
+class PlayStationTIM::Private final : public FileFormat::Private
 {
 public:
-	PlayStationTIMPrivate(PlayStationTIM *q, const IRpFilePtr &file);
+	explicit Private(PlayStationTIM *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(PlayStationTIMPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -80,26 +80,26 @@ public:
 
 FILEFORMAT_IMPL(PlayStationTIM)
 
-/** PlayStationTIMPrivate **/
+/** PlayStationTIM::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> PlayStationTIMPrivate::exts = {{
+const array<const char*, 1+1> PlayStationTIM::Private::exts = {{
 	".tim",
 
 	nullptr
 }};
-const array<const char*, 1+1> PlayStationTIMPrivate::mimeTypes = {{
+const array<const char*, 1+1> PlayStationTIM::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-ps1-tim",
 
 	nullptr
 }};
-const TextureInfo PlayStationTIMPrivate::textureInfo = {
+const TextureInfo PlayStationTIM::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-PlayStationTIMPrivate::PlayStationTIMPrivate(PlayStationTIM *q, const IRpFilePtr &file)
+PlayStationTIM::Private::Private(PlayStationTIM *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, clutDataStartAddr(0)
 	, texDataStartAddr(0)
@@ -114,7 +114,7 @@ PlayStationTIMPrivate::PlayStationTIMPrivate(PlayStationTIM *q, const IRpFilePtr
  * Load the image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr PlayStationTIMPrivate::loadImage(void)
+rp_image_const_ptr PlayStationTIM::Private::loadImage(void)
 {
 	rp_image_ptr img;
 
@@ -271,7 +271,7 @@ rp_image_const_ptr PlayStationTIMPrivate::loadImage(void)
  * @param file Open ROM image.
  */
 PlayStationTIM::PlayStationTIM(const IRpFilePtr &file)
-	: super(new PlayStationTIMPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(PlayStationTIM);
 	d->mimeType = "image/x-ps1-tim";	// unofficial, not on fd.o
@@ -516,7 +516,7 @@ rp_image_const_ptr PlayStationTIM::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<PlayStationTIMPrivate*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

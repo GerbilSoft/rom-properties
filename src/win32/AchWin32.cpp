@@ -35,14 +35,14 @@ using std::unordered_map;
 #include "libwin32ui/HiDPI.hpp"
 #include <shellapi.h>	// for NOTIFYICONDATA
 
-class AchWin32Private
+class AchWin32::Private
 {
 public:
-	AchWin32Private();
-	~AchWin32Private();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(AchWin32Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Static AchWin32 instance.
@@ -117,14 +117,14 @@ public:
 	unordered_map<HWND, DWORD> map_hWndToTID;
 };
 
-/** AchWin32Private **/
+/** AchWin32::Private **/
 
 // Singleton instance.
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-AchWin32 AchWin32Private::instance;
+AchWin32 AchWin32::Private::instance;
 
-AchWin32Private::AchWin32Private()
+AchWin32::Private::Private()
 	: hasRegistered(false)
 	, atomWindowClass(0)
 {
@@ -132,7 +132,7 @@ AchWin32Private::AchWin32Private()
 	// static Achievements instance might not be fully initialized yet.
 }
 
-AchWin32Private::~AchWin32Private()
+AchWin32::Private::~Private()
 {
 	if (hasRegistered) {
 		Achievements *const pAch = Achievements::instance();
@@ -161,9 +161,9 @@ AchWin32Private::~AchWin32Private()
  * @param id		[in] Achievement ID
  * @return 0 on success; negative POSIX error code on error.
  */
-int RP_C_API AchWin32Private::notifyFunc(void *user_data, Achievements::ID id)
+int RP_C_API AchWin32::Private::notifyFunc(void *user_data, Achievements::ID id)
 {
-	auto *const pAchWinP = static_cast<AchWin32Private*>(user_data);
+	auto *const pAchWinP = static_cast<Private*>(user_data);
 	return pAchWinP->notifyFunc(id);
 }
 
@@ -172,7 +172,7 @@ int RP_C_API AchWin32Private::notifyFunc(void *user_data, Achievements::ID id)
  * @param id	[in] Achievement ID.
  * @return 0 on success; negative POSIX error code on error.
  */
-int AchWin32Private::notifyFunc(Achievements::ID id)
+int AchWin32::Private::notifyFunc(Achievements::ID id)
 {
 	assert((int)id >= 0);
 	assert(id < Achievements::ID::Max);
@@ -317,10 +317,10 @@ int AchWin32Private::notifyFunc(Achievements::ID id)
  * Register the window class.
  * NOTE: Must be called from std::call_once().
  */
-void AchWin32Private::registerWindowClass(void)
+void AchWin32::Private::registerWindowClass(void)
 {
 	// TODO: Maybe atomWindowClass should be static?
-	if (AchWin32Private::instance.d_ptr->atomWindowClass != 0)
+	if (instance.d_ptr->atomWindowClass != 0)
 		return;
 
 	static const WNDCLASSEX wndClass = {
@@ -339,7 +339,7 @@ void AchWin32Private::registerWindowClass(void)
 	};
 
 	// Register the window class.
-	AchWin32Private::instance.d_ptr->atomWindowClass = RegisterClassEx(&wndClass);
+	instance.d_ptr->atomWindowClass = RegisterClassEx(&wndClass);
 }
 
 /**
@@ -347,7 +347,7 @@ void AchWin32Private::registerWindowClass(void)
  * This also removes the notification icon.
  * @param hWnd
  */
-void AchWin32Private::removeWindowFromTracking(HWND hWnd)
+void AchWin32::Private::removeWindowFromTracking(HWND hWnd)
 {
 	const DWORD nid_uID = static_cast<DWORD>(GetWindowLongPtr(hWnd, GWLP_ACHWIN32_NID_UID));
 	if (nid_uID > 0) {
@@ -369,7 +369,7 @@ void AchWin32Private::removeWindowFromTracking(HWND hWnd)
 	}
 
 	// Remove the window from the maps.
-	auto *const d = reinterpret_cast<AchWin32Private*>(GetWindowLongPtr(hWnd, GWLP_ACHWIN32_D));
+	Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hWnd, GWLP_ACHWIN32_D));
 	if (d) {
 		d->map_tidToHWND.erase(GetCurrentThreadId());
 		d->map_hWndToTID.erase(hWnd);
@@ -383,7 +383,7 @@ void AchWin32Private::removeWindowFromTracking(HWND hWnd)
  * @param wParam
  * @param lParam
  */
-LRESULT CALLBACK AchWin32Private::RpAchNotifyWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK AchWin32::Private::RpAchNotifyWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_NCDESTROY: {
@@ -416,7 +416,7 @@ LRESULT CALLBACK AchWin32Private::RpAchNotifyWndProc(HWND hWnd, UINT uMsg, WPARA
 /** AchWin32 **/
 
 AchWin32::AchWin32()
-	: d_ptr(new AchWin32Private())
+	: d_ptr(new Private())
 {}
 
 AchWin32::~AchWin32()
@@ -435,13 +435,13 @@ AchWin32::~AchWin32()
  */
 AchWin32 *AchWin32::instance(void)
 {
-	AchWin32 *const q = &AchWin32Private::instance;
+	AchWin32 *const q = &Private::instance;
 
 	// NOTE: Cannot register in the private class constructor because
 	// the Achievements instance might not be fully initialized yet.
 	// Registering here instead.
 	Achievements *const pAch = Achievements::instance();
-	pAch->setNotifyFunction(AchWin32Private::notifyFunc, q->d_ptr);
+	pAch->setNotifyFunction(Private::notifyFunc, q->d_ptr);
 
 	return q;
 }

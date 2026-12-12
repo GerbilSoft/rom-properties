@@ -19,8 +19,6 @@
 // Reference: http://www.codeproject.com/Articles/338268/COM-in-C
 #include "libwin32common/ComBase.hpp"
 
-class DILDataObjectPrivate;
-
 class DILDataObject final : public LibWin32Common::ComBase<IDataObject, IDropSource>
 {
 public:
@@ -31,8 +29,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IDataObject, IDropSource> super;
-	friend class DILDataObjectPrivate;
-	DILDataObjectPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(DILDataObject)
 

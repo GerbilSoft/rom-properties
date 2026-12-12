@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class NGPCPrivate final : public RomDataPrivate
+class NGPC::Private final : public RomData::Private
 {
 public:
-	explicit NGPCPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(NGPCPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -72,15 +72,15 @@ public:
 ROMDATA_IMPL(NGPC)
 ROMDATA_IMPL_IMG(NGPC)
 
-/** NGPCPrivate **/
+/** NGPC::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> NGPCPrivate::exts = {{
+const array<const char*, 3+1> NGPC::Private::exts = {{
 	".ngp",  ".ngc", ".ngpc",
 
 	nullptr
 }};
-const array<const char*, 2+1> NGPCPrivate::mimeTypes = {{
+const array<const char*, 2+1> NGPC::Private::mimeTypes = {{
 	// NOTE: Ordering matches RomType.
 
 	// Unofficial MIME types from FreeDesktop.org.
@@ -89,11 +89,11 @@ const array<const char*, 2+1> NGPCPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo NGPCPrivate::romDataInfo = {
+const RomDataInfo NGPC::Private::romDataInfo = {
 	"NGPC", exts.data(), mimeTypes.data()
 };
 
-NGPCPrivate::NGPCPrivate(const IRpFilePtr &file)
+NGPC::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 {
@@ -117,7 +117,7 @@ NGPCPrivate::NGPCPrivate(const IRpFilePtr &file)
  * @param file Open ROM file.
  */
 NGPC::NGPC(const IRpFilePtr &file)
-	: super(new NGPCPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(NGPC);
 	if (!d->file) {
@@ -142,7 +142,7 @@ NGPC::NGPC(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for NGPC)
 		0		// szFile (not needed for NGPC)
 	};
-	d->romType = static_cast<NGPCPrivate::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->romType) >= 0);
 
 	if (!d->isValid) {
@@ -176,10 +176,10 @@ int NGPC::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(NGPCPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
-	NGPCPrivate::RomType romType = NGPCPrivate::RomType::Unknown;
+	Private::RomType romType = Private::RomType::Unknown;
 
 	// Check the copyright/license string.
 	const NGPC_RomHeader *const romHeader =
@@ -191,10 +191,10 @@ int NGPC::isRomSupported_static(const DetectInfo *info)
 		// Check the machine type.
 		switch (romHeader->machine_type) {
 			case NGPC_MACHINETYPE_MONOCHROME:
-				romType = NGPCPrivate::RomType::NGP;
+				romType = Private::RomType::NGP;
 				break;
 			case NGPC_MACHINETYPE_COLOR:
-				romType = NGPCPrivate::RomType::NGPC;
+				romType = Private::RomType::NGPC;
 				break;
 			default:
 				// Invalid.
@@ -221,7 +221,7 @@ const char *NGPC::systemName(unsigned int type) const
 	// ignore the region selection.
 	static_assert(SYSNAME_TYPE_MASK == 3,
 		"NGPC::systemName() array index optimization needs to be updated.");
-	static_assert(static_cast<int>(NGPCPrivate::RomType::Max) == 2,
+	static_assert(static_cast<int>(Private::RomType::Max) == 2,
 		"NGPC::systemName() array index optimization needs to be updated.");
 
 	// Bits 0-1: Type. (long, short, abbreviation)
@@ -337,7 +337,7 @@ int NGPC::loadFieldData(void)
 	// tr: Indicates the specific system this NGPC ROM image is for.
 	d->fields.addField_bitfield(C_("RomData", "System"),
 		v_system_bitfield_names, 0,
-			(d->romType == NGPCPrivate::RomType::NGPC ? 3 : 1));
+			(d->romType == Private::RomType::NGPC ? 3 : 1));
 
 	// Entry point
 	const uint32_t entry_point = le32_to_cpu(romHeader->entry_point);

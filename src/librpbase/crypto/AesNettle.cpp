@@ -30,14 +30,14 @@ using std::array;
 
 namespace LibRpBase {
 
-class AesNettlePrivate
+class AesNettle::Private
 {
 public:
-	AesNettlePrivate();
-	~AesNettlePrivate() = default;
+	Private();
+	~Private() = default;
 
 public:
-	RP_DISABLE_COPY(AesNettlePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// AES context.
@@ -77,9 +77,9 @@ public:
 #endif /* HAVE_NETTLE_3 */
 };
 
-/** AesNettlePrivate **/
+/** AesNettle::Private **/
 
-AesNettlePrivate::AesNettlePrivate()
+AesNettle::Private::Private()
 	: key_len(0)
 	, chainingMode(IAesCipher::ChainingMode::ECB)
 	, key_changed(true)
@@ -99,7 +99,7 @@ AesNettlePrivate::AesNettlePrivate()
 /** AesNettle **/
 
 AesNettle::AesNettle()
-	: d_ptr(new AesNettlePrivate())
+	: d_ptr(new Private())
 { }
 
 AesNettle::~AesNettle()

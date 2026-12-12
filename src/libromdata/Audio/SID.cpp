@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class SIDPrivate final : public RomDataPrivate
+class SID::Private final : public RomData::Private
 {
 public:
-	explicit SIDPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SIDPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -47,25 +47,25 @@ public:
 ROMDATA_IMPL(SID)
 ROMDATA_IMPL_systemName(SID, "Commodore 64 SID Music", "SID", "SID")
 
-/** SIDPrivate **/
+/** SID::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> SIDPrivate::exts = {{
+const array<const char*, 2+1> SID::Private::exts = {{
 	".sid", ".psid",
 
 	nullptr
 }};
-const array<const char*, 1+1> SIDPrivate::mimeTypes = {{
+const array<const char*, 1+1> SID::Private::mimeTypes = {{
 	// Official MIME types.
 	"audio/prs.sid",
 
 	nullptr
 }};
-const RomDataInfo SIDPrivate::romDataInfo = {
+const RomDataInfo SID::Private::romDataInfo = {
 	"SID", exts.data(), mimeTypes.data()
 };
 
-SIDPrivate::SIDPrivate(const IRpFilePtr &file)
+SID::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the SID header struct.
@@ -88,7 +88,7 @@ SIDPrivate::SIDPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 SID::SID(const IRpFilePtr &file)
-	: super(new SIDPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(SID);
 	d->mimeType = "audio/prs.sid";	// official

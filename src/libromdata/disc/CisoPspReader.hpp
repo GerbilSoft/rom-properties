@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class CisoPspReaderPrivate;
 class CisoPspReader : public LibRpBase::SparseDiscReader
 {
 public:
@@ -26,7 +25,7 @@ public:
 
 private:
 	typedef SparseDiscReader super;
-	friend class CisoPspReaderPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(CisoPspReader)
 

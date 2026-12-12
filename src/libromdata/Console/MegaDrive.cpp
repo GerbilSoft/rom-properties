@@ -36,15 +36,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class MegaDrivePrivate final : public RomDataPrivate
+class MegaDrive::Private final : public RomData::Private
 {
 public:
-	explicit MegaDrivePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(MegaDrivePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -215,10 +215,10 @@ public:
 ROMDATA_IMPL(MegaDrive)
 ROMDATA_IMPL_IMG(MegaDrive)
 
-/** MegaDrivePrivate **/
+/** MegaDrive::Private **/
 
 /* RomDataInfo */
-const array<const char*, 9+1> MegaDrivePrivate::exts = {{
+const array<const char*, 9+1> MegaDrive::Private::exts = {{
 	".gen", ".smd",
 	".32x", ".pco",
 	".sgd",	".68k", // Official extensions
@@ -231,7 +231,7 @@ const array<const char*, 9+1> MegaDrivePrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 6+1> MegaDrivePrivate::mimeTypes = {{
+const array<const char*, 6+1> MegaDrive::Private::mimeTypes = {{
 	// NOTE: Ordering matches MD_RomType's system IDs.
 
 	// Unofficial MIME types from FreeDesktop.org.
@@ -244,19 +244,19 @@ const array<const char*, 6+1> MegaDrivePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo MegaDrivePrivate::romDataInfo = {
+const RomDataInfo MegaDrive::Private::romDataInfo = {
 	"MegaDrive", exts.data(), mimeTypes.data()
 };
 
 // Region code bitfield names
-const array<const char*, 4> MegaDrivePrivate::region_code_bitfield_names = {{
+const array<const char*, 4> MegaDrive::Private::region_code_bitfield_names = {{
 	NOP_C_("Region", "Japan"),
 	NOP_C_("Region", "Asia"),
 	NOP_C_("Region", "USA"),
 	NOP_C_("Region", "Europe"),
 }};
 
-MegaDrivePrivate::MegaDrivePrivate(const IRpFilePtr &file)
+MegaDrive::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(ROM_UNKNOWN)
 	, md_region(0)
@@ -275,7 +275,7 @@ MegaDrivePrivate::MegaDrivePrivate(const IRpFilePtr &file)
  * @param size Size of io_support.
  * @return io_support bitfield.
  */
-uint32_t MegaDrivePrivate::parseIOSupport(const char *io_support, int size)
+uint32_t MegaDrive::Private::parseIOSupport(const char *io_support, int size)
 {
 	// Array mapping MD device characters to MD_IO_Support_Bitfield values.
 	// NOTE: Only 48 entries; starts at 0x30, ends at 0x5F.
@@ -318,7 +318,7 @@ uint32_t MegaDrivePrivate::parseIOSupport(const char *io_support, int size)
  *
  * @param pRomHeader ROM header.
  */
-unsigned int MegaDrivePrivate::parseRegionCodes(const MD_RomHeader *pRomHeader)
+unsigned int MegaDrive::Private::parseRegionCodes(const MD_RomHeader *pRomHeader)
 {
 	unsigned int md_region = MegaDriveRegions::parseRegionCodes(
 		pRomHeader->region_codes, sizeof(pRomHeader->region_codes));
@@ -340,7 +340,7 @@ unsigned int MegaDrivePrivate::parseRegionCodes(const MD_RomHeader *pRomHeader)
  * @param pRomHeader ROM header.
  * @return True if 'early'; false if standard.
  */
-bool MegaDrivePrivate::checkIfEarlyRomHeader(const MD_RomHeader *pRomHeader)
+bool MegaDrive::Private::checkIfEarlyRomHeader(const MD_RomHeader *pRomHeader)
 {
 	// Check if the serial number is empty.
 	switch (pRomHeader->serial_number[0]) {
@@ -364,7 +364,7 @@ bool MegaDrivePrivate::checkIfEarlyRomHeader(const MD_RomHeader *pRomHeader)
  * @param pRomHeader ROM header.
  * @return True if it has the off-by-one; false if standard.
  */
-bool MegaDrivePrivate::checkIfHeaderOffByOne(const MD_RomHeader *pRomHeader)
+bool MegaDrive::Private::checkIfHeaderOffByOne(const MD_RomHeader *pRomHeader)
 {
 	if (!memcmp(pRomHeader->serial_number, "GM T-25013 -00", 14) &&
 	    pRomHeader->system[15] == '(')
@@ -387,7 +387,7 @@ bool MegaDrivePrivate::checkIfHeaderOffByOne(const MD_RomHeader *pRomHeader)
  * @param pRomHeader ROM header.
  * @param bRedetectRegion If true, re-detect the MD region. (i.e. don't use the one parsed in the constructor)
  */
-void MegaDrivePrivate::addFields_romHeader(const MD_RomHeader *pRomHeader, bool bRedetectRegion)
+void MegaDrive::Private::addFields_romHeader(const MD_RomHeader *pRomHeader, bool bRedetectRegion)
 {
 	const bool isEarlyRomHeader = checkIfEarlyRomHeader(pRomHeader);
 	const bool isHeaderOffByOne = checkIfHeaderOffByOne(pRomHeader);
@@ -601,7 +601,7 @@ void MegaDrivePrivate::addFields_romHeader(const MD_RomHeader *pRomHeader, bool 
  *
  * @param pVectors Vector table.
  */
-void MegaDrivePrivate::addFields_vectorTable(const M68K_VectorTable *pVectors)
+void MegaDrive::Private::addFields_vectorTable(const M68K_VectorTable *pVectors)
 {
 	// Use a LIST_DATA field in order to show all the vectors.
 	// TODO:
@@ -694,7 +694,7 @@ void MegaDrivePrivate::addFields_vectorTable(const M68K_VectorTable *pVectors)
  * @param pRomHeader ROM header to check.
  * @return Publisher, or "Unknown" if unknown.
  */
-string MegaDrivePrivate::getPublisher(const MD_RomHeader *pRomHeader)
+string MegaDrive::Private::getPublisher(const MD_RomHeader *pRomHeader)
 {
 	string s_ret;
 
@@ -760,7 +760,7 @@ string MegaDrivePrivate::getPublisher(const MD_RomHeader *pRomHeader)
  * @param file Open ROM file.
  */
 MegaDrive::MegaDrive(const IRpFilePtr &file)
-	: super(new MegaDrivePrivate(file))
+	: super(new Private(file))
 {
 	RP_D(MegaDrive);
 
@@ -797,8 +797,8 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 	uint32_t mcd_sp_crc = 0;
 
 	// Save the header for later.
-	switch (d->romType & MegaDrivePrivate::ROM_FORMAT_MASK) {
-		case MegaDrivePrivate::ROM_FORMAT_CART_BIN:
+	switch (d->romType & Private::ROM_FORMAT_MASK) {
+		case Private::ROM_FORMAT_CART_BIN:
 			d->fileType = FileType::ROM_Image;
 
 			// MD header is at 0x100.
@@ -807,7 +807,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 			memcpy(&d->romHeader, &header[0x100], sizeof(d->romHeader));
 			break;
 
-		case MegaDrivePrivate::ROM_FORMAT_CART_SMD: {
+		case Private::ROM_FORMAT_CART_SMD: {
 			// Save the SMD header.
 			// NOTE: Not actually used anywhere; disabling for now.
 			//d->pSmdHeader.reset(new SMD_Header);
@@ -820,7 +820,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 			size = d->file->seekAndRead(512, smd_data, SuperMagicDrive::SMD_BLOCK_SIZE);
 			if (size != SuperMagicDrive::SMD_BLOCK_SIZE) {
 				// Short read. ROM is invalid.
-				d->romType = MegaDrivePrivate::ROM_UNKNOWN;
+				d->romType = Private::ROM_UNKNOWN;
 				break;
 			}
 
@@ -835,7 +835,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 			break;
 		}
 
-		case MegaDrivePrivate::ROM_FORMAT_DISC_2048:
+		case Private::ROM_FORMAT_DISC_2048:
 			d->fileType = FileType::DiscImage;
 
 			// MCD System ID area is at 0.
@@ -860,10 +860,10 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 			}
 			break;
 
-		case MegaDrivePrivate::ROM_FORMAT_DISC_2352:
+		case Private::ROM_FORMAT_DISC_2352:
 			if (size < 0x210) {
 				// Not enough data for a 2352-byte sector disc image.
-				d->romType = MegaDrivePrivate::ROM_UNKNOWN;
+				d->romType = Private::ROM_UNKNOWN;
 				d->file.reset();
 				return;
 			}
@@ -891,9 +891,9 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 			}
 			break;
 
-		case MegaDrivePrivate::ROM_FORMAT_UNKNOWN:
+		case Private::ROM_FORMAT_UNKNOWN:
 		default:
-			d->romType = MegaDrivePrivate::ROM_UNKNOWN;
+			d->romType = Private::ROM_UNKNOWN;
 			break;
 	}
 
@@ -929,7 +929,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 	}
 
 	// Determine the MIME type.
-	const uint8_t sysID = (d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK);
+	const uint8_t sysID = (d->romType & Private::ROM_SYSTEM_MASK);
 	assert(sysID < d->mimeTypes.size() - 1);
 	if (sysID < d->mimeTypes.size() - 1) {
 		d->mimeType = d->mimeTypes[sysID];
@@ -949,7 +949,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 	}
 
 	// Special ROM checks. (MD only for now)
-	if (sysID != MegaDrivePrivate::ROM_SYSTEM_MD) {
+	if (sysID != Private::ROM_SYSTEM_MD) {
 		return;
 	}
 
@@ -962,7 +962,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 	// Check for Game Toshokan with a downloaded game.
 	if (fileSize == 256*1024 &&
 	    !memcmp(s_serial_number, "GM 00054503-00", sizeof(d->romHeader.serial_number)) &&
-	    (d->romType & MegaDrivePrivate::ROM_FORMAT_MASK) == MegaDrivePrivate::ROM_FORMAT_CART_BIN)
+	    (d->romType & Private::ROM_FORMAT_MASK) == Private::ROM_FORMAT_CART_BIN)
 	{
 		Hash crc32Hash(Hash::Algorithm::CRC32);
 		if (!crc32Hash.isUsable()) {
@@ -984,7 +984,7 @@ MegaDrive::MegaDrive(const IRpFilePtr &file)
 	         !memcmp(s_serial_number, "GM MK-1563 -00", sizeof(d->romHeader.serial_number)))
 	{
 		// Check if a locked-on ROM is present.
-		if ((d->romType & MegaDrivePrivate::ROM_FORMAT_MASK) == MegaDrivePrivate::ROM_FORMAT_CART_SMD) {
+		if ((d->romType & Private::ROM_FORMAT_MASK) == Private::ROM_FORMAT_CART_SMD) {
 			// Load the 16K block and deinterleave it.
 			if (fileSize >= (2*1024*1024)+512+16384) {
 				auto block = aligned_uptr<uint8_t>(16, SuperMagicDrive::SMD_BLOCK_SIZE * 2);
@@ -1066,21 +1066,21 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 		uint32_t system_id;
 	};
 	static const array<cart_magic_sega_t, 10> cart_magic_sega = {{
-		{" 32X      ",   10, MegaDrivePrivate::ROM_SYSTEM_32X},
-		{" SSF        ", 12, MegaDrivePrivate::ROM_SYSTEM_MD |
-		                     MegaDrivePrivate::ROM_EXT_SSF2},
-		{" EVERDRIVE  ", 12, MegaDrivePrivate::ROM_SYSTEM_MD |
-		                     MegaDrivePrivate::ROM_EXT_EVERDRIVE},
-		{" MEGAWIFI   ", 12, MegaDrivePrivate::ROM_SYSTEM_MD |
-		                     MegaDrivePrivate::ROM_EXT_MEGAWIFI},
-		{" TERA68K    ", 12, MegaDrivePrivate::ROM_SYSTEM_TERADRIVE |
-		                     MegaDrivePrivate::ROM_EXT_TERADRIVE_68k},
-		{" TERA286    ", 12, MegaDrivePrivate::ROM_SYSTEM_TERADRIVE |
-		                     MegaDrivePrivate::ROM_EXT_TERADRIVE_x86},
-		{" PICO       ", 12, MegaDrivePrivate::ROM_SYSTEM_PICO},
-		{"TOYS PICO   ", 12, MegaDrivePrivate::ROM_SYSTEM_PICO},	// Late 90s
-		{" TOYS PICO  ", 12, MegaDrivePrivate::ROM_SYSTEM_PICO},	// Late 90s
-		{" IAC        ", 12, MegaDrivePrivate::ROM_SYSTEM_PICO},	// Some JP ROMs
+		{" 32X      ",   10, Private::ROM_SYSTEM_32X},
+		{" SSF        ", 12, Private::ROM_SYSTEM_MD |
+		                     Private::ROM_EXT_SSF2},
+		{" EVERDRIVE  ", 12, Private::ROM_SYSTEM_MD |
+		                     Private::ROM_EXT_EVERDRIVE},
+		{" MEGAWIFI   ", 12, Private::ROM_SYSTEM_MD |
+		                     Private::ROM_EXT_MEGAWIFI},
+		{" TERA68K    ", 12, Private::ROM_SYSTEM_TERADRIVE |
+		                     Private::ROM_EXT_TERADRIVE_68k},
+		{" TERA286    ", 12, Private::ROM_SYSTEM_TERADRIVE |
+		                     Private::ROM_EXT_TERADRIVE_x86},
+		{" PICO       ", 12, Private::ROM_SYSTEM_PICO},
+		{"TOYS PICO   ", 12, Private::ROM_SYSTEM_PICO},	// Late 90s
+		{" TOYS PICO  ", 12, Private::ROM_SYSTEM_PICO},	// Late 90s
+		{" IAC        ", 12, Private::ROM_SYSTEM_PICO},	// Some JP ROMs
 	}};
 
 	// Ohter non-Sega system IDs. (Sega Pico, Sega Picture Magic)
@@ -1089,10 +1089,10 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 		uint8_t system_id;
 	};
 	static const array<cart_magic_other_t, 4> cart_magic_other = {{
-		{"SAMSUNG PICO    ", MegaDrivePrivate::ROM_SYSTEM_PICO},	// TODO: Indicate Korean.
-		{"IMA IKUNOUJYUKU ", MegaDrivePrivate::ROM_SYSTEM_PICO},	// Some JP ROMs
-		{"IMA IKUNOJYUKU  ", MegaDrivePrivate::ROM_SYSTEM_PICO},	// Some JP ROMs
-		{"Picture Magic   ", MegaDrivePrivate::ROM_SYSTEM_32X},		// Picture Magic
+		{"SAMSUNG PICO    ", Private::ROM_SYSTEM_PICO},	// TODO: Indicate Korean.
+		{"IMA IKUNOUJYUKU ", Private::ROM_SYSTEM_PICO},	// Some JP ROMs
+		{"IMA IKUNOJYUKU  ", Private::ROM_SYSTEM_PICO},	// Some JP ROMs
+		{"Picture Magic   ", Private::ROM_SYSTEM_32X},		// Picture Magic
 	}};
 
 	// Check for Sega CD.
@@ -1115,23 +1115,23 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 		// properly indicate that they're 32X games.
 		const uint8_t *const pMcdHeader = &pHeader[mcd_offset];
 		const int discSectorSize = (mcd_offset != 0)
-			? MegaDrivePrivate::ROM_FORMAT_DISC_2352
-			: MegaDrivePrivate::ROM_FORMAT_DISC_2048;
+			? Private::ROM_FORMAT_DISC_2352
+			: Private::ROM_FORMAT_DISC_2048;
 
 		if (unlikely(!memcmp(&pMcdHeader[0x0100], sega32x_magic.data(), sega32x_magic.size()))) {
 			// This is a Sega CD 32X disc image.
 			// TODO: Check for 32X security code?
-			return discSectorSize | MegaDrivePrivate::ROM_SYSTEM_MCD32X;
+			return discSectorSize | Private::ROM_SYSTEM_MCD32X;
 		} else if (unlikely(pMcdHeader[0x18A] == 'F')) {
 			// Serial number has 'F'. This is probably 32X.
-			return discSectorSize | MegaDrivePrivate::ROM_SYSTEM_MCD32X;
+			return discSectorSize | Private::ROM_SYSTEM_MCD32X;
 		} else if (!memcmp(&pMcdHeader[0x180], "GM MK-4438 -00", 14)) {
 			// Fahrenheit (USA)
 			// The 32X disc has the same serial number as the Mega CD
 			// disc, but the build date in the MCD-specific header is
 			// a month later.
 			if (pMcdHeader[0x1F0] == 'U' && pMcdHeader[0x51] == '3') {
-				return discSectorSize | MegaDrivePrivate::ROM_SYSTEM_MCD32X;
+				return discSectorSize | Private::ROM_SYSTEM_MCD32X;
 			}
 		} else if (!memcmp(&pMcdHeader[0x180], "GM MK-4435 -00", 14)) {
 			// Surgical Strike (USA/Brazil)
@@ -1139,11 +1139,11 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 			// same header except for "32X" in the MCD-specific header and
 			// region code 'U' instead of '4'.
 			if (pMcdHeader[0x18] == '3') {
-				return discSectorSize | MegaDrivePrivate::ROM_SYSTEM_MCD32X;
+				return discSectorSize | Private::ROM_SYSTEM_MCD32X;
 			}
 		}
 
-		return discSectorSize | MegaDrivePrivate::ROM_SYSTEM_MCD;
+		return discSectorSize | Private::ROM_SYSTEM_MCD;
 	}
 
 	// Check for SMD format. (Mega Drive only)
@@ -1162,14 +1162,14 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 				// This is an SMD-format ROM.
 				// TODO: Show extended information from the SMD header,
 				// including "split" and other stuff?
-				return MegaDrivePrivate::ROM_SYSTEM_MD |
-				       MegaDrivePrivate::ROM_FORMAT_CART_SMD;
+				return Private::ROM_SYSTEM_MD |
+				       Private::ROM_FORMAT_CART_SMD;
 			}
 		}
 	}
 
 	// Check for other MD-based cartridge formats.
-	int sysId = MegaDrivePrivate::ROM_UNKNOWN;
+	int sysId = Private::ROM_UNKNOWN;
 	if (!memcmp(&pHeader[0x100], sega_magic.data(), sega_magic.size())) {
 		// "SEGA" is at 0x100.
 		for (const auto &p : cart_magic_sega) {
@@ -1179,10 +1179,10 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 				break;
 			}
 		}
-		if (sysId == MegaDrivePrivate::ROM_UNKNOWN) {
+		if (sysId == Private::ROM_UNKNOWN) {
 			// Unknown "SEGA" header. Assume it's MD.
 			// NOTE: "Virtua Racing Deluxe (USA).32x" has "SEGA 32X U".
-			sysId = MegaDrivePrivate::ROM_SYSTEM_MD;
+			sysId = Private::ROM_SYSTEM_MD;
 		}
 	} else if (!memcmp(&pHeader[0x101], sega_magic.data(), sega_magic.size())) {
 		// "SEGA" is at 0x101.
@@ -1193,10 +1193,10 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 				break;
 			}
 		}
-		if (sysId == MegaDrivePrivate::ROM_UNKNOWN) {
+		if (sysId == Private::ROM_UNKNOWN) {
 			// Unknown "SEGA" header. Assume it's MD.
 			// NOTE: "Virtua Racing Deluxe (USA).32x" has "SEGA 32X U".
-			sysId = MegaDrivePrivate::ROM_SYSTEM_MD;
+			sysId = Private::ROM_SYSTEM_MD;
 		}
 	} else {
 		// Not a "SEGA" cartridge header.
@@ -1210,14 +1210,14 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 		}
 	}
 
-	if (sysId == MegaDrivePrivate::ROM_UNKNOWN) {
+	if (sysId == Private::ROM_UNKNOWN) {
 		// Still unknown...
 		return sysId;
 	}
 
-	uint32_t sysIdOnly = (sysId & MegaDrivePrivate::ROM_SYSTEM_MASK);
-	if (sysIdOnly == MegaDrivePrivate::ROM_SYSTEM_MD ||
-	    sysIdOnly == MegaDrivePrivate::ROM_SYSTEM_32X)
+	uint32_t sysIdOnly = (sysId & Private::ROM_SYSTEM_MASK);
+	if (sysIdOnly == Private::ROM_SYSTEM_MD ||
+	    sysIdOnly == Private::ROM_SYSTEM_32X)
 	{
 		// Verify the 32X security program if possible.
 		static constexpr uint32_t secprgaddr = 0x512;
@@ -1227,18 +1227,18 @@ int MegaDrive::isRomSupported_static(const DetectInfo *info)
 			if (!memcmp(&pHeader[secprgaddr], secprgdesc, sizeof(secprgdesc)-1)) {
 				// Module name is correct.
 				// TODO: Does the ROM header have to say "SEGA 32X"?
-				sysIdOnly = MegaDrivePrivate::ROM_SYSTEM_32X;
+				sysIdOnly = Private::ROM_SYSTEM_32X;
 			} else {
 				// Module name is incorrect.
 				// This ROM cannot activate 32X mode.
-				sysIdOnly = MegaDrivePrivate::ROM_SYSTEM_MD;
+				sysIdOnly = Private::ROM_SYSTEM_MD;
 			}
-			sysId &= ~MegaDrivePrivate::ROM_SYSTEM_MASK;
+			sysId &= ~Private::ROM_SYSTEM_MASK;
 			sysId |= sysIdOnly;
 		}
 	}
 
-	return MegaDrivePrivate::ROM_FORMAT_CART_BIN | sysId;
+	return Private::ROM_FORMAT_CART_BIN | sysId;
 }
 
 /**
@@ -1261,10 +1261,10 @@ const char *MegaDrive::systemName(unsigned int type) const
 	static_assert(SYSNAME_TYPE_MASK == 3,
 		"MegaDrive::systemName() array index optimization needs to be updated.");
 
-	unsigned int romSys = (d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK);
-	if (romSys > MegaDrivePrivate::ROM_SYSTEM_MAX) {
+	unsigned int romSys = (d->romType & Private::ROM_SYSTEM_MASK);
+	if (romSys > Private::ROM_SYSTEM_MAX) {
 		// Invalid system type. Default to MD.
-		romSys = MegaDrivePrivate::ROM_SYSTEM_MD;
+		romSys = Private::ROM_SYSTEM_MD;
 	}
 
 	// sysNames[] bitfield:
@@ -1624,9 +1624,9 @@ int MegaDrive::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) c
 	static constexpr char sys_tbl[][8] = {
 		"md", "mcd", "32x", "mcd32x", "pico", "tera"
 	};
-	if ((d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK) >= ARRAY_SIZE(sys_tbl))
+	if ((d->romType & Private::ROM_SYSTEM_MASK) >= ARRAY_SIZE(sys_tbl))
 		return -ENOENT;
-	const char *const sys = sys_tbl[d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK];
+	const char *const sys = sys_tbl[d->romType & Private::ROM_SYSTEM_MASK];
 
 	// If this is S&K plus a locked-on ROM, use the
 	// locked-on ROM's serial number with region "S&K".
@@ -1710,7 +1710,7 @@ int MegaDrive::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) c
 				break;
 			}
 
-			if ((d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK) == MegaDrivePrivate::ROM_SYSTEM_TERADRIVE) {
+			if ((d->romType & Private::ROM_SYSTEM_MASK) == Private::ROM_SYSTEM_TERADRIVE) {
 				// Teradrive's TMSS ROM doesn't have a separator in the serial number.
 				break;
 			}
@@ -1732,7 +1732,7 @@ int MegaDrive::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) c
 
 		case 'SY':
 			// This may be the Teradrive TMSS ROM.
-			if ((d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK) == MegaDrivePrivate::ROM_SYSTEM_TERADRIVE) {
+			if ((d->romType & Private::ROM_SYSTEM_MASK) == Private::ROM_SYSTEM_TERADRIVE) {
 				break;
 			}
 			// Not valid for anything else.
@@ -1804,11 +1804,11 @@ int MegaDrive::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) c
 		}
 	}
 
-	switch (d->romType & MegaDrivePrivate::ROM_SYSTEM_MASK) {
+	switch (d->romType & Private::ROM_SYSTEM_MASK) {
 		default:
 			break;
 
-		case MegaDrivePrivate::ROM_SYSTEM_MD: {
+		case Private::ROM_SYSTEM_MD: {
 			// Special handling for Wonder Mega 1.00 boot ROMs, since they
 			// have the same serial number as the matching Mega CD.
 			if (rom_type == cpu_to_be16('BR') &&
@@ -1887,8 +1887,8 @@ int MegaDrive::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) c
 			break;
 		}
 
-		case MegaDrivePrivate::ROM_SYSTEM_MCD:
-		case MegaDrivePrivate::ROM_SYSTEM_MCD32X:
+		case Private::ROM_SYSTEM_MCD:
+		case Private::ROM_SYSTEM_MCD32X:
 			// Check for certain MCD titles for exceptions.
 
 			if (!memcmp(s_serial_number, "GM T-162035-", 12) ||

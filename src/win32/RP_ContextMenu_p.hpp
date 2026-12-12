@@ -17,17 +17,14 @@
 // TCHAR
 #include "tcharx.h"
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ContextMenuPrivate RP_ContextMenu_Private
-
-class RP_ContextMenu_Private
+class RP_ContextMenu::Private
 {
 public:
-	RP_ContextMenu_Private();
-	~RP_ContextMenu_Private();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RP_ContextMenu_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Selected filenames. [from IShellExtInit::Initialize()]

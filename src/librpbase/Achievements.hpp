@@ -14,7 +14,6 @@
 
 namespace LibRpBase {
 
-class AchievementsPrivate;
 class Achievements
 {
 protected:
@@ -28,8 +27,8 @@ protected:
 	~Achievements();
 
 private:
-	friend class AchievementsPrivate;
-	AchievementsPrivate *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(Achievements)
 

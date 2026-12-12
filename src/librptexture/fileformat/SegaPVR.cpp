@@ -38,15 +38,15 @@ using std::unique_ptr;
 
 namespace LibRpTexture {
 
-class SegaPVRPrivate final : public FileFormatPrivate
+class SegaPVR::Private final : public FileFormat::Private
 {
 public:
-	SegaPVRPrivate(SegaPVR *q, const IRpFilePtr &file);
+	explicit Private(SegaPVR *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(SegaPVRPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -140,17 +140,17 @@ public:
 
 FILEFORMAT_IMPL(SegaPVR)
 
-/** SegaPVRPrivate **/
+/** SegaPVR::Private **/
 
 /* TextureInfo */
-const array<const char*, 3+1> SegaPVRPrivate::exts = {{
+const array<const char*, 3+1> SegaPVR::Private::exts = {{
 	".pvr",	// Sega Dreamcast PVR
 	".gvr",	// GameCube GVR
 	".svr",	// PlayStation 2 SVR
 
 	nullptr
 }};
-const array<const char*, 4+1> SegaPVRPrivate::mimeTypes = {{
+const array<const char*, 4+1> SegaPVR::Private::mimeTypes = {{
 	// NOTE: Ordering matches PVRType.
 
 	// Unofficial MIME types.
@@ -162,11 +162,11 @@ const array<const char*, 4+1> SegaPVRPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo SegaPVRPrivate::textureInfo = {
+const TextureInfo SegaPVR::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-SegaPVRPrivate::SegaPVRPrivate(SegaPVR *q, const IRpFilePtr &file)
+SegaPVR::Private::Private(SegaPVR *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, pvrType(PVRType::Unknown)
 	, gbix_len(0)
@@ -182,7 +182,7 @@ SegaPVRPrivate::SegaPVRPrivate(SegaPVR *q, const IRpFilePtr &file)
  * NOTE: Only call this ONCE on a given PVR header!
  * @param pvr PVR header.
  */
-inline void SegaPVRPrivate::byteswap_pvr(PVR_Header *pvr)
+inline void SegaPVR::Private::byteswap_pvr(PVR_Header *pvr)
 {
 	pvr->length = le32_to_cpu(pvr->length);
 	pvr->width = le16_to_cpu(pvr->width);
@@ -194,7 +194,7 @@ inline void SegaPVRPrivate::byteswap_pvr(PVR_Header *pvr)
  * NOTE: Only call this ONCE on a given GVR header!
  * @param gvr GVR header.
  */
-inline void SegaPVRPrivate::byteswap_gvr(PVR_Header *gvr)
+inline void SegaPVR::Private::byteswap_gvr(PVR_Header *gvr)
 {
 	gvr->length = be32_to_cpu(gvr->length);
 	gvr->width = be16_to_cpu(gvr->width);
@@ -206,7 +206,7 @@ inline void SegaPVRPrivate::byteswap_gvr(PVR_Header *gvr)
  * Get the pixel format name.
  * @return Pixel format name, or nullptr if unknown.
  */
-const char *SegaPVRPrivate::pixelFormatName(void) const
+const char *SegaPVR::Private::pixelFormatName(void) const
 {
 	static const array<const char*, 10> pxfmt_tbl_pvr = {{
 		// Sega Dreamcast (PVR)
@@ -270,7 +270,7 @@ const char *SegaPVRPrivate::pixelFormatName(void) const
  * Get the image data type name.
  * @return Image data type name, or nullptr if unknown.
  */
-const char *SegaPVRPrivate::imageDataTypeName(void) const
+const char *SegaPVR::Private::imageDataTypeName(void) const
 {
 	static const array<const char*, 19> idt_tbl_pvr = {{
 		// Sega Dreamcast (PVR)
@@ -355,7 +355,7 @@ const char *SegaPVRPrivate::imageDataTypeName(void) const
 
 	// GVR has these values located at a different offset.
 	// TODO: Verify PVRX.
-	const uint8_t img_data_type = (pvrType == SegaPVRPrivate::PVRType::GVR)
+	const uint8_t img_data_type = (pvrType == PVRType::GVR)
 		? pvrHeader.gvr.img_data_type
 		: pvrHeader.pvr.img_data_type;
 
@@ -363,7 +363,7 @@ const char *SegaPVRPrivate::imageDataTypeName(void) const
 	const char *const *const p_idt_tbl = idt_tbl_ptrs[static_cast<size_t>(pvrType)];
 	const uint8_t idt_tbl_sz = idt_tbl_sizes[static_cast<size_t>(pvrType)];
 
-	if (pvrType == SegaPVRPrivate::PVRType::SVR) {
+	if (pvrType == PVRType::SVR) {
 		// SVR image data type
 		if (img_data_type >= SVR_IMG_MIN && img_data_type <= SVR_IMG_MAX) {
 			return idt_tbl_svr[img_data_type - SVR_IMG_MIN];
@@ -383,7 +383,7 @@ const char *SegaPVRPrivate::imageDataTypeName(void) const
  * Load the PVR/SVR image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr SegaPVRPrivate::loadPvrImage(void)
+rp_image_const_ptr SegaPVR::Private::loadPvrImage(void)
 {
 	rp_image_ptr img;
 
@@ -854,7 +854,7 @@ rp_image_const_ptr SegaPVRPrivate::loadPvrImage(void)
  * Load the GVR image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr SegaPVRPrivate::loadGvrImage(void)
+rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 {
 	rp_image_ptr img;
 
@@ -1018,7 +1018,7 @@ rp_image_const_ptr SegaPVRPrivate::loadGvrImage(void)
  * @param img_swz Swizzled 4-bit or 8-bit SVR texture.
  * @return Unswizzled 4-bit or 8-bit SVR texture, or nullptr on error.
  */
-rp_image_ptr SegaPVRPrivate::svr_unswizzle_4or8(const rp_image_const_ptr &img_swz)
+rp_image_ptr SegaPVR::Private::svr_unswizzle_4or8(const rp_image_const_ptr &img_swz)
 {
 	// TODO: Move to ImageDecoder if more PS2 formats are added.
 	rp_image_ptr img;
@@ -1123,7 +1123,7 @@ rp_image_ptr SegaPVRPrivate::svr_unswizzle_4or8(const rp_image_const_ptr &img_sw
  * @param img_swz Swizzled 16-bit SVR texture.
  * @return Unswizzled 16-bit SVR texture, or nullptr on error.
  */
-rp_image_ptr SegaPVRPrivate::svr_unswizzle_16(const rp_image_const_ptr &img_swz)
+rp_image_ptr SegaPVR::Private::svr_unswizzle_16(const rp_image_const_ptr &img_swz)
 {
 	// TODO: Move to ImageDecoder if more PS2 formats are added.
 	rp_image_ptr img;
@@ -1245,7 +1245,7 @@ rp_image_ptr SegaPVRPrivate::svr_unswizzle_16(const rp_image_const_ptr &img_swz)
  * @param file Open ROM image.
  */
 SegaPVR::SegaPVR(const IRpFilePtr &file)
-	: super(new SegaPVRPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(SegaPVR);
 
@@ -1271,7 +1271,7 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for SegaPVR)
 		file->size()	// szFile
 	};
-	d->pvrType = static_cast<SegaPVRPrivate::PVRType>(isRomSupported_static(&info));
+	d->pvrType = static_cast<Private::PVRType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->pvrType) >= 0);
 
 	if (!d->isValid) {
@@ -1291,7 +1291,7 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 		// GBIX length is *always* in little-endian.
 		d->gbix_len = 8 + le32_to_cpu(gbixHeader->length);
 
-		if (d->pvrType == SegaPVRPrivate::PVRType::GVR) {
+		if (d->pvrType == Private::PVRType::GVR) {
 			// GameCube. GBIX is in big-endian.
 			d->gbix = be32_to_cpu(gbixHeader->index);
 		} else {
@@ -1306,7 +1306,7 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 		assert(d->gbix_len <= 128);
 		if (d->gbix_len < 4 || d->gbix_len > 128 || (d->gbix_len > (sz_header-8))) {
 			// Invalid GBIX header.
-			d->pvrType = SegaPVRPrivate::PVRType::Unknown;
+			d->pvrType = Private::PVRType::Unknown;
 			d->isValid = false;
 			d->file.reset();
 			return;
@@ -1323,14 +1323,14 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 
 	// Byteswap the fields if necessary.
 	switch (d->pvrType) {
-		case SegaPVRPrivate::PVRType::PVR:
-		case SegaPVRPrivate::PVRType::SVR:
-		case SegaPVRPrivate::PVRType::PVRX:
+		case Private::PVRType::PVR:
+		case Private::PVRType::SVR:
+		case Private::PVRType::PVRX:
 			// Little-endian.
 			d->byteswap_pvr(&d->pvrHeader);
 			break;
 
-		case SegaPVRPrivate::PVRType::GVR:
+		case Private::PVRType::GVR:
 			// Big-endian.
 			d->byteswap_gvr(&d->pvrHeader);
 			break;
@@ -1338,7 +1338,7 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 		default:
 			// Should not get here...
 			assert(!"Invalid PVR type.");
-			d->pvrType = SegaPVRPrivate::PVRType::Unknown;
+			d->pvrType = Private::PVRType::Unknown;
 			d->isValid = false;
 			d->file.reset();
 			return;
@@ -1349,7 +1349,7 @@ SegaPVR::SegaPVR(const IRpFilePtr &file)
 	d->dimensions[1] = d->pvrHeader.height;
 
 	// Set the MIME type and texture format name.
-	static const array<const char*, static_cast<size_t>(SegaPVRPrivate::PVRType::Max)> sysNames = {{
+	static const array<const char*, static_cast<size_t>(Private::PVRType::Max)> sysNames = {{
 		"Sega Dreamcast PVR",
 		"Sega GVR for GameCube",
 		"Sega SVR for PlayStation 2",
@@ -1425,7 +1425,7 @@ int SegaPVR::isRomSupported_static(const DetectInfo *info)
 	}
 
 	// Check the PVR header magic.
-	SegaPVRPrivate::PVRType pvrType;
+	Private::PVRType pvrType;
 	if (pvrHeader->magic == cpu_to_be32(PVR_MAGIC_PVRT)) {
 		// Sega Dreamcast PVR.
 		if ((pvrHeader->pvr.px_format >= SVR_PX_MIN &&
@@ -1434,20 +1434,20 @@ int SegaPVR::isRomSupported_static(const DetectInfo *info)
 		     pvrHeader->pvr.img_data_type <= SVR_IMG_MAX))
 		{
 			// Pixel format and/or image data type is SVR.
-			pvrType = SegaPVRPrivate::PVRType::SVR;
+			pvrType = Private::PVRType::SVR;
 		} else {
 			// All other types are PVR.
-			pvrType = SegaPVRPrivate::PVRType::PVR;
+			pvrType = Private::PVRType::PVR;
 		}
 	} else if (pvrHeader->magic == cpu_to_be32(PVR_MAGIC_GVRT)) {
 		// GameCube GVR.
-		pvrType = SegaPVRPrivate::PVRType::GVR;
+		pvrType = Private::PVRType::GVR;
 	} else if (pvrHeader->magic == cpu_to_be32(PVR_MAGIC_PVRX)) {
 		// Xbox PVRX.
-		pvrType = SegaPVRPrivate::PVRType::PVRX;
+		pvrType = Private::PVRType::PVRX;
 	} else {
 		// Unknown.
-		pvrType = SegaPVRPrivate::PVRType::Unknown;
+		pvrType = Private::PVRType::Unknown;
 	}
 
 	return static_cast<int>(pvrType);
@@ -1487,12 +1487,12 @@ const char *SegaPVR::pixelFormat(void) const
 		uint8_t val;
 		switch (d->pvrType) {
 			default:
-			case SegaPVRPrivate::PVRType::PVR:
-			case SegaPVRPrivate::PVRType::SVR:
-			case SegaPVRPrivate::PVRType::PVRX:	// TODO
+			case Private::PVRType::PVR:
+			case Private::PVRType::SVR:
+			case Private::PVRType::PVRX:	// TODO
 				val = d->pvrHeader.pvr.px_format;
 				break;
-			case SegaPVRPrivate::PVRType::GVR:
+			case Private::PVRType::GVR:
 				val = d->pvrHeader.gvr.img_data_type;
 				break;
 		}
@@ -1581,13 +1581,13 @@ rp_image_const_ptr SegaPVR::mipmap(int mip) const
 
 	// Load the image.
 	switch (d->pvrType) {
-		case SegaPVRPrivate::PVRType::PVR:
-		case SegaPVRPrivate::PVRType::SVR:
-			img = const_cast<SegaPVRPrivate*>(d)->loadPvrImage();
+		case Private::PVRType::PVR:
+		case Private::PVRType::SVR:
+			img = const_cast<Private*>(d)->loadPvrImage();
 			break;
 
-		case SegaPVRPrivate::PVRType::GVR:
-			img = const_cast<SegaPVRPrivate*>(d)->loadGvrImage();
+		case Private::PVRType::GVR:
+			img = const_cast<Private*>(d)->loadGvrImage();
 			break;
 
 		default:

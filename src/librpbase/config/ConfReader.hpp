@@ -13,20 +13,22 @@
 
 namespace LibRpBase {
 
-class ConfReaderPrivate;
 class RP_LIBROMDATA_PUBLIC ConfReader
 {
 protected:
+	// NOTE: Private class must be declared before the constructor.
+	class Private;
+
 	/**
 	 * Configuration reader.
-	 * @param d ConfReaderPrivate subclass.
+	 * @param d ConfReaderPrivate subclass
 	 */
-	explicit ConfReader(ConfReaderPrivate *d);
+	explicit ConfReader(Private *d);
 public:
 	virtual ~ConfReader();
 
 protected:
-	ConfReaderPrivate *const d_ptr;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(ConfReader)
 

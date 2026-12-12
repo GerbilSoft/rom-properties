@@ -22,8 +22,6 @@ namespace LibWin32UI {
 	class RegKey;
 }
 
-class RP_ColumnProvider_Private;
-
 class UUID_ATTR("{126621F9-01E7-45DA-BC4F-CBDFAB9C0E0A}")
 RP_ColumnProvider final : public LibWin32Common::ComBase<IColumnProvider>
 {
@@ -34,8 +32,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IColumnProvider> super;
-	friend class RP_ColumnProvider_Private;
-	RP_ColumnProvider_Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ColumnProvider)
 

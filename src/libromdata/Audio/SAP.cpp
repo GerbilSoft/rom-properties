@@ -28,15 +28,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SAPPrivate final : public RomDataPrivate
+class SAP::Private final : public RomData::Private
 {
 public:
-	explicit SAPPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SAPPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -97,25 +97,25 @@ public:
 ROMDATA_IMPL(SAP)
 ROMDATA_IMPL_systemName(SAP, "Atari 8-bit SAP Audio", "SAP", "SAP")
 
-/** SAPPrivate **/
+/** SAP::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> SAPPrivate::exts = {{
+const array<const char*, 1+1> SAP::Private::exts = {{
 	".sap",
 
 	nullptr
 }};
-const array<const char*, 1+1> SAPPrivate::mimeTypes = {{
+const array<const char*, 1+1> SAP::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"audio/x-sap",
 
 	nullptr
 }};
-const RomDataInfo SAPPrivate::romDataInfo = {
+const RomDataInfo SAP::Private::romDataInfo = {
 	"SAP", exts.data(), mimeTypes.data()
 };
 
-SAPPrivate::SAPPrivate(const IRpFilePtr &file)
+SAP::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 { }
 
@@ -126,7 +126,7 @@ SAPPrivate::SAPPrivate(const IRpFilePtr &file)
  * @param pLoop	[out] Loop flag.
  * @return 0 on success; non-zero on error.
  */
-int SAPPrivate::durationToMsLoop(const char *str, uint32_t *pMs, bool *pLoop)
+int SAP::Private::durationToMsLoop(const char *str, uint32_t *pMs, bool *pLoop)
 {
 	// Time format:
 	// - One or two digits specifying minutes
@@ -229,7 +229,7 @@ int SAPPrivate::durationToMsLoop(const char *str, uint32_t *pMs, bool *pLoop)
  * Parse the tags from the open SAP file.
  * @return TagData object.
  */
-SAPPrivate::sap_tags_t SAPPrivate::parseTags(void)
+SAP::Private::sap_tags_t SAP::Private::parseTags(void)
 {
 	sap_tags_t tags;
 
@@ -457,7 +457,7 @@ SAPPrivate::sap_tags_t SAPPrivate::parseTags(void)
  * @param file Open ROM image.
  */
 SAP::SAP(const IRpFilePtr &file)
-	: super(new SAPPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(SAP);
 	d->mimeType = "audio/x-sap";	// unofficial
@@ -542,7 +542,7 @@ int SAP::loadFieldData(void)
 	}
 
 	// Get the tags.
-	const SAPPrivate::sap_tags_t tags = d->parseTags();
+	const Private::sap_tags_t tags = d->parseTags();
 	if (!tags.tags_read) {
 		// No tags.
 		return 0;
@@ -701,7 +701,7 @@ int SAP::loadMetaData(void)
 	}
 
 	// Get the tags.
-	const SAPPrivate::sap_tags_t tags = d->parseTags();
+	const Private::sap_tags_t tags = d->parseTags();
 	if (!tags.tags_read) {
 		// No tags.
 		return 0;

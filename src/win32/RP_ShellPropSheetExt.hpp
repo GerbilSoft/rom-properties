@@ -28,8 +28,6 @@ namespace LibWin32UI {
 // C++ includes.
 #include <string>
 
-class RP_ShellPropSheetExt_Private;
-
 class UUID_ATTR("{2443C158-DF7C-4352-B435-BC9F885FFD52}")
 RP_ShellPropSheetExt final : public LibWin32Common::ComBase<IShellExtInit, IShellPropSheetExt>
 {
@@ -40,8 +38,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IShellExtInit, IShellPropSheetExt> super;
-	friend class RP_ShellPropSheetExt_Private;
-	RP_ShellPropSheetExt_Private *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ShellPropSheetExt)
 

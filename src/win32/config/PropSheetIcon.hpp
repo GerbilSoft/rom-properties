@@ -11,7 +11,6 @@
 #include "common.h"
 #include "libwin32common/RpWin32_sdk.h"
 
-class PropSheetIconPrivate;
 class PropSheetIcon
 {
 protected:
@@ -21,12 +20,12 @@ protected:
 	 * This class is a Singleton, so the caller must obtain a
 	 * pointer to the class using instance().
 	 */
-	PropSheetIcon();
+	explicit PropSheetIcon();
 	~PropSheetIcon();
 
 private:
-	friend class PropSheetIconPrivate;
-	PropSheetIconPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(PropSheetIcon);
 

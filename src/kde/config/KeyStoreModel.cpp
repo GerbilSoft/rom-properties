@@ -442,7 +442,7 @@ QVariant KeyStoreModel::headerData(int section, Qt::Orientation orientation, int
 
 	switch (role) {
 		case Qt::DisplayRole: {
-			RP_D(const KeyStoreModel);
+			Q_D(const KeyStoreModel);
 			if (section >= 0 && section < static_cast<int>(d->columnNames.size())) {
 				return d->columnNames[section];
 			}

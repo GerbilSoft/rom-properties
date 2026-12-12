@@ -22,15 +22,15 @@ using namespace LibRpFile;
 
 namespace LibRomData {
 
-class WuxReaderPrivate : public SparseDiscReaderPrivate
+class WuxReader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit WuxReaderPrivate(WuxReader *q);
+	explicit Private(WuxReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(WuxReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// .wux header
@@ -45,9 +45,9 @@ public:
 	off64_t dataOffset;
 };
 
-/** WuxReaderPrivate **/
+/** WuxReader::Private **/
 
-WuxReaderPrivate::WuxReaderPrivate(WuxReader *q)
+WuxReader::Private::Private(WuxReader *q)
 	: super(q)
 	, dataOffset(0)
 {
@@ -58,7 +58,7 @@ WuxReaderPrivate::WuxReaderPrivate(WuxReader *q)
 /** WuxReader **/
 
 WuxReader::WuxReader(const IRpFilePtr &file)
-	: super(new WuxReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.

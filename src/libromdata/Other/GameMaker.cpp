@@ -26,15 +26,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameMakerPrivate final : public RomDataPrivate
+class GameMaker::Private final : public RomData::Private
 {
 public:
-	explicit GameMakerPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameMakerPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Maximum string length (TODO: Better maximum?)
@@ -91,7 +91,7 @@ public:
 
 ROMDATA_IMPL(GameMaker)
 
-const array<const char*, 6+1> GameMakerPrivate::exts = {{
+const array<const char*, 6+1> GameMaker::Private::exts = {{
 	".win",
 	".ios",
 	".unx",
@@ -101,16 +101,16 @@ const array<const char*, 6+1> GameMakerPrivate::exts = {{
 	nullptr
 }};
 
-const array<const char*, 1+1> GameMakerPrivate::mimeTypes = {{
+const array<const char*, 1+1> GameMaker::Private::mimeTypes = {{
 	"application/x-iff",
 	nullptr
 }};
 
-const RomDataInfo GameMakerPrivate::romDataInfo = {
+const RomDataInfo GameMaker::Private::romDataInfo = {
 	"GameMaker", exts.data(), mimeTypes.data()
 };
 
-GameMakerPrivate::GameMakerPrivate(const IRpFilePtr &file)
+GameMaker::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, dataVersion(0)
 	, hasGms2Header(false)
@@ -128,7 +128,7 @@ GameMakerPrivate::GameMakerPrivate(const IRpFilePtr &file)
  * @param str 		[out] NULL-terminated string
  * @return 0 on success; negative POSIX error code on error.
  */
-int GameMakerPrivate::readNullTerminatedString(uint32_t offset, string &str)
+int GameMaker::Private::readNullTerminatedString(uint32_t offset, string &str)
 {
 	str.clear();
 	if (offset == 0) {
@@ -174,7 +174,7 @@ int GameMaker::isRomSupported_static(const DetectInfo *info)
 	    info->header.addr != 0 ||
 	    info->header.size < (sizeof(iff_sect_hdr_t) * 2))
 	{
-		return static_cast<int>(GameMakerPrivate::GMSFileType::Unknown);
+		return static_cast<int>(Private::GMSFileType::Unknown);
 	}
 
 	// NOTE: Little-endian files have "big-endian" fourCCs.
@@ -188,13 +188,13 @@ int GameMaker::isRomSupported_static(const DetectInfo *info)
 	} else if (formheader->magic == cpu_to_be32(FORM_HDR)) {
 		isBigEndian = false;
 	} else {
-		return static_cast<int>(GameMakerPrivate::GMSFileType::Unknown); // not a valid file
+		return static_cast<int>(Private::GMSFileType::Unknown); // not a valid file
 	}
 	// Validate the length
 	uint32_t formLength = isBigEndian ? be32_to_cpu(formheader->length) : le32_to_cpu(formheader->length);
 	if (formLength < (sizeof(iff_sect_hdr_t) + sizeof(YYHeader))) {
 		// Length is too small.
-		return static_cast<int>(GameMakerPrivate::GMSFileType::Unknown);
+		return static_cast<int>(Private::GMSFileType::Unknown);
 	}
 
 	// Check the data after the FORM header to make sure the first value is the GEN8 info header
@@ -205,17 +205,17 @@ int GameMaker::isRomSupported_static(const DetectInfo *info)
 	    le32_to_cpu(infoheader->length) >= sizeof(YYHeader))
 	{
 		// Little-endian
-		return static_cast<int>(GameMakerPrivate::GMSFileType::LE);
+		return static_cast<int>(Private::GMSFileType::LE);
 	} else if (isBigEndian &&
 		   infoheader->magic == cpu_to_le32(GEN8_HDR) &&
 		   be32_to_cpu(infoheader->length) >= sizeof(YYHeader))
 	{
 		// Big-endian
-		return static_cast<int>(GameMakerPrivate::GMSFileType::BE);
+		return static_cast<int>(Private::GMSFileType::BE);
 	}
 
 	// Not valid...
-	return static_cast<int>(GameMakerPrivate::GMSFileType::Unknown);
+	return static_cast<int>(Private::GMSFileType::Unknown);
 }
 
 /**
@@ -232,7 +232,7 @@ int GameMaker::isRomSupported_static(const DetectInfo *info)
  * @param file Open ROM image.
  */
 GameMaker::GameMaker(const IRpFilePtr &file)
-	: super(new GameMakerPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(GameMaker);
 
@@ -256,7 +256,7 @@ GameMaker::GameMaker(const IRpFilePtr &file)
 		nullptr,
 		0
 	};
-	d->gmsFileType = static_cast<GameMakerPrivate::GMSFileType>(isRomSupported_static(&info));
+	d->gmsFileType = static_cast<Private::GMSFileType>(isRomSupported_static(&info));
 	d->isValid = ((int)d->gmsFileType >= 0);
 	if (!d->isValid) {
 		d->file.reset();

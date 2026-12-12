@@ -40,15 +40,15 @@ namespace LibRomData {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER */
 
-class CisoPspReaderPrivate : public SparseDiscReaderPrivate
+class CisoPspReader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit CisoPspReaderPrivate(CisoPspReader *q);
+	explicit Private(CisoPspReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(CisoPspReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	enum class CisoType {
@@ -104,12 +104,12 @@ public:
 	static CisoPspDlopen dlopenHandler;
 };
 
-/** CisoPspReaderPrivate **/
+/** CisoPspReader::Private **/
 
 // dlopen() handler
-CisoPspDlopen CisoPspReaderPrivate::dlopenHandler;
+CisoPspDlopen CisoPspReader::Private::dlopenHandler;
 
-CisoPspReaderPrivate::CisoPspReaderPrivate(CisoPspReader *q)
+CisoPspReader::Private::Private(CisoPspReader *q)
 	: super(q)
 	, cisoType(CisoType::Unknown)
 	, blockCacheIdx(~0U)
@@ -126,7 +126,7 @@ CisoPspReaderPrivate::CisoPspReaderPrivate(CisoPspReader *q)
  * @param blockNum Block number.
  * @return Block's compressed size, or 0 on error.
  */
-uint32_t CisoPspReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
+uint32_t CisoPspReader::Private::getBlockCompressedSize(uint32_t blockNum) const
 {
 	assert(!indexEntries.empty());
 	assert(blockNum < indexEntries.size());
@@ -138,12 +138,12 @@ uint32_t CisoPspReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
 	uint32_t size = 0;
 	switch (cisoType) {
 		default:
-		case CisoPspReaderPrivate::CisoType::Unknown:
+		case CisoType::Unknown:
 			assert(!"Unsupported CisoType.");
 			return 0;
 
-		case CisoPspReaderPrivate::CisoType::CISO:
-		case CisoPspReaderPrivate::CisoType::ZISO:
+		case CisoType::CISO:
+		case CisoType::ZISO:
 			// Index entry table has an extra entry for the final block.
 			// Hence, we don't need the same workaround as GCZ.
 			assert(blockNum != indexEntries.size()-1);
@@ -157,7 +157,7 @@ uint32_t CisoPspReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
 			}
 			break;
 
-		case CisoPspReaderPrivate::CisoType::JISO:
+		case CisoType::JISO:
 			// Index entry table has an extra entry for the final block.
 			// Hence, we don't need the same workaround as GCZ.
 			// NOTE: JISO doesn't use the high bit for NC.
@@ -169,7 +169,7 @@ uint32_t CisoPspReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
 			}
 			break;
 
-		case CisoPspReaderPrivate::CisoType::DAX:
+		case CisoType::DAX:
 			// DAX uses a separate size table.
 			size = static_cast<uint32_t>(le16_to_cpu(daxSizeTable[blockNum]));
 			break;
@@ -180,7 +180,7 @@ uint32_t CisoPspReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
 /** CisoPspReader **/
 
 CisoPspReader::CisoPspReader(const IRpFilePtr &file)
-	: super(new CisoPspReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.
@@ -199,7 +199,7 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 	}
 
 	// Reuse isDiscSupported_static() for validation.
-	d->cisoType = static_cast<CisoPspReaderPrivate::CisoType>(
+	d->cisoType = static_cast<Private::CisoType>(
 		isDiscSupported_static(reinterpret_cast<const uint8_t*>(&d->header), sizeof(d->header)));
 	if ((int)d->cisoType < 0) {
 		// Not valid.
@@ -218,16 +218,16 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 #endif /* LZO_SHARED_LINKAGE */
 	switch (d->cisoType) {
 		default:
-		case CisoPspReaderPrivate::CisoType::Unknown:
+		case Private::CisoType::Unknown:
 			assert(!"Unsupported CisoType.");
 			m_file.reset();
 			m_lastError = ENOTSUP;
 			return;
 
-		case CisoPspReaderPrivate::CisoType::CISO:
+		case Private::CisoType::CISO:
 			isZlib = true;
 			// fall-through
-		case CisoPspReaderPrivate::CisoType::ZISO:
+		case Private::CisoType::ZISO:
 #if SYS_BYTEORDER != SYS_LIL_ENDIAN
 			// Byteswap the header.
 			d->header.cisoPsp.magic			= le32_to_cpu(d->header.cisoPsp.magic);
@@ -245,14 +245,14 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 			// If CISOv2, we might also have LZ4.
 			// If ZISO, we *definitely* have LZ4.
 			if (d->header.cisoPsp.version >= 2 ||
-			    d->cisoType == CisoPspReaderPrivate::CisoType::ZISO)
+			    d->cisoType == Private::CisoType::ZISO)
 			{
 				isLZ4 = true;
 			}
 #endif /* !LZ4_SHARED_LINKAGE */
 			break;
 
-		case CisoPspReaderPrivate::CisoType::JISO:
+		case Private::CisoType::JISO:
 #if SYS_BYTEORDER != SYS_LIL_ENDIAN
 			// Byteswap the header.
 			d->header.jiso.magic			= le32_to_cpu(d->header.jiso.magic);
@@ -285,7 +285,7 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 			indexEntryTblPos = static_cast<off64_t>(sizeof(d->header.jiso));
 			break;
 
-		case CisoPspReaderPrivate::CisoType::DAX:
+		case Private::CisoType::DAX:
 			isZlib = true;
 #if SYS_BYTEORDER != SYS_LIL_ENDIAN
 			// Byteswap the header.
@@ -361,9 +361,9 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 	// NOTE: These are byteswapped on demand, not ahead of time.
 	uint32_t num_blocks_alloc = num_blocks;
 	switch (d->cisoType) {
-		case CisoPspReaderPrivate::CisoType::CISO:
-		case CisoPspReaderPrivate::CisoType::ZISO:
-		case CisoPspReaderPrivate::CisoType::JISO:
+		case Private::CisoType::CISO:
+		case Private::CisoType::ZISO:
+		case Private::CisoType::JISO:
 			num_blocks_alloc++;
 			break;
 
@@ -384,7 +384,7 @@ CisoPspReader::CisoPspReader(const IRpFilePtr &file)
 	}
 
 	// TODO: NC areas for JISO.
-	if (d->cisoType == CisoPspReaderPrivate::CisoType::DAX) {
+	if (d->cisoType == Private::CisoType::DAX) {
 		// Read the DAX size table.
 		d->daxSizeTable.resize(num_blocks);
 		expected_size = num_blocks * sizeof(uint16_t);
@@ -504,7 +504,7 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 			}
 		} else if (cisoPspHeader->header_size != cpu_to_le32(sizeof(*cisoPspHeader))) {
 			// Invalid header size.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Version checks.
@@ -524,7 +524,7 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		    block_size < CISO_PSP_BLOCK_SIZE_MIN || block_size > CISO_PSP_BLOCK_SIZE_MAX)
 		{
 			// Block size is out of range.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Must have at least one block and less than 16 GB of uncompressed data.
@@ -533,19 +533,19 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		    uncompressed_size > 16ULL*1024ULL*1024ULL*1024ULL)
 		{
 			// Less than one block, or more than 16 GB...
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Uncompressed data size must be a multiple of the block size.
 		if (uncompressed_size % block_size != 0) {
 			// Not a multiple.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// This is a valid CISO PSP image.
 		return (pHeader[0] == 'Z')
-			? (int)CisoPspReaderPrivate::CisoType::ZISO
-			: (int)CisoPspReaderPrivate::CisoType::CISO;
+			? (int)Private::CisoType::ZISO
+			: (int)Private::CisoType::CISO;
 	} else if (*pu32 == be32_to_cpu(JISO_MAGIC) && szHeader >= sizeof(JisoHeader)) {
 		// JISO magic
 		const JisoHeader *const jisoHeader = reinterpret_cast<const JisoHeader*>(pHeader);
@@ -556,7 +556,7 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		// TODO: Is this accurate?
 		if (jisoHeader->header_size != cpu_to_le32(sizeof(*jisoHeader))) {
 			// Header size is incorrect.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Check if the block size is a supported power of two.
@@ -567,7 +567,7 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		    block_size < JISO_BLOCK_SIZE_MIN || block_size > JISO_BLOCK_SIZE_MAX)
 		{
 			// Block size is out of range.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Must have at least one block and less than 4 GB of uncompressed data.
@@ -575,17 +575,17 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		const uint32_t uncompressed_size = le32_to_cpu(jisoHeader->uncompressed_size);
 		if (uncompressed_size < JISO_BLOCK_SIZE_MIN) {
 			// Less than one block...
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Uncompressed data size must be a multiple of the block size.
 		if (uncompressed_size % block_size != 0) {
 			// Not a multiple.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// This is a valid JISO image.
-		return (int)CisoPspReaderPrivate::CisoType::JISO;
+		return (int)Private::CisoType::JISO;
 	} else if (*pu32 == be32_to_cpu(DAX_MAGIC) && szHeader >= sizeof(DaxHeader)) {
 		// DAX magic
 		const DaxHeader *const daxHeader = reinterpret_cast<const DaxHeader*>(pHeader);
@@ -593,7 +593,7 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		// Version must be 0 or 1.
 		if (le32_to_cpu(daxHeader->version) > 1) {
 			// Not supported.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Must have at least one block and less than 4 GB of uncompressed data.
@@ -601,21 +601,21 @@ int CisoPspReader::isDiscSupported_static(const uint8_t *pHeader, size_t szHeade
 		const uint32_t uncompressed_size = le32_to_cpu(daxHeader->uncompressed_size);
 		if (uncompressed_size < DAX_BLOCK_SIZE) {
 			// Less than one block...
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// Uncompressed data size must be a multiple of the block size.
 		if (uncompressed_size % DAX_BLOCK_SIZE != 0) {
 			// Not a multiple.
-			return (int)CisoPspReaderPrivate::CisoType::Unknown;
+			return (int)Private::CisoType::Unknown;
 		}
 
 		// This is a valid DAX image.
-		return (int)CisoPspReaderPrivate::CisoType::DAX;
+		return (int)Private::CisoType::DAX;
 	}
 
 	// Not supported.
-	return (int)CisoPspReaderPrivate::CisoType::Unknown;
+	return (int)Private::CisoType::Unknown;
 }
 
 /**
@@ -654,22 +654,22 @@ off64_t CisoPspReader::getPhysBlockAddr(uint32_t blockIdx) const
 	off64_t addr = -1;
 	switch (d->cisoType) {
 		default:
-		case CisoPspReaderPrivate::CisoType::Unknown:
+		case Private::CisoType::Unknown:
 			assert(!"Unsupported CisoType.");
 			return 0;
 
-		case CisoPspReaderPrivate::CisoType::CISO:
-		case CisoPspReaderPrivate::CisoType::ZISO:
+		case Private::CisoType::CISO:
+		case Private::CisoType::ZISO:
 			addr = static_cast<off64_t>(le32_to_cpu(d->indexEntries[blockIdx]) & ~CISO_PSP_V0_NOT_COMPRESSED);
 			addr <<= d->index_shift;
 			break;
 
-		case CisoPspReaderPrivate::CisoType::JISO:
+		case Private::CisoType::JISO:
 			// TODO: Does JISO have an index_shift field? Assuming it doesn't for now...
 			addr = static_cast<off64_t>(le32_to_cpu(d->indexEntries[blockIdx]));
 			break;
 
-		case CisoPspReaderPrivate::CisoType::DAX:
+		case Private::CisoType::DAX:
 			// TODO: Does DAX have an index_shift field? Assuming it doesn't for now...
 			addr = static_cast<off64_t>(le32_to_cpu(d->indexEntries[blockIdx]));
 			break;
@@ -738,13 +738,13 @@ int CisoPspReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 	off64_t physBlockAddr;
 	switch (d->cisoType) {
 		default:
-		case CisoPspReaderPrivate::CisoType::Unknown:
+		case Private::CisoType::Unknown:
 			assert(!"Unsupported CisoType.");
 			m_file.reset();
 			m_lastError = ENOTSUP;
 			return 0;
 
-		case CisoPspReaderPrivate::CisoType::CISO:
+		case Private::CisoType::CISO:
 			// CISO uses raw deflate.
 			windowBits = -15;
 
@@ -779,7 +779,7 @@ int CisoPspReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 			}
 			break;
 
-		case CisoPspReaderPrivate::CisoType::ZISO:
+		case Private::CisoType::ZISO:
 			// ZISO uses LZ4.
 
 			// Mask off the compression bit, and shift the address
@@ -792,7 +792,7 @@ int CisoPspReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 				: CompressionMode::LZ4;
 			break;
 
-		case CisoPspReaderPrivate::CisoType::JISO:
+		case Private::CisoType::JISO:
 			// JISO uses LZO or zlib.
 			// TODO: Verify the rest of this.
 			// TODO: Does JISO have an index_shift field? Assuming it doesn't for now...
@@ -835,7 +835,7 @@ int CisoPspReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 			}
 			break;
 
-		case CisoPspReaderPrivate::CisoType::DAX:
+		case Private::CisoType::DAX:
 			// TODO: Does DAX have an index_shift field? Assuming it doesn't for now...
 			physBlockAddr = static_cast<off64_t>(indexEntry);
 			if (d->header.dax.nc_areas > 0 && d->daxNCTable[blockIdx]) {

@@ -33,11 +33,10 @@ namespace LibRpBase {
  * @param klass Class name
  */
 #define ROMDATA_DECL_BEGIN_NO_CTOR(klass) \
-class klass##Private; \
 class klass final : public LibRpBase::RomData { \
 private: \
 	typedef LibRpBase::RomData super; \
-	friend class klass##Private; \
+	class Private; \
 public: \
 	RP_DISABLE_COPY(klass); \
 
@@ -51,11 +50,10 @@ public: \
  * @param klass Class name
  */
 #define ROMDATA_DECL_BEGIN_NO_CTOR_EXPORT(klass) \
-class klass##Private; \
 class RP_LIBROMDATA_PUBLIC klass final : public LibRpBase::RomData { \
 private: \
 	typedef LibRpBase::RomData super; \
-	friend class klass##Private; \
+	class Private; \
 public: \
 	RP_DISABLE_COPY(klass); \
 
@@ -498,7 +496,7 @@ int klass::isRomSupported(const DetectInfo *info) const \
  */ \
 const LibRpBase::RomDataInfo *klass::romDataInfo_static(void) \
 { \
-	return &klass##Private::romDataInfo; \
+	return &klass::Private::romDataInfo; \
 } \
 \
 /** \
@@ -507,7 +505,7 @@ const LibRpBase::RomDataInfo *klass::romDataInfo_static(void) \
  */ \
 const LibRpBase::RomDataInfo *klass::romDataInfo(void) const \
 { \
-	return &klass##Private::romDataInfo; \
+	return &klass::Private::romDataInfo; \
 }
 
 /**

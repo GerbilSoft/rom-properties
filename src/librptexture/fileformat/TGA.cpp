@@ -36,15 +36,15 @@ using std::unique_ptr;
 
 namespace LibRpTexture {
 
-class TGAPrivate final : public FileFormatPrivate
+class TGA::Private final : public FileFormat::Private
 {
 public:
-	TGAPrivate(TGA *q, const IRpFilePtr &file);
+	explicit Private(TGA *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(TGAPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -114,16 +114,16 @@ public:
 
 FILEFORMAT_IMPL(TGA)
 
-/** TGAPrivate **/
+/** TGA::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> TGAPrivate::exts = {{
+const array<const char*, 1+1> TGA::Private::exts = {{
 	".tga",
 	// TODO: Other obsolete file extensions?
 
 	nullptr
 }};
-const array<const char*, 8+1> TGAPrivate::mimeTypes = {{
+const array<const char*, 8+1> TGA::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"image/x-tga",
 	"image/x-targa",
@@ -138,11 +138,11 @@ const array<const char*, 8+1> TGAPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo TGAPrivate::textureInfo = {
+const TextureInfo TGA::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-TGAPrivate::TGAPrivate(TGA *q, const IRpFilePtr &file)
+TGA::Private::Private(TGA *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, texType(TexType::Unknown)
 	, flipOp(rp_image::FLIP_V)	// default orientation requires vertical flip
@@ -163,7 +163,7 @@ TGAPrivate::TGAPrivate(TGA *q, const IRpFilePtr &file)
  * @param bytespp Bytes per pixel.
  * @return 0 on success; non-zero on error.
  */
-int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
+int TGA::Private::decompressRLE(uint8_t *pDest, size_t dest_len,
 			      const uint8_t *pSrc, size_t src_len,
 			      uint8_t bytespp)
 {
@@ -225,7 +225,7 @@ int TGAPrivate::decompressRLE(uint8_t *pDest, size_t dest_len,
  * Load the TGA image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr TGAPrivate::loadImage(void)
+rp_image_const_ptr TGA::Private::loadImage(void)
 {
 	rp_image_ptr img;
 
@@ -557,7 +557,7 @@ rp_image_const_ptr TGAPrivate::loadImage(void)
  * @param timestamp TGA timestamp. (little-endian)
  * @return UNIX time, or -1 if invalid or not set.
  */
-rp_time_t TGAPrivate::tgaTimeToUnixTime(const TGA_DateStamp *timestamp)
+rp_time_t TGA::Private::tgaTimeToUnixTime(const TGA_DateStamp *timestamp)
 {
 	assert(timestamp != nullptr);
 	if (!timestamp)
@@ -602,10 +602,10 @@ rp_time_t TGAPrivate::tgaTimeToUnixTime(const TGA_DateStamp *timestamp)
  * @param file Open ROM image.
  */
 TGA::TGA(const IRpFilePtr &file)
-	: super(new TGAPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(TGA);
-	d->mimeType = TGAPrivate::mimeTypes[0];	// unofficial
+	d->mimeType = Private::mimeTypes[0];	// unofficial
 	d->textureFormatName = "TrueVision TGA";
 
 	if (!d->file) {
@@ -639,10 +639,10 @@ TGA::TGA(const IRpFilePtr &file)
 		// TGA2 signature found.
 		// Extension Area and Developer Area may be present.
 		// These would be located *after* the image data.
-		d->texType = TGAPrivate::TexType::TGA2;
+		d->texType = Private::TexType::TGA2;
 	} else {
 		// No signature. Assume TGA1.
-		d->texType = TGAPrivate::TexType::TGA1;
+		d->texType = Private::TexType::TGA1;
 	}
 
 	// Read the .tga header.
@@ -677,7 +677,7 @@ TGA::TGA(const IRpFilePtr &file)
 		d->alphaType = TGA_ALPHATYPE_PRESENT;
 	}
 
-	if (d->texType == TGAPrivate::TexType::TGA2) {
+	if (d->texType == Private::TexType::TGA2) {
 		// Check for an extension area.
 		const uint32_t ext_offset = le32_to_cpu(d->tgaFooter.ext_offset);
 		if (ext_offset != 0 && fileSize > static_cast<off64_t>(sizeof(d->tgaExtArea)) &&
@@ -1031,7 +1031,7 @@ rp_image_const_ptr TGA::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<TGAPrivate*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

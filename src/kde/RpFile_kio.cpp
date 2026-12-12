@@ -20,23 +20,23 @@ using std::string_view;
 
 #include "RpQt.hpp"
 
-class RpFileKioPrivate
+class RpFileKio::Private
 {
 public:
-	RpFileKioPrivate(RpFileKio *q, string_view uri);
+	Private(RpFileKio *q, string_view uri);
 
-	RpFileKioPrivate(RpFileKio *q, const QUrl &uri)
+	Private(RpFileKio *q, const QUrl &uri)
 		: q_ptr(q)
 		, uri(uri)
 		, lastResult(0)
 		, pos(0)
 	{}
 
-	~RpFileKioPrivate();
+	~Private();
 
 public:
 	RpFileKio *const q_ptr;
-	RP_DISABLE_COPY(RpFileKioPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	KIO::FileJob *fileJob;	// File job
@@ -67,9 +67,9 @@ public:
 	static int kioerr_to_posix(int kioerr);
 };
 
-/** RpFileKioPrivate **/
+/** RpFileKio::Private **/
 
-RpFileKioPrivate::RpFileKioPrivate(RpFileKio *q, string_view uri)
+RpFileKio::Private::Private(RpFileKio *q, string_view uri)
 	: q_ptr(q)
 	, fileJob(nullptr)
 	, lastResult(0)
@@ -87,7 +87,7 @@ RpFileKioPrivate::RpFileKioPrivate(RpFileKio *q, string_view uri)
 	}
 }
 
-RpFileKioPrivate::~RpFileKioPrivate()
+RpFileKio::Private::~Private()
 {
 	if (fileJob) {
 		// NOTE: Calling fileJob->close() will emit close() and result().
@@ -101,7 +101,7 @@ RpFileKioPrivate::~RpFileKioPrivate()
  * Enter a QEventLoop while waiting for a KJob to complete.
  * Reference: https://github.com/KDE/kio/blob/master/autotests/jobremotetest.cpp
  */
-void RpFileKioPrivate::enterLoop(void)
+void RpFileKio::Private::enterLoop(void)
 {
 	RP_Q(RpFileKio);
 	q->m_lastError = 0;
@@ -116,7 +116,7 @@ void RpFileKioPrivate::enterLoop(void)
  * @param gioerr KIO error code.
  * @return POSIX error code.
  */
-int RpFileKioPrivate::kioerr_to_posix(int kioerr)
+int RpFileKio::Private::kioerr_to_posix(int kioerr)
 {
 	// Reference: KIOCore/kio/global.h from KF6 6.31.0
 	int ret = EIO;
@@ -236,7 +236,7 @@ int RpFileKioPrivate::kioerr_to_posix(int kioerr)
  */
 RpFileKio::RpFileKio(string_view uri)
 	: super()
-	, d_ptr(new RpFileKioPrivate(this, uri))
+	, d_ptr(new Private(this, uri))
 {
 	init();
 }
@@ -248,7 +248,7 @@ RpFileKio::RpFileKio(string_view uri)
  */
 RpFileKio::RpFileKio(const QUrl &uri)
 	: super()
-	, d_ptr(new RpFileKioPrivate(this, uri))
+	, d_ptr(new Private(this, uri))
 {
 	init();
 }

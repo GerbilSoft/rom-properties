@@ -8,14 +8,14 @@
 
 #pragma once
 
+#include "RomData.hpp"
+
 // C includes (C++ namespace)
 #include <cstdint>
 
 // C++ includes
 #include <vector>
 #include "rp-string_view.hpp"
-
-#include "RomData.hpp"
 
 // for convenience for RomData subclasses
 #include "RomFields.hpp"
@@ -48,21 +48,21 @@ struct RomDataInfo {
 	const char *const *mimeTypes;	// Supported MIME types
 };
 
-class NOVTABLE RomDataPrivate
+class NOVTABLE RomData::Private
 {
 protected:
 	/**
-	 * Initialize a RomDataPrivate storage class.
+	 * Initialize a RomData::Private storage class.
 	 * NOTE: Can only be called by a subclass's constructor.
 	 * @param file ROM file
 	 * @param pRomDataInfo RomData subclass information
 	 */
-	RomDataPrivate(const LibRpFile::IRpFilePtr &file, const RomDataInfo *pRomDataInfo);
+	Private(const LibRpFile::IRpFilePtr &file, const RomDataInfo *pRomDataInfo);
 public:
-	virtual ~RomDataPrivate() = default;
+	virtual ~Private() = default;
 
 public:
-	RP_DISABLE_COPY(RomDataPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** These fields must be set by RomData subclasses in their constructors. **/

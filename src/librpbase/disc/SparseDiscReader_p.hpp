@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include "SparseDiscReader.hpp"
+
 #include "common.h"
 #include "cdrom_structs.h"
 
@@ -29,19 +31,18 @@
 
 namespace LibRpBase {
 
-class SparseDiscReader;
-class SparseDiscReaderPrivate
+class SparseDiscReader::Private
 {
 protected:
-	explicit SparseDiscReaderPrivate(SparseDiscReader *q);
+	explicit Private(SparseDiscReader *q);
 public:
-	virtual ~SparseDiscReaderPrivate() = default;
+	virtual ~Private() = default;
 
 protected:
 	friend class SparseDiscReader;
 	SparseDiscReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(SparseDiscReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	off64_t disc_size;		// Virtual disc image size.

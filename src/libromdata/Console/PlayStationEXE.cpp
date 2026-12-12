@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class PlayStationEXEPrivate final : public RomDataPrivate
+class PlayStationEXE::Private final : public RomData::Private
 {
 public:
-	PlayStationEXEPrivate(const IRpFilePtr &file, uint32_t sp_override);
+	explicit Private(const IRpFilePtr &file, uint32_t sp_override);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PlayStationEXEPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -50,26 +50,26 @@ public:
 ROMDATA_IMPL(PlayStationEXE)
 ROMDATA_IMPL_systemName(PlayStationEXE, "Sony PlayStation", "PlayStation", "PS1")
 
-/** PlayStationEXEPrivate **/
+/** PlayStationEXE::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> PlayStationEXEPrivate::exts = {{
+const array<const char*, 1+1> PlayStationEXE::Private::exts = {{
 	".exe",	// NOTE: Conflicts with Windows executables.
 
 	nullptr
 }};
-const array<const char*, 1+1> PlayStationEXEPrivate::mimeTypes = {{
+const array<const char*, 1+1> PlayStationEXE::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-ps1-executable",
 
 	nullptr
 }};
-const RomDataInfo PlayStationEXEPrivate::romDataInfo = {
+const RomDataInfo PlayStationEXE::Private::romDataInfo = {
 	"PlayStationEXE", exts.data(), mimeTypes.data()
 };
 
-PlayStationEXEPrivate::PlayStationEXEPrivate(const IRpFilePtr &file, uint32_t sp_override)
+PlayStationEXE::Private::Private(const IRpFilePtr &file, uint32_t sp_override)
 	: super(file, &romDataInfo)
 	, sp_override(sp_override)
 {
@@ -94,7 +94,7 @@ PlayStationEXEPrivate::PlayStationEXEPrivate(const IRpFilePtr &file, uint32_t sp
  * @param sp_override Stack pointer override (0 for none)
  */
 PlayStationEXE::PlayStationEXE(const IRpFilePtr &file, uint32_t sp_override)
-	: super(new PlayStationEXEPrivate(file, sp_override))
+	: super(new Private(file, sp_override))
 {
 	// This class handles executables.
 	RP_D(PlayStationEXE);

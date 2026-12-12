@@ -30,14 +30,14 @@
 
 namespace LibRpBase {
 
-class AesCAPIPrivate
+class AesCAPI::Private
 {
 public:
-	AesCAPIPrivate();
-	~AesCAPIPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(AesCAPIPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// CryptoAPI provider
@@ -60,9 +60,9 @@ public:
 	static int setChainingMode(HCRYPTKEY hKey, IAesCipher::ChainingMode mode);
 };
 
-/** AesCAPIPrivate **/
+/** AesCAPI::Private **/
 
-AesCAPIPrivate::AesCAPIPrivate()
+AesCAPI::Private::Private()
 	: hProvider(0)
 	, hKey(0)
 	, chainingMode(IAesCipher::ChainingMode::ECB)
@@ -85,7 +85,7 @@ AesCAPIPrivate::AesCAPIPrivate()
 	}
 }
 
-AesCAPIPrivate::~AesCAPIPrivate()
+AesCAPI::Private::~Private()
 {
 	if (hKey != 0) {
 		CryptDestroyKey(hKey);
@@ -101,7 +101,7 @@ AesCAPIPrivate::~AesCAPIPrivate()
  * @param mode Chaining mode
  * @return 0 on success; non-zero on error.
  */
-int AesCAPIPrivate::setChainingMode(HCRYPTKEY hKey, IAesCipher::ChainingMode mode)
+int AesCAPI::Private::setChainingMode(HCRYPTKEY hKey, IAesCipher::ChainingMode mode)
 {
 	DWORD dwMode;
 	switch (mode) {
@@ -128,7 +128,7 @@ int AesCAPIPrivate::setChainingMode(HCRYPTKEY hKey, IAesCipher::ChainingMode mod
 /** AesCAPI **/
 
 AesCAPI::AesCAPI()
-	: d_ptr(new AesCAPIPrivate())
+	: d_ptr(new Private())
 { }
 
 AesCAPI::~AesCAPI()

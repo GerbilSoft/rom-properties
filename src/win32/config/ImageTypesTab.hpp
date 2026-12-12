@@ -14,13 +14,13 @@ class ImageTypesTabPrivate;
 class ImageTypesTab final : public ITab
 {
 public:
-	ImageTypesTab();
+	explicit ImageTypesTab();
 	~ImageTypesTab() final;
 
 private:
 	typedef ITab super;
-	friend class ImageTypesTabPrivate;
-	ImageTypesTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(ImageTypesTab)
 

@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class DirectDrawSurfacePrivate final : public FileFormatPrivate
+class DirectDrawSurface::Private final : public FileFormat::Private
 {
 public:
-	DirectDrawSurfacePrivate(DirectDrawSurface *q, const IRpFilePtr &file);
+	explicit Private(DirectDrawSurface *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(DirectDrawSurfacePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -149,15 +149,15 @@ public:
 
 FILEFORMAT_IMPL(DirectDrawSurface)
 
-/** DirectDrawSurfacePrivate **/
+/** DirectDrawSurface::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> DirectDrawSurfacePrivate::exts = {{
+const array<const char*, 1+1> DirectDrawSurface::Private::exts = {{
 	".dds",	// DirectDraw Surface
 
 	nullptr
 }};
-const array<const char*, 2+1> DirectDrawSurfacePrivate::mimeTypes = {{
+const array<const char*, 2+1> DirectDrawSurface::Private::mimeTypes = {{
 	// Vendor-specific MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/vnd.ms-dds",
@@ -167,18 +167,18 @@ const array<const char*, 2+1> DirectDrawSurfacePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo DirectDrawSurfacePrivate::textureInfo = {
+const TextureInfo DirectDrawSurface::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
 // Supported 16-bit uncompressed RGB formats
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 1> DirectDrawSurfacePrivate::rgb_fmt_tbl_8 = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 1> DirectDrawSurface::Private::rgb_fmt_tbl_8 = {{
 	// 3-bit for R and G; 2-bit for B
 	{0xE0, 0x1C, 0x03, 0x00, "RGB332", ImageDecoder::PixelFormat::RGB332},
 }};
 
 // Supported 16-bit uncompressed RGB formats
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 17> DirectDrawSurfacePrivate::rgb_fmt_tbl_16 = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 17> DirectDrawSurface::Private::rgb_fmt_tbl_16 = {{
 	// 5-bit per channel, plus alpha.
 	{0x7C00, 0x03E0, 0x001F, 0x8000, "ARGB1555", ImageDecoder::PixelFormat::ARGB1555},
 	{0x001F, 0x03E0, 0x007C, 0x8000, "ABGR1555", ImageDecoder::PixelFormat::ABGR1555},
@@ -210,13 +210,13 @@ const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 17> DirectDrawSurfaceP
 }};
 
 // Supported 24-bit uncompressed RGB formats
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 2> DirectDrawSurfacePrivate::rgb_fmt_tbl_24 = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 2> DirectDrawSurface::Private::rgb_fmt_tbl_24 = {{
 	{0x00FF0000, 0x0000FF00, 0x000000FF, 0x00000000, "RGB888", ImageDecoder::PixelFormat::RGB888},
 	{0x000000FF, 0x0000FF00, 0x00FF0000, 0x00000000, "BGR888", ImageDecoder::PixelFormat::BGR888},
 }};
 
 // Supported 32-bit uncompressed RGB formats
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 11> DirectDrawSurfacePrivate::rgb_fmt_tbl_32 = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 11> DirectDrawSurface::Private::rgb_fmt_tbl_32 = {{
 	// Alpha
 	{0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000, "ARGB8888", ImageDecoder::PixelFormat::ARGB8888},
 	{0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000, "ABGR8888", ImageDecoder::PixelFormat::ABGR8888},
@@ -237,7 +237,7 @@ const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 11> DirectDrawSurfaceP
 }};
 
 // Supported luminance formats.
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 9> DirectDrawSurfacePrivate::rgb_fmt_tbl_luma = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 9> DirectDrawSurface::Private::rgb_fmt_tbl_luma = {{
 	// 8-bit
 	// TODO: Verify A4L4.
 	{0x00FF, 0x0000, 0x0000, 0x0000, "L8",   ImageDecoder::PixelFormat::L8},
@@ -255,7 +255,7 @@ const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 9> DirectDrawSurfacePr
 }};
 
 // Supported alpha formats.
-const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 1> DirectDrawSurfacePrivate::rgb_fmt_tbl_alpha = {{
+const array<DirectDrawSurface::Private::RGB_Format_Table_t, 1> DirectDrawSurface::Private::rgb_fmt_tbl_alpha = {{
 	// 8-bit
 	{0x0000, 0x0000, 0x0000, 0x00FF, "A8", ImageDecoder::PixelFormat::A8},
 }};
@@ -265,7 +265,7 @@ const array<DirectDrawSurfacePrivate::RGB_Format_Table_t, 1> DirectDrawSurfacePr
  * @param ddspf DirectDraw Surface pixel format
  * @return Pointer to RGB_Format_Table_t, or nullptr if not found.
  */
-const DirectDrawSurfacePrivate::RGB_Format_Table_t *DirectDrawSurfacePrivate::getRGBFormatTableEntry(const DDS_PIXELFORMAT &ddspf)
+const DirectDrawSurface::Private::RGB_Format_Table_t *DirectDrawSurface::Private::getRGBFormatTableEntry(const DDS_PIXELFORMAT &ddspf)
 {
 #ifndef NDEBUG
 	static constexpr unsigned int FORMATS = DDPF_ALPHA | DDPF_FOURCC | DDPF_RGB | DDPF_YUV | DDPF_LUMINANCE;
@@ -341,7 +341,7 @@ const DirectDrawSurfacePrivate::RGB_Format_Table_t *DirectDrawSurfacePrivate::ge
  * @param ddspf DDS_PIXELFORMAT
  * @return Format name, or nullptr if not supported.
  */
-inline const char *DirectDrawSurfacePrivate::getPixelFormatName(const DDS_PIXELFORMAT &ddspf)
+inline const char *DirectDrawSurface::Private::getPixelFormatName(const DDS_PIXELFORMAT &ddspf)
 {
 	const RGB_Format_Table_t *const entry = getRGBFormatTableEntry(ddspf);
 	return (likely(entry != nullptr)) ? entry->desc : nullptr;
@@ -356,7 +356,7 @@ inline const char *DirectDrawSurfacePrivate::getPixelFormatName(const DDS_PIXELF
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int DirectDrawSurfacePrivate::updatePixelFormat(void)
+int DirectDrawSurface::Private::updatePixelFormat(void)
 {
 	// This should only be called once.
 	assert(pxf_uncomp == ImageDecoder::PixelFormat::Unknown);
@@ -541,7 +541,7 @@ int DirectDrawSurfacePrivate::updatePixelFormat(void)
 	return ret;
 }
 
-DirectDrawSurfacePrivate::DirectDrawSurfacePrivate(DirectDrawSurface *q, const IRpFilePtr &file)
+DirectDrawSurface::Private::Private(DirectDrawSurface *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, texDataStartAddr(0)
 	, pxf_uncomp(ImageDecoder::PixelFormat::Unknown)
@@ -567,7 +567,7 @@ DirectDrawSurfacePrivate::DirectDrawSurfacePrivate(DirectDrawSurface *q, const I
  * @param pStride	[out] Stride (for uncompressed formats)
  * @return Expected image size, or 0 on error
  */
-unsigned int DirectDrawSurfacePrivate::calcExpectedSize(int width, int height, int mip, unsigned int *pStride)
+unsigned int DirectDrawSurface::Private::calcExpectedSize(int width, int height, int mip, unsigned int *pStride)
 {
 	if (pxf_uncomp != ImageDecoder::PixelFormat::Unknown) {
 		// Uncompressed linear image data.
@@ -695,7 +695,7 @@ unsigned int DirectDrawSurfacePrivate::calcExpectedSize(int width, int height, i
  * @param mip Mipmap number (0 == full image)
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr DirectDrawSurfacePrivate::loadImage(int mip)
+rp_image_const_ptr DirectDrawSurface::Private::loadImage(int mip)
 {
 	rp_image_ptr img;
 
@@ -1054,7 +1054,7 @@ rp_image_const_ptr DirectDrawSurfacePrivate::loadImage(int mip)
  * @param file Open ROM image.
  */
 DirectDrawSurface::DirectDrawSurface(const IRpFilePtr &file)
-	: super(new DirectDrawSurfacePrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(DirectDrawSurface);
 	d->mimeType = "image/x-dds";	// unofficial
@@ -1499,7 +1499,7 @@ rp_image_const_ptr DirectDrawSurface::mipmap(int mip) const
 	}
 
 	// Load the image at the specified mipmap level.
-	return const_cast<DirectDrawSurfacePrivate*>(d)->loadImage(mip);
+	return const_cast<Private*>(d)->loadImage(mip);
 }
 
 } // namespace LibRpTexture

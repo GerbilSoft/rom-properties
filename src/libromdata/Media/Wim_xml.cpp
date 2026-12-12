@@ -90,7 +90,7 @@ struct WimIndex {
  * Add fields from the WIM image's XML manifest.
  * @return 0 on success; non-zero on error.
  */
-int WimPrivate::addFields_XML() 
+int Wim::Private::addFields_XML() 
 {
 	if (!file || !file->isOpen()) {
 		return -EIO;

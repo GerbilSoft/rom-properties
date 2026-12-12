@@ -10,7 +10,6 @@
 
 #include "common.h"
 
-class AchWin32Private;
 class AchWin32
 {
 protected:
@@ -20,12 +19,12 @@ protected:
 	 * This class is a Singleton, so the caller must obtain a
 	 * pointer to the class using instance().
 	 */
-	AchWin32();
+	explicit AchWin32();
 	~AchWin32();
 
 private:
-	friend class AchWin32Private;
-	AchWin32Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(AchWin32);
 

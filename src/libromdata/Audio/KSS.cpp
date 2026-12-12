@@ -23,15 +23,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class KSSPrivate final : public RomDataPrivate
+class KSS::Private final : public RomData::Private
 {
 public:
-	explicit KSSPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(KSSPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -48,26 +48,26 @@ public:
 ROMDATA_IMPL(KSS)
 ROMDATA_IMPL_systemName(KSS, "Konami Sound System", "KSS", "KSS")
 
-/** KSSPrivate **/
+/** KSS::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> KSSPrivate::exts = {{
+const array<const char*, 1+1> KSS::Private::exts = {{
 	".kss",
 
 	nullptr
 }};
-const array<const char*, 1+1> KSSPrivate::mimeTypes = {{
+const array<const char*, 1+1> KSS::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-kss",
 
 	nullptr
 }};
-const RomDataInfo KSSPrivate::romDataInfo = {
+const RomDataInfo KSS::Private::romDataInfo = {
 	"KSS", exts.data(), mimeTypes.data()
 };
 
-KSSPrivate::KSSPrivate(const IRpFilePtr &file)
+KSS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the KSS header struct.
@@ -90,7 +90,7 @@ KSSPrivate::KSSPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 KSS::KSS(const IRpFilePtr &file)
-	: super(new KSSPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(KSS);
 	d->mimeType = "audio/x-kss";	// unofficial

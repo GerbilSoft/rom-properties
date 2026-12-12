@@ -29,15 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameComPrivate final : public RomDataPrivate
+class GameCom::Private final : public RomData::Private
 {
 public:
-	explicit GameComPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameComPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -90,37 +90,37 @@ protected:
 ROMDATA_IMPL(GameCom)
 ROMDATA_IMPL_systemName(GameCom, "Tiger game.com", "game.com", "game.com")
 
-/** GameComPrivate **/
+/** GameCom::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> GameComPrivate::exts = {{
+const array<const char*, 2+1> GameCom::Private::exts = {{
 	".bin",	// Most common (only one supported by the official emulator)
 	".tgc",	// Less common
 
 	nullptr
 }};
-const array<const char*, 1+1> GameComPrivate::mimeTypes = {{
+const array<const char*, 1+1> GameCom::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-game-com-rom",
 
 	nullptr
 }};
-const RomDataInfo GameComPrivate::romDataInfo = {
+const RomDataInfo GameCom::Private::romDataInfo = {
 	"GameCom", exts.data(), mimeTypes.data()
 };
 
 // Palette
 // NOTE: Index 0 is white; index 3 is black.
 // TODO: Use colors closer to the original screen?
-const array<uint32_t, 4> GameComPrivate::gcom_palette = {{
+const array<uint32_t, 4> GameCom::Private::gcom_palette = {{
 	0xFFFFFFFF,
 	0xFFC0C0C0,
 	0xFF808080,
 	0xFF000000,
 }};
 
-GameComPrivate::GameComPrivate(const IRpFilePtr &file)
+GameCom::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -131,7 +131,7 @@ GameComPrivate::GameComPrivate(const IRpFilePtr &file)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr GameComPrivate::loadIcon(void)
+rp_image_const_ptr GameCom::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -320,7 +320,7 @@ rp_image_const_ptr GameComPrivate::loadIcon(void)
  * @param in_len	[in] Input buffer length.
  * @return Decoded data length on success; negative POSIX error code on error.
  */
-ssize_t GameComPrivate::rle_decompress(uint8_t *pOut, size_t out_len, const uint8_t *pIn, size_t in_len)
+ssize_t GameCom::Private::rle_decompress(uint8_t *pOut, size_t out_len, const uint8_t *pIn, size_t in_len)
 {
 	assert(pOut != nullptr);
 	assert(out_len > 0);
@@ -384,7 +384,7 @@ ssize_t GameComPrivate::rle_decompress(uint8_t *pOut, size_t out_len, const uint
  * This is called from loadIcon().
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr GameComPrivate::loadIconRLE(void)
+rp_image_const_ptr GameCom::Private::loadIconRLE(void)
 {
 	rp_image_const_ptr icon;
 
@@ -517,7 +517,7 @@ rp_image_const_ptr GameComPrivate::loadIconRLE(void)
  * @param file Open ROM image.
  */
 GameCom::GameCom(const IRpFilePtr &file)
-	: super(new GameComPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(GameCom);
 	d->mimeType = "application/x-game-com-rom";	// unofficial, not on fd.o

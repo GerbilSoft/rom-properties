@@ -25,15 +25,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class IntellivisionPrivate final : public RomDataPrivate
+class Intellivision::Private final : public RomData::Private
 {
 public:
-	explicit IntellivisionPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(IntellivisionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -57,28 +57,28 @@ public:
 ROMDATA_IMPL(Intellivision)
 ROMDATA_IMPL_systemName(Intellivision, "Intellivision", "Intellivision", "INTV")
 
-/** IntellivisionPrivate **/
+/** Intellivision::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> IntellivisionPrivate::exts = {{
+const array<const char*, 2+1> Intellivision::Private::exts = {{
 	".int", ".itv",
 
 	//".bin",	// NOTE: Too generic...
 
 	nullptr
 }};
-const array<const char*, 1+1> IntellivisionPrivate::mimeTypes = {{
+const array<const char*, 1+1> Intellivision::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-intellivision-rom",
 
 	nullptr
 }};
-const RomDataInfo IntellivisionPrivate::romDataInfo = {
+const RomDataInfo Intellivision::Private::romDataInfo = {
 	"Intellivision", exts.data(), mimeTypes.data()
 };
 
-IntellivisionPrivate::IntellivisionPrivate(const IRpFilePtr &file)
+Intellivision::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -90,7 +90,7 @@ IntellivisionPrivate::IntellivisionPrivate(const IRpFilePtr &file)
  * @param pOutYear	[out,opt] Release year, if set; otherwise, -1.
  * @return Title screen lines, or empty string on error.
  */
-string IntellivisionPrivate::getTitle(int *pOutYear) const
+string Intellivision::Private::getTitle(int *pOutYear) const
 {
 	// NOTE: The cartridge ROM is mapped to 0x5000.
 	string title;
@@ -168,7 +168,7 @@ string IntellivisionPrivate::getTitle(int *pOutYear) const
  * @param file Open ROM image.
  */
 Intellivision::Intellivision(const IRpFilePtr &file)
-	: super(new IntellivisionPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(Intellivision);
 
@@ -222,7 +222,7 @@ int Intellivision::isRomSupported_static(const DetectInfo *info)
 	// The Intellivision ROM header doesn't have enough magic
 	// to conclusively determine if it's a Intellivision ROM,
 	// so check the file extension.
-	for (const char *const *ext = IntellivisionPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {

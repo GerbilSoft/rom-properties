@@ -9,9 +9,10 @@
 #pragma once
 
 #include "librpbase/config.librpbase.h"
-#include "librpbase/RomData_p.hpp"
-
 #include "libromdata/config.libromdata.h"
+
+#include "EXE.hpp"
+#include "librpbase/RomData_p.hpp"
 
 #include "exe_mz_structs.h"
 #include "exe_pe_structs.h"
@@ -39,16 +40,15 @@ using LibRpBase::IResourceReaderPtr;
 
 namespace LibRomData {
 
-class EXE;
-class EXEPrivate final : public LibRpBase::RomDataPrivate
+class EXE::Private final : public LibRpBase::RomData::Private
 {
 public:
-	EXEPrivate(const LibRpFile::IRpFilePtr &file);
+	explicit Private(const LibRpFile::IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(EXEPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/

@@ -29,7 +29,7 @@ using std::unique_ptr;
  * @param hkey_Assoc File association key to register under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ThumbnailProvider_Private::RegisterFileType(RegKey &hkey_Assoc)
+LONG RP_ThumbnailProvider::Private::RegisterFileType(RegKey &hkey_Assoc)
 {
 	// Register as the thumbnail handler for this file association.
 
@@ -114,7 +114,7 @@ LONG RP_ThumbnailProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	}
 
 	// Register the main association.
-	LONG lResult = RP_ThumbnailProvider_Private::RegisterFileType(hkcr_ext);
+	LONG lResult = Private::RegisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -134,7 +134,7 @@ LONG RP_ThumbnailProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 			}
 			return lResult;
 		}
-		lResult = RP_ThumbnailProvider_Private::RegisterFileType(hkcr_ProgID);
+		lResult = Private::RegisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler registered.
@@ -150,7 +150,7 @@ LONG RP_ThumbnailProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
  * @param hkey_Assoc File association key to unregister under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ThumbnailProvider_Private::UnregisterFileType(RegKey &hkey_Assoc)
+LONG RP_ThumbnailProvider::Private::UnregisterFileType(RegKey &hkey_Assoc)
 {
 	// Unregister as the thumbnail handler for this file association.
 	// NOTE: Continuing even if some keys are missing in case there
@@ -279,7 +279,7 @@ LONG RP_ThumbnailProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTST
 {
 	if (!ext) {
 		// Unregister from hkcr directly.
-		return RP_ThumbnailProvider_Private::UnregisterFileType(hkcr);
+		return Private::UnregisterFileType(hkcr);
 	}
 
 	// Open the file extension key.
@@ -295,7 +295,7 @@ LONG RP_ThumbnailProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTST
 	}
 
 	// Unregister the main association.
-	LONG lResult = RP_ThumbnailProvider_Private::UnregisterFileType(hkcr_ext);
+	LONG lResult = Private::UnregisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -315,7 +315,7 @@ LONG RP_ThumbnailProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTST
 			}
 			return lResult;
 		}
-		lResult = RP_ThumbnailProvider_Private::UnregisterFileType(hkcr_ProgID);
+		lResult = Private::UnregisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler unregistered.

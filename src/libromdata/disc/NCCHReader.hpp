@@ -19,7 +19,6 @@
 
 namespace LibRomData {
 
-class NCCHReaderPrivate;
 class NCCHReader final : public LibRpBase::IPartition
 {
 public:
@@ -52,8 +51,8 @@ public:
 private:
 	typedef IPartition super;
 protected:
-	friend class NCCHReaderPrivate;
-	NCCHReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(NCCHReader)
 

@@ -29,15 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameCubeSavePrivate final : public RomDataPrivate
+class GameCubeSave::Private final : public RomData::Private
 {
 public:
-	explicit GameCubeSavePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameCubeSavePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -141,28 +141,28 @@ public:
 ROMDATA_IMPL(GameCubeSave)
 ROMDATA_IMPL_IMG(GameCubeSave)
 
-/** GameCubeSavePrivate **/
+/** GameCubeSave::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> GameCubeSavePrivate::exts = {{
+const array<const char*, 3+1> GameCubeSave::Private::exts = {{
 	".gci",	// USB Memory Adapter
 	".gcs",	// GameShark
 	".sav",	// MaxDrive (TODO: Too generic?)
 
 	nullptr
 }};
-const array<const char*, 1+1> GameCubeSavePrivate::mimeTypes = {{
+const array<const char*, 1+1> GameCubeSave::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-gamecube-save",
 
 	nullptr
 }};
-const RomDataInfo GameCubeSavePrivate::romDataInfo = {
+const RomDataInfo GameCubeSave::Private::romDataInfo = {
 	"GameCubeSave", exts.data(), mimeTypes.data()
 };
 
-GameCubeSavePrivate::GameCubeSavePrivate(const IRpFilePtr &file)
+GameCubeSave::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, saveType(SaveType::Unknown)
 	, dataOffset(-1)
@@ -176,7 +176,7 @@ GameCubeSavePrivate::GameCubeSavePrivate(const IRpFilePtr &file)
  * @param direntry card_direntry struct.
  * @param saveType Apply quirks for a specific save type.
  */
-void GameCubeSavePrivate::byteswap_direntry(card_direntry *direntry, SaveType saveType)
+void GameCubeSave::Private::byteswap_direntry(card_direntry *direntry, SaveType saveType)
 {
 	if (saveType == SaveType::SAV) {
 		// Swap 16-bit values at 0x2E through 0x40.
@@ -213,7 +213,7 @@ void GameCubeSavePrivate::byteswap_direntry(card_direntry *direntry, SaveType sa
  * @param saveType Apply quirks for a specific save type.
  * @return True if this appears to be a valid CARD directory entry; false if not.
  */
-bool GameCubeSavePrivate::isCardDirEntry(const uint8_t *buffer, uint32_t data_size, SaveType saveType)
+bool GameCubeSave::Private::isCardDirEntry(const uint8_t *buffer, uint32_t data_size, SaveType saveType)
 {
 	// MaxDrive SAV files use 16-bit byteswapping for non-text fields.
 	// This means PDP-endian for 32-bit fields!
@@ -317,7 +317,7 @@ bool GameCubeSavePrivate::isCardDirEntry(const uint8_t *buffer, uint32_t data_si
  *
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr GameCubeSavePrivate::loadIcon(void)
+rp_image_const_ptr GameCubeSave::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -554,7 +554,7 @@ rp_image_const_ptr GameCubeSavePrivate::loadIcon(void)
  * Load the save file's banner.
  * @return Banner, or nullptr on error.
  */
-rp_image_const_ptr GameCubeSavePrivate::loadBanner(void)
+rp_image_const_ptr GameCubeSave::Private::loadBanner(void)
 {
 	rp_image_ptr banner;
 
@@ -620,7 +620,7 @@ rp_image_const_ptr GameCubeSavePrivate::loadBanner(void)
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string GameCubeSavePrivate::getGameID(void) const
+inline string GameCubeSave::Private::getGameID(void) const
 {
 	// Replace any non-printable characters with underscores.
 	// (GameCube NDDEMO has ID6 "00\0E01".)
@@ -638,7 +638,7 @@ inline string GameCubeSavePrivate::getGameID(void) const
  * Get the comment from the save file.
  * @return Comment, or empty string on error.
  */
-string GameCubeSavePrivate::getComment(void) const
+string GameCubeSave::Private::getComment(void) const
 {
 	string desc;
 
@@ -746,7 +746,7 @@ string GameCubeSavePrivate::getComment(void) const
  * @param file Open save file.
  */
 GameCubeSave::GameCubeSave(const IRpFilePtr &file)
-	: super(new GameCubeSavePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles save files.
 	RP_D(GameCubeSave);
@@ -773,23 +773,23 @@ GameCubeSave::GameCubeSave(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for GameCubeSave)
 		d->file->size()	// szFile
 	};
-	d->saveType = static_cast<GameCubeSavePrivate::SaveType>(isRomSupported_static(&info));
+	d->saveType = static_cast<Private::SaveType>(isRomSupported_static(&info));
 
 	// Save the directory entry for later.
 	uint32_t gciOffset;	// offset to GCI header
 	switch (d->saveType) {
-		case GameCubeSavePrivate::SaveType::GCI:
+		case Private::SaveType::GCI:
 			gciOffset = 0;
 			break;
-		case GameCubeSavePrivate::SaveType::GCS:
+		case Private::SaveType::GCS:
 			gciOffset = 0x110;
 			break;
-		case GameCubeSavePrivate::SaveType::SAV:
+		case Private::SaveType::SAV:
 			gciOffset = 0x80;
 			break;
 		default:
 			// Unknown save type.
-			d->saveType = GameCubeSavePrivate::SaveType::Unknown;
+			d->saveType = Private::SaveType::Unknown;
 			d->file.reset();
 			return;
 	}
@@ -798,7 +798,7 @@ GameCubeSave::GameCubeSave(const IRpFilePtr &file)
 
 	// Save the directory entry for later.
 	memcpy(&d->direntry, &header[gciOffset], sizeof(d->direntry));
-	d->byteswap_direntry(&d->direntry, static_cast<GameCubeSavePrivate::SaveType>(d->saveType));
+	d->byteswap_direntry(&d->direntry, static_cast<Private::SaveType>(d->saveType));
 	// Data area offset.
 	d->dataOffset = gciOffset + 0x40;
 }
@@ -821,7 +821,7 @@ int GameCubeSave::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(GameCubeSavePrivate::SaveType::Unknown);
+		return static_cast<int>(Private::SaveType::Unknown);
 	}
 
 	if (info->szFile > ((8192*2043) + 0x110)) {
@@ -842,11 +842,11 @@ int GameCubeSave::isRomSupported_static(const DetectInfo *info)
 		const uint32_t data_size = static_cast<uint32_t>(info->szFile - 336);
 		if (data_size % 8192 == 0) {
 			// Check the CARD directory entry.
-			if (GameCubeSavePrivate::isCardDirEntry(
-			    &info->header.pData[0x110], data_size, GameCubeSavePrivate::SaveType::GCS))
+			if (Private::isCardDirEntry(
+			    &info->header.pData[0x110], data_size, Private::SaveType::GCS))
 			{
 				// This is a GCS file.
-				return static_cast<int>(GameCubeSavePrivate::SaveType::GCS);
+				return static_cast<int>(Private::SaveType::GCS);
 			}
 		}
 	}
@@ -862,11 +862,11 @@ int GameCubeSave::isRomSupported_static(const DetectInfo *info)
 		const uint32_t data_size = static_cast<uint32_t>(info->szFile - 192);
 		if (data_size % 8192 == 0) {
 			// Check the CARD directory entry.
-			if (GameCubeSavePrivate::isCardDirEntry(
-			    &info->header.pData[0x80], data_size, GameCubeSavePrivate::SaveType::SAV))
+			if (Private::isCardDirEntry(
+			    &info->header.pData[0x80], data_size, Private::SaveType::SAV))
 			{
 				// This is a GCS file.
-				return static_cast<int>(GameCubeSavePrivate::SaveType::SAV);
+				return static_cast<int>(Private::SaveType::SAV);
 			}
 		}
 	}
@@ -877,16 +877,16 @@ int GameCubeSave::isRomSupported_static(const DetectInfo *info)
 	const uint32_t data_size = static_cast<uint32_t>(info->szFile - 64);
 	if (data_size % 8192 == 0) {
 		// Check the CARD directory entry.
-		if (GameCubeSavePrivate::isCardDirEntry(
-		    info->header.pData, data_size, GameCubeSavePrivate::SaveType::GCI))
+		if (Private::isCardDirEntry(
+		    info->header.pData, data_size, Private::SaveType::GCI))
 		{
 			// This is a GCI file.
-			return static_cast<int>(GameCubeSavePrivate::SaveType::GCI);
+			return static_cast<int>(Private::SaveType::GCI);
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(GameCubeSavePrivate::SaveType::Unknown);
+	return static_cast<int>(Private::SaveType::Unknown);
 }
 
 /**
@@ -981,7 +981,7 @@ uint32_t GameCubeSave::imgpf(ImageType imageType) const
 			RP_D(const GameCubeSave);
 			// Use nearest-neighbor scaling when resizing.
 			// Also, need to check if this is an animated icon.
-			const_cast<GameCubeSavePrivate*>(d)->loadIcon();
+			const_cast<Private*>(d)->loadIcon();
 			if (d->iconAnimData && d->iconAnimData->count > 1) {
 				// Animated icon.
 				ret = IMGPF_RESCALE_NEAREST | IMGPF_ICON_ANIMATED;
@@ -1199,7 +1199,7 @@ IconAnimDataConstPtr GameCubeSave::iconAnimData(void) const
 	RP_D(const GameCubeSave);
 	if (!d->iconAnimData) {
 		// Load the icon.
-		if (!const_cast<GameCubeSavePrivate*>(d)->loadIcon()) {
+		if (!const_cast<Private*>(d)->loadIcon()) {
 			// Error loading the icon.
 			return {};
 		}

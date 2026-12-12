@@ -43,15 +43,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class DreamcastPrivate final : public RomDataPrivate
+class Dreamcast::Private final : public RomData::Private
 {
 public:
-	explicit DreamcastPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(DreamcastPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -140,10 +140,10 @@ ROMDATA_IMPL(Dreamcast)
 ROMDATA_IMPL_IMG_TYPES(Dreamcast)
 ROMDATA_IMPL_systemName(Dreamcast, "Sega Dreamcast", "Dreamcast", "DC")
 
-/** DreamcastPrivate **/
+/** Dreamcast::Private **/
 
 /* RomDataInfo */
-const array<const char*, 4+1> DreamcastPrivate::exts = {{
+const array<const char*, 4+1> Dreamcast::Private::exts = {{
 	".iso",	// ISO-9660 (2048-byte)
 	".bin",	// Raw (2352-byte)
 	".gdi",	// GD-ROM cuesheet
@@ -154,7 +154,7 @@ const array<const char*, 4+1> DreamcastPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 6+1> DreamcastPrivate::mimeTypes = {{
+const array<const char*, 6+1> Dreamcast::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"application/x-dreamcast-iso-image",
 	"application/x-dc-rom",
@@ -168,18 +168,18 @@ const array<const char*, 6+1> DreamcastPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo DreamcastPrivate::romDataInfo = {
+const RomDataInfo Dreamcast::Private::romDataInfo = {
 	"Dreamcast", exts.data(), mimeTypes.data()
 };
 
 // Region code bitfield names
-const array<const char*, 3> DreamcastPrivate::region_code_bitfield_names = {{
+const array<const char*, 3> Dreamcast::Private::region_code_bitfield_names = {{
 	NOP_C_("Region", "Japan"),
 	NOP_C_("Region", "USA"),
 	NOP_C_("Region", "Europe"),
 }};
 
-DreamcastPrivate::DreamcastPrivate(const IRpFilePtr &file)
+Dreamcast::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, iso_start_offset(-1)
@@ -193,7 +193,7 @@ DreamcastPrivate::DreamcastPrivate(const IRpFilePtr &file)
  * @param ip0000_bin IP0000.bin struct.
  * @return Product CRC16.
  */
-uint16_t DreamcastPrivate::calcProductCRC16(const DC_IP0000_BIN_t *ip0000_bin)
+uint16_t Dreamcast::Private::calcProductCRC16(const DC_IP0000_BIN_t *ip0000_bin)
 {
 	unsigned int n = 0xFFFF;
 
@@ -219,7 +219,7 @@ uint16_t DreamcastPrivate::calcProductCRC16(const DC_IP0000_BIN_t *ip0000_bin)
  * Load 0GDTEX.PVR.
  * @return 0GDTEX.PVR as rp_image, or nullptr on error.
  */
-rp_image_const_ptr DreamcastPrivate::load0GDTEX(void)
+rp_image_const_ptr Dreamcast::Private::load0GDTEX(void)
 {
 	if (pvrData) {
 		// Image has already been loaded.
@@ -293,7 +293,7 @@ rp_image_const_ptr DreamcastPrivate::load0GDTEX(void)
  * Get the disc publisher.
  * @return Disc publisher.
  */
-string DreamcastPrivate::getPublisher(void) const
+string Dreamcast::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -334,7 +334,7 @@ string DreamcastPrivate::getPublisher(void) const
  * @param disc_num	[out] Disc number.
  * @param disc_total	[out] Total number of discs.
  */
-void DreamcastPrivate::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) const
+void Dreamcast::Private::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) const
 {
 	disc_num = 0;
 	disc_total = 0;
@@ -357,7 +357,7 @@ void DreamcastPrivate::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) c
  * Get the Dreamcast region code.
  * @return Dreamcast region code
  */
-unsigned int DreamcastPrivate::getDCRegionCode(void) const
+unsigned int Dreamcast::Private::getDCRegionCode(void) const
 {
 	// Note that for Dreamcast, each character is assigned to
 	// a specific position, so European games will be "  E",
@@ -385,7 +385,7 @@ unsigned int DreamcastPrivate::getDCRegionCode(void) const
  * @param file Open ROM image.
  */
 Dreamcast::Dreamcast(const IRpFilePtr &file)
-	: super(new DreamcastPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(Dreamcast);
@@ -414,7 +414,7 @@ Dreamcast::Dreamcast(const IRpFilePtr &file)
 		FileSystem::file_ext(filename),	// ext
 		0		// szFile (not needed for Dreamcast)
 	};
-	d->discType = static_cast<DreamcastPrivate::DiscType>(isRomSupported_static(&info));
+	d->discType = static_cast<Private::DiscType>(isRomSupported_static(&info));
 
 	if (static_cast<int>(d->discType) < 0) {
 		d->file.reset();
@@ -422,7 +422,7 @@ Dreamcast::Dreamcast(const IRpFilePtr &file)
 	}
 
 	switch (d->discType) {
-		case DreamcastPrivate::DiscType::Iso2048:
+		case Private::DiscType::Iso2048:
 			// 2048-byte sectors
 			// TODO: Determine session start address.
 			d->mimeType = "application/x-dreamcast-rom";	// unofficial
@@ -436,7 +436,7 @@ Dreamcast::Dreamcast(const IRpFilePtr &file)
 			}
 			break;
 
-		case DreamcastPrivate::DiscType::Iso2352: {
+		case Private::DiscType::Iso2352: {
 			// 2352-byte sectors
 			d->mimeType = "application/x-dreamcast-rom";	// unofficial
 			const uint8_t *const data = cdromSectorDataPtr(&sector);
@@ -446,16 +446,16 @@ Dreamcast::Dreamcast(const IRpFilePtr &file)
 			break;
 		}
 
-		case DreamcastPrivate::DiscType::GDI:
-		case DreamcastPrivate::DiscType::CDI: {
+		case Private::DiscType::GDI:
+		case Private::DiscType::CDI: {
 			// GD-ROM cuesheet or DiscJuggler image
 			// GDI does't use iso_start_offset.
 			// CDI manages its own iso_start_offset.
 			const char *mimeType;
-			if (d->discType == DreamcastPrivate::DiscType::GDI) {
+			if (d->discType == Private::DiscType::GDI) {
 				d->discReader = std::make_shared<GdiReader>(d->file);
 				mimeType = "application/x-gd-rom-cue";
-			} else /*if (d->discType == DreamcastPrivate::DiscType::CDI)*/ {
+			} else /*if (d->discType == Private::DiscType::CDI)*/ {
 				d->discReader = std::make_shared<CdiReader>(d->file);
 				mimeType = "application/x-discjuggler-cd-image";
 			}
@@ -524,7 +524,7 @@ int Dreamcast::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(DreamcastPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	if (info->ext && info->ext[0] != 0) {
@@ -533,18 +533,18 @@ int Dreamcast::isRomSupported_static(const DetectInfo *info)
 			// Check the first line.
 			if (GdiReader::isDiscSupported_static(info->header.pData, info->header.size) >= 0) {
 				// This is a supported GD-ROM cuesheet.
-				return static_cast<int>(DreamcastPrivate::DiscType::GDI);
+				return static_cast<int>(Private::DiscType::GDI);
 			}
 		} else if (!rp_ascii_strcasecmp(info->ext, ".cdi")) {
 			// This is a DiscJuggler disc image.
-			return static_cast<int>(DreamcastPrivate::DiscType::CDI);
+			return static_cast<int>(Private::DiscType::CDI);
 		}
 	}
 
 	// For files that aren't cuesheets, check for a minimum file size.
 	if (info->header.size < sizeof(CDROM_2352_Sector_t)) {
 		// Header is too small.
-		return static_cast<int>(DreamcastPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	// Check for Dreamcast HW and Maker ID.
@@ -557,7 +557,7 @@ int Dreamcast::isRomSupported_static(const DetectInfo *info)
 		{
 			// Found HW and Maker IDs at 0x0000.
 			// This is a 2048-byte sector image.
-			return static_cast<int>(DreamcastPrivate::DiscType::Iso2048);
+			return static_cast<int>(Private::DiscType::Iso2048);
 		}
 	}
 
@@ -577,14 +577,14 @@ int Dreamcast::isRomSupported_static(const DetectInfo *info)
 		{
 			// Found HW and Maker IDs.
 			// This is a 2352-byte sector image.
-			return static_cast<int>(DreamcastPrivate::DiscType::Iso2352);
+			return static_cast<int>(Private::DiscType::Iso2352);
 		}
 	}
 
 	// TODO: Check for other formats, including CDI and NRG?
 
 	// Not supported.
-	return static_cast<int>(DreamcastPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 /**
@@ -814,8 +814,8 @@ int Dreamcast::loadFieldData(void)
 	// are used for field info only.
 	ISOPtr isoData;
 	switch (d->discType) {
-		case DreamcastPrivate::DiscType::GDI:
-		case DreamcastPrivate::DiscType::CDI: {
+		case Private::DiscType::GDI:
+		case Private::DiscType::CDI: {
 			// Open track 3 as ISO-9660.
 			MultiTrackSparseDiscReader *const mtsDiscReader = dynamic_cast<MultiTrackSparseDiscReader*>(d->discReader.get());
 			assert(mtsDiscReader != nullptr);

@@ -16,7 +16,6 @@
 
 namespace LibRpFile {
 
-class ZstdFilePrivate;
 class ZstdFile final : public IRpFile
 {
 public:
@@ -30,9 +29,8 @@ public:
 
 private:
 	typedef IRpFile super;
-protected:
-	friend class ZstdFilePrivate;
-	ZstdFilePrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(ZstdFile)
 

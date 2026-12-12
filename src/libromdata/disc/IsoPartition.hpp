@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class IsoPartitionPrivate;
 class IsoPartition final : public LibRpBase::IPartition
 {
 public:
@@ -31,8 +30,8 @@ public:
 private:
 	typedef IPartition super;
 protected:
-	friend class IsoPartitionPrivate;
-	IsoPartitionPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(IsoPartition)
 

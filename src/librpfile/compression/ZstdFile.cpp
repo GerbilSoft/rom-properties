@@ -58,14 +58,14 @@ struct zstd_ctx {
 	off64_t unz_pos;
 };
 
-class ZstdFilePrivate
+class ZstdFile::Private
 {
 public:
-	ZstdFilePrivate(const IRpFilePtr &file);
-	~ZstdFilePrivate();
+	explicit Private(const IRpFilePtr &file);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(ZstdFilePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	IRpFilePtr file;	// File pointer
@@ -73,9 +73,9 @@ public:
 	zstd_ctx zctx;		// zstd context
 };
 
-/** ZstdFilePrivate **/
+/** ZstdFile::Private **/
 
-ZstdFilePrivate::ZstdFilePrivate(const IRpFilePtr &file)
+ZstdFile::Private::Private(const IRpFilePtr &file)
 	: file(file)
 	, unz_sz(-1)
 {
@@ -89,7 +89,7 @@ ZstdFilePrivate::ZstdFilePrivate(const IRpFilePtr &file)
 	memset(&zctx, 0, sizeof(zctx));
 }
 
-ZstdFilePrivate::~ZstdFilePrivate()
+ZstdFile::Private::~Private()
 {
 	free(const_cast<void*>(zctx.input.src));
 	free(zctx.output.dst);
@@ -106,7 +106,7 @@ ZstdFilePrivate::~ZstdFilePrivate()
  * @param file Other IRpFile that was already opened
  */
 ZstdFile::ZstdFile(const IRpFilePtr &file)
-	: d_ptr(new ZstdFilePrivate(file))
+	: d_ptr(new Private(file))
 {
 	RP_D(ZstdFile);
 	m_isWritable = false;

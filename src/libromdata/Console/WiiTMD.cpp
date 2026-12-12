@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiTMDPrivate final : public RomDataPrivate
+class WiiTMD::Private final : public RomData::Private
 {
 public:
-	explicit WiiTMDPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiTMDPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -71,26 +71,26 @@ public:
 
 ROMDATA_IMPL(WiiTMD)
 
-/** WiiTMDPrivate **/
+/** WiiTMD::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> WiiTMDPrivate::exts = {{
+const array<const char*, 1+1> WiiTMD::Private::exts = {{
 	".tmd",
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiTMDPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiTMD::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-tmd",
 
 	nullptr
 }};
-const RomDataInfo WiiTMDPrivate::romDataInfo = {
+const RomDataInfo WiiTMD::Private::romDataInfo = {
 	"WiiTMD", exts.data(), mimeTypes.data()
 };
 
-WiiTMDPrivate::WiiTMDPrivate(const IRpFilePtr &file)
+WiiTMD::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the TMD header struct.
@@ -101,7 +101,7 @@ WiiTMDPrivate::WiiTMDPrivate(const IRpFilePtr &file)
  * Load the CMD group header. (TMD v1)
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiTMDPrivate::loadCmdGroupHeader(void)
+int WiiTMD::Private::loadCmdGroupHeader(void)
 {
 	if (this->cmdGroupHeader) {
 		// CMD group header is already loaded.
@@ -146,10 +146,10 @@ int WiiTMDPrivate::loadCmdGroupHeader(void)
  * @param file Open ROM image.
  */
 WiiTMD::WiiTMD(const IRpFilePtr &file)
-	: super(new WiiTMDPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(WiiTMD);
-	d->mimeType = WiiTMDPrivate::mimeTypes[0];	// unofficial
+	d->mimeType = Private::mimeTypes[0];	// unofficial
 	d->fileType = FileType::MetadataFile;
 
 	if (!d->file) {
@@ -201,7 +201,7 @@ int WiiTMD::isRomSupported_static(const DetectInfo *info)
 
 	// NOTE: File extension must match.
 	bool ok = false;
-	for (const char *const *ext = WiiTMDPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {

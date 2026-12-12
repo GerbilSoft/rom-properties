@@ -26,15 +26,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameBoyAdvancePrivate final : public RomDataPrivate
+class GameBoyAdvance::Private final : public RomData::Private
 {
 public:
-	explicit GameBoyAdvancePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameBoyAdvancePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -75,10 +75,10 @@ ROMDATA_IMPL(GameBoyAdvance)
 ROMDATA_IMPL_IMG(GameBoyAdvance)
 ROMDATA_IMPL_systemName(GameBoyAdvance, "Nintendo Game Boy Advance", "Game Boy Advance", "GBA")
 
-/** GameBoyAdvancePrivate **/
+/** GameBoyAdvance::Private **/
 
 /* RomDataInfo */
-const array<const char*, 4+1> GameBoyAdvancePrivate::exts = {{
+const array<const char*, 4+1> GameBoyAdvance::Private::exts = {{
 	".gba",	// Most common
 	".agb",	// Less common
 	".mb",	// Multiboot (may conflict with AutoDesk Maya)
@@ -86,7 +86,7 @@ const array<const char*, 4+1> GameBoyAdvancePrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> GameBoyAdvancePrivate::mimeTypes = {{
+const array<const char*, 3+1> GameBoyAdvance::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-gba-rom",
 
@@ -96,11 +96,11 @@ const array<const char*, 3+1> GameBoyAdvancePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo GameBoyAdvancePrivate::romDataInfo = {
+const RomDataInfo GameBoyAdvance::Private::romDataInfo = {
 	"GameBoyAdvance", exts.data(), mimeTypes.data()
 };
 
-GameBoyAdvancePrivate::GameBoyAdvancePrivate(const IRpFilePtr &file)
+GameBoyAdvance::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 {
@@ -112,7 +112,7 @@ GameBoyAdvancePrivate::GameBoyAdvancePrivate(const IRpFilePtr &file)
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string GameBoyAdvancePrivate::getGameID(void) const
+inline string GameBoyAdvance::Private::getGameID(void) const
 {
 	// Replace any non-printable characters with underscores.
 	// (Action Replay has ID6 "\0\0\0\001".)
@@ -130,7 +130,7 @@ inline string GameBoyAdvancePrivate::getGameID(void) const
  * Get the publisher.
  * @return Publisher, or "Unknown (xxx)" if unknown.
  */
-string GameBoyAdvancePrivate::getPublisher(void) const
+string GameBoyAdvance::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -176,7 +176,7 @@ string GameBoyAdvancePrivate::getPublisher(void) const
  * @param file Open ROM image.
  */
 GameBoyAdvance::GameBoyAdvance(const IRpFilePtr &file)
-	: super(new GameBoyAdvancePrivate(file))
+	: super(new Private(file))
 {
 	RP_D(GameBoyAdvance);
 	d->mimeType = "application/x-gba-rom";	// unofficial
@@ -200,7 +200,7 @@ GameBoyAdvance::GameBoyAdvance(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for GameBoyAdvance)
 		0		// szFile (not needed for GameBoyAdvance)
 	};
-	d->romType = static_cast<GameBoyAdvancePrivate::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 
 	d->isValid = ((int)d->romType >= 0);
 	if (!d->isValid) {
@@ -228,7 +228,7 @@ int GameBoyAdvance::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(GameBoyAdvancePrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// Check the first 16 bytes of the Nintendo logo.
@@ -237,13 +237,13 @@ int GameBoyAdvance::isRomSupported_static(const DetectInfo *info)
 		0x3D, 0x84, 0x82, 0x0A, 0x84, 0xE4, 0x09, 0xAD
 	}};
 
-	GameBoyAdvancePrivate::RomType romType = GameBoyAdvancePrivate::RomType::Unknown;
+	Private::RomType romType = Private::RomType::Unknown;
 
 	const GBA_RomHeader *const gba_header =
 		reinterpret_cast<const GBA_RomHeader*>(info->header.pData);
 	if (!memcmp(gba_header->nintendo_logo, nintendo_gba_logo.data(), nintendo_gba_logo.size())) {
 		// Nintendo logo is present at the correct location.
-		romType = GameBoyAdvancePrivate::RomType::GBA;
+		romType = Private::RomType::GBA;
 	} else if (gba_header->fixed_96h == 0x96 && gba_header->device_type == 0x00) {
 		// This may be an expansion cartridge for a DS game.
 		// These cartridges don't have the logo data, so they
@@ -264,10 +264,10 @@ int GameBoyAdvance::isRomSupported_static(const DetectInfo *info)
 			// The entry point for expansion cartridges is 0xFFFFFFFF.
 			if (gba_header->entry_point == cpu_to_le32(0xFFFFFFFFU)) {
 				// This is a Nintendo DS expansion cartridge.
-				romType = GameBoyAdvancePrivate::RomType::NDS_Expansion;
+				romType = Private::RomType::NDS_Expansion;
 			} else {
 				// This is an unlicensed pass-through cartridge.
-				romType = GameBoyAdvancePrivate::RomType::GBA_PassThru;
+				romType = Private::RomType::GBA_PassThru;
 			}
 		}
 	}
@@ -370,8 +370,8 @@ int GameBoyAdvance::loadFieldData(void)
 	// Entry point
 	const char *const entry_point_title = C_("RomData", "Entry Point");
 	switch (d->romType) {
-		case GameBoyAdvancePrivate::RomType::GBA:
-		case GameBoyAdvancePrivate::RomType::GBA_PassThru:
+		case Private::RomType::GBA:
+		case Private::RomType::GBA_PassThru:
 			if (romHeader->entry_point_bytes[3] == 0xEA) {
 				// Unconditional branch instruction.
 				// NOTE: Due to pipelining, the actual branch is 2 words
@@ -392,7 +392,7 @@ int GameBoyAdvance::loadFieldData(void)
 			}
 			break;
 
-		case GameBoyAdvancePrivate::RomType::NDS_Expansion:
+		case Private::RomType::NDS_Expansion:
 			// Not bootable.
 			d->fields.addField_string(entry_point_title,
 				C_("GameBoyAdvance", "Not bootable (Nintendo DS expansion)"));
@@ -407,7 +407,7 @@ int GameBoyAdvance::loadFieldData(void)
 
 	// Debugging enabled?
 	// Reference: https://problemkaputt.de/gbatek.htm#gbacartridgeheader
-	if (d->romType == GameBoyAdvancePrivate::RomType::GBA) {
+	if (d->romType == Private::RomType::GBA) {
 		const uint8_t debug_enable = romHeader->nintendo_logo[0x9C-4];
 		d->fields.addField_string(C_("GameBoyAdvance", "Enable Debug"),
 			(debug_enable & 0xA5) == 0xA5
@@ -493,7 +493,7 @@ int GameBoyAdvance::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int si
 	if (!d->isValid || static_cast<int>(d->romType) < 0) {
 		// ROM image isn't valid.
 		return -EIO;
-	} else if (d->romType == GameBoyAdvancePrivate::RomType::NDS_Expansion) {
+	} else if (d->romType == Private::RomType::NDS_Expansion) {
 		// This is a Nintendo DS expansion cartridge.
 		// No external images are available.
 		return -ENOENT;

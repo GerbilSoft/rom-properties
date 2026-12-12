@@ -10,17 +10,16 @@
 
 #include "ITab.hpp"
 
-class AchievementsTabPrivate;
 class AchievementsTab final : public ITab
 {
 public:
-	AchievementsTab();
+	explicit AchievementsTab();
 	~AchievementsTab() final;
 
 private:
 	typedef ITab super;
-	friend class AchievementsTabPrivate;
-	AchievementsTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(AchievementsTab)
 

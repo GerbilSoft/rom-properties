@@ -23,10 +23,10 @@ using std::string;
 
 namespace LibRomData {
 
-class LuaPrivate final : public RomDataPrivate
+class Lua::Private final : public RomData::Private
 {
 public:
-	explicit LuaPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 public:
 	/** RomDataInfo **/
@@ -35,9 +35,9 @@ public:
 	static const RomDataInfo romDataInfo;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(LuaPrivate)
+	RP_DISABLE_COPY(Private)
 
 protected:
 	/**
@@ -171,10 +171,10 @@ private:
 
 ROMDATA_IMPL(Lua)
 
-/** LuaPrivate **/
+/** Lua::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> LuaPrivate::exts = {{
+const array<const char*, 2+1> Lua::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 	".lub", // Lua binary
@@ -183,18 +183,18 @@ const array<const char*, 2+1> LuaPrivate::exts = {{
 	// TODO: Others?
 	nullptr
 }};
-const array<const char*, 1+1> LuaPrivate::mimeTypes = {{
+const array<const char*, 1+1> Lua::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	// FIXME: Source MIME type is "text/x-lua"; using "application/x-lua" for binary.
 	"application/x-lua",
 
 	nullptr
 }};
-const RomDataInfo LuaPrivate::romDataInfo = {
+const RomDataInfo Lua::Private::romDataInfo = {
 	"Lua", exts.data(), mimeTypes.data()
 };
 
-LuaPrivate::LuaPrivate(const IRpFilePtr &file)
+Lua::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, luaVersion(LuaVersion::Unknown)
 {
@@ -207,7 +207,7 @@ LuaPrivate::LuaPrivate(const IRpFilePtr &file)
 	reset_lua();
 }
 
-void LuaPrivate::reset_lua(void)
+void Lua::Private::reset_lua(void)
 {
 	endianness = Endianness::Unknown;
 	int_size = -1;				// sizeof(int)
@@ -224,7 +224,7 @@ void LuaPrivate::reset_lua(void)
 /**
  * Converts version byte to Version enum.
  */
-LuaPrivate::LuaVersion LuaPrivate::to_version(uint8_t version)
+Lua::Private::LuaVersion Lua::Private::to_version(uint8_t version)
 {
 	struct lua_version_map_t {
 		uint8_t version;	// Version byte from the Lua header
@@ -266,7 +266,7 @@ LuaPrivate::LuaVersion LuaPrivate::to_version(uint8_t version)
  * @param endianness when set to 1, one of the buffers is reversed (used for comparing LE number to BE constant)
  * @return true if equal
  */
-bool LuaPrivate::compare(const uint8_t *lhs, const uint8_t *rhs, size_t len, Endianness endianness)
+bool Lua::Private::compare(const uint8_t *lhs, const uint8_t *rhs, size_t len, Endianness endianness)
 {
 	switch (endianness) {
 		case Endianness::BE:
@@ -294,7 +294,7 @@ bool LuaPrivate::compare(const uint8_t *lhs, const uint8_t *rhs, size_t len, End
  * @param len length of the number
  * @return the endianness
  */
-LuaPrivate::Endianness LuaPrivate::detect_endianness_int(const char *test_int64, const uint8_t *p, size_t len)
+Lua::Private::Endianness Lua::Private::detect_endianness_int(const char *test_int64, const uint8_t *p, size_t len)
 {
 	const uint8_t *test_int = nullptr;
 	if (len == 8)
@@ -322,7 +322,7 @@ LuaPrivate::Endianness LuaPrivate::detect_endianness_int(const char *test_int64,
  * @param is_integral (out) whether number is int or float
  * @return the endianness
  */
-LuaPrivate::Endianness LuaPrivate::detect_endianness(const char *test_int64,
+Lua::Private::Endianness Lua::Private::detect_endianness(const char *test_int64,
 	const char *test_float32, const char *test_float64,
 	const uint8_t *p, size_t len, IntegralType *is_integral)
 {
@@ -362,7 +362,7 @@ LuaPrivate::Endianness LuaPrivate::detect_endianness(const char *test_int64,
 /**
  * Parses lua header into individual fields.
  */
-void LuaPrivate::parse(void)
+void Lua::Private::parse(void)
 {
 	reset_lua();
 
@@ -380,7 +380,7 @@ void LuaPrivate::parse(void)
 /*
  * Parses lua 2.x header into individual fields.
  */
-void LuaPrivate::parse2(uint8_t version, const uint8_t *p) {
+void Lua::Private::parse2(uint8_t version, const uint8_t *p) {
 	if (version == 0x25) {
 		// these two are hardcoded to be 2 and 4
 		p++; // word size
@@ -406,7 +406,7 @@ void LuaPrivate::parse2(uint8_t version, const uint8_t *p) {
 /**
  * Parses lua 3.x header into individual fields.
  */
-void LuaPrivate::parse3(uint8_t version, const uint8_t *p) {
+void Lua::Private::parse3(uint8_t version, const uint8_t *p) {
 	if (version == 0x31) {
 		const uint8_t Number_type = *p++;
 		switch (Number_type) {
@@ -446,7 +446,7 @@ void LuaPrivate::parse3(uint8_t version, const uint8_t *p) {
 /**
  * Parses lua 4.x/5.x header into individual fields.
  */
-void LuaPrivate::parse4(uint8_t version, const uint8_t *p) {
+void Lua::Private::parse4(uint8_t version, const uint8_t *p) {
 	// Format byte. 0 means official format. Apparently it's meant to be used by forks(?)
 	if (version >= 0x51)
 		if (*p++ != 0)
@@ -592,7 +592,7 @@ void LuaPrivate::parse4(uint8_t version, const uint8_t *p) {
  * @param file Open ROM file.
  */
 Lua::Lua(const IRpFilePtr &file)
-	: super(new LuaPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(Lua);
 	d->mimeType = "application/x-lua";	// unofficial; binary files only
@@ -619,7 +619,7 @@ Lua::Lua(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for Lua)
 		0		// szFile (not needed for Lua)
 	};
-	d->luaVersion = static_cast<LuaPrivate::LuaVersion>(isRomSupported_static(&info));
+	d->luaVersion = static_cast<Private::LuaVersion>(isRomSupported_static(&info));
 	d->isValid = ((int)d->luaVersion >= 0);
 
 	if (!d->isValid) {
@@ -642,7 +642,7 @@ int Lua::isRomSupported_static(const DetectInfo *info)
 	    info->header.addr != 0 ||
 	    info->header.size < LUA_HEADERSIZE)
 	{
-		return static_cast<int>(LuaPrivate::LuaVersion::Unknown);
+		return static_cast<int>(Private::LuaVersion::Unknown);
 	}
 
 	const uint8_t *header = info->header.pData;
@@ -650,11 +650,11 @@ int Lua::isRomSupported_static(const DetectInfo *info)
 		const uint8_t version = header[4];
 		const uint8_t format = version >= 0x51 ? header[5] : 0;
 		if (format == 0) {
-			return static_cast<int>(LuaPrivate::to_version(version));
+			return static_cast<int>(Private::to_version(version));
 		}
 	}
 
-	return static_cast<int>(LuaPrivate::LuaVersion::Unknown);
+	return static_cast<int>(Private::LuaVersion::Unknown);
 }
 
 /**
@@ -670,7 +670,7 @@ const char *Lua::systemName(unsigned int type) const
 
 	static_assert(SYSNAME_TYPE_MASK == 3,
 		"Lua::systemName() array index optimization needs to be updated.");
-	static_assert(static_cast<int>(LuaPrivate::LuaVersion::Max) == 11,
+	static_assert(static_cast<int>(Private::LuaVersion::Max) == 11,
 		"Lua::systemName() array index optimization needs to be updated.");
 
 	static const array<array<const char*, 4>, 11> sysNames = {{
@@ -688,7 +688,7 @@ const char *Lua::systemName(unsigned int type) const
 	}};
 
 	const int i = (int)d->luaVersion;
-	if (i < 0 || i >= (int)LuaPrivate::LuaVersion::Max)
+	if (i < 0 || i >= (int)Private::LuaVersion::Max)
 		return nullptr;
 	return sysNames[i][type & SYSNAME_TYPE_MASK];
 }
@@ -716,13 +716,13 @@ int Lua::loadFieldData(void)
 
 	d->fields.reserve(10);	// Maximum of 10 fields.
 
-	if (d->endianness != LuaPrivate::Endianness::Unknown) {
+	if (d->endianness != Private::Endianness::Unknown) {
 		const char *s_endianness = nullptr;
 		switch (d->endianness) {
-			case LuaPrivate::Endianness::BE:
+			case Private::Endianness::BE:
 				s_endianness = C_("RomData", "Big-Endian");
 				break;
-			case LuaPrivate::Endianness::LE:
+			case Private::Endianness::LE:
 				s_endianness = C_("RomData", "Little-Endian");
 				break;
 			default:
@@ -759,16 +759,16 @@ int Lua::loadFieldData(void)
 			FRUN(size_fmt_str), "lua_Number").c_str(), d->number_size);
 	}
 
-	if (d->is_integral != LuaPrivate::IntegralType::Unknown) {
+	if (d->is_integral != Private::IntegralType::Unknown) {
 		const char *s_integral_type = nullptr;
 		switch (d->is_integral) {
-			case LuaPrivate::IntegralType::Float:
+			case Private::IntegralType::Float:
 				s_integral_type = C_("Lua", "Floating-point");
 				break;
-			case LuaPrivate::IntegralType::Integer:
+			case Private::IntegralType::Integer:
 				s_integral_type = C_("Lua", "Integer");
 				break;
-			case LuaPrivate::IntegralType::String:
+			case Private::IntegralType::String:
 				s_integral_type = C_("Lua", "String");
 				break;
 			default:

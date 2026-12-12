@@ -16,11 +16,11 @@
 namespace LibRpTexture {
 
 class rp_image_backend;
-class rp_image_private
+class rp_image::Private
 {
 public:
 	/**
-	 * Create an rp_image_private.
+	 * Create an rp_image::Private.
 	 *
 	 * If an rp_image_backend has been registered, that backend
 	 * will be used; otherwise, the defaul tbackend will be used.
@@ -29,19 +29,19 @@ public:
 	 * @param height Image height
 	 * @param format Image format
 	 */
-	rp_image_private(int width, int height, rp_image::Format format);
+	Private(int width, int height, rp_image::Format format);
 
 	/**
-	 * Create an rp_image_private using the specified rp_image_backend.
+	 * Create an rp_image::Private using the specified rp_image_backend.
 	 *
 	 * NOTE: This rp_image will take ownership of the rp_image_backend.
 	 *
 	 * @param backend rp_image_backend
 	 */
-	explicit rp_image_private(rp_image_backend *backend);
+	explicit Private(rp_image_backend *backend);
 
 public:
-	RP_DISABLE_COPY(rp_image_private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	static rp_image::rp_image_backend_creator_fn backend_fn;

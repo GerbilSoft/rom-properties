@@ -23,7 +23,6 @@ namespace LibRpFile {
 
 namespace LibRomData {
 
-class KeyStoreUIPrivate;
 class RP_LIBROMDATA_PUBLIC NOVTABLE KeyStoreUI
 {
 public:
@@ -31,8 +30,8 @@ public:
 	virtual ~KeyStoreUI();
 
 private:
-	KeyStoreUIPrivate *const d_ptr;
-	friend class KeyStoreUIPrivate;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(KeyStoreUI)
 

@@ -14,19 +14,20 @@
 
 namespace LibRpBase {
 
-class SparseDiscReaderPrivate;
 class NOVTABLE SparseDiscReader : public IDiscReader
 {
 protected:
-	explicit SparseDiscReader(SparseDiscReaderPrivate *d, const LibRpFile::IRpFilePtr &file);
+	// NOTE: Private class must be declared before the constructor.
+	class Private;
+
+	explicit SparseDiscReader(Private *d, const LibRpFile::IRpFilePtr &file);
 public:
 	~SparseDiscReader() override;
 
 private:
 	typedef IDiscReader super;
 protected:
-	friend class SparseDiscReaderPrivate;
-	SparseDiscReaderPrivate *const d_ptr;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(SparseDiscReader)
 

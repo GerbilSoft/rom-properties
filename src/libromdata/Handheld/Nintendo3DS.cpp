@@ -53,10 +53,10 @@ namespace LibRomData {
 ROMDATA_IMPL(Nintendo3DS)
 ROMDATA_IMPL_IMG_SIZES(Nintendo3DS)
 
-/** Nintendo3DSPrivate **/
+/** Nintendo3DS::Private **/
 
 /* RomDataInfo */
-const array<const char*, Nintendo3DSPrivate::N3DS_EXT_COUNT+1> Nintendo3DSPrivate::exts = {{
+const array<const char*, Nintendo3DS::Private::N3DS_EXT_COUNT+1> Nintendo3DS::Private::exts = {{
 	".3dsx",	// Homebrew application.
 	".3ds",		// ROM image (NOTE: Conflicts with 3DS Max.)
 	".3dz",		// ROM image (with private header for Gateway 3DS)
@@ -85,7 +85,7 @@ const array<const char*, Nintendo3DSPrivate::N3DS_EXT_COUNT+1> Nintendo3DSPrivat
 
 	nullptr
 }};
-const array<const char*, 10+1> Nintendo3DSPrivate::mimeTypes = {{
+const array<const char*, 10+1> Nintendo3DS::Private::mimeTypes = {{
 	// NOTE: Ordering matches N3DS_RomType.
 
 	// Unofficial MIME types.
@@ -109,11 +109,11 @@ const array<const char*, 10+1> Nintendo3DSPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo Nintendo3DSPrivate::romDataInfo = {
+const RomDataInfo Nintendo3DS::Private::romDataInfo = {
 	"Nintendo3DS", exts.data(), mimeTypes.data()
 };
 
-Nintendo3DSPrivate::Nintendo3DSPrivate(const IRpFilePtr &file)
+Nintendo3DS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, headers_loaded(0)
@@ -128,7 +128,7 @@ Nintendo3DSPrivate::Nintendo3DSPrivate(const IRpFilePtr &file)
  * Load the SMDH section.
  * @return 0 on success; non-zero on error.
  */
-int Nintendo3DSPrivate::loadSMDH(void)
+int Nintendo3DS::Private::loadSMDH(void)
 {
 	if (headers_loaded & HEADER_SMDH) {
 		// SMDH section is already loaded.
@@ -249,7 +249,7 @@ int Nintendo3DSPrivate::loadSMDH(void)
  * @return 0 on success; negative POSIX error code on error.
  * NOTE: Caller must check NCCHReader::isOpen().
  */
-int Nintendo3DSPrivate::loadNCCH(int idx, NCCHReaderPtr &pOutNcchReader)
+int Nintendo3DS::Private::loadNCCH(int idx, NCCHReaderPtr &pOutNcchReader)
 {
 	// TODO: Move pOutNcchReader.reset() up here?
 	off64_t offset = 0;
@@ -394,7 +394,7 @@ int Nintendo3DSPrivate::loadNCCH(int idx, NCCHReaderPtr &pOutNcchReader)
  * @return this->ncch_reader on success; nullptr on error.
  * NOTE: Caller must check NCCHReader::isOpen().
  */
-const NCCHReaderConstPtr &Nintendo3DSPrivate::loadNCCH(void)
+const NCCHReaderConstPtr &Nintendo3DS::Private::loadNCCH(void)
 {
 	if (this->ncch_reader) {
 		// NCCH reader has already been created.
@@ -404,7 +404,7 @@ const NCCHReaderConstPtr &Nintendo3DSPrivate::loadNCCH(void)
 	unsigned int content_idx = 0;
 	if (romType == RomType::CIA) {
 		// Use the boot content index.
-		if ((headers_loaded & Nintendo3DSPrivate::HEADER_TMD) || loadTicketAndTMD() == 0) {
+		if ((headers_loaded & HEADER_TMD) || loadTicketAndTMD() == 0) {
 			content_idx = be16_to_cpu(mxh.tmd_header.boot_content);
 		}
 	}
@@ -422,7 +422,7 @@ const NCCHReaderConstPtr &Nintendo3DSPrivate::loadNCCH(void)
  * This uses loadNCCH() to get the NCCH reader.
  * @return NCCH header, or nullptr on error.
  */
-inline const N3DS_NCCH_Header_NoSig_t *Nintendo3DSPrivate::loadNCCHHeader(void)
+inline const N3DS_NCCH_Header_NoSig_t *Nintendo3DS::Private::loadNCCHHeader(void)
 {
 	const NCCHReaderConstPtr &ncch = loadNCCH();
 	return (ncch && ncch->isOpen() ? ncch->ncchHeader() : nullptr);
@@ -434,7 +434,7 @@ inline const N3DS_NCCH_Header_NoSig_t *Nintendo3DSPrivate::loadNCCHHeader(void)
  * The TMD header is loaded into mxh.tmd_header.
  * @return 0 on success; non-zero on error.
  */
-int Nintendo3DSPrivate::loadTicketAndTMD(void)
+int Nintendo3DS::Private::loadTicketAndTMD(void)
 {
 	if (headers_loaded & HEADER_TMD) {
 		// Ticket and TMD header are already loaded.
@@ -580,7 +580,7 @@ int Nintendo3DSPrivate::loadTicketAndTMD(void)
  * This operation only works for CIAs that contain an SRL.
  * @return 0 on success; non-zero on error.
  */
-int Nintendo3DSPrivate::openSRL(void)
+int Nintendo3DS::Private::openSRL(void)
 {
 	if (romType != RomType::CIA || content_chunks.empty()) {
 		return -ENOENT;
@@ -641,10 +641,10 @@ int Nintendo3DSPrivate::openSRL(void)
  * Get the SMDH region code.
  * @return SMDH region code, or 0 if it could not be obtained.
  */
-uint32_t Nintendo3DSPrivate::getSMDHRegionCode(void)
+uint32_t Nintendo3DS::Private::getSMDHRegionCode(void)
 {
 	uint32_t smdhRegion = 0;
-	if ((headers_loaded & Nintendo3DSPrivate::HEADER_SMDH) || loadSMDH() == 0) {
+	if ((headers_loaded & HEADER_SMDH) || loadSMDH() == 0) {
 		// SMDH section loaded.
 		Nintendo3DS_SMDH *const smdh = dynamic_cast<Nintendo3DS_SMDH*>(this->mainContent.get());
 		if (smdh) {
@@ -659,7 +659,7 @@ uint32_t Nintendo3DSPrivate::getSMDHRegionCode(void)
  * Called by loadFieldData().
  * @param showContentType If true, show the content type.
  */
-void Nintendo3DSPrivate::addTitleIdAndProductCodeFields(bool showContentType)
+void Nintendo3DS::Private::addTitleIdAndProductCodeFields(bool showContentType)
 {
 	// Title ID
 	// If using NCSD, use the Media ID.
@@ -676,13 +676,13 @@ void Nintendo3DSPrivate::addTitleIdAndProductCodeFields(bool showContentType)
 
 	const char *tid_desc = nullptr;
 	uint32_t tid_hi, tid_lo;
-	if (romType == Nintendo3DSPrivate::RomType::CCI &&
-	    headers_loaded & Nintendo3DSPrivate::HEADER_NCSD)
+	if (romType == RomType::CCI &&
+	    headers_loaded & HEADER_NCSD)
 	{
 		tid_desc = C_("RomData", "Media ID");
 		tid_lo = le32_to_cpu(mxh.ncsd_header.media_id.lo);
 		tid_hi = le32_to_cpu(mxh.ncsd_header.media_id.hi);
-	} else if ((headers_loaded & Nintendo3DSPrivate::HEADER_TMD) || loadTicketAndTMD() == 0) {
+	} else if ((headers_loaded & HEADER_TMD) || loadTicketAndTMD() == 0) {
 		tid_desc = C_("RomData", "Title ID");
 		tid_hi = be32_to_cpu(mxh.tmd_header.title_id.hi);
 		tid_lo = be32_to_cpu(mxh.tmd_header.title_id.lo);
@@ -879,7 +879,7 @@ void Nintendo3DSPrivate::addTitleIdAndProductCodeFields(bool showContentType)
  * @return GameTDB language code(s), or empty vector if the region value is invalid.
  * NOTE: The language code may need to be converted to uppercase!
  */
-vector<uint16_t> Nintendo3DSPrivate::n3dsRegionToGameTDB(uint32_t smdhRegion, char idRegion)
+vector<uint16_t> Nintendo3DS::Private::n3dsRegionToGameTDB(uint32_t smdhRegion, char idRegion)
 {
 	/**
 	 * There are up to two region codes for Nintendo DS games:
@@ -1034,7 +1034,7 @@ vector<uint16_t> Nintendo3DSPrivate::n3dsRegionToGameTDB(uint32_t smdhRegion, ch
  * Load the permissions values. (from ExHeader)
  * @return 0 on success; non-zero on error.
  */
-int Nintendo3DSPrivate::loadPermissions(void)
+int Nintendo3DS::Private::loadPermissions(void)
 {
 	if (perm.isLoaded) {
 		// Permissions have already been loaded.
@@ -1112,7 +1112,7 @@ int Nintendo3DSPrivate::loadPermissions(void)
  * @param pNcchExHeader NCCH ExHeader.
  * @return 0 on success; non-zero on error.
  */
-int Nintendo3DSPrivate::addFields_permissions(void)
+int Nintendo3DS::Private::addFields_permissions(void)
 {
 	int ret = loadPermissions();
 	if (ret != 0) {
@@ -1247,7 +1247,7 @@ int Nintendo3DSPrivate::addFields_permissions(void)
  * @param file Open disc image.
  */
 Nintendo3DS::Nintendo3DS(const IRpFilePtr &file)
-	: super(new Nintendo3DSPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles several different types of files,
 	// so we'll initialize d->fileType later.
@@ -1300,26 +1300,26 @@ Nintendo3DS::Nintendo3DS(const IRpFilePtr &file)
 		FileSystem::file_ext(filename),	// ext
 		d->file->size()			// szFile (not needed for NGPC)
 	};
-	d->romType = static_cast<Nintendo3DSPrivate::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 
 	// Determine what kind of file this is.
 	// NOTE: SMDH header and icon will be loaded on demand.
 	switch (d->romType) {
-		case Nintendo3DSPrivate::RomType::_3DSX:
+		case Private::RomType::_3DSX:
 			// Save the 3DSX header for later.
 			memcpy(&d->mxh.hb3dsx_header, header, sizeof(d->mxh.hb3dsx_header));
-			d->headers_loaded |= Nintendo3DSPrivate::HEADER_3DSX;
+			d->headers_loaded |= Private::HEADER_3DSX;
 			d->fileType = FileType::Homebrew;
 			break;
 
-		case Nintendo3DSPrivate::RomType::CIA:
+		case Private::RomType::CIA:
 			// Save the CIA header for later.
 			memcpy(&d->mxh.cia_header, header, sizeof(d->mxh.cia_header));
-			d->headers_loaded |= Nintendo3DSPrivate::HEADER_CIA;
+			d->headers_loaded |= Private::HEADER_CIA;
 			d->fileType = FileType::ApplicationPackage;
 			break;
 
-		case Nintendo3DSPrivate::RomType::CCI:
+		case Private::RomType::CCI:
 			// Save the NCSD and Card Info headers for later.
 			memcpy(&d->mxh.ncsd_header, &header[N3DS_NCSD_NOSIG_HEADER_ADDRESS], sizeof(d->mxh.ncsd_header));
 			memcpy(&d->mxh.cinfo_header, &header[N3DS_NCSD_CARD_INFO_HEADER_ADDRESS], sizeof(d->mxh.cinfo_header));
@@ -1328,18 +1328,18 @@ Nintendo3DS::Nintendo3DS(const IRpFilePtr &file)
 			// FIXME: Handle invalid shift values?
 			d->media_unit_shift = 9 + d->mxh.ncsd_header.cci.partition_flags[N3DS_NCSD_PARTITION_FLAG_MEDIA_UNIT_SIZE];
 
-			d->headers_loaded |= Nintendo3DSPrivate::HEADER_NCSD;
+			d->headers_loaded |= Private::HEADER_NCSD;
 			d->fileType = FileType::ROM_Image;
 			break;
 
-		case Nintendo3DSPrivate::RomType::eMMC:
+		case Private::RomType::eMMC:
 			// Save the NCSD header for later.
 			memcpy(&d->mxh.ncsd_header, &header[N3DS_NCSD_NOSIG_HEADER_ADDRESS], sizeof(d->mxh.ncsd_header));
-			d->headers_loaded |= Nintendo3DSPrivate::HEADER_NCSD;
+			d->headers_loaded |= Private::HEADER_NCSD;
 			d->fileType = FileType::eMMC_Dump;
 			break;
 
-		case Nintendo3DSPrivate::RomType::NCCH:
+		case Private::RomType::NCCH:
 			// NCCH reader will be created when loadNCCH() is called.
 			// TODO: Better type.
 			d->fileType = FileType::ContainerFile;
@@ -1347,7 +1347,7 @@ Nintendo3DS::Nintendo3DS(const IRpFilePtr &file)
 
 		default:
 			// Unknown ROM format.
-			d->romType = Nintendo3DSPrivate::RomType::Unknown;
+			d->romType = Private::RomType::Unknown;
 			d->file.reset();
 			return;
 	}
@@ -1393,7 +1393,7 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(Nintendo3DSPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 #ifdef HAVE_ZSTD
@@ -1406,13 +1406,13 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 			default:
 			case 'NCSD':
 				// Default to CCI if nothing else matches.
-				return static_cast<int>(Nintendo3DSPrivate::RomType::CCI);
+				return static_cast<int>(Private::RomType::CCI);
 			case '3DSX':
-				return static_cast<int>(Nintendo3DSPrivate::RomType::_3DSX);
+				return static_cast<int>(Private::RomType::_3DSX);
 			case 0x43494100:	// "CIA\x00"
-				return static_cast<int>(Nintendo3DSPrivate::RomType::CIA);
+				return static_cast<int>(Private::RomType::CIA);
 			case 'NCCH':
-				return static_cast<int>(Nintendo3DSPrivate::RomType::NCCH);
+				return static_cast<int>(Private::RomType::NCCH);
 		}
 	}
 #endif /* HAVE_ZSTD */
@@ -1451,7 +1451,7 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 			      le32_to_cpu(cia_header->meta_size) >= (sizeof(N3DS_SMDH_Header_t) + sizeof(N3DS_SMDH_Icon_t)))))
 			{
 				// Sizes appear to be valid.
-				return static_cast<int>(Nintendo3DSPrivate::RomType::CIA);
+				return static_cast<int>(Private::RomType::CIA);
 			}
 		}
 	}
@@ -1465,7 +1465,7 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 		// extended header, but that's fine, since a .3DSX
 		// file with just the standard header and nothing
 		// else is rather useless.
-		return static_cast<int>(Nintendo3DSPrivate::RomType::_3DSX);
+		return static_cast<int>(Private::RomType::_3DSX);
 	}
 
 	// Check for CCI/eMMC.
@@ -1483,15 +1483,15 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 		static constexpr array<uint8_t, 8> crypt_emmc_new = {{1,2,2,2,3,0,0,0}};
 		if (!memcmp(ncsd_header->emmc_part_tbl.crypt_type, crypt_cci.data(), crypt_cci.size())) {
 			// CCI image
-			return static_cast<int>(Nintendo3DSPrivate::RomType::CCI);
+			return static_cast<int>(Private::RomType::CCI);
 		} else if (!memcmp(ncsd_header->emmc_part_tbl.crypt_type, crypt_emmc_old.data(), crypt_emmc_old.size()) ||
 			   !memcmp(ncsd_header->emmc_part_tbl.crypt_type, crypt_emmc_new.data(), crypt_emmc_new.size())) {
 			// eMMC dump
 			// NOTE: Not differentiating between Old3DS and New3DS here.
-			return static_cast<int>(Nintendo3DSPrivate::RomType::eMMC);
+			return static_cast<int>(Private::RomType::eMMC);
 		} else {
 			// Not valid.
-			return static_cast<int>(Nintendo3DSPrivate::RomType::Unknown);
+			return static_cast<int>(Private::RomType::Unknown);
 		}
 	}
 
@@ -1501,11 +1501,11 @@ int Nintendo3DS::isRomSupported_static(const DetectInfo *info)
 	if (ncch_header->hdr.magic == cpu_to_be32(N3DS_NCCH_HEADER_MAGIC)) {
 		// Found the NCCH magic.
 		// TODO: Other checks?
-		return static_cast<int>(Nintendo3DSPrivate::RomType::NCCH);
+		return static_cast<int>(Private::RomType::NCCH);
 	}
 
 	// Not supported.
-	return static_cast<int>(Nintendo3DSPrivate::RomType::Unknown);
+	return static_cast<int>(Private::RomType::Unknown);
 }
 
 /**
@@ -1531,7 +1531,7 @@ const char *Nintendo3DS::systemName(unsigned int type) const
 	// Product code
 	// Used to determine if it's *New* Nintendo 3DS exclusive.
 	// (KTR instead of CTR)
-	const NCCHReaderConstPtr &ncch = const_cast<Nintendo3DSPrivate*>(d)->loadNCCH();
+	const NCCHReaderConstPtr &ncch = const_cast<Private*>(d)->loadNCCH();
 	const N3DS_NCCH_Header_NoSig_t *const ncch_header =
 		(ncch && ncch->isOpen() ? ncch->ncchHeader() : nullptr);
 	if (ncch_header && ncch_header->product_code[0] == 'K') {
@@ -1543,7 +1543,7 @@ const char *Nintendo3DS::systemName(unsigned int type) const
 	// *and* the ROM's region code is China only.
 	if ((type & SYSNAME_REGION_MASK) == SYSNAME_REGION_ROM_LOCAL) {
 		// SMDH contains a region code bitfield.
-		const uint32_t smdhRegion = const_cast<Nintendo3DSPrivate*>(d)->getSMDHRegionCode();
+		const uint32_t smdhRegion = const_cast<Private*>(d)->getSMDHRegionCode();
 		if (smdhRegion == N3DS_REGION_CHINA) {
 			// Chinese exclusive.
 			type |= (1U << 3);
@@ -1588,10 +1588,10 @@ uint32_t Nintendo3DS::supportedImageTypes_static(void)
 uint32_t Nintendo3DS::supportedImageTypes(void) const
 {
 	RP_D(const Nintendo3DS);
-	if (d->romType == Nintendo3DSPrivate::RomType::CIA) {
+	if (d->romType == Private::RomType::CIA) {
 		// TMD needs to be loaded so we can check if it's a DSiWare SRL.
-		if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD)) {
-			const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+		if (!(d->headers_loaded & Private::HEADER_TMD)) {
+			const_cast<Private*>(d)->loadTicketAndTMD();
 		}
 		// Is it in fact DSiWare?
 		NintendoDS *const srl = dynamic_cast<NintendoDS*>(d->mainContent.get());
@@ -1662,10 +1662,10 @@ uint32_t Nintendo3DS::imgpf(ImageType imageType) const
 	ASSERT_imgpf(imageType);
 
 	RP_D(const Nintendo3DS);
-	if (d->romType == Nintendo3DSPrivate::RomType::CIA) {
+	if (d->romType == Private::RomType::CIA) {
 		// TMD needs to be loaded so we can check if it's a DSiWare SRL.
-		if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD)) {
-			const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+		if (!(d->headers_loaded & Private::HEADER_TMD)) {
+			const_cast<Private*>(d)->loadTicketAndTMD();
 		}
 		// Is it in fact DSiWare?
 		NintendoDS *const srl = dynamic_cast<NintendoDS*>(d->mainContent.get());
@@ -1723,11 +1723,11 @@ int Nintendo3DS::loadFieldData(void)
 	bool shownWarning = false;
 
 	// Load headers if we don't already have them.
-	if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_SMDH)) {
+	if (!(d->headers_loaded & Private::HEADER_SMDH)) {
 		d->loadSMDH();
 	}
-	if ((d->romType == Nintendo3DSPrivate::RomType::CIA) &&
-	    !(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD))
+	if ((d->romType == Private::RomType::CIA) &&
+	    !(d->headers_loaded & Private::HEADER_TMD))
 	{
 		d->loadTicketAndTMD();
 	}
@@ -1738,9 +1738,9 @@ int Nintendo3DS::loadFieldData(void)
 	const NCCHReaderConstPtr &ncch = d->loadNCCH();
 
 	// Check for potential encryption key errors.
-	if (d->romType == Nintendo3DSPrivate::RomType::CCI ||
-	    d->romType == Nintendo3DSPrivate::RomType::CIA ||
-	    d->romType == Nintendo3DSPrivate::RomType::NCCH)
+	if (d->romType == Private::RomType::CCI ||
+	    d->romType == Private::RomType::CIA ||
+	    d->romType == Private::RomType::NCCH)
 	{
 		if (!ncch) {
 			// Unable to open the primary NCCH section.
@@ -1753,7 +1753,7 @@ int Nintendo3DS::loadFieldData(void)
 		} else {
 			// SMDH presence indicates this is *not* a DSiWare SRL.
 			KeyManager::VerifyResult res = ncch->verifyResult();
-			if ((d->headers_loaded & Nintendo3DSPrivate::HEADER_SMDH) &&
+			if ((d->headers_loaded & Private::HEADER_SMDH) &&
 			     res != KeyManager::VerifyResult::OK)
 			{
 				// Missing encryption keys.
@@ -1772,10 +1772,10 @@ int Nintendo3DS::loadFieldData(void)
 
 	// Load and parse the SMDH header.
 	bool haveSeparateSMDHTab = true;
-	if (d->headers_loaded & Nintendo3DSPrivate::HEADER_SMDH) {
+	if (d->headers_loaded & Private::HEADER_SMDH) {
 		d->fields.setTabName(0, "SMDH");
 		// Will we end up having a separate SMDH tab?
-		if (!(d->headers_loaded & (Nintendo3DSPrivate::HEADER_NCSD | Nintendo3DSPrivate::HEADER_TMD))) {
+		if (!(d->headers_loaded & (Private::HEADER_NCSD | Private::HEADER_TMD))) {
 			// There will only be a single tab.
 			// Add the title ID and product code fields here.
 			// (Include the content type, if available.)
@@ -1799,7 +1799,7 @@ int Nintendo3DS::loadFieldData(void)
 			d->fields.setTabName(0, C_("Nintendo3DS", "DSiWare"));
 
 			// Will we end up having a separate DSiWare tab?
-			if (!(d->headers_loaded & (Nintendo3DSPrivate::HEADER_NCSD | Nintendo3DSPrivate::HEADER_TMD))) {
+			if (!(d->headers_loaded & (Private::HEADER_NCSD | Private::HEADER_TMD))) {
 				// There will only be a single tab.
 				// Add the title ID and product code fields here.
 				// (Include the content type, if available.)
@@ -1828,7 +1828,7 @@ int Nintendo3DS::loadFieldData(void)
 	}
 
 	// Is the NCSD header loaded?
-	if (d->headers_loaded & Nintendo3DSPrivate::HEADER_NCSD) {
+	if (d->headers_loaded & Private::HEADER_NCSD) {
 		// Display the NCSD header.
 		bool addTID = false;
 		if (haveSeparateSMDHTab) {
@@ -1905,7 +1905,7 @@ int Nintendo3DS::loadFieldData(void)
 		const pt_types_t *pt_types;
 		const eMMC_keyslots_t *keyslots = nullptr;
 		vector<string> *v_partitions_names;
-		if (d->romType != Nintendo3DSPrivate::RomType::eMMC) {
+		if (d->romType != Private::RomType::eMMC) {
 			// CCI (3DS cartridge dump)
 
 			// Partition type names.
@@ -1947,7 +1947,7 @@ int Nintendo3DS::loadFieldData(void)
 			v_partitions_names = RomFields::strArrayToVector_i18n("PartitionTable", emmc_partitions_names);
 		}
 
-		if (d->romType == Nintendo3DSPrivate::RomType::CCI) {
+		if (d->romType == Private::RomType::CCI) {
 			// CCI-specific fields.
 			const N3DS_NCSD_Card_Info_Header_t *const cinfo_header = &d->mxh.cinfo_header;
 
@@ -2056,7 +2056,7 @@ int Nintendo3DS::loadFieldData(void)
 			const char *const s_ptype = ((*pt_types)[i] ? (*pt_types)[i] : s_unknown);
 			data_row.push_back(s_ptype);
 
-			if (d->romType != Nintendo3DSPrivate::RomType::eMMC) {
+			if (d->romType != Private::RomType::eMMC) {
 				const N3DS_NCCH_Header_NoSig_t *const part_ncch_header =
 					(pNcch && pNcch->isOpen() ? pNcch->ncchHeader() : nullptr);
 				if (part_ncch_header) {
@@ -2128,7 +2128,7 @@ int Nintendo3DS::loadFieldData(void)
 	}
 
 	// Is the TMD header loaded?
-	if (d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD) {
+	if (d->headers_loaded & Private::HEADER_TMD) {
 		// Display the TMD header.
 		// NOTE: This is usually for CIAs only.
 		if (haveSeparateSMDHTab) {
@@ -2522,10 +2522,10 @@ int Nintendo3DS::loadMetaData(void)
 	}
 
 	// Check for SMDH.
-	int ret = const_cast<Nintendo3DSPrivate*>(d)->loadSMDH();
+	int ret = const_cast<Private*>(d)->loadSMDH();
 	if (ret != 0) {
 		// Check for DSiWare.
-		ret = const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+		ret = const_cast<Private*>(d)->loadTicketAndTMD();
 	}
 
 	if (ret == 0 && (bool)d->mainContent) {
@@ -2553,12 +2553,12 @@ int Nintendo3DS::loadMetaData(void)
 	// If using CIA/TMD, use the TMD Title ID.
 	// Otherwise, use the primary NCCH Title ID.
 	uint32_t tid_hi = 0, tid_lo = 0;
-	if (d->romType == Nintendo3DSPrivate::RomType::CCI &&
-	    d->headers_loaded & Nintendo3DSPrivate::HEADER_NCSD)
+	if (d->romType == Private::RomType::CCI &&
+	    d->headers_loaded & Private::HEADER_NCSD)
 	{
 		tid_lo = le32_to_cpu(d->mxh.ncsd_header.media_id.lo);
 		tid_hi = le32_to_cpu(d->mxh.ncsd_header.media_id.hi);
-	} else if ((d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD) || d->loadTicketAndTMD() == 0) {
+	} else if ((d->headers_loaded & Private::HEADER_TMD) || d->loadTicketAndTMD() == 0) {
 		tid_hi = be32_to_cpu(d->mxh.tmd_header.title_id.hi);
 		tid_lo = be32_to_cpu(d->mxh.tmd_header.title_id.lo);
 	} else if (ncch_header) {
@@ -2606,22 +2606,22 @@ int Nintendo3DS::loadInternalImage(ImageType imageType, rp_image_const_ptr &pIma
 
 	switch (d->romType) {
 		default:
-		case Nintendo3DSPrivate::RomType::Unknown:
-		case Nintendo3DSPrivate::RomType::eMMC:
+		case Private::RomType::Unknown:
+		case Private::RomType::eMMC:
 			// Cannot get external images for eMMC and unknown ROM types.
 			pImage.reset();
 			return -ENOENT;
 
-		case Nintendo3DSPrivate::RomType::CIA:
+		case Private::RomType::CIA:
 			// TMD needs to be loaded so we can check if it's a DSiWare SRL.
-			if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD)) {
+			if (!(d->headers_loaded & Private::HEADER_TMD)) {
 				d->loadTicketAndTMD();
 			}
 			break;
 
-		case Nintendo3DSPrivate::RomType::_3DSX:
-		case Nintendo3DSPrivate::RomType::CCI:
-		case Nintendo3DSPrivate::RomType::NCCH:
+		case Private::RomType::_3DSX:
+		case Private::RomType::CCI:
+		case Private::RomType::NCCH:
 			// Internal images are available.
 			break;
 	}
@@ -2691,16 +2691,16 @@ int Nintendo3DS::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size)
 
 	switch (d->romType) {
 		default:
-		case Nintendo3DSPrivate::RomType::Unknown:
-		case Nintendo3DSPrivate::RomType::eMMC:
-		case Nintendo3DSPrivate::RomType::_3DSX:
+		case Private::RomType::Unknown:
+		case Private::RomType::eMMC:
+		case Private::RomType::_3DSX:
 			// Cannot get external images for eMMC, 3DSX, and unknown ROM types.
 			return -ENOENT;
 
-		case Nintendo3DSPrivate::RomType::CIA: {
+		case Private::RomType::CIA: {
 			// TMD needs to be loaded so we can check if it's a DSiWare SRL.
-			if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD)) {
-				const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+			if (!(d->headers_loaded & Private::HEADER_TMD)) {
+				const_cast<Private*>(d)->loadTicketAndTMD();
 			}
 			// Check for a DSiWare SRL.
 			NintendoDS *const srl = dynamic_cast<NintendoDS*>(d->mainContent.get());
@@ -2713,15 +2713,15 @@ int Nintendo3DS::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size)
 			break;
 		}
 
-		case Nintendo3DSPrivate::RomType::CCI:
-		case Nintendo3DSPrivate::RomType::NCCH:
+		case Private::RomType::CCI:
+		case Private::RomType::NCCH:
 			// External images are available.
 			break;
 	}
 
 	// Make sure the NCCH header is loaded.
 	const N3DS_NCCH_Header_NoSig_t *const ncch_header =
-		const_cast<Nintendo3DSPrivate*>(d)->loadNCCHHeader();
+		const_cast<Private*>(d)->loadNCCHHeader();
 	if (!ncch_header) {
 		// Unable to load the NCCH header.
 		// Cannot create URLs.
@@ -2731,7 +2731,7 @@ int Nintendo3DS::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size)
 	// If using NCSD, use the Media ID.
 	// Otherwise, use the primary Title ID.
 	uint32_t tid_hi, tid_lo;
-	if (d->headers_loaded & Nintendo3DSPrivate::HEADER_NCSD) {
+	if (d->headers_loaded & Private::HEADER_NCSD) {
 		// Use the media ID from the NCSD header.
 		tid_lo = le32_to_cpu(d->mxh.ncsd_header.media_id.lo);
 		tid_hi = le32_to_cpu(d->mxh.ncsd_header.media_id.hi);
@@ -2846,7 +2846,7 @@ int Nintendo3DS::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size)
 	}
 
 	// SMDH contains a region code bitfield.
-	const uint32_t smdhRegion = const_cast<Nintendo3DSPrivate*>(d)->getSMDHRegionCode();
+	const uint32_t smdhRegion = const_cast<Private*>(d)->getSMDHRegionCode();
 
 	// Determine the GameTDB language code(s).
 	const vector<uint16_t> tdb_lc = d->n3dsRegionToGameTDB(smdhRegion, id4[3]);
@@ -2901,7 +2901,7 @@ bool Nintendo3DS::hasDangerousPermissions(void) const
 	RP_D(const Nintendo3DS);
 
 	// Check for DSiWare.
-	int ret = const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+	int ret = const_cast<Private*>(d)->loadTicketAndTMD();
 	if (ret == 0) {
 		// Is it in fact DSiWare?
 		NintendoDS *const srl = dynamic_cast<NintendoDS*>(d->mainContent.get());
@@ -2912,7 +2912,7 @@ bool Nintendo3DS::hasDangerousPermissions(void) const
 	}
 
 	// Load permissions.
-	ret = const_cast<Nintendo3DSPrivate*>(d)->loadPermissions();
+	ret = const_cast<Private*>(d)->loadPermissions();
 	if (ret != 0) {
 		// Can't load permissions.
 		return false;
@@ -2936,7 +2936,7 @@ int Nintendo3DS::checkViewedAchievements(void) const
 
 #ifdef ENABLE_DECRYPTION
 	// NCCH header
-	const NCCHReaderConstPtr &ncch = const_cast<Nintendo3DSPrivate*>(d)->loadNCCH();
+	const NCCHReaderConstPtr &ncch = const_cast<Private*>(d)->loadNCCH();
 	if (!ncch) {
 		// Cannot load the NCCH.
 		return 0;
@@ -2946,7 +2946,7 @@ int Nintendo3DS::checkViewedAchievements(void) const
 	int ret = 0;
 
 	// If a TMD is present, check the TMD issuer first.
-	if (const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD() == 0) {
+	if (const_cast<Private*>(d)->loadTicketAndTMD() == 0) {
 		if (!strncmp(d->mxh.ticket.issuer, N3DS_TICKET_ISSUER_DEBUG, sizeof(d->mxh.ticket.issuer))) {
 			// Debug issuer.
 			pAch->unlock(Achievements::ID::ViewedDebugCryptedFile);

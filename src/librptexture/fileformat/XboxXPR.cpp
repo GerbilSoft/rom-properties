@@ -31,15 +31,15 @@ using std::string;
 
 namespace LibRpTexture {
 
-class XboxXPRPrivate final : public FileFormatPrivate
+class XboxXPR::Private final : public FileFormat::Private
 {
 public:
-	XboxXPRPrivate(XboxXPR *q, const IRpFilePtr &file);
+	explicit Private(XboxXPR *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(XboxXPRPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -175,15 +175,15 @@ public:
 
 FILEFORMAT_IMPL(XboxXPR)
 
-/** XboxXPRPrivate **/
+/** XboxXPR::Private **/
 
 /* TextureInfo */
-const array<const char*, 2+1> XboxXPRPrivate::exts = {{
+const array<const char*, 2+1> XboxXPR::Private::exts = {{
 	".xbx", ".xpr",
 
 	nullptr
 }};
-const array<const char*, 1+1> XboxXPRPrivate::mimeTypes = {{
+const array<const char*, 1+1> XboxXPR::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	// TODO: Add additional MIME types for XPR1/XPR2. (archive files)
@@ -191,11 +191,11 @@ const array<const char*, 1+1> XboxXPRPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo XboxXPRPrivate::textureInfo = {
+const TextureInfo XboxXPR::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-XboxXPRPrivate::XboxXPRPrivate(XboxXPR *q, const IRpFilePtr &file)
+XboxXPR::Private::Private(XboxXPR *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, xprType(XPRType::Unknown)
 {
@@ -222,7 +222,7 @@ XboxXPRPrivate::XboxXPRPrivate(XboxXPR *q, const IRpFilePtr &file)
  * @param mask_x
  * @param mask_y
  */
-void XboxXPRPrivate::generate_swizzle_masks(
+void XboxXPR::Private::generate_swizzle_masks(
 	unsigned int width, unsigned int height,
 	uint32_t *mask_x, uint32_t *mask_y)
 {
@@ -259,7 +259,7 @@ void XboxXPRPrivate::generate_swizzle_masks(
  * @param slice_pitch
  * @param bytes_per_pixel
  */
-void XboxXPRPrivate::unswizzle_box(const uint8_t *src_buf,
+void XboxXPR::Private::unswizzle_box(const uint8_t *src_buf,
 	unsigned int width, unsigned int height,
 	uint8_t *dst_buf, unsigned int row_pitch,
 	unsigned int bytes_per_pixel)
@@ -281,7 +281,7 @@ void XboxXPRPrivate::unswizzle_box(const uint8_t *src_buf,
  * Load the XPR0 image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr XboxXPRPrivate::loadXboxXPR0Image(void)
+rp_image_const_ptr XboxXPR::Private::loadXboxXPR0Image(void)
 {
 	rp_image_ptr img;
 
@@ -535,7 +535,7 @@ rp_image_const_ptr XboxXPRPrivate::loadXboxXPR0Image(void)
  * @param file Open ROM image.
  */
 XboxXPR::XboxXPR(const IRpFilePtr &file)
-	: super(new XboxXPRPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(XboxXPR);
 	// TODO: XPR1/XPR2?
@@ -558,16 +558,16 @@ XboxXPR::XboxXPR(const IRpFilePtr &file)
 	// Verify the XPR0 magic.
 	if (d->xpr0Header.magic == cpu_to_be32(XBOX_XPR0_MAGIC)) {
 		// This is an XPR0 image.
-		d->xprType = XboxXPRPrivate::XPRType::XPR0;
+		d->xprType = Private::XPRType::XPR0;
 		d->isValid = true;
 	} else if (d->xpr0Header.magic == cpu_to_be32(XBOX_XPR1_MAGIC)) {
 		// This is an XPR1 archive.
-		d->xprType = XboxXPRPrivate::XPRType::XPR1;
+		d->xprType = Private::XPRType::XPR1;
 		// NOT SUPPORTED YET
 		d->isValid = false;
 	} else if (d->xpr0Header.magic == cpu_to_be32(XBOX_XPR2_MAGIC)) {
 		// This is an XPR2 archive.
-		d->xprType = XboxXPRPrivate::XPRType::XPR2;
+		d->xprType = Private::XPRType::XPR2;
 		// NOT SUPPORTED YET
 		d->isValid = false;
 	}
@@ -710,7 +710,7 @@ int XboxXPR::getFields(RomFields *fields) const
 	static constexpr char type_tbl[][8] = {
 		"XPR0", "XPR1", "XPR2"
 	};
-	if (d->xprType > XboxXPRPrivate::XPRType::Unknown &&
+	if (d->xprType > Private::XPRType::Unknown &&
 	    static_cast<int>(d->xprType) < ARRAY_SIZE_I(type_tbl))
 	{
 		fields->addField_string(s_type_title, type_tbl[static_cast<size_t>(d->xprType)]);
@@ -741,7 +741,7 @@ rp_image_const_ptr XboxXPR::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<XboxXPRPrivate*>(d)->loadXboxXPR0Image();
+	return const_cast<Private*>(d)->loadXboxXPR0Image();
 }
 
 } // namespace LibRpTexture

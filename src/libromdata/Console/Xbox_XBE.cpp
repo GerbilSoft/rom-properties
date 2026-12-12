@@ -40,18 +40,15 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define Xbox_XBEPrivate Xbox_XBE_Private
-
-class Xbox_XBE_Private final : public RomDataPrivate
+class Xbox_XBE::Private final : public RomData::Private
 {
 public:
-	explicit Xbox_XBE_Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Xbox_XBE_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -135,34 +132,34 @@ public:
 ROMDATA_IMPL(Xbox_XBE)
 ROMDATA_IMPL_systemName(Xbox_XBE, "Microsoft Xbox", "Xbox", "Xbox")
 
-/** Xbox_XBE_Private **/
+/** Xbox_XBE::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> Xbox_XBE_Private::exts = {{
+const array<const char*, 1+1> Xbox_XBE::Private::exts = {{
 	".xbe",
 
 	nullptr
 }};
-const array<const char*, 1+1> Xbox_XBE_Private::mimeTypes = {{
+const array<const char*, 1+1> Xbox_XBE::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-xbox-executable",
 
 	nullptr
 }};
-const RomDataInfo Xbox_XBE_Private::romDataInfo = {
+const RomDataInfo Xbox_XBE::Private::romDataInfo = {
 	"Xbox_XBE", exts.data(), mimeTypes.data()
 };
 
 // Region code bitfield names
-const array<const char*, 4> Xbox_XBE_Private::region_code_bitfield_names = {{
+const array<const char*, 4> Xbox_XBE::Private::region_code_bitfield_names = {{
 	NOP_C_("Region", "North America"),
 	NOP_C_("Region", "Japan"),
 	NOP_C_("Region", "Rest of World"),
 	NOP_C_("Region", "Manufacturing"),
 }};
 
-Xbox_XBE_Private::Xbox_XBE_Private(const IRpFilePtr &file)
+Xbox_XBE::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the XBE structs.
@@ -176,7 +173,7 @@ Xbox_XBE_Private::Xbox_XBE_Private(const IRpFilePtr &file)
  * @param pOutHeader	[out] Buffer to store the header. (Byteswapped to host-endian.)
  * @return 0 on success; negative POSIX error code on error.
  */
-int Xbox_XBE_Private::findXbeSectionHeader(const char *name, XBE_Section_Header *pOutHeader)
+int Xbox_XBE::Private::findXbeSectionHeader(const char *name, XBE_Section_Header *pOutHeader)
 {
 	if (!file || !file->isOpen()) {
 		// File is not open.
@@ -275,7 +272,7 @@ int Xbox_XBE_Private::findXbeSectionHeader(const char *name, XBE_Section_Header 
  * NOTE: Check xtImage's union after initializing.
  * @return 0 if initialized; negative POSIX error code on error.
  */
-int Xbox_XBE_Private::initXPR0_xtImage(void)
+int Xbox_XBE::Private::initXPR0_xtImage(void)
 {
 	if (isXtImageSet()) {
 		// Title image is already initialized.
@@ -339,7 +336,7 @@ int Xbox_XBE_Private::initXPR0_xtImage(void)
  * Initialize the PE executable object.
  * @return EXE object on success; nullptr on error.
  */
-const EXE *Xbox_XBE_Private::initEXE(void)
+const EXE *Xbox_XBE::Private::initEXE(void)
 {
 	if (pe_exe) {
 		// EXE is already initialized.
@@ -380,7 +377,7 @@ const EXE *Xbox_XBE_Private::initEXE(void)
  * Get the title ID.
  * @return Title ID, or empty string on error.
  */
-string Xbox_XBE_Private::getTitleID(void) const
+string Xbox_XBE::Private::getTitleID(void) const
 {
 	if (unlikely(xbeCertificate.title_id.u32 == 0)) {
 		// No title ID...
@@ -414,7 +411,7 @@ string Xbox_XBE_Private::getTitleID(void) const
  * Get the publisher.
  * @return Publisher.
  */
-string Xbox_XBE_Private::getPublisher(void) const
+string Xbox_XBE::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -450,7 +447,7 @@ string Xbox_XBE_Private::getPublisher(void) const
  * Uses XBE_Region_Code_e, but MANUFACTURING is moved to bit 3.
  * @return Region code
  */
-unsigned int Xbox_XBE_Private::getRegionCode(void) const
+unsigned int Xbox_XBE::Private::getRegionCode(void) const
 {
 	const uint32_t region_code_xbx = le32_to_cpu(xbeCertificate.region_code);
 	unsigned int region_code = (region_code_xbx & 0x07);
@@ -480,7 +477,7 @@ unsigned int Xbox_XBE_Private::getRegionCode(void) const
  * @param file Open XBE file.
  */
 Xbox_XBE::Xbox_XBE(const IRpFilePtr &file)
-	: super(new Xbox_XBE_Private(file))
+	: super(new Private(file))
 {
 	// This class handles executables.
 	RP_D(Xbox_XBE);
@@ -595,7 +592,7 @@ uint32_t Xbox_XBE::supportedImageTypes(void) const
 {
 	RP_D(const Xbox_XBE);
 	if (!d->isXtImageSet()) {
-		const_cast<Xbox_XBE_Private*>(d)->initXPR0_xtImage();
+		const_cast<Private*>(d)->initXPR0_xtImage();
 	}
 
 	return (likely(d->isXtImageSet()) ? IMGBF_INT_ICON : 0);
@@ -618,7 +615,7 @@ vector<RomData::ImageSizeDef> Xbox_XBE::supportedImageSizes(ImageType imageType)
 	RP_D(const Xbox_XBE);
 	if (!d->isXtImageSet()) {
 		// No images yet. Try loading it.
-		const_cast<Xbox_XBE_Private*>(d)->initXPR0_xtImage();
+		const_cast<Private*>(d)->initXPR0_xtImage();
 	}
 	if (!d->isXtImageSet()) {
 		// Still no images.
@@ -667,7 +664,7 @@ uint32_t Xbox_XBE::imgpf(ImageType imageType) const
 
 	RP_D(const Xbox_XBE);
 	if (!d->isXtImageSet()) {
-		const_cast<Xbox_XBE_Private*>(d)->initXPR0_xtImage();
+		const_cast<Private*>(d)->initXPR0_xtImage();
 	}
 
 	// If both dimensions of the texture are 64 or less,
@@ -852,7 +849,7 @@ int Xbox_XBE::loadFieldData(void)
 	// TODO: Age ratings, disc number
 
 	// Can we get the EXE section?
-	const EXE *const pe_exe = const_cast<Xbox_XBE_Private*>(d)->initEXE();
+	const EXE *const pe_exe = const_cast<Private*>(d)->initEXE();
 	if (pe_exe) {
 		// Add the fields.
 		const RomFields *const exeFields = pe_exe->fields();

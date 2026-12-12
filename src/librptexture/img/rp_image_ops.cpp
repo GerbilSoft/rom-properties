@@ -24,9 +24,6 @@
 // librptexture
 #include "ImageSizeCalc.hpp"
 
-// Workaround for RP_D() expecting the no-underscore, UpperCamelCase naming convention.
-#define rp_imagePrivate rp_image_private
-
 namespace LibRpTexture {
 
 /** Image operations. **/
@@ -741,7 +738,7 @@ int rp_image::shrink(int width, int height)
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int rp_image_private::swap_RB_channels(void)
+int rp_image::Private::swap_RB_channels(void)
 {
 	// NOTE: Not checking if backend is valid, since it should have
 	// already been checked by rp_image::swizzle_cpp().

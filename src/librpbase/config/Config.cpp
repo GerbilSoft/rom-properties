@@ -28,15 +28,15 @@ using std::unordered_map;
 
 namespace LibRpBase {
 
-class ConfigPrivate : public ConfReaderPrivate
+class Config::Private : public ConfReader::Private
 {
 public:
-	ConfigPrivate();
+	explicit Private();
 
 private:
-	typedef ConfReaderPrivate super;
+	typedef ConfReader::Private super;
 public:
-	RP_DISABLE_COPY(ConfigPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Static Config instance.
@@ -137,12 +137,12 @@ public:
 	static constexpr bool thumbnailDirectoryPackages_default = true;
 };
 
-/** ConfigPrivate **/
+/** Config::Private **/
 
 // Singleton instance.
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-Config ConfigPrivate::instance;
+Config Config::Private::instance;
 
 /**
  * Default image type priority.
@@ -151,7 +151,7 @@ Config ConfigPrivate::instance;
  *
  * TODO: Per-system defaults?
  */
-const array<uint8_t, 8> ConfigPrivate::defImgTypePrio = {{
+const array<uint8_t, 8> Config::Private::defImgTypePrio = {{
 	RomData::IMG_EXT_TITLE_SCREEN,	// WiiWare only
 	RomData::IMG_EXT_MEDIA,
 	RomData::IMG_EXT_COVER,
@@ -165,16 +165,16 @@ const array<uint8_t, 8> ConfigPrivate::defImgTypePrio = {{
 // PAL language codes for GameTDB (NULL-terminated array)
 // NOTE: 'au' is technically not a language code, but
 // GameTDB handles it as a separate language.
-const array<uint32_t, 9+1> ConfigPrivate::pal_lc = {{'au', 'de', 'en', 'es', 'fr', 'it', 'nl', 'pt', 'ru', 0}};
+const array<uint32_t, 9+1> Config::Private::pal_lc = {{'au', 'de', 'en', 'es', 'fr', 'it', 'nl', 'pt', 'ru', 0}};
 
 // DMG title screen mode [index is ROM type]
-const array<Config::DMG_TitleScreen_Mode, static_cast<size_t>(Config::DMG_TitleScreen_Mode::Max)> ConfigPrivate::dmgTSMode_default = {{
+const array<Config::DMG_TitleScreen_Mode, static_cast<size_t>(Config::DMG_TitleScreen_Mode::Max)> Config::Private::dmgTSMode_default = {{
 	Config::DMG_TitleScreen_Mode::DMG,
 	Config::DMG_TitleScreen_Mode::SGB,
 	Config::DMG_TitleScreen_Mode::CGB
 }};
 
-ConfigPrivate::ConfigPrivate()
+Config::Private::Private()
 	: super("rom-properties.conf")
 	// Download options
 	, palLanguageForGameTDB(palLanguageForGameTDB_default)
@@ -203,7 +203,7 @@ ConfigPrivate::ConfigPrivate()
 /**
  * Reset the configuration to the default values.
  */
-void ConfigPrivate::reset(void)
+void Config::Private::reset(void)
 {
 	// Clear the image type priorities vector and map.
 	vImgTypePrio.clear();
@@ -250,7 +250,7 @@ void ConfigPrivate::reset(void)
  * @param value Value.
  * @return 1 on success; 0 on error.
  */
-int ConfigPrivate::processConfigLine(const char *section, const char *name, const char *value)
+int Config::Private::processConfigLine(const char *section, const char *name, const char *value)
 {
 	// NOTE: Invalid lines are ignored, so we're always returning 1.
 
@@ -532,7 +532,7 @@ int ConfigPrivate::processConfigLine(const char *section, const char *name, cons
 /** Config **/
 
 Config::Config()
-	: super(new ConfigPrivate())
+	: super(new Private())
 { }
 
 /**
@@ -546,7 +546,7 @@ Config::Config()
 Config *Config::instance(void)
 {
 	// Initialize the singleton instance.
-	Config *const q = &ConfigPrivate::instance;
+	Config *const q = &Private::instance;
 
 	// Load the configuration if necessary.
 	q->load(false);
@@ -622,8 +622,8 @@ void Config::getDefImgTypePrio(ImgTypePrio_t *imgTypePrio)
 {
 	assert(imgTypePrio != nullptr);
 	if (imgTypePrio) {
-		imgTypePrio->imgTypes = ConfigPrivate::defImgTypePrio.data();
-		imgTypePrio->length = ConfigPrivate::defImgTypePrio.size();
+		imgTypePrio->imgTypes = Private::defImgTypePrio.data();
+		imgTypePrio->length = Private::defImgTypePrio.size();
 	}
 }
 
@@ -635,7 +635,7 @@ void Config::getDefImgTypePrio(ImgTypePrio_t *imgTypePrio)
  */
 const uint32_t *Config::get_all_pal_lcs(void)
 {
-	return ConfigPrivate::pal_lc.data();
+	return Private::pal_lc.data();
 }
 
 /**
@@ -767,7 +767,7 @@ bool Config::getBoolConfigOption(BoolConfig option) const
 #define DEFAULT_VALUE_IMPL(T, name) \
 T Config::name##_default(void) \
 { \
-	return ConfigPrivate::name##_default; \
+	return Private::name##_default; \
 }
 DEFAULT_VALUE_IMPL(uint32_t, palLanguageForGameTDB)
 DEFAULT_VALUE_IMPL(Config::ImgBandwidth, imgBandwidthUnmetered)
@@ -784,7 +784,7 @@ Config::DMG_TitleScreen_Mode Config::dmgTitleScreenMode_default(DMG_TitleScreen_
 		return DMG_TitleScreen_Mode::DMG;
 	}
 
-	return ConfigPrivate::dmgTSMode_default[static_cast<size_t>(romType)];
+	return Private::dmgTSMode_default[static_cast<size_t>(romType)];
 }
 
 /**
@@ -800,20 +800,20 @@ bool Config::getBoolConfigOption_default(BoolConfig option)
 			return false;
 
 		case BoolConfig::Downloads_ExtImgDownloadEnabled:
-			return ConfigPrivate::extImgDownloadEnabled_default;
+			return Private::extImgDownloadEnabled_default;
 		case BoolConfig::Downloads_UseIntIconForSmallSizes:
-			return ConfigPrivate::useIntIconForSmallSizes_default;
+			return Private::useIntIconForSmallSizes_default;
 		case BoolConfig::Downloads_StoreFileOriginInfo:
-			return ConfigPrivate::storeFileOriginInfo_default;
+			return Private::storeFileOriginInfo_default;
 
 		case BoolConfig::Options_ShowDangerousPermissionsOverlayIcon:
-			return ConfigPrivate::showDangerousPermissionsOverlayIcon_default;
+			return Private::showDangerousPermissionsOverlayIcon_default;
 		case BoolConfig::Options_EnableThumbnailOnNetworkFS:
-			return ConfigPrivate::enableThumbnailOnNetworkFS_default;
+			return Private::enableThumbnailOnNetworkFS_default;
 		case BoolConfig::Options_ShowXAttrView:
-			return ConfigPrivate::showXAttrView_default;
+			return Private::showXAttrView_default;
 		case BoolConfig::Options_ThumbnailDirectoryPackages:
-			return ConfigPrivate::thumbnailDirectoryPackages_default;
+			return Private::thumbnailDirectoryPackages_default;
 	}
 }
 

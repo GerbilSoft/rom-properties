@@ -32,16 +32,16 @@ using std::unordered_map;
 
 namespace LibRomData {
 
-class XDVDFSPartitionPrivate
+class XDVDFSPartition::Private
 {
 public:
-	XDVDFSPartitionPrivate(XDVDFSPartition *q,
+	explicit Private(XDVDFSPartition *q,
 		off64_t partition_offset, off64_t partition_size);
 
 protected:
 	XDVDFSPartition *const q_ptr;
 public:
-	RP_DISABLE_COPY(XDVDFSPartitionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Partition start offset (in bytes)
@@ -76,9 +76,9 @@ public:
 	const rp::uvector<uint8_t> *getDirectory(const char *path);
 };
 
-/** XDVDFSPartitionPrivate **/
+/** XDVDFSPartition::Private **/
 
-XDVDFSPartitionPrivate::XDVDFSPartitionPrivate(XDVDFSPartition *q,
+XDVDFSPartition::Private::Private(XDVDFSPartition *q,
 	off64_t partition_offset, off64_t partition_size)
 	: q_ptr(q)
 	, partition_offset(partition_offset)
@@ -137,7 +137,7 @@ XDVDFSPartitionPrivate::XDVDFSPartitionPrivate(XDVDFSPartition *q,
  * @param filename Filename to find, without subdirectories.
  * @return Pointer to XDVDFS_DirEntry within dirTable, or nullptr if not found.
  */
-const XDVDFS_DirEntry *XDVDFSPartitionPrivate::getDirEntry(const rp::uvector<uint8_t> *dirTable, const char *filename)
+const XDVDFS_DirEntry *XDVDFSPartition::Private::getDirEntry(const rp::uvector<uint8_t> *dirTable, const char *filename)
 {
 	assert(dirTable != nullptr);
 	assert(filename != nullptr);
@@ -219,7 +219,7 @@ const XDVDFS_DirEntry *XDVDFSPartitionPrivate::getDirEntry(const rp::uvector<uin
  * @param path Directory path.
  * @return Pointer to directory table (rp::uvector), or nullptr if not found.
  */
-const rp::uvector<uint8_t> *XDVDFSPartitionPrivate::getDirectory(const char *path)
+const rp::uvector<uint8_t> *XDVDFSPartition::Private::getDirectory(const char *path)
 {
 	RP_Q(XDVDFSPartition);
 	if (unlikely(!path || path[0] != '/')) {
@@ -305,7 +305,7 @@ const rp::uvector<uint8_t> *XDVDFSPartitionPrivate::getDirectory(const char *pat
  */
 XDVDFSPartition::XDVDFSPartition(const IRpFilePtr &discReader, off64_t partition_offset, off64_t partition_size)
 	: super(discReader)
-	, d_ptr(new XDVDFSPartitionPrivate(this, partition_offset, partition_size))
+	, d_ptr(new Private(this, partition_offset, partition_size))
 { }
 
 XDVDFSPartition::~XDVDFSPartition()

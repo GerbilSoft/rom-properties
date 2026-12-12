@@ -32,11 +32,11 @@ using vhvc::reinterpret_span_limit;
 
 namespace LibRomData {
 
-/** EXEPrivate **/
+/** EXE::Private **/
 
 // NE target OSes.
 // Also used for LE.
-const array<const char*, 6> EXEPrivate::NE_TargetOSes = {{
+const array<const char*, 6> EXE::Private::NE_TargetOSes = {{
 	nullptr,		// NE_OS_UNKNOWN
 	"IBM OS/2",		// NE_OS_OS2
 	"Windows",		// NE_OS_WIN
@@ -49,7 +49,7 @@ const array<const char*, 6> EXEPrivate::NE_TargetOSes = {{
  * Load the resident portion of NE header.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::loadNEResident(void)
+int EXE::Private::loadNEResident(void)
 {
 	if (!std::holds_alternative<NE_data_t>(EXE_data)) {
 		// Not an NE executable.
@@ -137,7 +137,7 @@ int EXEPrivate::loadNEResident(void)
  * Load the non-resident name table. (NE)
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::loadNENonResidentNames(void)
+int EXE::Private::loadNENonResidentNames(void)
 {
 	if (!std::holds_alternative<NE_data_t>(EXE_data)) {
 		// Not an NE executable.
@@ -181,7 +181,7 @@ int EXEPrivate::loadNENonResidentNames(void)
  * Load the NE resource table.
  * @return 0 on success; negative POSIX error code on error. (-ENOENT if not found)
  */
-int EXEPrivate::loadNEResourceTable(void)
+int EXE::Private::loadNEResourceTable(void)
 {
 	if (rsrcReader) {
 		// Resource reader is already initialized.
@@ -240,7 +240,7 @@ int EXEPrivate::loadNEResourceTable(void)
  *                     Used to distinguish between old Windows and OS/2 executables.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::findNERuntimeDLL(string &refDesc, string &refLink, bool &refHasKernel)
+int EXE::Private::findNERuntimeDLL(string &refDesc, string &refLink, bool &refHasKernel)
 {
 	refDesc.clear();
 	refLink.clear();
@@ -351,7 +351,7 @@ int EXEPrivate::findNERuntimeDLL(string &refDesc, string &refLink, bool &refHasK
 /**
  * Add fields for NE executables.
  */
-void EXEPrivate::addFields_NE(void)
+void EXE::Private::addFields_NE(void)
 {
 	if (!std::holds_alternative<NE_data_t>(EXE_data)) {
 		// Not an NE executable.
@@ -593,7 +593,7 @@ void EXEPrivate::addFields_NE(void)
  * Add fields for NE entry table.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::addFields_NE_Entry(void)
+int EXE::Private::addFields_NE_Entry(void)
 {
 	if (!std::holds_alternative<NE_data_t>(EXE_data)) {
 		// Not an NE executable.
@@ -845,7 +845,7 @@ int EXEPrivate::addFields_NE_Entry(void)
  * Add fields for NE import table.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::addFields_NE_Import(void)
+int EXE::Private::addFields_NE_Import(void)
 {
 	if (!std::holds_alternative<NE_data_t>(EXE_data)) {
 		// Not an NE executable.

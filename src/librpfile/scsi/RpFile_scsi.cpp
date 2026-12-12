@@ -32,7 +32,7 @@ namespace LibRpFile {
  * @param lba LBA to read.
  * @return 0 on success; non-zero on error.
  */
-int RpFilePrivate::readOneLBA(uint32_t lba)
+int RpFile::Private::readOneLBA(uint32_t lba)
 {
 	if (!devInfo) {
 		// Not a device.
@@ -138,7 +138,7 @@ int RpFilePrivate::readOneLBA(uint32_t lba)
  * @param size Amount of data to read, in bytes.
  * @return Number of bytes read.
  */
-size_t RpFilePrivate::readUsingBlocks(void *ptr, size_t size)
+size_t RpFile::Private::readUsingBlocks(void *ptr, size_t size)
 {
 	assert(devInfo != nullptr);
 	//assert(devInfo->device_size > 0);	// may be 0 if no medium is present
@@ -316,7 +316,7 @@ size_t RpFilePrivate::readUsingBlocks(void *ptr, size_t size)
 	return ret;
 }
 
-/** RpFilePrivate: SCSI commands **/
+/** RpFile::Private: SCSI commands **/
 
 /**
  * Get the capacity of the device using SCSI commands.
@@ -324,7 +324,7 @@ size_t RpFilePrivate::readUsingBlocks(void *ptr, size_t size)
  * @param pSectorSize	[out,opt] If not NULL, retrieves the sector size, in bytes.
  * @return 0 on success, positive for SCSI sense key, negative for POSIX error code.
  */
-int RpFilePrivate::scsi_read_capacity(off64_t *pDeviceSize, uint32_t *pSectorSize)
+int RpFile::Private::scsi_read_capacity(off64_t *pDeviceSize, uint32_t *pSectorSize)
 {
 	assert(pDeviceSize != nullptr);
 	if (!pDeviceSize)
@@ -367,7 +367,7 @@ int RpFilePrivate::scsi_read_capacity(off64_t *pDeviceSize, uint32_t *pSectorSiz
 
 	int ret = scsi_send_cdb(&cdb.read10, sizeof(cdb.read10),
 		&resp.read10, sizeof(resp.read10),
-		RpFilePrivate::ScsiDirection::In);
+		ScsiDirection::In);
 	if (ret != 0) {
 		// SCSI command failed.
 		return ret;
@@ -396,7 +396,7 @@ int RpFilePrivate::scsi_read_capacity(off64_t *pDeviceSize, uint32_t *pSectorSiz
 
 	ret = scsi_send_cdb(&cdb.read16, sizeof(cdb.read16),
 		&resp.read16, sizeof(resp.read16),
-		RpFilePrivate::ScsiDirection::In);
+		ScsiDirection::In);
 	if (ret != 0) {
 		// SCSI command failed.
 		// TODO: Return 0xFFFFFFFF+1 blocks anyway?
@@ -425,7 +425,7 @@ int RpFilePrivate::scsi_read_capacity(off64_t *pDeviceSize, uint32_t *pSectorSiz
  * @param bufLen	[in] Output buffer length
  * @return 0 on success, positive for SCSI sense key, negative for POSIX error code.
  */
-int RpFilePrivate::scsi_read(uint32_t lbaStart, uint16_t lbaCount, uint8_t *pBuf, size_t bufLen)
+int RpFile::Private::scsi_read(uint32_t lbaStart, uint16_t lbaCount, uint8_t *pBuf, size_t bufLen)
 {
 	assert(pBuf != nullptr);
 	if (!pBuf) {
@@ -537,7 +537,7 @@ int RpFile::scsi_inquiry(SCSI_RESP_INQUIRY_STD *pResp)
 	cdb.Control = 0;
 
 	RP_D(RpFile);
-	return d->scsi_send_cdb(&cdb, sizeof(cdb), pResp, sizeof(*pResp), RpFilePrivate::ScsiDirection::In);
+	return d->scsi_send_cdb(&cdb, sizeof(cdb), pResp, sizeof(*pResp), Private::ScsiDirection::In);
 }
 
 /**
@@ -588,7 +588,7 @@ int RpFile::ata_identify_device_int(struct _ATA_RESP_IDENTIFY_DEVICE *pResp, boo
 	cdb.Control = 0;
 
 	RP_D(RpFile);
-	int ret = d->scsi_send_cdb(&cdb, sizeof(cdb), pResp, sizeof(*pResp), RpFilePrivate::ScsiDirection::In);
+	int ret = d->scsi_send_cdb(&cdb, sizeof(cdb), pResp, sizeof(*pResp), Private::ScsiDirection::In);
 	if (ret != 0) {
 		// SCSI/ATA error.
 		return ret;

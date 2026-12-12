@@ -20,7 +20,6 @@
 
 namespace LibRomData {
 
-class WiiPartitionPrivate;
 class WiiPartition final : public GcnPartition
 {
 public:
@@ -56,9 +55,9 @@ public:
 private:
 	typedef GcnPartition super;
 protected:
-	friend class WiiPartitionPrivate;
+	class Private;
 	// d_ptr is used from the subclass.
-	//WiiPartitionPrivate *const d_ptr;
+	//Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(WiiPartition)
 

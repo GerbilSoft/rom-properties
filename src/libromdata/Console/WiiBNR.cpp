@@ -25,15 +25,15 @@ using std::string;
 
 namespace LibRomData {
 
-class WiiBNRPrivate final : public RomDataPrivate
+class WiiBNR::Private final : public RomData::Private
 {
 public:
-	explicit WiiBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegion = ~0U, char id4_region = 'A');
+	explicit Private(const IRpFilePtr &file, uint32_t gcnRegion = ~0U, char id4_region = 'A');
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiBNRPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -54,28 +54,28 @@ public:
 ROMDATA_IMPL(WiiBNR)
 ROMDATA_IMPL_systemName(WiiBNR, "Nintendo Wii", "Wii", "Wii")
 
-/** WiiBNRPrivate **/
+/** WiiBNR::Private **/
 
 /* RomDataInfo */
 // NOTE: This will be handled using the same
 // settings as GameCube.
-const array<const char*, 1+1> WiiBNRPrivate::exts = {{
+const array<const char*, 1+1> WiiBNR::Private::exts = {{
 	".bnr",
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiBNRPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiBNR::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-bnr",	// .bnr
 
 	nullptr
 }};
-const RomDataInfo WiiBNRPrivate::romDataInfo = {
+const RomDataInfo WiiBNR::Private::romDataInfo = {
 	"GameCube", exts.data(), mimeTypes.data()
 };
 
-WiiBNRPrivate::WiiBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegion, char id4_region)
+WiiBNR::Private::Private(const IRpFilePtr &file, uint32_t gcnRegion, char id4_region)
 	: super(file, &romDataInfo)
 	, gcnRegion(gcnRegion)
 	, id4_region(id4_region)
@@ -102,7 +102,7 @@ WiiBNRPrivate::WiiBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegion, char id
  * @param id4_region	[in] ID4 region
  */
 WiiBNR::WiiBNR(const LibRpFile::IRpFilePtr &file, uint32_t gcnRegion, char id4_region)
-	: super(new WiiBNRPrivate(file, gcnRegion, id4_region))
+	: super(new Private(file, gcnRegion, id4_region))
 {
 	// This class handles banner files.
 	// NOTE: This will be handled using the same

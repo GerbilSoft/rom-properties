@@ -100,7 +100,7 @@
 // NOLINTBEGIN(bugprone-macro-parentheses, cppcoreguidelines-pro-type-static-cast-downcast)
 #ifdef __cplusplus
 // RP equivalents of Q_D() and Q_Q().
-#  define RP_D(klass) klass##Private *const d = static_cast<klass##Private*>(d_ptr)
+#  define RP_D(klass) klass::Private *const d = static_cast<klass::Private*>(d_ptr)
 #  define RP_Q(klass) klass *const q = static_cast<klass*>(q_ptr)
 
 // RP equivalent of Q_DISABLE_COPY().

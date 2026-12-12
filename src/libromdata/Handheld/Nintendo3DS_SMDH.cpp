@@ -29,18 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define Nintendo3DS_SMDHPrivate Nintendo3DS_SMDH_Private
-
-class Nintendo3DS_SMDH_Private final : public RomDataPrivate
+class Nintendo3DS_SMDH::Private final : public RomData::Private
 {
 public:
-	explicit Nintendo3DS_SMDH_Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Nintendo3DS_SMDH_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -85,17 +82,17 @@ ROMDATA_IMPL(Nintendo3DS_SMDH)
 ROMDATA_IMPL_IMG_TYPES(Nintendo3DS_SMDH)
 ROMDATA_IMPL_IMG_SIZES(Nintendo3DS_SMDH)
 
-/** Nintendo3DS_SMDH_Private **/
+/** Nintendo3DS_SMDH::Private **/
 
 /* RomDataInfo */
 // NOTE: Using the same image settings as Nintendo3DS.
-const array<const char*, 2+1> Nintendo3DS_SMDH_Private::exts = {{
+const array<const char*, 2+1> Nintendo3DS_SMDH::Private::exts = {{
 	".smdh",	// SMDH (icon) file
 	".icn",
 
 	nullptr
 }};
-const array<const char*, 2+1> Nintendo3DS_SMDH_Private::mimeTypes = {{
+const array<const char*, 2+1> Nintendo3DS_SMDH::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-3ds-smdh",
@@ -105,11 +102,11 @@ const array<const char*, 2+1> Nintendo3DS_SMDH_Private::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo Nintendo3DS_SMDH_Private::romDataInfo = {
+const RomDataInfo Nintendo3DS_SMDH::Private::romDataInfo = {
 	"Nintendo3DS", exts.data(), mimeTypes.data()
 };
 
-Nintendo3DS_SMDH_Private::Nintendo3DS_SMDH_Private(const IRpFilePtr &file)
+Nintendo3DS_SMDH::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the SMDH headers.
@@ -121,7 +118,7 @@ Nintendo3DS_SMDH_Private::Nintendo3DS_SMDH_Private(const IRpFilePtr &file)
  * @param idx Image index. (0 == 24x24; 1 == 48x48)
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr Nintendo3DS_SMDH_Private::loadIcon(int idx)
+rp_image_const_ptr Nintendo3DS_SMDH::Private::loadIcon(int idx)
 {
 	rp_image_ptr icon;
 
@@ -181,7 +178,7 @@ rp_image_const_ptr Nintendo3DS_SMDH_Private::loadIcon(int idx)
  * Get the language ID to use for the title fields.
  * @return N3DS language ID.
  */
-N3DS_Language_ID Nintendo3DS_SMDH_Private::getLanguageID(void) const
+N3DS_Language_ID Nintendo3DS_SMDH::Private::getLanguageID(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -220,7 +217,7 @@ N3DS_Language_ID Nintendo3DS_SMDH_Private::getLanguageID(void) const
  * Get the default language code for the multi-string fields.
  * @return Language code, e.g. 'en' or 'es'.
  */
-inline uint32_t Nintendo3DS_SMDH_Private::getDefaultLC(void) const
+inline uint32_t Nintendo3DS_SMDH::Private::getDefaultLC(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -250,7 +247,7 @@ inline uint32_t Nintendo3DS_SMDH_Private::getDefaultLC(void) const
  * @param file Open SMDH file and/or section..
  */
 Nintendo3DS_SMDH::Nintendo3DS_SMDH(const IRpFilePtr &file)
-	: super(new Nintendo3DS_SMDH_Private(file))
+	: super(new Private(file))
 {
 	// This class handles SMDH files and/or sections only.
 	// NOTE: Using the same image settings as Nintendo3DS.

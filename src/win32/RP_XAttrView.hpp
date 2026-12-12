@@ -28,8 +28,6 @@ namespace LibWin32UI {
 // C++ includes.
 #include <string>
 
-class RP_XAttrView_Private;
-
 class UUID_ATTR("{B0503F2E-C4AE-48DF-A880-E2B122B58571}")
 RP_XAttrView final : public LibWin32Common::ComBase<IShellExtInit, IShellPropSheetExt>
 {
@@ -40,8 +38,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IShellExtInit, IShellPropSheetExt> super;
-	friend class RP_XAttrView_Private;
-	RP_XAttrView_Private *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(RP_XAttrView)
 

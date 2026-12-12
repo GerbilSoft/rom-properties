@@ -43,17 +43,17 @@ using LibWin32UI::LoadDialog_i18n;
 // NOTE: Does not depend on the Windows SDK.
 #include "librpfile/xattr/dos_attrs.h"
 
-/** RP_XAttrView_Private **/
+/** RP_XAttrView::Private **/
 
 // Property for "tab pointer".
-// This points to the RP_XAttrView_Private::tab object.
-const TCHAR RP_XAttrView_Private::TAB_PTR_PROP[] = _T("RP_XAttrView_Private::tab");
+// This points to the RP_XAttrView::Private::tab object.
+const TCHAR RP_XAttrView::Private::TAB_PTR_PROP[] = _T("RP_XAttrView::Private::tab");
 
 /**
- * RP_XAttrView_Private constructor
- * @param tfilename Filename (RP_XAttrView_Private takes ownership)
+ * RP_XAttrView::Private constructor
+ * @param tfilename Filename (RP_XAttrView::Private takes ownership)
  */
-RP_XAttrView_Private::RP_XAttrView_Private(LPTSTR tfilename)
+RP_XAttrView::Private::Private(LPTSTR tfilename)
 	: hDlgSheet(nullptr)
 	, tfilename(tfilename)
 	, dwExStyleRTL(LibWin32UI::isSystemRTL())
@@ -62,7 +62,7 @@ RP_XAttrView_Private::RP_XAttrView_Private(LPTSTR tfilename)
 	, isFullyInit(false)
 {}
 
-RP_XAttrView_Private::~RP_XAttrView_Private()
+RP_XAttrView::Private::~Private()
 {
 	free(tfilename);
 }
@@ -71,7 +71,7 @@ RP_XAttrView_Private::~RP_XAttrView_Private()
  * Load MS-DOS attributes, if available.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RP_XAttrView_Private::loadDosAttrs(void)
+int RP_XAttrView::Private::loadDosAttrs(void)
 {
 	const bool hasDosAttributes = xattrReader->hasDosAttributes();
 	unsigned int attrs, validAttrs;
@@ -110,7 +110,7 @@ int RP_XAttrView_Private::loadDosAttrs(void)
  * Load the compression algorithm, if available.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RP_XAttrView_Private::loadCompressionAlgorithm(void)
+int RP_XAttrView::Private::loadCompressionAlgorithm(void)
 {
 	HWND hCboZAlg = GetDlgItem(hDlgSheet, IDC_XATTRVIEW_NTFS_COMPRESSION_ALG);
 
@@ -147,7 +147,7 @@ int RP_XAttrView_Private::loadCompressionAlgorithm(void)
  * Load alternate data streams, if available.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RP_XAttrView_Private::loadADS(void)
+int RP_XAttrView::Private::loadADS(void)
 {
 	// Hide by default.
 	// If we do have attributes, we'll show the widgets there.
@@ -226,7 +226,7 @@ int RP_XAttrView_Private::loadADS(void)
  * The attributes will be loaded into the display widgets.
  * @return 0 on success; negative POSIX error code on error.
  */
-int RP_XAttrView_Private::loadAttributes(void)
+int RP_XAttrView::Private::loadAttributes(void)
 {
 	if (!tfilename) {
 		// No filename.
@@ -272,7 +272,7 @@ int RP_XAttrView_Private::loadAttributes(void)
 /**
  * Clear the display widgets.
  */
-void RP_XAttrView_Private::clearDisplayWidgets()
+void RP_XAttrView::Private::clearDisplayWidgets()
 {
 	// NOTE: Assuming contiguous resource IDs.
 	for (uint16_t id = IDC_XATTRVIEW_DOS_READONLY; id <= IDC_XATTRVIEW_NTFS_ENCRYPTED; id++) {
@@ -286,7 +286,7 @@ void RP_XAttrView_Private::clearDisplayWidgets()
  * Initialize the dialog. (hDlgSheet)
  * Called by WM_INITDIALOG.
  */
-void RP_XAttrView_Private::initDialog(void)
+void RP_XAttrView::Private::initDialog(void)
 {
 	assert(hDlgSheet != nullptr);
 	if (!hDlgSheet) {
@@ -478,7 +478,7 @@ IFACEMETHODIMP RP_XAttrView::Initialize(
 
 	// Save the filename in the private class for later.
 	if (!d_ptr) {
-		d_ptr = new RP_XAttrView_Private(tfilename);
+		d_ptr = new Private(tfilename);
 		tfilename = nullptr;
 	}
 
@@ -517,9 +517,9 @@ IFACEMETHODIMP RP_XAttrView::AddPages(_In_ LPFNADDPROPSHEETPAGE pfnAddPage, LPAR
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_XATTRVIEW);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle;
-	psp.pfnDlgProc = RP_XAttrView_Private::DlgProc;
+	psp.pfnDlgProc = Private::DlgProc;
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = RP_XAttrView_Private::CallbackProc;
+	psp.pfnCallback = Private::CallbackProc;
 	psp.lParam = reinterpret_cast<LPARAM>(this);
 
 	HPROPSHEETPAGE hPage = CreatePropertySheetPage(&psp);
@@ -566,7 +566,7 @@ IFACEMETHODIMP RP_XAttrView::ReplacePage(UINT uPageID,
  * @param plvcd	[in/out] NMLVCUSTOMDRAW
  * @return Return value.
  */
-inline int RP_XAttrView_Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd) const
+inline int RP_XAttrView::Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd) const
 {
 	int result = CDRF_DODEFAULT;
 	switch (plvcd->nmcd.dwDrawStage) {
@@ -600,7 +600,7 @@ inline int RP_XAttrView_Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd) cons
  * @param pHdr NMHDR
  * @return Return value.
  */
-INT_PTR RP_XAttrView_Private::DlgProc_WM_NOTIFY(NMHDR *pHdr)
+INT_PTR RP_XAttrView::Private::DlgProc_WM_NOTIFY(NMHDR *pHdr)
 {
 	INT_PTR ret = FALSE;
 
@@ -634,7 +634,7 @@ INT_PTR RP_XAttrView_Private::DlgProc_WM_NOTIFY(NMHDR *pHdr)
  * @param lParam
  * @return Return value.
  */
-INT_PTR RP_XAttrView_Private::DlgProc_WM_COMMAND(WPARAM wParam, LPARAM lParam)
+INT_PTR RP_XAttrView::Private::DlgProc_WM_COMMAND(WPARAM wParam, LPARAM lParam)
 {
 	RP_UNUSED(lParam);
 
@@ -653,7 +653,7 @@ INT_PTR RP_XAttrView_Private::DlgProc_WM_COMMAND(WPARAM wParam, LPARAM lParam)
 //
 //   PURPOSE: Processes messages for the property page.
 //
-INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK RP_XAttrView::Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	// Based on CppShellExtPropSheetHandler.
 	// https://code.msdn.microsoft.com/windowsapps/CppShellExtPropSheetHandler-d93b49b7
@@ -671,7 +671,7 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 			if (!pExt) {
 				return true;
 			}
-			RP_XAttrView_Private *const d = pExt->d_ptr;
+			Private *const d = pExt->d_ptr;
 
 			// Store the D object pointer with this particular page dialog.
 			SetWindowLongPtr(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(d));
@@ -691,9 +691,9 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		// FIXME: FBI's age rating is cut off on Windows
 		// if we don't adjust for WM_SHOWWINDOW.
 		case WM_SHOWWINDOW: {
-			auto *const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_XAttrView_Private. Can't do anything...
+				// No RP_XAttrView::Private. Can't do anything...
 				return false;
 			}
 
@@ -710,9 +710,9 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_XAttrView_Private. Can't do anything...
+				// No RP_XAttrView::Private. Can't do anything...
 				return false;
 			}
 
@@ -720,9 +720,9 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_XAttrView_Private. Can't do anything...
+				// No RP_XAttrView::Private. Can't do anything...
 				return false;
 			}
 
@@ -731,9 +731,9 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 
 		case WM_SYSCOLORCHANGE:
 		case WM_THEMECHANGED: {
-			auto* const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_XAttrView_Private. Can't do anything...
+				// No RP_XAttrView::Private. Can't do anything...
 				return false;
 			}
 
@@ -749,9 +749,9 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_WTSSESSION_CHANGE: {
-			auto *const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_XAttrView_Private. Can't do anything...
+				// No RP_XAttrView::Private. Can't do anything...
 				return false;
 			}
 
@@ -794,7 +794,7 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 			// This fixes issues when using StartAllBack on Windows 11
 			// to enforce Dark Mode schemes in Windows Explorer.
 			// TODO: Handle color scheme changes?
-			auto* const d = reinterpret_cast<RP_XAttrView_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d && d->isDarkModeEnabled) {
 				return SendMessage(GetParent(hDlg), uMsg, wParam, lParam);
 			}
@@ -823,7 +823,7 @@ INT_PTR CALLBACK RP_XAttrView_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 //            destroyed. An application can use this function to perform 
 //            initialization and cleanup operations for the page.
 //
-UINT CALLBACK RP_XAttrView_Private::CallbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK RP_XAttrView::Private::CallbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	((void)hWnd);	// TODO: Validate this?
 

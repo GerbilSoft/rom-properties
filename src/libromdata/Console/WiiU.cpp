@@ -32,15 +32,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiUPrivate final : public RomDataPrivate
+class WiiU::Private final : public RomData::Private
 {
 public:
-	explicit WiiUPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiUPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -57,10 +57,10 @@ ROMDATA_IMPL(WiiU)
 ROMDATA_IMPL_IMG(WiiU)
 ROMDATA_IMPL_systemName(WiiU, "Nintendo Wii U", "Wii U", "Wii U")
 
-/** WiiUPrivate **/
+/** WiiU::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> WiiUPrivate::exts = {{
+const array<const char*, 3+1> WiiU::Private::exts = {{
 	".wud", ".wux",
 
 	// NOTE: May cause conflicts on Windows
@@ -69,18 +69,18 @@ const array<const char*, 3+1> WiiUPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiUPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiU::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-u-rom",
 
 	nullptr
 }};
-const RomDataInfo WiiUPrivate::romDataInfo = {
+const RomDataInfo WiiU::Private::romDataInfo = {
 	"WiiU", exts.data(), mimeTypes.data()
 };
 
-WiiUPrivate::WiiUPrivate(const IRpFilePtr &file)
+WiiU::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the discHeader struct.
@@ -103,7 +103,7 @@ WiiUPrivate::WiiUPrivate(const IRpFilePtr &file)
  * @param file Open disc image.
  */
 WiiU::WiiU(const IRpFilePtr &file)
-	: super(new WiiUPrivate(file))
+	: super(new WiiU::Private(file))
 {
 	// This class handles disc images.
 	RP_D(WiiU);
@@ -466,7 +466,7 @@ int WiiU::extURLs_int(const char *id4, ImageType imageType, vector<ExtURL> &extU
 	}
 
 	// Select the best size.
-	const ImageSizeDef *const sizeDef = RomDataPrivate::selectBestSize(sizeDefs, size);
+	const ImageSizeDef *const sizeDef = RomData::Private::selectBestSize(sizeDefs, size);
 	if (!sizeDef) {
 		// No size available...
 		return -ENOENT;
@@ -563,8 +563,8 @@ int WiiU::extURLs_int(const char *id4, ImageType imageType, vector<ExtURL> &extU
 		for (const uint16_t lc : tdb_lc) {
 			const string lc_str = SystemRegion::lcToStringUpper(lc);
 			ExtURL &extURL = *extURL_iter;
-			extURL.url = RomDataPrivate::getURL_GameTDB("wiiu", imageTypeName, lc_str, id6, sv_ext);
-			extURL.cache_key = RomDataPrivate::getCacheKey_GameTDB("wiiu", imageTypeName, lc_str, id6, sv_ext);
+			extURL.url = RomData::Private::getURL_GameTDB("wiiu", imageTypeName, lc_str, id6, sv_ext);
+			extURL.cache_key = RomData::Private::getCacheKey_GameTDB("wiiu", imageTypeName, lc_str, id6, sv_ext);
 			extURL.width = szdefs_dl[i]->width;
 			extURL.height = szdefs_dl[i]->height;
 			extURL.high_res = (szdefs_dl[i]->index > 0);

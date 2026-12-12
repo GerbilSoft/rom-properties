@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiSavePrivate final : public RomDataPrivate
+class WiiSave::Private final : public RomData::Private
 {
 public:
-	explicit WiiSavePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiSavePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -83,32 +83,32 @@ ROMDATA_IMPL(WiiSave)
 ROMDATA_IMPL_IMG(WiiSave)
 ROMDATA_IMPL_systemName(WiiSave, "Nintendo Wii", "Wii", "Wii")
 
-/** WiiSavePrivate **/
+/** WiiSave::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> WiiSavePrivate::exts = {{
+const array<const char*, 1+1> WiiSave::Private::exts = {{
 	".bin",
 	// TODO: Custom extension?
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiSavePrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiSave::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-save",
 
 	nullptr
 }};
-const RomDataInfo WiiSavePrivate::romDataInfo = {
+const RomDataInfo WiiSave::Private::romDataInfo = {
 	"WiiSave", exts.data(), mimeTypes.data()
 };
 
 // Wii_Bk_Header_t magic
-const array<uint8_t, 8> WiiSavePrivate::bk_header_magic = {{
+const array<uint8_t, 8> WiiSave::Private::bk_header_magic = {{
 	0x00, 0x00, 0x00, 0x70, 0x42, 0x6B, 0x00, 0x01
 }};
 
-WiiSavePrivate::WiiSavePrivate(const IRpFilePtr &file)
+WiiSave::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, svLoaded(false)
 {
@@ -136,7 +136,7 @@ WiiSavePrivate::WiiSavePrivate(const IRpFilePtr &file)
  * @param file Open disc image.
  */
 WiiSave::WiiSave(const IRpFilePtr &file)
-	: super(new WiiSavePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles save files.
 	RP_D(WiiSave);
@@ -310,7 +310,7 @@ int WiiSave::isRomSupported_static(const DetectInfo *info)
 	// read by RomDataFactory, so we ca'nt rely on it.
 	// Therefore, we're using the file extension.
 	if (info->ext && info->ext[0] != 0) {
-		for (const char *const *ext = WiiSavePrivate::exts.data();
+		for (const char *const *ext = Private::exts.data();
 		     *ext != nullptr; ext++)
 		{
 			if (!rp_ascii_strcasecmp(info->ext, *ext)) {

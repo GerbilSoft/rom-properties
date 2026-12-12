@@ -11,16 +11,15 @@
 #include "common.h"
 #include "libwin32common/RpWin32_sdk.h"
 
-class ConfigDialogPrivate;
 class ConfigDialog
 {
 public:
-	ConfigDialog();
+	explicit ConfigDialog();
 	~ConfigDialog();
 
 private:
-	friend class ConfigDialogPrivate;
-	ConfigDialogPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(ConfigDialog)
 

@@ -22,8 +22,6 @@ namespace LibWin32UI {
 	class RegKey;
 }
 
-class RP_ExtractIcon_Private;
-
 class UUID_ATTR("{E51BC107-E491-4B29-A6A3-2A4309259802}")
 RP_ExtractIcon final : public LibWin32Common::ComBase<IPersistFile, IExtractIconW, IExtractIconA>
 {
@@ -34,8 +32,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IPersistFile, IExtractIconW, IExtractIconA> super;
-	friend class RP_ExtractIcon_Private;
-	RP_ExtractIcon_Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ExtractIcon)
 

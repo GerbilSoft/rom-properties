@@ -113,14 +113,14 @@ static constexpr int MAX_TABS = 3;
 // libfmt
 #include "rp-libfmt.h"
 
-class AboutTabPrivate
+class AboutTab::Private
 {
 public:
-	AboutTabPrivate();
-	~AboutTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(AboutTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -285,9 +285,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** AboutTabPrivate **/
+/** AboutTab::Private **/
 
-AboutTabPrivate::AboutTabPrivate()
+AboutTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, hFontBold(nullptr)
@@ -311,7 +311,7 @@ AboutTabPrivate::AboutTabPrivate()
 #endif /* MSFTEDIT_USE_41 */
 }
 
-AboutTabPrivate::~AboutTabPrivate()
+AboutTab::Private::~Private()
 {
 	if (hFontBold) {
 		DeleteFont(hFontBold);
@@ -338,7 +338,7 @@ AboutTabPrivate::~AboutTabPrivate()
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK AboutTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	RP_UNUSED(wParam);
 
@@ -347,13 +347,15 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return TRUE;
+			}
 
-			// Get the pointer to the AboutTabPrivate object.
-			AboutTabPrivate *const d = reinterpret_cast<AboutTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the AboutTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return TRUE;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -368,9 +370,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 
 #ifdef ENABLE_NETWORKING
 		case WM_SHOWWINDOW: {
-			auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AboutTabPrivate. Can't do anything...
+				// No AboutTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -385,9 +387,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 #endif /* ENABLE_NETWORKING */
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AboutTabPrivate. Can't do anything...
+				// No AboutTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -453,9 +455,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 
 #ifdef ENABLE_NETWORKING
 		case WM_UPD_ERROR: {
-			auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AboutTabPrivate. Can't do anything...
+				// No AboutTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -464,9 +466,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		}
 
 		case WM_UPD_RETRIEVED: {
-			auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AboutTabPrivate. Can't do anything...
+				// No AboutTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -480,9 +482,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No AboutTabPrivate. Can't do anything...
+					// No AboutTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -504,9 +506,9 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 
 		case WM_THEMECHANGED: {
 			if (g_darkModeSupported) {
-				auto *const d = reinterpret_cast<AboutTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No ImageTypesTabPrivate. Can't do anything...
+					// No AboutTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -549,7 +551,7 @@ INT_PTR CALLBACK AboutTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK AboutTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK AboutTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -576,7 +578,7 @@ UINT CALLBACK AboutTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAG
  * Initialize the bold font.
  * @param hFont Base font.
  */
-void AboutTabPrivate::initBoldFont(HFONT hFont)
+void AboutTab::Private::initBoldFont(HFONT hFont)
 {
 	// TODO: Combine with RP_ShellPropSheetExt's version.
 	assert(hFont != nullptr);
@@ -599,7 +601,7 @@ void AboutTabPrivate::initBoldFont(HFONT hFont)
 /**
  * Check for updates.
  */
-void AboutTabPrivate::checkForUpdates(void)
+void AboutTab::Private::checkForUpdates(void)
 {
 	sVersionLabel.clear();
 	sVersionLabel.reserve(64);
@@ -645,7 +647,7 @@ void AboutTabPrivate::checkForUpdates(void)
  * Called by the WM_UPD_ERROR handler.
  * TODO: Error code?
  */
-void AboutTabPrivate::updChecker_error(void)
+void AboutTab::Private::updChecker_error(void)
 {
 	if (!updChecker) {
 		// No Update Checker...
@@ -678,7 +680,7 @@ void AboutTabPrivate::updChecker_error(void)
  * Update version retrieved.
  * Called by the WM_UPD_RETRIEVED handler.
  */
-void AboutTabPrivate::updChecker_retrieved(void)
+void AboutTab::Private::updChecker_retrieved(void)
 {
 	if (!updChecker) {
 		// No Update Checker...
@@ -737,7 +739,7 @@ void AboutTabPrivate::updChecker_retrieved(void)
  * @param pcb		[out] Number of bytes actually written.
  * @return 0 on success; non-zero on error.
  */
-DWORD CALLBACK AboutTabPrivate::EditStreamCallback(
+DWORD CALLBACK AboutTab::Private::EditStreamCallback(
 	_In_ DWORD_PTR dwCookie,
 	_Out_ LPBYTE pbBuff,
 	_In_ LONG cb,
@@ -775,7 +777,7 @@ DWORD CALLBACK AboutTabPrivate::EditStreamCallback(
  * @param str UTF-8 string.
  * @return RTF-escaped text.
  */
-string AboutTabPrivate::rtfEscape(const char *str)
+string AboutTab::Private::rtfEscape(const char *str)
 {
 	string s_rtf;
 
@@ -816,7 +818,7 @@ string AboutTabPrivate::rtfEscape(const char *str)
  * @param title	[in] Link title.
  * @return RTF "friendly link", or title only.
  */
-string AboutTabPrivate::rtfFriendlyLink(const char *link, const char *title)
+string AboutTab::Private::rtfFriendlyLink(const char *link, const char *title)
 {
 	assert(link != nullptr);
 	assert(title != nullptr);
@@ -842,7 +844,7 @@ string AboutTabPrivate::rtfFriendlyLink(const char *link, const char *title)
  * Initialize the RTF color table.
  * @return RTF color table
  */
-string AboutTabPrivate::initRtfColorTable(void)
+string AboutTab::Private::initRtfColorTable(void)
 {
 	union COLORREF_t {
 		struct {
@@ -875,7 +877,7 @@ string AboutTabPrivate::initRtfColorTable(void)
 /**
  * Initialize the program title text.
  */
-void AboutTabPrivate::initProgramTitleText(void)
+void AboutTab::Private::initProgramTitleText(void)
 {
 	// Get the controls.
 	HWND hStaticIcon = GetDlgItem(hWndPropSheet, IDC_ABOUT_ICON);
@@ -1016,7 +1018,7 @@ void AboutTabPrivate::initProgramTitleText(void)
 /**
  * Initialize the "Credits" tab.
  */
-void AboutTabPrivate::initCreditsTab(void)
+void AboutTab::Private::initCreditsTab(void)
 {
 	sCredits.clear();
 	sCredits.reserve(4096);
@@ -1104,7 +1106,7 @@ void AboutTabPrivate::initCreditsTab(void)
 /**
  * Initialize the "Libraries" tab.
  */
-void AboutTabPrivate::initLibrariesTab(void)
+void AboutTab::Private::initLibrariesTab(void)
 {
 	sLibraries.clear();
 	sLibraries.reserve(4096);
@@ -1312,7 +1314,7 @@ void AboutTabPrivate::initLibrariesTab(void)
 /**
  * Initialize the "Support" tab.
  */
-void AboutTabPrivate::initSupportTab(void)
+void AboutTab::Private::initSupportTab(void)
 {
 	sSupport.clear();
 	sSupport.reserve(1024);
@@ -1350,7 +1352,7 @@ void AboutTabPrivate::initSupportTab(void)
  * Set tab contents.
  * @param index Tab index.
  */
-void AboutTabPrivate::setTabContents(int index)
+void AboutTab::Private::setTabContents(int index)
 {
 	assert(index >= 0);
 	assert(index < MAX_TABS);
@@ -1392,7 +1394,7 @@ void AboutTabPrivate::setTabContents(int index)
 /**
  * Update RTF color tables for the system theme.
  */
-void AboutTabPrivate::updateRtfColorTablesInRtfStrings(void)
+void AboutTab::Private::updateRtfColorTablesInRtfStrings(void)
 {
 	// Color table
 	const string sRtfColorTable = initRtfColorTable();
@@ -1451,7 +1453,7 @@ void AboutTabPrivate::updateRtfColorTablesInRtfStrings(void)
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void AboutTabPrivate::initDialog(void)
+void AboutTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -1622,7 +1624,7 @@ void AboutTabPrivate::initDialog(void)
 /** AboutTab **/
 
 AboutTab::AboutTab(void)
-	: d_ptr(new AboutTabPrivate())
+	: d_ptr(new Private())
 {}
 
 AboutTab::~AboutTab()
@@ -1657,10 +1659,10 @@ HPROPSHEETPAGE AboutTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_ABOUT);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = AboutTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = AboutTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

@@ -46,15 +46,15 @@ static const wchar_t CTX_VERB_W[] = L"rp-convert-to-png";
 #define IDM_RP_CONVERT_TO_PNG 0
 #define IDM_RP_MAX 1
 
-/** RP_ContextMenu_Private **/
+/** RP_ContextMenu::Private **/
 #include "RP_ContextMenu_p.hpp"
 
-RP_ContextMenu_Private::RP_ContextMenu_Private()
+RP_ContextMenu::Private::Private()
 	: tfilenames(nullptr)
 	, hbmPng(nullptr)
 {}
 
-RP_ContextMenu_Private::~RP_ContextMenu_Private()
+RP_ContextMenu::Private::~Private()
 {
 	clear_tfilenames_vector(this->tfilenames);
 	if (hbmPng) {
@@ -67,7 +67,7 @@ RP_ContextMenu_Private::~RP_ContextMenu_Private()
  * All filenames will be deleted and the vector will also be deleted.
  * @param tfilenames tilenames vector
  */
-void RP_ContextMenu_Private::clear_tfilenames_vector(std::vector<LPTSTR> *tfilenames)
+void RP_ContextMenu::Private::clear_tfilenames_vector(std::vector<LPTSTR> *tfilenames)
 {
 	if (unlikely(!tfilenames))
 		return;
@@ -84,7 +84,7 @@ void RP_ContextMenu_Private::clear_tfilenames_vector(std::vector<LPTSTR> *tfilen
  * @param source_filename Source filename
  * @return 0 on success; non-zero on error.
  */
-int RP_ContextMenu_Private::convert_to_png(LPCTSTR source_filename)
+int RP_ContextMenu::Private::convert_to_png(LPCTSTR source_filename)
 {
 	tstring output_filename;
 	const size_t source_filename_len = _tcslen(source_filename);
@@ -168,7 +168,7 @@ int RP_ContextMenu_Private::convert_to_png(LPCTSTR source_filename)
  * @param lpParameter [in] Pointer to vector of tfilenames. Will be freed by this function afterwards.
  * @return 0 on success; non-zero on error.
  */
-unsigned int WINAPI RP_ContextMenu_Private::convert_to_png_ThreadProc(std::vector<LPTSTR> *tfilenames)
+unsigned int WINAPI RP_ContextMenu::Private::convert_to_png_ThreadProc(std::vector<LPTSTR> *tfilenames)
 {
 	if (unlikely(!tfilenames)) {
 		// No filenames...
@@ -193,7 +193,7 @@ unsigned int WINAPI RP_ContextMenu_Private::convert_to_png_ThreadProc(std::vecto
  * @param szIconSpec Icon resource specification
  * @return Icon index, or 0 (default) if unknown.
  */
-int RP_ContextMenu_Private::getIconIndexFromSpec(LPCTSTR szIconSpec)
+int RP_ContextMenu::Private::getIconIndexFromSpec(LPCTSTR szIconSpec)
 {
 	// DefaultIcon format: "C:\\Windows\\Some.DLL,1"
 	// TODO: Can the filename be quoted?
@@ -229,7 +229,7 @@ int RP_ContextMenu_Private::getIconIndexFromSpec(LPCTSTR szIconSpec)
  * (Technically an HBITMAP for menus.)
  * @return PNG icon, or nullptr if unavailable.
  */
-HBITMAP RP_ContextMenu_Private::getPngIcon(void)
+HBITMAP RP_ContextMenu::Private::getPngIcon(void)
 {
 	if (this->hbmPng) {
 		// We already have the icon.
@@ -316,7 +316,7 @@ HBITMAP RP_ContextMenu_Private::getPngIcon(void)
 /** RP_ContextMenu **/
 
 RP_ContextMenu::RP_ContextMenu()
-	: d_ptr(new RP_ContextMenu_Private())
+	: d_ptr(new Private())
 {}
 
 RP_ContextMenu::~RP_ContextMenu()

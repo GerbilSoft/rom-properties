@@ -82,16 +82,16 @@ extern int DelayLoad_test_PugiXML(void);
 #  endif /* XML_IS_DLL */
 #endif /* _MSC_VER */
 
-class AndroidAPKPrivate final : public RomDataPrivate
+class AndroidAPK::Private final : public RomData::Private
 {
 public:
-	explicit AndroidAPKPrivate(const IRpFilePtr &file, mzStream apkStream, mzReader apkReader);
-	~AndroidAPKPrivate() override;
+	explicit Private(const IRpFilePtr &file, mzStream apkStream, mzReader apkReader);
+	~Private() final;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(AndroidAPKPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -181,31 +181,31 @@ public:
 ROMDATA_IMPL(AndroidAPK)
 ROMDATA_IMPL_systemName(AndroidAPK, "Google Android", "Android", "Android")
 
-/** AndroidAPKPrivate **/
+/** AndroidAPK::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> AndroidAPKPrivate::exts = {{
+const array<const char*, 1+1> AndroidAPK::Private::exts = {{
 	".apk",
 
 	nullptr
 }};
-const array<const char*, 1+1> AndroidAPKPrivate::mimeTypes = {{
+const array<const char*, 1+1> AndroidAPK::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/vnd.android.package-archive",	// .jad
 
 	nullptr
 }};
-const RomDataInfo AndroidAPKPrivate::romDataInfo = {
+const RomDataInfo AndroidAPK::Private::romDataInfo = {
 	"AndroidAPK", exts.data(), mimeTypes.data()
 };
 
-AndroidAPKPrivate::AndroidAPKPrivate(const IRpFilePtr &file, mzStream apkStream, mzReader apkReader)
+AndroidAPK::Private::Private(const IRpFilePtr &file, mzStream apkStream, mzReader apkReader)
 	: super(file, &romDataInfo)
 	, apkStream(apkStream)
 	, apkReader(apkReader)
 {}
 
-AndroidAPKPrivate::~AndroidAPKPrivate()
+AndroidAPK::Private::~Private()
 {
 	if (apkReader) {
 		mz_zip_reader_close(apkReader);
@@ -223,7 +223,7 @@ AndroidAPKPrivate::~AndroidAPKPrivate()
  * @param max_size Maximum size
  * @return rp::uvector with the file data, or empty vector on error
  */
-rp::uvector<uint8_t> AndroidAPKPrivate::loadFileFromZip(const char *filename, off64_t max_size)
+rp::uvector<uint8_t> AndroidAPK::Private::loadFileFromZip(const char *filename, off64_t max_size)
 {
 	// TODO: This is also used by J2ME. Move to a common utility file?
 	// (GcnFstTest also uses a similar function...)
@@ -293,7 +293,7 @@ rp::uvector<uint8_t> AndroidAPKPrivate::loadFileFromZip(const char *filename, of
  * TODO: Store it in a PugiXML document, but need to check delay-load...
  * @return 0 on success; negative POSIX error code on error.
  */
-int AndroidAPKPrivate::loadAndroidManifestXml(void)
+int AndroidAPK::Private::loadAndroidManifestXml(void)
 {
 	if (manifest_xml) {
 		// AndroidManifest.xml is already loaded.
@@ -356,7 +356,7 @@ int AndroidAPKPrivate::loadAndroidManifestXml(void)
  * @param flags Formatting flags
  * @return Field index, or -1 on error.
  */
-int AndroidAPKPrivate::addField_string_i18n(const char *name, const char *str, unsigned int flags)
+int AndroidAPK::Private::addField_string_i18n(const char *name, const char *str, unsigned int flags)
 {
 	// Do we have an AndroidResourceReader available?
 	if (arscReader) {
@@ -372,7 +372,7 @@ int AndroidAPKPrivate::addField_string_i18n(const char *name, const char *str, u
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr AndroidAPKPrivate::loadIcon(void)
+rp_image_const_ptr AndroidAPK::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -513,7 +513,7 @@ rp_image_const_ptr AndroidAPKPrivate::loadIcon(void)
  * @param reader MiniZip-NG mz_zip_reader (this object takes ownership)
  */
 AndroidAPK::AndroidAPK(const IRpFilePtr &file, mzStream stream, mzReader reader)
-	: super(new AndroidAPKPrivate(file, stream, reader))
+	: super(new Private(file, stream, reader))
 {
 	// This class handles application packages.
 	RP_D(AndroidAPK);

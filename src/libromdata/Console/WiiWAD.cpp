@@ -49,17 +49,17 @@ namespace LibRomData {
 
 ROMDATA_IMPL(WiiWAD)
 
-/** WiiWADPrivate **/
+/** WiiWAD::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> WiiWADPrivate::exts = {{
+const array<const char*, 3+1> WiiWAD::Private::exts = {{
 	".wad",		// Nintendo WAD Format
 	".bwf",		// BroadOn WAD Format
 	".tad",		// DSi TAD (similar to Nintendo WAD)
 
 	nullptr
 }};
-const array<const char*, 3+1> WiiWADPrivate::mimeTypes = {{
+const array<const char*, 3+1> WiiWAD::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-wii-wad",
 
@@ -72,11 +72,11 @@ const array<const char*, 3+1> WiiWADPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo WiiWADPrivate::romDataInfo = {
+const RomDataInfo WiiWAD::Private::romDataInfo = {
 	"WiiWAD", exts.data(), mimeTypes.data()
 };
 
-WiiWADPrivate::WiiWADPrivate(const IRpFilePtr &file)
+WiiWAD::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, wadType(WadType::Unknown)
 	, data_offset(0)
@@ -101,7 +101,7 @@ WiiWADPrivate::WiiWADPrivate(const IRpFilePtr &file)
  * Get the title ID.
  * @return Title ID, or empty string on error.
  */
-std::string WiiWADPrivate::getTitleID(void) const
+std::string WiiWAD::Private::getTitleID(void) const
 {
 	// TODO: Make sure the ticket title ID matches the TMD title ID.
 	return fmt::format(FSTR("{:0>8X}-{:0>8X}"),
@@ -113,7 +113,7 @@ std::string WiiWADPrivate::getTitleID(void) const
  * Get the game ID.
  * @return Game ID, or empty string if not valid.
  */
-inline string WiiWADPrivate::getGameID(void) const
+inline string WiiWAD::Private::getGameID(void) const
 {
 	string id4;
 
@@ -137,7 +137,7 @@ inline string WiiWADPrivate::getGameID(void) const
  * Get the game information string from the banner.
  * @return Game information string, or empty string on error.
  */
-string WiiWADPrivate::getGameInfo(void)
+string WiiWAD::Private::getGameInfo(void)
 {
 	// TODO: Check for DSi SRL.
 	string info;
@@ -150,7 +150,7 @@ string WiiWADPrivate::getGameInfo(void)
 		return info;
 	}
 
-	// TODO: Combine with GameCubePrivate::wii_getBannerName()?
+	// TODO: Combine with GameCube::Private::wii_getBannerName()?
 
 	// Get the system language.
 	// TODO: Verify against the region code somehow?
@@ -181,7 +181,7 @@ string WiiWADPrivate::getGameInfo(void)
  * Get the required IOS version. (Wii only)
  * @return IOS version, or empty string on error.
  */
-string WiiWADPrivate::wii_getIOSVersion(void) const
+string WiiWAD::Private::wii_getIOSVersion(void) const
 {
 	string s_ret;
 
@@ -212,7 +212,7 @@ string WiiWADPrivate::wii_getIOSVersion(void) const
  * Get the GCN-style region code. (Wii only)
  * @return GCN-style region code (GCN_Region_Code), or ~0U on error.
  */
-unsigned int WiiWADPrivate::wii_getGCNRegionCode(void) const
+unsigned int WiiWAD::Private::wii_getGCNRegionCode(void) const
 {
 	const uint16_t sysID = be16_to_cpu(tmdHeader.title_id.sysID);
 	assert(sysID <= NINTENDO_SYSID_RVL);
@@ -271,7 +271,7 @@ unsigned int WiiWADPrivate::wii_getGCNRegionCode(void) const
  * This operation only works for DSi TAD packages.
  * @return 0 on success; non-zero on error.
  */
-int WiiWADPrivate::openSRL(void)
+int WiiWAD::Private::openSRL(void)
 {
 	if (be16_to_cpu(tmdHeader.title_id.sysID) != NINTENDO_SYSID_TWL) {
 		// Not a DSi TAD package.
@@ -358,7 +358,7 @@ int WiiWADPrivate::openSRL(void)
  * @param file Open disc image.
  */
 WiiWAD::WiiWAD(const IRpFilePtr &file)
-	: super(new WiiWADPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles application packages.
 	RP_D(WiiWAD);
@@ -384,7 +384,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for WiiWAD)
 		d->file->size()	// szFile
 	};
-	d->wadType = static_cast<WiiWADPrivate::WadType>(isRomSupported_static(&info));
+	d->wadType = static_cast<Private::WadType>(isRomSupported_static(&info));
 	if ((int)d->wadType < 0) {
 		d->file.reset();
 		return;
@@ -393,7 +393,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 	// Determine the addresses.
 	uint32_t ticket_addr, tmd_addr;
 	switch (d->wadType) {
-		case WiiWADPrivate::WadType::WAD:
+		case Private::WadType::WAD:
 			// Standard WAD.
 			// Sections are 64-byte aligned.
 			ticket_addr = toNext64(be32_to_cpu(d->wadHeader.wad.header_size)) +
@@ -406,7 +406,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 			d->data_offset = tmd_addr + toNext64(be32_to_cpu(d->wadHeader.wad.tmd_size));
 			break;
 
-		case WiiWADPrivate::WadType::BWF: {
+		case Private::WadType::BWF: {
 			// BroadOn WAD Format.
 			// Sections are NOT 64-byte aligned,
 			// and there's an extra "name" section after the TMD.
@@ -438,7 +438,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 		default:
 			assert(!"Should not get here...");
 			d->file.reset();
-			d->wadType = WiiWADPrivate::WadType::Unknown;
+			d->wadType = Private::WadType::Unknown;
 			return;
 	}
 
@@ -447,7 +447,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 	if (data_end_offset > d->file->size()) {
 		// Out of range.
 		d->file.reset();
-		d->wadType = WiiWADPrivate::WadType::Unknown;
+		d->wadType = Private::WadType::Unknown;
 		return;
 	}
 
@@ -457,14 +457,14 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 	if (size != sizeof(d->ticket)) {
 		// Seek and/or read error.
 		d->file.reset();
-		d->wadType = WiiWADPrivate::WadType::Unknown;
+		d->wadType = Private::WadType::Unknown;
 		return;
 	}
 	size = d->file->seekAndRead(tmd_addr, &d->tmdHeader, sizeof(d->tmdHeader));
 	if (size != sizeof(d->tmdHeader)) {
 		// Seek and/or read error.
 		d->file.reset();
-		d->wadType = WiiWADPrivate::WadType::Unknown;
+		d->wadType = Private::WadType::Unknown;
 		return;
 	}
 
@@ -500,7 +500,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 	if (!memFile->isOpen()) {
 		// Failed to open a MemFile.
 		d->file.reset();
-		d->wadType = WiiWADPrivate::WadType::Unknown;
+		d->wadType = Private::WadType::Unknown;
 		return;
 	}
 
@@ -512,7 +512,7 @@ WiiWAD::WiiWAD(const IRpFilePtr &file)
 	if (!wiiTicket->isValid()) {
 		// Not a valid ticket?
 		d->file.reset();
-		d->wadType = WiiWADPrivate::WadType::Unknown;
+		d->wadType = Private::WadType::Unknown;
 		return;
 	}
 	d->wiiTicket = std::move(wiiTicket);
@@ -641,14 +641,14 @@ int WiiWAD::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(WiiWADPrivate::WadType::Unknown);
+		return static_cast<int>(Private::WadType::Unknown);
 	}
 
 	// Check for the correct header fields.
 	const Wii_WAD_Header *wadHeader = reinterpret_cast<const Wii_WAD_Header*>(info->header.pData);
 	if (wadHeader->header_size != cpu_to_be32(sizeof(*wadHeader))) {
 		// WAD header size is incorrect.
-		return static_cast<int>(WiiWADPrivate::WadType::Unknown);
+		return static_cast<int>(Private::WadType::Unknown);
 	}
 
 	// Check WAD type.
@@ -662,18 +662,18 @@ int WiiWAD::isRomSupported_static(const DetectInfo *info)
 		if (bwf->ticket_size == cpu_to_be32(sizeof(RVL_Ticket))) {
 			// Ticket size is correct.
 			// This is probably in BroadOn WAD Format.
-			return static_cast<int>(WiiWADPrivate::WadType::BWF);
+			return static_cast<int>(Private::WadType::BWF);
 		}
 
 		// Not supported.
-		return static_cast<int>(WiiWADPrivate::WadType::Unknown);
+		return static_cast<int>(Private::WadType::Unknown);
 	}
 
 	// Verify the ticket size.
 	// TODO: Also the TMD size.
 	if (be32_to_cpu(wadHeader->ticket_size) < sizeof(RVL_Ticket)) {
 		// Ticket is too small.
-		return static_cast<int>(WiiWADPrivate::WadType::Unknown);
+		return static_cast<int>(Private::WadType::Unknown);
 	}
 	
 	// Check the file size to ensure we have at least the IMET section.
@@ -684,11 +684,11 @@ int WiiWAD::isRomSupported_static(const DetectInfo *info)
 		toNext64(be32_to_cpu(wadHeader->tmd_size));
 	if (expected_size > info->szFile) {
 		// File is too small.
-		return static_cast<int>(WiiWADPrivate::WadType::Unknown);
+		return static_cast<int>(Private::WadType::Unknown);
 	}
 
 	// This appears to be a Wii WAD file.
-	return static_cast<int>(WiiWADPrivate::WadType::WAD);
+	return static_cast<int>(Private::WadType::WAD);
 }
 
 /**
@@ -985,7 +985,7 @@ int WiiWAD::loadFieldData(void)
 	// Type
 	string s_wadType;
 	switch (d->wadType) {
-		case WiiWADPrivate::WadType::WAD: {
+		case Private::WadType::WAD: {
 			switch (be32_to_cpu(d->wadHeader.wad.type)) {
 				case WII_WAD_TYPE_Is:
 					s_wadType = "Installable";
@@ -1008,7 +1008,7 @@ int WiiWAD::loadFieldData(void)
 			break;
 		};
 
-		case WiiWADPrivate::WadType::BWF:
+		case Private::WadType::BWF:
 			s_wadType = C_("WiiWAD", "BroadOn WAD Format");
 			break;
 
@@ -1608,7 +1608,7 @@ int WiiWAD::checkViewedAchievements(void) const
 		ret++;
 	}
 
-	if (d->wadType == WiiWADPrivate::WadType::BWF) {
+	if (d->wadType == Private::WadType::BWF) {
 		// BroadOn WAD format.
 		pAch->unlock(Achievements::ID::ViewedBroadOnWADFile);
 		ret++;

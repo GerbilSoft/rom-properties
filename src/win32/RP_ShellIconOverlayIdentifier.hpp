@@ -22,8 +22,6 @@ namespace LibWin32UI {
 	class RegKey;
 }
 
-class RP_ShellIconOverlayIdentifier_Private;
-
 class UUID_ATTR("{02C6AF01-3C99-497D-B3FC-E38CE526786B}")
 RP_ShellIconOverlayIdentifier final : public LibWin32Common::ComBase<IShellIconOverlayIdentifier>
 {
@@ -34,8 +32,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IShellIconOverlayIdentifier> super;
-	friend class RP_ShellIconOverlayIdentifier_Private;
-	//RP_ShellIconOverlayIdentifier_Private *const d_ptr;
+	class Private;
+	//Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ShellIconOverlayIdentifier)
 

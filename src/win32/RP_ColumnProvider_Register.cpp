@@ -30,7 +30,7 @@ extern const TCHAR RP_ProgID[];
  * @param hkey_Assoc File association key to register under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ColumnProvider_Private::RegisterFileType_int(RegKey &hkey_Assoc)
+LONG RP_ColumnProvider::Private::RegisterFileType_int(RegKey &hkey_Assoc)
 {
 	// Register as a column handler for this file association.
 
@@ -62,7 +62,7 @@ LONG RP_ColumnProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	}
 
 	// Register the main association.
-	LONG lResult = RP_ColumnProvider_Private::RegisterFileType_int(hkcr_ext);
+	LONG lResult = Private::RegisterFileType_int(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -82,7 +82,7 @@ LONG RP_ColumnProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 			}
 			return lResult;
 		}
-		lResult = RP_ColumnProvider_Private::RegisterFileType_int(hkcr_ProgID);
+		lResult = Private::RegisterFileType_int(hkcr_ProgID);
 	}
 
 	// File type handler registered.
@@ -98,7 +98,7 @@ LONG RP_ColumnProvider::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
  * @param hkey_Assoc File association key to unregister under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ColumnProvider_Private::UnregisterFileType_int(RegKey &hkey_Assoc)
+LONG RP_ColumnProvider::Private::UnregisterFileType_int(RegKey &hkey_Assoc)
 {
 	// Unregister as a property sheet handler for this file association.
 
@@ -173,7 +173,7 @@ LONG RP_ColumnProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR e
 	}
 
 	// Unregister the main association.
-	LONG lResult = RP_ColumnProvider_Private::UnregisterFileType_int(hkcr_ext);
+	LONG lResult = Private::UnregisterFileType_int(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -193,7 +193,7 @@ LONG RP_ColumnProvider::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR e
 			}
 			return lResult;
 		}
-		lResult = RP_ColumnProvider_Private::UnregisterFileType_int(hkcr_ProgID);
+		lResult = Private::UnregisterFileType_int(hkcr_ProgID);
 	}
 
 	// File type handler unregistered.

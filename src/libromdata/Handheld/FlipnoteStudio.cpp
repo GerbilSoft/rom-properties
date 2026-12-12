@@ -30,15 +30,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class FlipnoteStudioPrivate final : public RomDataPrivate
+class FlipnoteStudio::Private final : public RomData::Private
 {
 public:
-	explicit FlipnoteStudioPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(FlipnoteStudioPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -86,16 +86,16 @@ private:
 ROMDATA_IMPL(FlipnoteStudio)
 ROMDATA_IMPL_systemName(FlipnoteStudio, "Flipnote Studio", "Flipnote", "Flipnote")
 
-/** FlipnoteStudioPrivate **/
+/** FlipnoteStudio::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> FlipnoteStudioPrivate::exts = {{
+const array<const char*, 2+1> FlipnoteStudio::Private::exts = {{
 	".ppm",	// Flipnote Studio (DSi)
 	".kwz",	// Flipnote Studio 3D (3DS)
 
 	nullptr
 }};
-const array<const char*, 3+1> FlipnoteStudioPrivate::mimeTypes = {{
+const array<const char*, 3+1> FlipnoteStudio::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"image/x-portable-pixmap",	// HACK due to .ppm extension conflict
 
@@ -106,7 +106,7 @@ const array<const char*, 3+1> FlipnoteStudioPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo FlipnoteStudioPrivate::romDataInfo = {
+const RomDataInfo FlipnoteStudio::Private::romDataInfo = {
 	"FlipnoteStudio", exts.data(), mimeTypes.data()
 };
 
@@ -115,7 +115,7 @@ const RomDataInfo FlipnoteStudioPrivate::romDataInfo = {
 // Using the palette from: https://www.dsibrew.org/wiki/Flipnote_Files/PPM
 // NOTE: Stored in NDS BGR555 format because fromNDS_CI4() requires it.
 #define NDS_BGR555(r, g, b) (((b) << 10) | ((g) << 5) | (r))
-const array<uint16_t, 16> FlipnoteStudioPrivate::ppm_palette = {{
+const array<uint16_t, 16> FlipnoteStudio::Private::ppm_palette = {{
 	NDS_BGR555(31, 31, 31),	// TODO: Transparent?
 	NDS_BGR555(10, 10, 10),	// dark gray
 	NDS_BGR555(31, 31, 31),	// white
@@ -134,7 +134,7 @@ const array<uint16_t, 16> FlipnoteStudioPrivate::ppm_palette = {{
 	NDS_BGR555( 0, 31,  0),	// pure green
 }};
 
-FlipnoteStudioPrivate::FlipnoteStudioPrivate(const IRpFilePtr &file)
+FlipnoteStudio::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -145,7 +145,7 @@ FlipnoteStudioPrivate::FlipnoteStudioPrivate(const IRpFilePtr &file)
  * Load the image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr FlipnoteStudioPrivate::loadImage(void)
+rp_image_const_ptr FlipnoteStudio::Private::loadImage(void)
 {
 	rp_image_const_ptr img;
 
@@ -253,7 +253,7 @@ rp_image_const_ptr FlipnoteStudioPrivate::loadImage(void)
  * @param file Open ROM image.
  */
 FlipnoteStudio::FlipnoteStudio(const IRpFilePtr &file)
-	: super(new FlipnoteStudioPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(FlipnoteStudio);
 	d->fileType = FileType::AnimationFile;
@@ -276,7 +276,7 @@ FlipnoteStudio::FlipnoteStudio(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for FlipnoteStudio)
 		0		// szFile (not needed for FlipnoteStudio)
 	};
-	d->animType = static_cast<FlipnoteStudioPrivate::AnimType>(isRomSupported_static(&info));
+	d->animType = static_cast<Private::AnimType>(isRomSupported_static(&info));
 
 	d->isValid = ((int)d->animType >= 0);
 	if (!d->isValid) {
@@ -289,10 +289,10 @@ FlipnoteStudio::FlipnoteStudio(const IRpFilePtr &file)
 			assert(!"Unsupported animation type???");
 			break;
 
-		case FlipnoteStudioPrivate::AnimType::PPM:
+		case Private::AnimType::PPM:
 			d->mimeType = "image/x-flipnote-studio";
 			break;
-		case FlipnoteStudioPrivate::AnimType::KWZ:
+		case Private::AnimType::KWZ:
 			d->mimeType = "image/x-flipnote-studio-3d";
 			break;
 	}
@@ -314,7 +314,7 @@ int FlipnoteStudio::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(FlipnoteStudioPrivate::AnimType::Unknown);
+		return static_cast<int>(Private::AnimType::Unknown);
 	}
 
 	// Check for a Flipnote Studio (DSi) animation. (PPM)
@@ -327,7 +327,7 @@ int FlipnoteStudio::isRomSupported_static(const DetectInfo *info)
 		    ppmHeader->unknown_09E == 0)
 		{
 			// Fixed values match.
-			return static_cast<int>(FlipnoteStudioPrivate::AnimType::PPM);
+			return static_cast<int>(Private::AnimType::PPM);
 		}
 	}
 
@@ -340,12 +340,12 @@ int FlipnoteStudio::isRomSupported_static(const DetectInfo *info)
 		if ((le32_to_cpu(kfhHeader->header.size) + 8) == sizeof(*kfhHeader)) {
 			// Header size is correct.
 			// TODO: Verify other values?
-			return static_cast<int>(FlipnoteStudioPrivate::AnimType::KWZ);
+			return static_cast<int>(Private::AnimType::KWZ);
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(FlipnoteStudioPrivate::AnimType::Unknown);
+	return static_cast<int>(Private::AnimType::Unknown);
 }
 
 /**
@@ -405,10 +405,10 @@ vector<RomData::ImageSizeDef> FlipnoteStudio::supportedImageSizes(ImageType imag
 			assert(!"Unsupported animation type???");
 			break;
 
-		case FlipnoteStudioPrivate::AnimType::PPM:
+		case Private::AnimType::PPM:
 			return {{nullptr, FLIPNOTE_PPM_WIDTH, FLIPNOTE_PPM_HEIGHT, 0}};
 
-		case FlipnoteStudioPrivate::AnimType::KWZ:
+		case Private::AnimType::KWZ:
 			// TODO: Verify that a 'KTN' chunk is present?
 			return {{nullptr, FLIPNOTE3D_KTN_WIDTH, FLIPNOTE3D_KTN_HEIGHT, 0}};
 	}
@@ -438,11 +438,11 @@ uint32_t FlipnoteStudio::imgpf(ImageType imageType) const
 					assert(!"Unsupported animation type???");
 					break;
 
-				case FlipnoteStudioPrivate::AnimType::PPM:
+				case Private::AnimType::PPM:
 					// PPM's thumbnail is stored as a tiled NDS image.
 					return IMGPF_RESCALE_NEAREST;
 
-				case FlipnoteStudioPrivate::AnimType::KWZ:
+				case Private::AnimType::KWZ:
 					// KWZ's thumbnail is in JPEG format.
 					return IMGPF_RESCALE_NEAREST |
 					       IMGPF_INTERNAL_JPEG_FORMAT;
@@ -480,7 +480,7 @@ int FlipnoteStudio::loadFieldData(void)
 			assert(!"Unsupported animation type???");
 			break;
 
-		case FlipnoteStudioPrivate::AnimType::PPM: {
+		case Private::AnimType::PPM: {
 			// File header is read in the constructor.
 			const FlipnoteStudio_PPM_Header_t *const ppmHeader = &d->header.ppm;
 			d->fields.reserve(5);	// Maximum of 5 fields. (TODO: Add more fields?)
@@ -519,7 +519,7 @@ int FlipnoteStudio::loadFieldData(void)
 			break;
 		}
 
-		case FlipnoteStudioPrivate::AnimType::KWZ: {
+		case Private::AnimType::KWZ: {
 			// File header is read in the constructor.
 			const FlipnoteStudio3D_KFH_t *const kfhHeader = &d->header.kfh;
 			d->fields.reserve(6);	// Maximum of 6 fields. (TODO: Add more fields?)
@@ -592,7 +592,7 @@ int FlipnoteStudio::loadMetaData(void)
 			assert(!"Unsupported animation type???");
 			break;
 
-		case FlipnoteStudioPrivate::AnimType::PPM: {
+		case Private::AnimType::PPM: {
 			// File header is read in the constructor.
 			const FlipnoteStudio_PPM_Header_t *const ppmHeader = &d->header.ppm;
 			d->metaData.reserve(2);	// Maximum of 2 metadata properties. (TODO: Add more?)
@@ -612,7 +612,7 @@ int FlipnoteStudio::loadMetaData(void)
 			break;
 		}
 
-		case FlipnoteStudioPrivate::AnimType::KWZ: {
+		case Private::AnimType::KWZ: {
 			// File header is read in the constructor.
 			const FlipnoteStudio3D_KFH_t *const kfhHeader = &d->header.kfh;
 			d->metaData.reserve(2);	// Maximum of 2 metadata properties. (TODO: Add more?)

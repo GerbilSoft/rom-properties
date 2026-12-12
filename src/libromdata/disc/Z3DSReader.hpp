@@ -17,7 +17,6 @@
 
 namespace LibRomData {
 
-class Z3DSReaderPrivate;
 class Z3DSReader final : public LibRpBase::IDiscReader
 {
 public:
@@ -32,8 +31,8 @@ public:
 private:
 	typedef IDiscReader super;
 protected:
-	friend class Z3DSReaderPrivate;
-	Z3DSReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(Z3DSReader)
 

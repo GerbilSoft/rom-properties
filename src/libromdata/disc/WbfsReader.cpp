@@ -19,16 +19,16 @@ using namespace LibRpFile;
 
 namespace LibRomData {
 
-class WbfsReaderPrivate final : public SparseDiscReaderPrivate
+class WbfsReader::Private final : public SparseDiscReader::Private
 {
 public:
-	explicit WbfsReaderPrivate(WbfsReader *q);
-	~WbfsReaderPrivate() final;
+	explicit Private(WbfsReader *q);
+	~Private() final;
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(WbfsReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// WBFS structs
@@ -78,16 +78,16 @@ public:
 	off64_t getWbfsDiscSize(const wbfs_disc_t *disc) const;
 };
 
-/** WbfsReaderPrivate **/
+/** WbfsReader::Private **/
 
-WbfsReaderPrivate::WbfsReaderPrivate(WbfsReader *q)
+WbfsReader::Private::Private(WbfsReader *q)
 	: super(q)
 	, m_wbfs(nullptr)
 	, m_wbfs_disc(nullptr)
 	, wlba_table(nullptr)
 { }
 
-WbfsReaderPrivate::~WbfsReaderPrivate()
+WbfsReader::Private::~Private()
 {
 	if (m_wbfs_disc) {
 		closeWbfsDisc(m_wbfs_disc);
@@ -115,7 +115,7 @@ static inline uint8_t size_to_shift(uint32_t size)
  * Read the WBFS header.
  * @return Allocated wbfs_t on success; nullptr on error.
  */
-wbfs_t *WbfsReaderPrivate::readWbfsHeader(void)
+wbfs_t *WbfsReader::Private::readWbfsHeader(void)
 {
 	// Assume 512-byte sectors initially.
 	unsigned int hd_sec_sz = 512;
@@ -226,7 +226,7 @@ wbfs_t *WbfsReaderPrivate::readWbfsHeader(void)
  * All opened discs *must* be closed.
  * @param p wbfs_t struct.
  */
-void WbfsReaderPrivate::freeWbfsHeader(wbfs_t *p)
+void WbfsReader::Private::freeWbfsHeader(wbfs_t *p)
 {
 	assert(p != nullptr);
 	assert(p->head != nullptr);
@@ -243,7 +243,7 @@ void WbfsReaderPrivate::freeWbfsHeader(wbfs_t *p)
  * @param index Disc index.
  * @return Allocated wbfs_disc_t on success; non-zero on error.
  */
-wbfs_disc_t *WbfsReaderPrivate::openWbfsDisc(wbfs_t *p, uint32_t index)
+wbfs_disc_t *WbfsReader::Private::openWbfsDisc(wbfs_t *p, uint32_t index)
 {
 	// Based on libwbfs.c's wbfs_open_disc()
 	// and wbfs_get_disc_info().
@@ -299,7 +299,7 @@ wbfs_disc_t *WbfsReaderPrivate::openWbfsDisc(wbfs_t *p, uint32_t index)
  * This frees all associated structs.
  * @param disc wbfs_disc_t.
  */
-void WbfsReaderPrivate::closeWbfsDisc(wbfs_disc_t *disc)
+void WbfsReader::Private::closeWbfsDisc(wbfs_disc_t *disc)
 {
 	assert(disc != nullptr);
 	assert(disc->p != nullptr);
@@ -319,7 +319,7 @@ void WbfsReaderPrivate::closeWbfsDisc(wbfs_disc_t *disc)
  * @param disc wbfs_disc_t struct.
  * @return Non-sparse size, in bytes.
  */
-off64_t WbfsReaderPrivate::getWbfsDiscSize(const wbfs_disc_t *disc) const
+off64_t WbfsReader::Private::getWbfsDiscSize(const wbfs_disc_t *disc) const
 {
 	// Find the last block that's used on the disc.
 	// NOTE: This is in WBFS blocks, not Wii blocks.
@@ -337,7 +337,7 @@ off64_t WbfsReaderPrivate::getWbfsDiscSize(const wbfs_disc_t *disc) const
 /** WbfsReader **/
 
 WbfsReader::WbfsReader(const IRpFilePtr &file)
-	: super(new WbfsReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.

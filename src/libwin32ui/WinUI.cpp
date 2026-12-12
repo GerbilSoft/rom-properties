@@ -1022,7 +1022,7 @@ LRESULT CALLBACK SingleLineEditProc(
  * @param wParam	WPARAM
  * @param lParam	LPARAM
  * @param uIdSubclass	Subclass ID (usually the control ID)
- * @param dwRefData	RP_ShellPropSheetExt_Private*
+ * @param dwRefData	RP_ShellPropSheetExt::Private*
  */
 LRESULT CALLBACK ListViewNoDividerDblClickSubclassProc(
 	HWND hWnd, UINT uMsg,

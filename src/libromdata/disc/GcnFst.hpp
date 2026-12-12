@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class GcnFstPrivate;
 class GcnFst final : public LibRpBase::IFst
 {
 public:
@@ -31,8 +30,8 @@ public:
 
 private:
 	typedef IFst super;
-	friend class GcnFstPrivate;
-	GcnFstPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(GcnFst)
 

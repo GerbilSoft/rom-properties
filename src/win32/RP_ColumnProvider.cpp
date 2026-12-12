@@ -30,7 +30,7 @@ using std::array;
 using std::shared_ptr;
 using std::wstring;
 
-/** RP_ColumnProvider_Private **/
+/** RP_ColumnProvider::Private **/
 #include "RP_ColumnProvider_p.hpp"
 
 // We're handling all custom metadata properties as columns.
@@ -69,7 +69,7 @@ static const array<const PROPERTYKEY*, 6> colpkey_t = {{
 /** RP_ColumnProvider **/
 
 RP_ColumnProvider::RP_ColumnProvider()
-	: d_ptr(new RP_ColumnProvider_Private())
+	: d_ptr(new Private())
 {}
 
 RP_ColumnProvider::~RP_ColumnProvider()

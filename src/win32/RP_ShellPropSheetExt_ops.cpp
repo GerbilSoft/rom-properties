@@ -48,7 +48,7 @@ using std::wstring;	// for tstring
  * Message widget must have been created first.
  * @param bVisible True for visible; false for not.
  */
-void RP_ShellPropSheetExt_Private::adjustTabsForMessageWidgetVisibility(bool bVisible)
+void RP_ShellPropSheetExt::Private::adjustTabsForMessageWidgetVisibility(bool bVisible)
 {
 	// NOTE: IsWindowVisible(hMessageWidget) doesn't seem to be
 	// correct when this function is called, so we have to take
@@ -75,7 +75,7 @@ void RP_ShellPropSheetExt_Private::adjustTabsForMessageWidgetVisibility(bool bVi
  * @param messageType Message type
  * @param lpszMsg Message
  */
-void RP_ShellPropSheetExt_Private::showMessageWidget(unsigned int messageType, LPCTSTR lpszMsg)
+void RP_ShellPropSheetExt::Private::showMessageWidget(unsigned int messageType, LPCTSTR lpszMsg)
 {
 	if (!hMessageWidget) {
 		// FIXME: Make sure this works if multiple tabs are present.
@@ -133,10 +133,10 @@ void RP_ShellPropSheetExt_Private::showMessageWidget(unsigned int messageType, L
  * @param wParam	WPARAM
  * @param lParam	LPARAM
  * @param uIdSubclass	Subclass ID (usually the control ID)
- * @param dwRefData	RP_ShellPropSheetExt_Private*
+ * @param dwRefData	RP_ShellPropSheetExt::Private*
  * @return
  */
-LRESULT CALLBACK RP_ShellPropSheetExt_Private::MainDialogSubclassProc(
+LRESULT CALLBACK RP_ShellPropSheetExt::Private::MainDialogSubclassProc(
 	HWND hWnd, UINT uMsg,
 	WPARAM wParam, LPARAM lParam,
 	UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
@@ -156,7 +156,7 @@ LRESULT CALLBACK RP_ShellPropSheetExt_Private::MainDialogSubclassProc(
 				break;
 
 			// Pop up the menu.
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(dwRefData);
+			auto *const d = reinterpret_cast<RP_ShellPropSheetExt::Private*>(dwRefData);
 			assert(d->hBtnOptions != nullptr);
 			if (!d->hBtnOptions)
 				break;
@@ -178,7 +178,7 @@ LRESULT CALLBACK RP_ShellPropSheetExt_Private::MainDialogSubclassProc(
  * Create the "Options" button in the parent window.
  * Called by WM_INITDIALOG.
  */
-void RP_ShellPropSheetExt_Private::createOptionsButton(void)
+void RP_ShellPropSheetExt::Private::createOptionsButton(void)
 {
 	assert(hDlgSheet != nullptr);
 	assert(romData != nullptr);
@@ -249,7 +249,7 @@ void RP_ShellPropSheetExt_Private::createOptionsButton(void)
  * @param fieldIdx Field index.
  * @return 0 on success; non-zero on error.
  */
-int RP_ShellPropSheetExt_Private::updateField(int fieldIdx)
+int RP_ShellPropSheetExt::Private::updateField(int fieldIdx)
 {
 	const RomFields *const pFields = romData->fields();
 	assert(pFields != nullptr);
@@ -349,7 +349,7 @@ static constexpr inline bool isBackslashOrSlash(CharType c)
  * An "Options" menu button action was triggered.
  * @param menuId Menu ID. (Options ID + IDM_OPTIONS_MENU_BASE)
  */
-void RP_ShellPropSheetExt_Private::btnOptions_action_triggered(int menuId)
+void RP_ShellPropSheetExt::Private::btnOptions_action_triggered(int menuId)
 {
 	if (menuId < IDM_OPTIONS_MENU_BASE) {
 		// Export to text or JSON.

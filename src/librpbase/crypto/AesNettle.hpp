@@ -13,17 +13,16 @@
 
 namespace LibRpBase {
 
-class AesNettlePrivate;
 class AesNettle final : public IAesCipher
 {
 public:
-	AesNettle();
+	explicit AesNettle();
 	~AesNettle() final;
 
 private:
 	typedef IAesCipher super;
-	friend class AesNettlePrivate;
-	AesNettlePrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(AesNettle)
 

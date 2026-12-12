@@ -39,7 +39,7 @@ _COM_SMARTPTR_TYPEDEF(IThumbnailProvider,    IID_IThumbnailProvider);
  * @param pdwAlpha
  * @return HRESULT.
  */
-HRESULT RP_ThumbnailProvider_Private::Fallback_int(RegKey &hkey_Assoc,
+HRESULT RP_ThumbnailProvider::Private::Fallback_int(RegKey &hkey_Assoc,
 	UINT cx, HBITMAP *phbmp, WTS_ALPHATYPE *pdwAlpha)
 {
 	// Is RP_Fallback present?
@@ -111,7 +111,7 @@ HRESULT RP_ThumbnailProvider_Private::Fallback_int(RegKey &hkey_Assoc,
  * @param pdwAlpha
  * @return HRESULT.
  */
-HRESULT RP_ThumbnailProvider_Private::Fallback(UINT cx, HBITMAP *phbmp, WTS_ALPHATYPE *pdwAlpha)
+HRESULT RP_ThumbnailProvider::Private::Fallback(UINT cx, HBITMAP *phbmp, WTS_ALPHATYPE *pdwAlpha)
 {
 	// TODO: Check HKCU first.
 

@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "FileFormat.hpp"
+
 #include "aligned_malloc.h"
 
 // Other rom-properties libraries
@@ -31,8 +33,7 @@ struct TextureInfo {
 	const char *const *mimeTypes;	// Supported MIME types
 };
 
-class FileFormat;
-class FileFormatPrivate
+class FileFormat::Private
 {
 public:
 	/**
@@ -42,15 +43,15 @@ public:
 	 * @param file Texture file
 	 * @param pTextureInfo FileFormat subclass information
 	 */
-	explicit FileFormatPrivate(FileFormat *q, const LibRpFile::IRpFilePtr &file, const TextureInfo *pTextureInfo);
+	explicit Private(FileFormat *q, const LibRpFile::IRpFilePtr &file, const TextureInfo *pTextureInfo);
 public:
-	virtual ~FileFormatPrivate() = default;
+	virtual ~Private() = default;
 
 protected:
 	friend class FileFormat;
 	FileFormat *const q_ptr;
 public:
-	RP_DISABLE_COPY(FileFormatPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	bool isValid;			// Subclass must set this to true if the texture is valid.

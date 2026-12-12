@@ -37,15 +37,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SNDHPrivate final : public RomDataPrivate
+class SNDH::Private final : public RomData::Private
 {
 public:
-	explicit SNDHPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SNDHPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -110,26 +110,26 @@ public:
 ROMDATA_IMPL(SNDH)
 ROMDATA_IMPL_systemName(SNDH, "Atari ST SNDH Audio", "SNDH", "SNDH")
 
-/** SNDHPrivate **/
+/** SNDH::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> SNDHPrivate::exts = {{
+const array<const char*, 1+1> SNDH::Private::exts = {{
 	".sndh",
 
 	nullptr
 }};
-const array<const char*, 1+1> SNDHPrivate::mimeTypes = {{
+const array<const char*, 1+1> SNDH::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-sndh",
 
 	nullptr
 }};
-const RomDataInfo SNDHPrivate::romDataInfo = {
+const RomDataInfo SNDH::Private::romDataInfo = {
 	"SNDH", exts.data(), mimeTypes.data()
 };
 
-SNDHPrivate::SNDHPrivate(const IRpFilePtr &file)
+SNDH::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 { }
 
@@ -140,7 +140,7 @@ SNDHPrivate::SNDHPrivate(const IRpFilePtr &file)
  * @param p_err	[out] Set to true if the string is out of bounds.
  * @return ASCII string.
  */
-string SNDHPrivate::readStrFromBuffer(const uint8_t **p, const uint8_t *p_end, bool *p_err)
+string SNDH::Private::readStrFromBuffer(const uint8_t **p, const uint8_t *p_end, bool *p_err)
 {
 	string s_ret;
 
@@ -178,7 +178,7 @@ string SNDHPrivate::readStrFromBuffer(const uint8_t **p, const uint8_t *p_end, b
  * @param p_err	[out] Set to true if the string is out of bounds.
  * @return Unsigned ASCII number.
  */
-unsigned int SNDHPrivate::readAsciiNumberFromBuffer(const uint8_t **p, const uint8_t *p_end, bool *p_err)
+unsigned int SNDH::Private::readAsciiNumberFromBuffer(const uint8_t **p, const uint8_t *p_end, bool *p_err)
 {
 	if (*p >= p_end) {
 		// Out of bounds.
@@ -205,7 +205,7 @@ unsigned int SNDHPrivate::readAsciiNumberFromBuffer(const uint8_t **p, const uin
  * Parse the tags from the open SNDH file.
  * @return TagData object.
  */
-SNDHPrivate::TagData SNDHPrivate::parseTags(void)
+SNDH::Private::TagData SNDH::Private::parseTags(void)
 {
 	TagData tags;
 
@@ -645,7 +645,7 @@ SNDHPrivate::TagData SNDHPrivate::parseTags(void)
  * @param file Open ROM image.
  */
 SNDH::SNDH(const IRpFilePtr &file)
-	: super(new SNDHPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(SNDH);
 	d->mimeType = "audio/x-sndh";	// unofficial, not on fd.o
@@ -770,7 +770,7 @@ int SNDH::loadFieldData(void)
 	}
 
 	// Get the tags.
-	SNDHPrivate::TagData tags = d->parseTags();
+	Private::TagData tags = d->parseTags();
 	if (!tags.tags_read) {
 		// No tags.
 		return 0;
@@ -963,7 +963,7 @@ int SNDH::loadMetaData(void)
 	}
 
 	// Get the tags.
-	const SNDHPrivate::TagData tags = d->parseTags();
+	const Private::TagData tags = d->parseTags();
 	if (!tags.tags_read) {
 		// No tags.
 		return 0;

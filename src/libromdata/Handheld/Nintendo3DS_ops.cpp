@@ -24,7 +24,7 @@ using std::vector;
 
 namespace LibRomData {
 
-/** Nintendo3DSPrivate **/
+/** Nintendo3DS::Private **/
 
 /**
  * Get the list of operations that can be performed on this ROM.
@@ -37,8 +37,8 @@ vector<RomData::RomOp> Nintendo3DS::romOps_int(void) const
 
 	// TMD needs to be loaded so we can check if it's a DSiWare SRL.
 	RP_D(const Nintendo3DS);
-	if (!(d->headers_loaded & Nintendo3DSPrivate::HEADER_TMD)) {
-		const_cast<Nintendo3DSPrivate*>(d)->loadTicketAndTMD();
+	if (!(d->headers_loaded & Private::HEADER_TMD)) {
+		const_cast<Private*>(d)->loadTicketAndTMD();
 	}
 
 	// Check for a DSi SRL.

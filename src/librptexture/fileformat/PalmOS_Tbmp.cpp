@@ -31,18 +31,15 @@ using std::unique_ptr;
 
 namespace LibRpTexture {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define PalmOS_TbmpPrivate PalmOS_Tbmp_Private
-
-class PalmOS_Tbmp_Private final : public FileFormatPrivate
+class PalmOS_Tbmp::Private final : public FileFormat::Private
 {
 public:
-	PalmOS_Tbmp_Private(PalmOS_Tbmp *q, const IRpFilePtr &file, uint32_t bitmapTypeAddr = 0);
+	explicit Private(PalmOS_Tbmp *q, const IRpFilePtr &file, uint32_t bitmapTypeAddr = 0);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(PalmOS_Tbmp_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -105,15 +102,15 @@ public:
 
 FILEFORMAT_IMPL(PalmOS_Tbmp)
 
-/** PalmOS_Tbmp_Private **/
+/** PalmOS_Tbmp::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> PalmOS_Tbmp_Private::exts = {{
+const array<const char*, 1+1> PalmOS_Tbmp::Private::exts = {{
 	".tbmp",
 
 	nullptr
 }};
-const array<const char*, 1+1> PalmOS_Tbmp_Private::mimeTypes = {{
+const array<const char*, 1+1> PalmOS_Tbmp::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	// TODO: Add additional MIME types for XPR1/XPR2. (archive files)
@@ -121,15 +118,15 @@ const array<const char*, 1+1> PalmOS_Tbmp_Private::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo PalmOS_Tbmp_Private::textureInfo = {
+const TextureInfo PalmOS_Tbmp::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
 // PalmOS 4-bit grayscale palette
-array<uint32_t, 16> PalmOS_Tbmp_Private::palette_4bpp;
-std::once_flag PalmOS_Tbmp_Private::palette_4bpp_once_control;
+array<uint32_t, 16> PalmOS_Tbmp::Private::palette_4bpp;
+std::once_flag PalmOS_Tbmp::Private::palette_4bpp_once_control;
 
-PalmOS_Tbmp_Private::PalmOS_Tbmp_Private(PalmOS_Tbmp *q, const IRpFilePtr &file, uint32_t bitmapTypeAddr)
+PalmOS_Tbmp::Private::Private(PalmOS_Tbmp *q, const IRpFilePtr &file, uint32_t bitmapTypeAddr)
 	: super(q, file, &textureInfo)
 	, bitmapTypeAddr(bitmapTypeAddr)
 {
@@ -141,7 +138,7 @@ PalmOS_Tbmp_Private::PalmOS_Tbmp_Private(PalmOS_Tbmp *q, const IRpFilePtr &file,
  * Initialize the PalmOS 4-bit grayscale palette.
  * Called by std::call_once().
  */
-void PalmOS_Tbmp_Private::init_palette_4bpp(void)
+void PalmOS_Tbmp::Private::init_palette_4bpp(void)
 {
 	uint32_t gray = 0xFFFFFFFFU;
 	for (unsigned int i = 0; i < palette_4bpp_size; i++, gray -= 0x111111U) {
@@ -155,7 +152,7 @@ void PalmOS_Tbmp_Private::init_palette_4bpp(void)
  * @param compr_data_len	[in] Length of compr_data
  * @return Aligned buffer containing the decompressed bitmap (rowBytes * height), or nullptr on error. [USE aligned_free()!]
  */
-uint8_t *PalmOS_Tbmp_Private::decompress_scanline(const uint8_t *compr_data, size_t compr_data_len)
+uint8_t *PalmOS_Tbmp::Private::decompress_scanline(const uint8_t *compr_data, size_t compr_data_len)
 {
 	const uint8_t *const compr_data_end = &compr_data[compr_data_len];
 
@@ -214,7 +211,7 @@ uint8_t *PalmOS_Tbmp_Private::decompress_scanline(const uint8_t *compr_data, siz
  * @param compr_data_len	[in] Length of compr_data
  * @return Aligned buffer containing the decompressed bitmap (rowBytes * height), or nullptr on error. [USE aligned_free()!]
  */
-uint8_t *PalmOS_Tbmp_Private::decompress_RLE(const uint8_t *compr_data, size_t compr_data_len)
+uint8_t *PalmOS_Tbmp::Private::decompress_RLE(const uint8_t *compr_data, size_t compr_data_len)
 {
 	const uint8_t *const compr_data_end = &compr_data[compr_data_len];
 
@@ -280,7 +277,7 @@ uint8_t *PalmOS_Tbmp_Private::decompress_RLE(const uint8_t *compr_data, size_t c
  * @param compr_data_len	[in] Length of compr_data
  * @return Aligned buffer containing the decompressed bitmap (rowBytes * height), or nullptr on error. [USE aligned_free()!]
  */
-uint8_t *PalmOS_Tbmp_Private::decompress_PackBits8(const uint8_t *compr_data, size_t compr_data_len)
+uint8_t *PalmOS_Tbmp::Private::decompress_PackBits8(const uint8_t *compr_data, size_t compr_data_len)
 {
 	// Reference: https://en.wikipedia.org/wiki/PackBits
 	const uint8_t *const compr_data_end = &compr_data[compr_data_len];
@@ -347,7 +344,7 @@ uint8_t *PalmOS_Tbmp_Private::decompress_PackBits8(const uint8_t *compr_data, si
  * Load the Palm OS Tbmp bitmap image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr PalmOS_Tbmp_Private::loadTbmp(void)
+rp_image_const_ptr PalmOS_Tbmp::Private::loadTbmp(void)
 {
 	rp_image_ptr img;
 
@@ -711,7 +708,7 @@ rp_image_const_ptr PalmOS_Tbmp_Private::loadTbmp(void)
  * @param bitmapTypeAddr Starting address of the BitmapType header in the file.
  */
 PalmOS_Tbmp::PalmOS_Tbmp(const IRpFilePtr &file, uint32_t bitmapTypeAddr)
-	: super(new PalmOS_Tbmp_Private(this, file, bitmapTypeAddr))
+	: super(new Private(this, file, bitmapTypeAddr))
 {
 	RP_D(PalmOS_Tbmp);
 	d->mimeType = "image/x-palm-tbmp";	// unofficial, not on fd.o
@@ -885,7 +882,7 @@ rp_image_const_ptr PalmOS_Tbmp::image(void) const
 		return {};
 
 	// Load the image.
-	return const_cast<PalmOS_Tbmp_Private*>(d)->loadTbmp();
+	return const_cast<Private*>(d)->loadTbmp();
 }
 
 } // namespace LibRpTexture

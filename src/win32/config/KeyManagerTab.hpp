@@ -10,17 +10,16 @@
 
 #include "ITab.hpp"
 
-class KeyManagerTabPrivate;
 class KeyManagerTab final : public ITab
 {
 public:
-	KeyManagerTab();
+	explicit KeyManagerTab();
 	~KeyManagerTab() final;
 
 private:
 	typedef ITab super;
-	friend class KeyManagerTabPrivate;
-	KeyManagerTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(KeyManagerTab)
 

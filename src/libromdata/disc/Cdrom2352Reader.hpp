@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class Cdrom2352ReaderPrivate;
 class Cdrom2352Reader : public LibRpBase::SparseDiscReader
 {
 public:
@@ -40,6 +39,7 @@ public:
 	explicit Cdrom2352Reader(const LibRpFile::IRpFilePtr &file, unsigned int physBlockSize);
 
 private:
+	class Private;
 	typedef SparseDiscReader super;
 public:
 	RP_DISABLE_COPY(Cdrom2352Reader)

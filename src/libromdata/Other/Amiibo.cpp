@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class AmiiboPrivate final : public RomDataPrivate
+class Amiibo::Private final : public RomData::Private
 {
 public:
-	explicit AmiiboPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(AmiiboPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -87,10 +87,10 @@ ROMDATA_IMPL_IMG(Amiibo)
 // NFC-enabled figurines that aren't amiibo.
 ROMDATA_IMPL_systemName(Amiibo, "Nintendo Figurine Platform", "Nintendo Figurine Platform", "NFP")
 
-/** AmiiboPrivate **/
+/** Amiibo::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> AmiiboPrivate::exts = {{
+const array<const char*, 3+1> Amiibo::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 	".bin",	// too generic
@@ -102,18 +102,18 @@ const array<const char*, 3+1> AmiiboPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> AmiiboPrivate::mimeTypes = {{
+const array<const char*, 1+1> Amiibo::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-amiibo",
 
 	nullptr
 }};
-const RomDataInfo AmiiboPrivate::romDataInfo = {
+const RomDataInfo Amiibo::Private::romDataInfo = {
 	"Amiibo", exts.data(), mimeTypes.data()
 };
 
-AmiiboPrivate::AmiiboPrivate(const IRpFilePtr &file)
+Amiibo::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, nfpSize(0)
 {
@@ -137,7 +137,7 @@ AmiiboPrivate::AmiiboPrivate(const IRpFilePtr &file)
  * @param file Open NFC dump.
  */
 Amiibo::Amiibo(const IRpFilePtr &file)
-	: super(new AmiiboPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles NFC dumps.
 	RP_D(Amiibo);
@@ -160,7 +160,7 @@ Amiibo::Amiibo(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for Amiibo)
 		d->file->size()	// szFile
 	};
-	d->amiiboType = static_cast<AmiiboPrivate::AmiiboType>(isRomSupported_static(&info));
+	d->amiiboType = static_cast<Private::AmiiboType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->amiiboType) >= 0);
 
 	if (!d->isValid) {
@@ -184,7 +184,7 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 		// Either no detection information was specified,
 		// the header is too small, or the file is the
 		// wrong size.
-		return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+		return static_cast<int>(Private::AmiiboType::Unknown);
 	}
 
 	// Check the file size.
@@ -201,13 +201,13 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 		case NFP_V3_EXTENDED:	// amiibo v3
 			if (info->header.size < NFP_FILE_NO_PW) {
 				// Not enough data is available.
-				return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+				return static_cast<int>(Private::AmiiboType::Unknown);
 			}
 			break;
 
 		default:
 			// Unsupported file size.
-			return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+			return static_cast<int>(Private::AmiiboType::Unknown);
 	}
 
 	// Check if this is a valid NTAG215.
@@ -219,19 +219,19 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 	// UID must start with 0x04.
 	if (pNtag215->uid[0] != 0x04) {
 		// Invalid UID.
-		return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+		return static_cast<int>(Private::AmiiboType::Unknown);
 	}
 
 	// High byte of page 4 must be 0xA5.
 	if (pNtag215->user_data.page4.a5 != 0xA5) {
 		// Not 0xA5.
-		return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+		return static_cast<int>(Private::AmiiboType::Unknown);
 	}
 
 	// Check for an NTAG215.
 	do {
 		// Validate the UID check bytes.
-		if (!AmiiboPrivate::verifyNTAG215CheckBytes(pNtag215->uid)) {
+		if (!Private::verifyNTAG215CheckBytes(pNtag215->uid)) {
 			// Check bytes are invalid.
 			// These are read-only, so something went wrong
 			// when the tag was being dumped.
@@ -256,7 +256,7 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 		// It should be 0x02 for NTAG215.
 		if (pNtag215->user_data.amiibo_id.u8[3] == 0x02) {
 			// This is an NTAG215.
-			return static_cast<int>(AmiiboPrivate::AmiiboType::NTAG215);
+			return static_cast<int>(Private::AmiiboType::NTAG215);
 		}
 	} while (0);
 
@@ -304,7 +304,7 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 						break;
 					}
 				}
-				return static_cast<int>(AmiiboPrivate::AmiiboType::NT3H2111);
+				return static_cast<int>(Private::AmiiboType::NT3H2111);
 			}
 
 			case 0x03: {
@@ -314,7 +314,7 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 						break;
 					}
 				}
-				return static_cast<int>(AmiiboPrivate::AmiiboType::NT3H2211);
+				return static_cast<int>(Private::AmiiboType::NT3H2211);
 			}
 
 			default:
@@ -324,7 +324,7 @@ int Amiibo::isRomSupported_static(const DetectInfo *info)
 	} while (0);
 
 	// Not a supported amiibo NFC tag...
-	return static_cast<int>(AmiiboPrivate::AmiiboType::Unknown);
+	return static_cast<int>(Private::AmiiboType::Unknown);
 }
 
 /**
@@ -403,7 +403,7 @@ int Amiibo::loadFieldData(void)
 		"NTAG215", "NT3H2111", "NT3H2211"
 	};
 	const char *const s_tag_type_title = C_("Amiibo", "Tag Type");
-	if (static_cast<int>(d->amiiboType) >= 0 && d->amiiboType < AmiiboPrivate::AmiiboType::Max) {
+	if (static_cast<int>(d->amiiboType) >= 0 && d->amiiboType < Private::AmiiboType::Max) {
 		d->fields.addField_string(s_tag_type_title, tag_type_tbl[static_cast<int>(d->amiiboType)]);
 	} else {
 		d->fields.addField_string(s_tag_type_title,
@@ -421,7 +421,7 @@ int Amiibo::loadFieldData(void)
 	// FIXME: Need to make a separate "type" field because some NT3H2111/NT3H2211
 	// dumps are truncated to NTAG215 sizes. (Check the fixed fields to distinguish
 	// them, since there's no check digits in the unique ID.)
-	if (d->amiiboType == AmiiboPrivate::AmiiboType::NTAG215) {
+	if (d->amiiboType == Private::AmiiboType::NTAG215) {
 		// NTAG215: Need to skip BCC0.
 		for (unsigned int i = 0; i < 8; i++, pBuf += 2) {
 			if (i == 3) {

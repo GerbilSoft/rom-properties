@@ -23,21 +23,18 @@ _COM_SMARTPTR_TYPEDEF(IStream, __uuidof(IStream));
 #  endif /* RP_IStreamPtr_DEFINED */
 #endif /* _MSC_VER */
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_PropertyStorePrivate RP_PropertyStore_Private
-
 // C++ includes
 #include <array>
 #include <vector>
 
-class RP_PropertyStore_Private
+class RP_PropertyStore::Private
 {
 public:
-	RP_PropertyStore_Private();
-	~RP_PropertyStore_Private();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RP_PropertyStore_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Set by IInitializeWithStream::Initialize().

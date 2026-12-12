@@ -40,16 +40,16 @@ using std::unordered_map;
 
 namespace LibRomData {
 
-class PEResourceReaderPrivate
+class PEResourceReader::Private
 {
 public:
-	explicit PEResourceReaderPrivate(PEResourceReader *q,
+	explicit Private(PEResourceReader *q,
 		uint32_t rsrc_addr, uint32_t rsrc_size, uint32_t rsrc_va);
 
 protected:
 	PEResourceReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(PEResourceReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Read position
@@ -146,9 +146,9 @@ public:
 	static int load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID);
 };
 
-/** PEResourceReaderPrivate **/
+/** PEResourceReader::Private **/
 
-PEResourceReaderPrivate::PEResourceReaderPrivate(
+PEResourceReader::Private::Private(
 		PEResourceReader *q,
 		uint32_t rsrc_addr, uint32_t rsrc_size,
 		uint32_t rsrc_va)
@@ -202,7 +202,7 @@ PEResourceReaderPrivate::PEResourceReaderPrivate(
  * @param addr	[in] Starting address of the string (relative to the start of .rsrc)
  * @return String, or empty string on error.
  */
-string PEResourceReaderPrivate::readCountedUTF16(uint32_t addr)
+string PEResourceReader::Private::readCountedUTF16(uint32_t addr)
 {
 	// First UTF-16 value at addr is the string length, in UTF-16 code points.
 	string s_ret;
@@ -256,7 +256,7 @@ string PEResourceReaderPrivate::readCountedUTF16(uint32_t addr)
  * @param dir	[out] Resource directory.
  * @return Number of entries loaded, or negative POSIX error code on error.
  */
-int PEResourceReaderPrivate::loadResDir(uint32_t addr, rsrc_dir_t &dir)
+int PEResourceReader::Private::loadResDir(uint32_t addr, rsrc_dir_t &dir)
 {
 	RP_Q(PEResourceReader);
 
@@ -317,7 +317,7 @@ int PEResourceReaderPrivate::loadResDir(uint32_t addr, rsrc_dir_t &dir)
  * @param type Resource type
  * @return Resource directory, or nullptr if not found.
  */
-const PEResourceReaderPrivate::rsrc_dir_t *PEResourceReaderPrivate::getTypeDir(uint32_t type)
+const PEResourceReader::Private::rsrc_dir_t *PEResourceReader::Private::getTypeDir(uint32_t type)
 {
 	// Check if the type is already cached.
 	auto iter_td = type_dirs.find(type);
@@ -364,7 +364,7 @@ const PEResourceReaderPrivate::rsrc_dir_t *PEResourceReaderPrivate::getTypeDir(u
  * @param id Resource ID
  * @return Resource directory, or nullptr if not found.
  */
-const PEResourceReaderPrivate::rsrc_dir_t *PEResourceReaderPrivate::getTypeIdDir(uint32_t type, uint32_t id)
+const PEResourceReader::Private::rsrc_dir_t *PEResourceReader::Private::getTypeIdDir(uint32_t type, uint32_t id)
 {
 	// Check if the type and ID is already cached.
 	const uint64_t type_and_id = (static_cast<uint64_t>(type) | (static_cast<uint64_t>(id) << 32));
@@ -425,7 +425,7 @@ const PEResourceReaderPrivate::rsrc_dir_t *PEResourceReaderPrivate::getTypeIdDir
  * @param pValueLen	[out] Value length.
  * @return 0 if the header matches; non-zero on error.
  */
-int PEResourceReaderPrivate::load_VS_VERSION_INFO_header(IRpFile *file, const char16_t *key, uint16_t type, uint16_t *pLen, uint16_t *pValueLen)
+int PEResourceReader::Private::load_VS_VERSION_INFO_header(IRpFile *file, const char16_t *key, uint16_t type, uint16_t *pLen, uint16_t *pValueLen)
 {
 	// Read fields.
 	array<uint16_t, 3> fields;	// wLength, wValueLength, wType
@@ -483,7 +483,7 @@ int PEResourceReaderPrivate::load_VS_VERSION_INFO_header(IRpFile *file, const ch
  * @param langID	[out] Language ID.
  * @return 0 on success; non-zero on error.
  */
-int PEResourceReaderPrivate::load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID)
+int PEResourceReader::Private::load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID)
 {
 	// References:
 	// - String: https://docs.microsoft.com/en-us/windows/win32/menurc/string-str
@@ -648,7 +648,7 @@ int PEResourceReaderPrivate::load_StringTable(IRpFile *file, IResourceReader::St
  */
 PEResourceReader::PEResourceReader(const IRpFilePtr &file, uint32_t rsrc_addr, uint32_t rsrc_size, uint32_t rsrc_va)
 	: super(file)
-	, d_ptr(new PEResourceReaderPrivate(this, rsrc_addr, rsrc_size, rsrc_va))
+	, d_ptr(new Private(this, rsrc_addr, rsrc_size, rsrc_va))
 { }
 
 PEResourceReader::~PEResourceReader()
@@ -795,27 +795,27 @@ IRpFilePtr PEResourceReader::open(uint32_t type, int id, int lang)
 
 	if (id == -1) {
 		// Get the first ID for this type.
-		const PEResourceReaderPrivate::rsrc_dir_t *type_dir = d->getTypeDir(type);
+		const Private::rsrc_dir_t *type_dir = d->getTypeDir(type);
 		if (!type_dir || type_dir->empty())
 			return {};
 		id = type_dir->at(0).id;
 	}
 
 	// Get the directory for the type and ID.
-	const PEResourceReaderPrivate::rsrc_dir_t *type_id_dir =
+	const Private::rsrc_dir_t *type_id_dir =
 		d->getTypeIdDir(type, id);
 	if (!type_id_dir || type_id_dir->empty()) {
 		return {};
 	}
 
-	const PEResourceReaderPrivate::ResDirEntry *dirEntry = nullptr;
+	const Private::ResDirEntry *dirEntry = nullptr;
 	if (lang == -1) {
 		// Get the first language for this type.
 		dirEntry = &type_id_dir->at(0);
 	} else {
 		// Find the specified language ID.
 		auto iter = std::find_if(type_id_dir->cbegin(), type_id_dir->cend(),
-			[lang](PEResourceReaderPrivate::ResDirEntry entry) noexcept -> bool {
+			[lang](Private::ResDirEntry entry) noexcept -> bool {
 				return (entry.id == static_cast<uint32_t>(lang));
 			}
 		);
@@ -909,7 +909,7 @@ int PEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 	// Read the version header.
 	static constexpr char16_t vsvi[] = u"VS_VERSION_INFO";
 	uint16_t len, valueLen;
-	int ret = PEResourceReaderPrivate::load_VS_VERSION_INFO_header(f_ver.get(), vsvi, 0, &len, &valueLen);
+	int ret = Private::load_VS_VERSION_INFO_header(f_ver.get(), vsvi, 0, &len, &valueLen);
 	if (ret != 0) {
 		// Header is incorrect.
 		return ret;
@@ -950,7 +950,7 @@ int PEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 
 	// Read the StringFileInfo section header.
 	static constexpr char16_t vssfi[] = u"StringFileInfo";
-	ret = PEResourceReaderPrivate::load_VS_VERSION_INFO_header(f_ver.get(), vssfi, 1, &len, &valueLen);
+	ret = Private::load_VS_VERSION_INFO_header(f_ver.get(), vssfi, 1, &len, &valueLen);
 	if (ret != 0) {
 		// No StringFileInfo section.
 		return 0;
@@ -962,7 +962,7 @@ int PEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 	// in order to read VarFileInfo.
 	StringTable st;
 	uint32_t langID;
-	ret = PEResourceReaderPrivate::load_StringTable(f_ver.get(), st, &langID);
+	ret = Private::load_StringTable(f_ver.get(), st, &langID);
 	if (ret == 0) {
 		// String table read successfully.
 		pVsSfi->emplace(langID, std::move(st));
@@ -989,7 +989,7 @@ int PEResourceReader::lookup_resource_ID(int type, int index)
 
 	// Get the resource directory for this type.
 	RP_D(PEResourceReader);
-	const PEResourceReaderPrivate::rsrc_dir_t *type_dir = d->getTypeDir(type);
+	const Private::rsrc_dir_t *type_dir = d->getTypeDir(type);
 	if (!type_dir) {
 		return -ENOENT;
 	}

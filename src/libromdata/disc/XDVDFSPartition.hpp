@@ -15,7 +15,6 @@
 
 namespace LibRomData {
 
-class XDVDFSPartitionPrivate;
 class XDVDFSPartition final : public LibRpBase::IPartition
 {
 public:
@@ -36,8 +35,8 @@ public:
 private:
 	typedef IPartition super;
 protected:
-	friend class XDVDFSPartitionPrivate;
-	XDVDFSPartitionPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(XDVDFSPartition)
 

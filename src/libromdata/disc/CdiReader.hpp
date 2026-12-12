@@ -16,7 +16,6 @@
 
 namespace LibRomData {
 
-class CdiReaderPrivate;
 class CdiReader : public MultiTrackSparseDiscReader
 {
 public:
@@ -30,7 +29,7 @@ public:
 
 private:
 	typedef MultiTrackSparseDiscReader super;
-	friend class CdiReaderPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(CdiReader)
 

@@ -30,9 +30,9 @@ using namespace LibRpFile;
 #include "NCCHReader_p.hpp"
 namespace LibRomData {
 
-/** NCCHReaderPrivate **/
+/** NCCHReader::Private **/
 
-NCCHReaderPrivate::NCCHReaderPrivate(NCCHReader *q,
+NCCHReader::Private::Private(NCCHReader *q,
 	uint8_t media_unit_shift,
 	off64_t ncch_offset, uint32_t ncch_length)
 	: q_ptr(q)
@@ -331,7 +331,7 @@ NCCHReaderPrivate::NCCHReaderPrivate(NCCHReader *q,
  * @param address Address.
  * @return Index in encSections, or -1 if not encrypted.
  */
-int NCCHReaderPrivate::findEncSection(uint32_t address) const
+int NCCHReader::Private::findEncSection(uint32_t address) const
 {
 	for (int i = static_cast<int>(encSections.size())-1; i >= 0; i--) {
 		const auto &section = encSections.at(i);
@@ -359,7 +359,7 @@ int NCCHReaderPrivate::findEncSection(uint32_t address) const
  * @param size		[in] Amount of data to read.
  * @return Number of bytes read, or 0 on error.
  */
-size_t NCCHReaderPrivate::readFromROM(uint32_t offset, void *ptr, size_t size)
+size_t NCCHReader::Private::readFromROM(uint32_t offset, void *ptr, size_t size)
 {
 	assert(ptr != nullptr);
 	assert(offset % 16 == 0);
@@ -393,7 +393,7 @@ size_t NCCHReaderPrivate::readFromROM(uint32_t offset, void *ptr, size_t size)
  * Load the NCCH Extended Header.
  * @return 0 on success; non-zero on error.
  */
-int NCCHReaderPrivate::loadExHeader(void)
+int NCCHReader::Private::loadExHeader(void)
 {
 	if (headers_loaded & HEADER_EXHEADER) {
 		// NCCH Extended Header is already loaded.
@@ -488,7 +488,7 @@ int NCCHReaderPrivate::loadExHeader(void)
  * @param pExefsHeader ExeFS header.
  * @return True if valid; false if not.
  */
-bool NCCHReaderPrivate::verifyExefsHeader(const N3DS_ExeFS_Header_t *pExefsHeader)
+bool NCCHReader::Private::verifyExefsHeader(const N3DS_ExeFS_Header_t *pExefsHeader)
 {
 	// Check the first filename.
 	// It should be ".code" for CXIs.
@@ -510,7 +510,7 @@ bool NCCHReaderPrivate::verifyExefsHeader(const N3DS_ExeFS_Header_t *pExefsHeade
 NCCHReader::NCCHReader(const IRpFilePtr &file, uint8_t media_unit_shift,
 		off64_t ncch_offset, uint32_t ncch_length)
 	: super(file)
-	, d_ptr(new NCCHReaderPrivate(this, media_unit_shift, ncch_offset, ncch_length))
+	, d_ptr(new Private(this, media_unit_shift, ncch_offset, ncch_length))
 { }
 
 /**
@@ -526,7 +526,7 @@ NCCHReader::NCCHReader(const IRpFilePtr &file, uint8_t media_unit_shift,
 NCCHReader::NCCHReader(const CIAReaderPtr &ciaReader, uint8_t media_unit_shift,
 		off64_t ncch_offset, uint32_t ncch_length)
 	: super(ciaReader)
-	, d_ptr(new NCCHReaderPrivate(this, media_unit_shift, ncch_offset, ncch_length))
+	, d_ptr(new Private(this, media_unit_shift, ncch_offset, ncch_length))
 { }
 
 NCCHReader::~NCCHReader()
@@ -591,7 +591,7 @@ size_t NCCHReader::read(void *ptr, size_t size)
 	while (size > 0) {
 		// Determine what section we're in.
 		const int sectIdx = d->findEncSection(d->pos);
-		const NCCHReaderPrivate::EncSection *section = (
+		const Private::EncSection *section = (
 			sectIdx >= 0 ? &d->encSections.at(sectIdx) : nullptr);
 
 		size_t sz_to_read = 0;
@@ -750,7 +750,7 @@ const N3DS_NCCH_Header_NoSig_t *NCCHReader::ncchHeader(void) const
 		return nullptr;
 	}
 
-	if (!(d->headers_loaded & NCCHReaderPrivate::HEADER_NCCH)) {
+	if (!(d->headers_loaded & Private::HEADER_NCCH)) {
 		// NCCH header wasn't loaded.
 		// TODO: Try to load it here?
 		return nullptr;
@@ -766,8 +766,8 @@ const N3DS_NCCH_Header_NoSig_t *NCCHReader::ncchHeader(void) const
 const N3DS_NCCH_ExHeader_t *NCCHReader::ncchExHeader(void) const
 {
 	RP_D(const NCCHReader);
-	if (!(d->headers_loaded & NCCHReaderPrivate::HEADER_EXHEADER)) {
-		if (const_cast<NCCHReaderPrivate*>(d)->loadExHeader() != 0) {
+	if (!(d->headers_loaded & Private::HEADER_EXHEADER)) {
+		if (const_cast<Private*>(d)->loadExHeader() != 0) {
 			// Unable to load the ExHeader.
 			return nullptr;
 		}
@@ -783,7 +783,7 @@ const N3DS_NCCH_ExHeader_t *NCCHReader::ncchExHeader(void) const
 const N3DS_ExeFS_Header_t *NCCHReader::exefsHeader(void) const
 {
 	RP_D(const NCCHReader);
-	if (!(d->headers_loaded & NCCHReaderPrivate::HEADER_EXEFS)) {
+	if (!(d->headers_loaded & Private::HEADER_EXEFS)) {
 		// ExeFS header wasn't loaded.
 		// TODO: Try to load it here?
 		return nullptr;
@@ -887,7 +887,7 @@ int NCCHReader::cryptoType(CryptoType *pCryptoType) const
 	}
 
 	RP_D(const NCCHReader);
-	if (!(d->headers_loaded & NCCHReaderPrivate::HEADER_NCCH)) {
+	if (!(d->headers_loaded & Private::HEADER_NCCH)) {
 		// NCCH header wasn't loaded.
 		// TODO: Try to load it here?
 		return -EIO;
@@ -942,11 +942,11 @@ const char *NCCHReader::contentType(void) const
 		// Check if this is another content type.
 		RP_D(const NCCHReader);
 		switch (d->nonNcchContentType) {
-			case NCCHReaderPrivate::NonNCCHContentType::NDHT:
+			case Private::NonNCCHContentType::NDHT:
 				// NDHT (DS Whitelist)
 				content_type = "NDHT";
 				break;
-			case NCCHReaderPrivate::NonNCCHContentType::NARC:
+			case Private::NonNCCHContentType::NARC:
 				// NARC (TWL Version Data)
 				content_type = "NARC";
 				break;

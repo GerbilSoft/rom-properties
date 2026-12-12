@@ -64,13 +64,13 @@ namespace LibRomData {
  * - 02: Always 02.
  */
 
-class AmiiboDataPrivate {
+class AmiiboData::Private {
 public:
-	AmiiboDataPrivate();
-	~AmiiboDataPrivate();
+	Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(AmiiboDataPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Static AmiiboData instance.
@@ -152,9 +152,9 @@ public:
 
 // Overriden amiibo-data.bin filename
 // NOTE: This is static so we don't have to export the entire class.
-TCHAR *AmiiboDataPrivate::amiibo_data_bin_override_filename = nullptr;
+TCHAR *AmiiboData::Private::amiibo_data_bin_override_filename = nullptr;
 
-AmiiboDataPrivate::AmiiboDataPrivate()
+AmiiboData::Private::Private()
 	: pHeader(nullptr)
 	, pStrTbl(nullptr)
 	, pCSeriesTbl(nullptr)
@@ -175,7 +175,7 @@ AmiiboDataPrivate::AmiiboDataPrivate()
 	// Loading amiibo-data.bin will be delayed until it's needed.
 }
 
-AmiiboDataPrivate::~AmiiboDataPrivate()
+AmiiboData::Private::~Private()
 {
 	// Clearing amiibo_data_bin_override_filename on unload.
 	free(amiibo_data_bin_override_filename);
@@ -187,7 +187,7 @@ AmiiboDataPrivate::~AmiiboDataPrivate()
  * @param amiiboBinFileType AmiiboBinFileType
  * @return amiibo-data.bin filename, or empty string on error.
  */
-tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileType) const
+tstring AmiiboData::Private::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileType) const
 {
 	tstring tfilename;
 
@@ -274,7 +274,7 @@ tstring AmiiboDataPrivate::getAmiiboBinFilename(AmiiboBinFileType amiiboBinFileT
  * Load amiibo.bin if it's needed.
  * @return 0 on success or if load isn't needed; negative POSIX error code on error.
  */
-int AmiiboDataPrivate::loadIfNeeded(void)
+int AmiiboData::Private::loadIfNeeded(void)
 {
 	const time_t now = time(nullptr);
 	if (!amiibo_bin_data.empty()) {
@@ -496,7 +496,7 @@ int AmiiboDataPrivate::loadIfNeeded(void)
 /**
  * Clear the loaded data.
  */
-void AmiiboDataPrivate::clear(void)
+void AmiiboData::Private::clear(void)
 {
 	// NOTE: amiibo_data_bin_override_filename is *not* cleared here.
 
@@ -524,7 +524,7 @@ void AmiiboDataPrivate::clear(void)
  * @param idx String table index.
  * @return String, or nullptr on error.
  */
-inline const char *AmiiboDataPrivate::strTbl_lookup(uint32_t idx) const
+inline const char *AmiiboData::Private::strTbl_lookup(uint32_t idx) const
 {
 	assert(strTbl_len > 0);
 	assert(idx < strTbl_len);
@@ -538,10 +538,10 @@ inline const char *AmiiboDataPrivate::strTbl_lookup(uint32_t idx) const
 // Singleton instance.
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-AmiiboData AmiiboDataPrivate::instance;
+AmiiboData AmiiboData::Private::instance;
 
 AmiiboData::AmiiboData()
-	: d_ptr(new AmiiboDataPrivate())
+	: d_ptr(new AmiiboData::Private())
 {
 	// amiibo data is loaded on demand.
 }
@@ -563,7 +563,7 @@ AmiiboData::~AmiiboData()
 AmiiboData *AmiiboData::instance(void)
 {
 	// Initialize the singleton instance.
-	AmiiboData *const q = &AmiiboDataPrivate::instance;
+	AmiiboData *const q = &Private::instance;
 
 	// amiibo data is loaded on demand.
 
@@ -578,13 +578,13 @@ AmiiboData *AmiiboData::instance(void)
  */
 void AmiiboData::overrideAmiiboDataBinFilename(const TCHAR *filename)
 {
-	if (AmiiboDataPrivate::amiibo_data_bin_override_filename) {
-		free(AmiiboDataPrivate::amiibo_data_bin_override_filename);
-		AmiiboDataPrivate::amiibo_data_bin_override_filename = nullptr;
+	if (Private::amiibo_data_bin_override_filename) {
+		free(Private::amiibo_data_bin_override_filename);
+		Private::amiibo_data_bin_override_filename = nullptr;
 	}
 
 	if (filename) {
-		AmiiboDataPrivate::amiibo_data_bin_override_filename = _tcsdup(filename);
+		Private::amiibo_data_bin_override_filename = _tcsdup(filename);
 	}
 }
 
@@ -596,8 +596,9 @@ void AmiiboData::overrideAmiiboDataBinFilename(const TCHAR *filename)
 const char *AmiiboData::lookup_char_series_name(uint32_t char_id) const
 {
 	RP_D(AmiiboData);
-	if (d->loadIfNeeded() != 0)
+	if (d->loadIfNeeded() != 0) {
 		return nullptr;
+	}
 
 	const unsigned int cseries_id = (char_id >> 22) & 0x3FF;
 	if (cseries_id >= d->cseriesTbl_count)

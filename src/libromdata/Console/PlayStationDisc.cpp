@@ -44,15 +44,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class PlayStationDiscPrivate final : public RomDataPrivate
+class PlayStationDisc::Private final : public RomData::Private
 {
 public:
-	explicit PlayStationDiscPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PlayStationDiscPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -119,10 +119,10 @@ public:
 
 ROMDATA_IMPL(PlayStationDisc)
 
-/** PlayStationDiscPrivate **/
+/** PlayStationDisc::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> PlayStationDiscPrivate::exts = {{
+const array<const char*, 3+1> PlayStationDisc::Private::exts = {{
 	".iso",		// ISO
 	".bin",		// BIN/CUE
 	".img",		// CCD/IMG
@@ -130,7 +130,7 @@ const array<const char*, 3+1> PlayStationDiscPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> PlayStationDiscPrivate::mimeTypes = {{
+const array<const char*, 3+1> PlayStationDisc::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-cd-image",
 	"application/x-iso9660-image",
@@ -141,11 +141,11 @@ const array<const char*, 3+1> PlayStationDiscPrivate::mimeTypes = {{
 	// TODO: PS1/PS2?
 	nullptr
 }};
-const RomDataInfo PlayStationDiscPrivate::romDataInfo = {
+const RomDataInfo PlayStationDisc::Private::romDataInfo = {
 	"PlayStationDisc", exts.data(), mimeTypes.data()
 };
 
-PlayStationDiscPrivate::PlayStationDiscPrivate(const IRpFilePtr &file)
+PlayStationDisc::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, consoleType(ConsoleType::Unknown)
 {
@@ -161,7 +161,7 @@ PlayStationDiscPrivate::PlayStationDiscPrivate(const IRpFilePtr &file)
  * @param value		[in] Value
  * @return 0 to continue; 1 to stop.
  */
-int PlayStationDiscPrivate::parse_system_cnf(void *user, const char *section, const char *name, const char *value)
+int PlayStationDisc::Private::parse_system_cnf(void *user, const char *section, const char *name, const char *value)
 {
 	if (section[0] != '\0') {
 		// Sections aren't expected here...
@@ -173,7 +173,7 @@ int PlayStationDiscPrivate::parse_system_cnf(void *user, const char *section, co
 	std::transform(s_name.begin(), s_name.end(), s_name.begin(),
 		[](char c) noexcept -> char { return rp_ascii_toupper(c); });
 
-	PlayStationDiscPrivate *const d = static_cast<PlayStationDiscPrivate*>(user);
+	Private *const d = static_cast<Private*>(user);
 	auto ret = d->system_cnf.emplace(std::move(s_name), value);
 	return (ret.second ? 0 : 1);
 }
@@ -183,7 +183,7 @@ int PlayStationDiscPrivate::parse_system_cnf(void *user, const char *section, co
  * @param pt IPartition containing SYSTEM.CNF.
  * @return 0 on success; negative POSIX error code on error.
  */
-int PlayStationDiscPrivate::loadSystemCnf(const IsoPartitionPtr &pt)
+int PlayStationDisc::Private::loadSystemCnf(const IsoPartitionPtr &pt)
 {
 	if (!system_cnf.empty()) {
 		// Already loaded.
@@ -246,7 +246,7 @@ int PlayStationDiscPrivate::loadSystemCnf(const IsoPartitionPtr &pt)
  * Open the boot executable.
  * @return RomData* on success; nullptr on error.
  */
-RomDataPtr PlayStationDiscPrivate::openBootExe(void)
+RomDataPtr PlayStationDisc::Private::openBootExe(void)
 {
 	// FIXME: Returning `const RomDataPtr &` would be better,
 	// but the compiler is complaining that the nullptrs end up
@@ -329,7 +329,7 @@ RomDataPtr PlayStationDiscPrivate::openBootExe(void)
  * @param file Open ROM image.
  */
 PlayStationDisc::PlayStationDisc(const IRpFilePtr &file)
-	: super(new PlayStationDiscPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(PlayStationDisc);
@@ -398,16 +398,16 @@ PlayStationDisc::PlayStationDisc(const IRpFilePtr &file)
 	}
 
 	// Check if we have a boot filename.
-	PlayStationDiscPrivate::ConsoleType consoleType = PlayStationDiscPrivate::ConsoleType::Unknown;
+	Private::ConsoleType consoleType = Private::ConsoleType::Unknown;
 	auto iter = d->system_cnf.find("BOOT2");
 	if (iter != d->system_cnf.end()) {
 		// Found BOOT2. (PS2)
-		consoleType = PlayStationDiscPrivate::ConsoleType::PS2;
+		consoleType = Private::ConsoleType::PS2;
 	} else {
 		iter = d->system_cnf.find("BOOT");
 		if (iter != d->system_cnf.end()) {
 			// Found BOOT. (PS1)
-			consoleType = PlayStationDiscPrivate::ConsoleType::PS1;
+			consoleType = Private::ConsoleType::PS1;
 		} else {
 			// Not valid.
 			d->file.reset();
@@ -446,10 +446,10 @@ PlayStationDisc::PlayStationDisc(const IRpFilePtr &file)
 		// Use the console-specific default.
 		switch (consoleType) {
 			default:
-			case PlayStationDiscPrivate::ConsoleType::PS1:
+			case Private::ConsoleType::PS1:
 				d->boot_filename = "PSX.EXE";
 				break;
-			case PlayStationDiscPrivate::ConsoleType::PS2:
+			case Private::ConsoleType::PS2:
 				// TODO: Default PS2 boot filename?
 				break;
 		}
@@ -588,14 +588,14 @@ const char *PlayStationDisc::systemName(unsigned int type) const
 
 	switch (d->consoleType) {
 		default:
-		case PlayStationDiscPrivate::ConsoleType::PS1: {
+		case Private::ConsoleType::PS1: {
 			static const array<const char*, 4> sysNames_PS1 = {{
 				"Sony PlayStation", "PlayStation", "PS1", nullptr
 			}};
 			return sysNames_PS1[type & SYSNAME_TYPE_MASK];
 		}
 
-		case PlayStationDiscPrivate::ConsoleType::PS2: {
+		case Private::ConsoleType::PS2: {
 			static const array<const char*, 4> sysNames_PS2 = {{
 				"Sony PlayStation 2", "PlayStation 2", "PS2", nullptr
 			}};
@@ -681,9 +681,9 @@ vector<RomData::ImageSizeDef> PlayStationDisc::supportedImageSizes(ImageType ima
 				default:
 					assert(!"Invalid ConsoleType.");
 					break;
-				case PlayStationDiscPrivate::ConsoleType::PS1:
+				case Private::ConsoleType::PS1:
 					return {{nullptr, 500, 500, 0}};
-				case PlayStationDiscPrivate::ConsoleType::PS2:
+				case Private::ConsoleType::PS2:
 					return {{nullptr, 512, 736, 0}};
 			}
 			break;
@@ -695,9 +695,9 @@ vector<RomData::ImageSizeDef> PlayStationDisc::supportedImageSizes(ImageType ima
 				default:
 					assert(!"Invalid ConsoleType.");
 					break;
-				case PlayStationDiscPrivate::ConsoleType::PS1:
+				case Private::ConsoleType::PS1:
 					return {{nullptr, 226, 226, 0}};
-				case PlayStationDiscPrivate::ConsoleType::PS2:
+				case Private::ConsoleType::PS2:
 					return {{nullptr, 567, 878, 0}};
 			}
 			break;
@@ -734,10 +734,10 @@ int PlayStationDisc::loadFieldData(void)
 	const char *s_tab_name;
 	switch (d->consoleType) {
 		default:
-		case PlayStationDiscPrivate::ConsoleType::PS1:
+		case Private::ConsoleType::PS1:
 			s_tab_name = "PS1";
 			break;
-		case PlayStationDiscPrivate::ConsoleType::PS2:
+		case Private::ConsoleType::PS2:
 			s_tab_name = "PS2";
 			break;
 	}
@@ -754,7 +754,7 @@ int PlayStationDisc::loadFieldData(void)
 	// Console-specific fields
 	switch (d->consoleType) {
 		default:
-		case PlayStationDiscPrivate::ConsoleType::PS1: {
+		case Private::ConsoleType::PS1: {
 			// Max thread count
 			auto iter = d->system_cnf.find("TCB");
 			if (iter != d->system_cnf.end() && !iter->second.empty()) {
@@ -769,7 +769,7 @@ int PlayStationDisc::loadFieldData(void)
 			break;
 		}
 
-		case PlayStationDiscPrivate::ConsoleType::PS2: {
+		case Private::ConsoleType::PS2: {
 			// Version
 			auto iter = d->system_cnf.find("VER");
 			if (iter != d->system_cnf.end() && !iter->second.empty()) {
@@ -936,7 +936,7 @@ int PlayStationDisc::loadMetaData(void)
 	}
 
 	// Version (PS2 only)
-	if (d->consoleType == PlayStationDiscPrivate::ConsoleType::PS2) {
+	if (d->consoleType == Private::ConsoleType::PS2) {
 		auto iter = d->system_cnf.find("VER");
 		if (iter != d->system_cnf.end() && !iter->second.empty()) {
 			d->metaData.addMetaData_string(Property::Version, iter->second);
@@ -983,7 +983,7 @@ int PlayStationDisc::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int s
 	static constexpr char sys_tbl[][4] = {
 		"ps1", "ps2"
 	};
-	if (d->consoleType >= PlayStationDiscPrivate::ConsoleType::Max) {
+	if (d->consoleType >= Private::ConsoleType::Max) {
 		return -ENOENT;
 	}
 	const char *const sys = sys_tbl[static_cast<size_t>(d->consoleType)];

@@ -44,14 +44,14 @@ using LibWin32UI::LoadDialog_i18n;
 #  include "NetworkStatus.h"
 #endif /* ENABLE_NETWORKING */
 
-class OptionsTabPrivate
+class OptionsTab::Private
 {
 public:
-	OptionsTabPrivate();
-	~OptionsTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(OptionsTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 protected:
 	/**
@@ -146,9 +146,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** OptionsTabPrivate **/
+/** OptionsTab::Private **/
 
-OptionsTabPrivate::OptionsTabPrivate()
+OptionsTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, changed(false)
@@ -156,7 +156,7 @@ OptionsTabPrivate::OptionsTabPrivate()
 	, lastDarkModeEnabled(false)
 {}
 
-OptionsTabPrivate::~OptionsTabPrivate()
+OptionsTab::Private::~Private()
 {
 	// Dark mode background brush
 	if (hbrBkgnd) {
@@ -168,7 +168,7 @@ OptionsTabPrivate::~OptionsTabPrivate()
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void OptionsTabPrivate::initDialog(void)
+void OptionsTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -250,7 +250,7 @@ void OptionsTabPrivate::initDialog(void)
 /**
  * Reset the configuration.
  */
-void OptionsTabPrivate::reset(void)
+void OptionsTab::Private::reset(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -301,7 +301,7 @@ void OptionsTabPrivate::reset(void)
 	changed = false;
 }
 
-void OptionsTabPrivate::loadDefaults(void)
+void OptionsTab::Private::loadDefaults(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -397,7 +397,7 @@ void OptionsTabPrivate::loadDefaults(void)
 /**
  * Save the configuration.
  */
-void OptionsTabPrivate::save(void)
+void OptionsTab::Private::save(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -469,7 +469,7 @@ void OptionsTabPrivate::save(void)
 /**
  * Update grpExtImgDl's control sensitivity.
  */
-void OptionsTabPrivate::updateGrpExtImgDl(void)
+void OptionsTab::Private::updateGrpExtImgDl(void)
 {
 #ifdef ENABLE_NETWORKING
 	// Enable the unmetered dropdown if chkExtImgDl is checked.
@@ -499,20 +499,22 @@ void OptionsTabPrivate::updateGrpExtImgDl(void)
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK OptionsTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_INITDIALOG: {
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return TRUE;
+			}
 
-			// Get the pointer to the OptionsTabPrivate object.
-			OptionsTabPrivate *const d = reinterpret_cast<OptionsTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the OptionsTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return TRUE;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -529,9 +531,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No OptionsTabPrivate. Can't do anything...
+				// No OptionsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -556,9 +558,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No OptionsTabPrivate. Can't do anything...
+				// No OptionsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -583,9 +585,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_RP_PROP_SHEET_RESET: {
-			auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No OptionsTabPrivate. Can't do anything...
+				// No OptionsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -595,9 +597,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_RP_PROP_SHEET_DEFAULTS: {
-			auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No OptionsTabPrivate. Can't do anything...
+				// No OptionsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -611,9 +613,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No OptionsTabPrivate. Can't do anything...
+					// No OptionsTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -635,9 +637,9 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 
 		case WM_THEMECHANGED:
 			if (g_darkModeSupported) {
-				auto *const d = reinterpret_cast<OptionsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No OptionsTabPrivate. Can't do anything...
+					// No OptionsTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -676,7 +678,7 @@ INT_PTR CALLBACK OptionsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK OptionsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK OptionsTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -702,7 +704,7 @@ UINT CALLBACK OptionsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETP
 /** OptionsTab **/
 
 OptionsTab::OptionsTab(void)
-	: d_ptr(new OptionsTabPrivate())
+	: d_ptr(new Private())
 {}
 
 OptionsTab::~OptionsTab()
@@ -737,10 +739,10 @@ HPROPSHEETPAGE OptionsTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_OPTIONS);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = OptionsTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = OptionsTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

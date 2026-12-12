@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class CBMCartPrivate final : public RomDataPrivate
+class CBMCart::Private final : public RomData::Private
 {
 public:
-	explicit CBMCartPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(CBMCartPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -69,15 +69,15 @@ public:
 ROMDATA_IMPL(CBMCart)
 ROMDATA_IMPL_IMG(CBMCart)
 
-/** CBMCartPrivate **/
+/** CBMCart::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> CBMCartPrivate::exts = {{
+const array<const char*, 1+1> CBMCart::Private::exts = {{
 	".crt",
 
 	nullptr
 }};
-const array<const char*, 5+1> CBMCartPrivate::mimeTypes = {{
+const array<const char*, 5+1> CBMCart::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-c64-cartridge",
@@ -88,11 +88,11 @@ const array<const char*, 5+1> CBMCartPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo CBMCartPrivate::romDataInfo = {
+const RomDataInfo CBMCart::Private::romDataInfo = {
 	"CBMCart", exts.data(), mimeTypes.data()
 };
 
-CBMCartPrivate::CBMCartPrivate(const IRpFilePtr &file)
+CBMCart::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, rom_16k_crc32(0)
@@ -117,7 +117,7 @@ CBMCartPrivate::CBMCartPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 CBMCart::CBMCart(const IRpFilePtr &file)
-	: super(new CBMCartPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(CBMCart);
 
@@ -141,8 +141,8 @@ CBMCart::CBMCart(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for CBMCart)
 		0		// szFile (not needed for CBMCart)
 	};
-	d->romType = static_cast<CBMCartPrivate::RomType>(isRomSupported_static(&info));
-	d->isValid = (d->romType > CBMCartPrivate::RomType::Unknown);
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
+	d->isValid = (d->romType > Private::RomType::Unknown);
 
 	if (!d->isValid) {
 		d->file.reset();
@@ -164,27 +164,27 @@ int CBMCart::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(CBMCartPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	const CBM_CRTHeader *const romHeader =
 		reinterpret_cast<const CBM_CRTHeader*>(info->header.pData);
 
 	// Check the magic string.
-	CBMCartPrivate::RomType romType = CBMCartPrivate::RomType::Unknown;
+	Private::RomType romType = Private::RomType::Unknown;
 	if (!memcmp(romHeader->magic, CBM_C64_CRT_MAGIC, sizeof(romHeader->magic))) {
-		romType = CBMCartPrivate::RomType::C64;
+		romType = Private::RomType::C64;
 	} else if (!memcmp(romHeader->magic, CBM_C128_CRT_MAGIC, sizeof(romHeader->magic))) {
-		romType = CBMCartPrivate::RomType::C128;
+		romType = Private::RomType::C128;
 	} else if (!memcmp(romHeader->magic, CBM_CBM2_CRT_MAGIC, sizeof(romHeader->magic))) {
-		romType = CBMCartPrivate::RomType::CBM2;
+		romType = Private::RomType::CBM2;
 	} else if (!memcmp(romHeader->magic, CBM_VIC20_CRT_MAGIC, sizeof(romHeader->magic))) {
-		romType = CBMCartPrivate::RomType::VIC20;
+		romType = Private::RomType::VIC20;
 	} else if (!memcmp(romHeader->magic, CBM_PLUS4_CRT_MAGIC, sizeof(romHeader->magic))) {
-		romType = CBMCartPrivate::RomType::Plus4;
+		romType = Private::RomType::Plus4;
 	} else {
 		// Not supported.
-		return static_cast<int>(CBMCartPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// CRT version number.
@@ -195,14 +195,14 @@ int CBMCart::isRomSupported_static(const DetectInfo *info)
 	// Subtype requires v1.1.
 	if (romHeader->subtype != 0) {
 		if (version < 0x0101) {
-			return static_cast<int>(CBMCartPrivate::RomType::Unknown);
+			return static_cast<int>(Private::RomType::Unknown);
 		}
 	}
 
 	// Systems other than C64 require v2.0.
-	if (romType > CBMCartPrivate::RomType::C64) {
+	if (romType > Private::RomType::C64) {
 		if (version < 0x0200) {
-			return static_cast<int>(CBMCartPrivate::RomType::Unknown);
+			return static_cast<int>(Private::RomType::Unknown);
 		}
 	}
 
@@ -232,7 +232,7 @@ const char *CBMCart::systemName(unsigned int type) const
 		{{"Commodore VIC-20", "VIC-20", "VIC-20", nullptr}},
 		{{"Commodore Plus/4", "Plus/4", "Plus/4", nullptr}},
 	}};
-	static_assert(sysNames.size() == static_cast<int>(CBMCartPrivate::RomType::Max),
+	static_assert(sysNames.size() == static_cast<int>(Private::RomType::Max),
 		"CBMCart: sysNames[] is missing entries!");
 
 	int i = static_cast<int>(d->romType);
@@ -309,7 +309,7 @@ int CBMCart::loadFieldData(void)
 	bool b_noType = false;
 	const char *s_type = nullptr;
 	switch (d->romType) {
-		case CBMCartPrivate::RomType::C64:
+		case Private::RomType::C64:
 			switch (type) {
 				case 0: {
 					// Generic cartridge.
@@ -335,7 +335,7 @@ int CBMCart::loadFieldData(void)
 			}
 			break;
 
-		case CBMCartPrivate::RomType::C128:
+		case Private::RomType::C128:
 			switch (type) {
 				case 0:
 					s_type = "generic cartridge";
@@ -371,11 +371,11 @@ int CBMCart::loadFieldData(void)
 			}
 			break;
 
-		case CBMCartPrivate::RomType::VIC20:
+		case Private::RomType::VIC20:
 			s_type = CBMData::lookup_VIC20_cart_type(type);
 			break;
 
-		case CBMCartPrivate::RomType::Plus4:
+		case Private::RomType::Plus4:
 			s_type = CBMData::lookup_Plus4_cart_type(type);
 			break;
 
@@ -581,7 +581,7 @@ int CBMCart::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) con
 	// NOTE: For C64 cartridges, using a second level subdirectory
 	// for the cartridge type.
 	string s_subdir;
-	if (d->romType == CBMCartPrivate::RomType::C64) {
+	if (d->romType == Private::RomType::C64) {
 		// TODO: Separate dir for UltiMax?
 		fmt::format_to(std::back_inserter(s_subdir), FSTR("crt/{:d}"), be16_to_cpu(romHeader->type));
 	} else {

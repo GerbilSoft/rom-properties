@@ -45,14 +45,14 @@ namespace LibRpFile {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER */
 
-class GzipFilePrivate
+class GzipFile::Private
 {
 public:
-	GzipFilePrivate(const IRpFilePtr &file);
-	~GzipFilePrivate();
+	explicit Private(const IRpFilePtr &file);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(GzipFilePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	IRpFilePtr file;	// File pointer
@@ -71,9 +71,9 @@ public:
 	array<uint8_t, ZLIB_BUFFER_SIZE> z_buf;	// zlib decompression buffer
 };
 
-/** GzipFilePrivate **/
+/** GzipFile::Private **/
 
-GzipFilePrivate::GzipFilePrivate(const IRpFilePtr &file)
+GzipFile::Private::Private(const IRpFilePtr &file)
 	: file(file)
 	, gzsz(-1)
 	, z_realpos(0)
@@ -89,7 +89,7 @@ GzipFilePrivate::GzipFilePrivate(const IRpFilePtr &file)
 	memset(&zstream, 0, sizeof(zstream));
 }
 
-GzipFilePrivate::~GzipFilePrivate()
+GzipFile::Private::~Private()
 {
 	if (gzsz >= 0) {
 		// Close zlib.
@@ -104,7 +104,7 @@ GzipFilePrivate::~GzipFilePrivate()
  * @param file Other IRpFile that was already opened
  */
 GzipFile::GzipFile(const IRpFilePtr &file)
-	: d_ptr(new GzipFilePrivate(file))
+	: d_ptr(new Private(file))
 {
 	RP_D(GzipFile);
 	m_isWritable = false;

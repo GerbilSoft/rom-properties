@@ -25,7 +25,7 @@ using std::vector;
 
 namespace LibRomData {
 
-/** WiiWADPrivate **/
+/** WiiWAD::Private **/
 
 /**
  * Get the list of operations that can be performed on this ROM.

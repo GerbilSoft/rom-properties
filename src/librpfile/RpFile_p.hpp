@@ -10,6 +10,7 @@
 
 #include "config.librpfile.h"
 #include "config.libc.h"
+
 #include "RpFile.hpp"
 
 // C includes (C++ namespace)
@@ -39,25 +40,25 @@
 
 namespace LibRpFile {
 
-/** RpFilePrivate **/
+/** RpFile::Private **/
 
-class RpFilePrivate
+class RpFile::Private
 {
 public:
 #ifdef _WIN32
 	typedef HANDLE FILE_TYPE;
-	RpFilePrivate(RpFile *q, std::wstring_view filenameW, IRpFile::FileMode mode);
+	explicit Private(RpFile *q, std::wstring_view filenameW, IRpFile::FileMode mode);
 #else /* !_WIN32 */
 	typedef FILE *FILE_TYPE;
-	RpFilePrivate(RpFile *q, std::string_view filename, IRpFile::FileMode mode);
+	explicit Private(RpFile *q, std::string_view filename, IRpFile::FileMode mode);
 #endif /* _WIN32 */
 
-	~RpFilePrivate();
+	~Private();
 
 private:
 	RpFile *const q_ptr;
 public:
-	RP_DISABLE_COPY(RpFilePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	FILE_TYPE file;		// File pointer

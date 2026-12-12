@@ -67,15 +67,15 @@ extern int DelayLoad_test_PugiXML(void);
 #  endif /* XML_IS_DLL */
 #endif /* _MSC_VER */
 
-class AndroidManifestXMLPrivate final : public RomDataPrivate
+class AndroidManifestXML::Private final : public RomData::Private
 {
 public:
-	explicit AndroidManifestXMLPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(AndroidManifestXMLPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -107,25 +107,25 @@ public:
 ROMDATA_IMPL(AndroidManifestXML)
 ROMDATA_IMPL_systemName(AndroidManifestXML, "Google Android", "Android", "Android")
 
-/** AndroidManifestXMLPrivate **/
+/** AndroidManifestXML::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> AndroidManifestXMLPrivate::exts = {{
+const array<const char*, 1+1> AndroidManifestXML::Private::exts = {{
 	".xml",		// FIXME: Too broad?
 
 	nullptr
 }};
-const array<const char*, 1+1> AndroidManifestXMLPrivate::mimeTypes = {{
+const array<const char*, 1+1> AndroidManifestXML::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/xml",	// FIXME: Too broad?
 
 	nullptr
 }};
-const RomDataInfo AndroidManifestXMLPrivate::romDataInfo = {
+const RomDataInfo AndroidManifestXML::Private::romDataInfo = {
 	"AndroidManifestXML", exts.data(), mimeTypes.data()
 };
 
-AndroidManifestXMLPrivate::AndroidManifestXMLPrivate(const IRpFilePtr &file)
+AndroidManifestXML::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 { }
 
@@ -137,7 +137,7 @@ AndroidManifestXMLPrivate::AndroidManifestXMLPrivate(const IRpFilePtr &file)
  * @param xmlLen	[in] Size of XML data
  * @return Pointer to a PugiXML document, or nullptr on error.
  */
-xml_document *AndroidManifestXMLPrivate::decompressAndroidBinaryXml(const uint8_t *pXml, size_t xmlLen)
+xml_document *AndroidManifestXML::Private::decompressAndroidBinaryXml(const uint8_t *pXml, size_t xmlLen)
 {
 	// Reference:
 	// - https://stackoverflow.com/questions/2097813/how-to-parse-the-androidmanifest-xml-file-inside-an-apk-package
@@ -424,7 +424,7 @@ xml_document *AndroidManifestXMLPrivate::decompressAndroidBinaryXml(const uint8_
  * @param file Open ROM file.
  */
 AndroidManifestXML::AndroidManifestXML(const IRpFilePtr &file)
-	: super(new AndroidManifestXMLPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles application packages.
 	RP_D(AndroidManifestXML);

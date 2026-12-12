@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WonderSwanPrivate final : public RomDataPrivate
+class WonderSwan::Private final : public RomData::Private
 {
 public:
-	explicit WonderSwanPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WonderSwanPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -70,10 +70,10 @@ public:
 
 ROMDATA_IMPL(WonderSwan)
 
-/** WonderSwanPrivate **/
+/** WonderSwan::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> WonderSwanPrivate::exts = {{
+const array<const char*, 3+1> WonderSwan::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 
@@ -83,7 +83,7 @@ const array<const char*, 3+1> WonderSwanPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 3+1> WonderSwanPrivate::mimeTypes = {{
+const array<const char*, 3+1> WonderSwan::Private::mimeTypes = {{
 	// NOTE: Ordering matches RomType.
 
 	// Unofficial MIME types from FreeDesktop.org.
@@ -96,11 +96,11 @@ const array<const char*, 3+1> WonderSwanPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo WonderSwanPrivate::romDataInfo = {
+const RomDataInfo WonderSwan::Private::romDataInfo = {
 	"WonderSwan", exts.data(), mimeTypes.data()
 };
 
-WonderSwanPrivate::WonderSwanPrivate(const IRpFilePtr &file)
+WonderSwan::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, forceGameIDSysIDTo0(false)
@@ -113,7 +113,7 @@ WonderSwanPrivate::WonderSwanPrivate(const IRpFilePtr &file)
  * Get the game ID. (SWJ-PUBx01)
  * @return Game ID, or empty string on error.
  */
-string WonderSwanPrivate::getGameID(void) const
+string WonderSwan::Private::getGameID(void) const
 {
 	const char *publisher_code = WonderSwanPublishers::lookup_code(romFooter.publisher);
 	if (!publisher_code) {
@@ -149,7 +149,7 @@ string WonderSwanPrivate::getGameID(void) const
  * @param file Open ROM file.
  */
 WonderSwan::WonderSwan(const IRpFilePtr &file)
-	: super(new WonderSwanPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(WonderSwan);
 	if (!d->file) {
@@ -192,7 +192,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 		ext,		// ext
 		fileSize	// szFile
 	};
-	d->romType = static_cast<WonderSwanPrivate::RomType>(isRomSupported(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported(&info));
 	d->isValid = ((int)d->romType >= 0);
 
 	if (!d->isValid) {
@@ -206,7 +206,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 			break;
 
 		case 0x00:	// Unlicensed
-			if (d->romType == WonderSwanPrivate::RomType::Original) {
+			if (d->romType == Private::RomType::Original) {
 				if (d->romFooter.game_id == 0x80 &&
 				    d->romFooter.revision == 0x80 &&
 				    d->romFooter.checksum == le16_to_cpu(0x0004))
@@ -218,7 +218,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 					d->romFooter.game_id = 0x01;
 					d->romFooter.publisher = 0x40;	// fake, used internally only
 					d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-					d->romType = WonderSwanPrivate::RomType::Color;
+					d->romType = Private::RomType::Color;
 				} else if (d->romFooter.game_id == 0 &&
 				           d->romFooter.revision == 0 &&
 				           d->romFooter.checksum == le16_to_cpu(0x7F73))
@@ -228,7 +228,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 					d->romFooter.game_id = 0x30;
 					d->romFooter.publisher = 0x01;	// Bandai
 				}
-			} else /*if (d->romType == WonderSwanPrivate::RomType::Color)*/ {
+			} else /*if (d->romType == Private::RomType::Color)*/ {
 				if (d->romFooter.game_id == 0x17 &&
 				    d->romFooter.checksum == le16_to_cpu(0x7C1D))
 				{
@@ -237,13 +237,13 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 					// System ID should be Original (Mono).
 					d->romFooter.publisher = 0x01;
 					d->romFooter.system_id = WS_SYSTEM_ID_ORIGINAL;
-					d->romType = WonderSwanPrivate::RomType::Original;
+					d->romType = Private::RomType::Original;
 				}
 			}
 			break;
 
 		case 0x01:	// Bandai ("BAN")
-			if (d->romType == WonderSwanPrivate::RomType::Original) {
+			if (d->romType == Private::RomType::Original) {
 				switch (d->romFooter.game_id) {
 					default:
 						break;
@@ -260,7 +260,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 							// NOTE: Game ID is SWJ-BAN01C, even though it's Color.
 							d->romFooter.game_id = 0x1C;
 							d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-							d->romType = WonderSwanPrivate::RomType::Color;
+							d->romType = Private::RomType::Color;
 							d->forceGameIDSysIDTo0 = true;
 						}
 						break;
@@ -270,7 +270,7 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 						// System ID should be Color.
 						if (d->romFooter.checksum == le16_to_cpu(0x698F)) {
 							d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-							d->romType = WonderSwanPrivate::RomType::Color;
+							d->romType = Private::RomType::Color;
 						}
 						break;
 				}
@@ -278,43 +278,43 @@ WonderSwan::WonderSwan(const IRpFilePtr &file)
 			break;
 
 		case 0x0B:	// Sammy ("SUM")
-			if (d->romType == WonderSwanPrivate::RomType::Original) {
+			if (d->romType == Private::RomType::Original) {
 				if (d->romFooter.game_id == 0x07) {
 					// Guilty Gear Petit
 					// System ID should be Color.
 					d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-					d->romType = WonderSwanPrivate::RomType::Color;
+					d->romType = Private::RomType::Color;
 				}
 			}
 			break;
 
 		case 0x18:	// Kaga Tech ("KGT")
-			if (d->romType == WonderSwanPrivate::RomType::Original) {
+			if (d->romType == Private::RomType::Original) {
 				if (d->romFooter.game_id == 0x09) {
 					// Soroban Gu
 					// System ID should be Color.
 					d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-					d->romType = WonderSwanPrivate::RomType::Color;
+					d->romType = Private::RomType::Color;
 				}
 			}
 			break;
 
 		case 0x28:	// Square Enix ("SQR")
-			if (d->romType == WonderSwanPrivate::RomType::Original) {
+			if (d->romType == Private::RomType::Original) {
 				switch (d->romFooter.game_id) {
 					default:
 						break;
 					case 0x01:
 						// Final Fantasy
 						// System ID should be Color.
-						d->romType = WonderSwanPrivate::RomType::Color;
+						d->romType = Private::RomType::Color;
 						break;
 					case 0x04:
 						// Hataraku Chocobo
 						// System ID should be Color.
 						// NOTE: Game ID is SWJ-BAN004, even though it's Color.
 						d->romFooter.system_id = WS_SYSTEM_ID_COLOR;
-						d->romType = WonderSwanPrivate::RomType::Color;
+						d->romType = Private::RomType::Color;
 						d->forceGameIDSysIDTo0 = true;
 						break;
 				}
@@ -341,7 +341,7 @@ int WonderSwan::isRomSupported_static(const DetectInfo *info)
 	assert(info != nullptr);
 	assert(info->header.pData != nullptr);
 	if (!info || !info->header.pData)
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 
 	// File extension must be ".ws", ".wsc", or ".pc2".
 	// TODO: Gzipped ROMs?
@@ -351,7 +351,7 @@ int WonderSwan::isRomSupported_static(const DetectInfo *info)
 	     rp_ascii_strcasecmp(info->ext, ".pc2") != 0))
 	{
 		// Not a supported file extension.
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// File size constraints:
@@ -366,18 +366,18 @@ int WonderSwan::isRomSupported_static(const DetectInfo *info)
 	    ((info->szFile & (info->szFile - 1)) != 0))
 	{
 		// File size is not valid.
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// Virtual Boy header is located at the end of the file.
 	if (info->szFile < static_cast<off64_t>(sizeof(WS_RomFooter))) {
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 	const uint32_t header_addr_expected = static_cast<uint32_t>(info->szFile - sizeof(WS_RomFooter));
 	if (info->header.addr > header_addr_expected) {
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	} else if (info->header.addr + info->header.size < header_addr_expected + sizeof(WS_RomFooter)) {
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// Determine the offset.
@@ -390,17 +390,17 @@ int WonderSwan::isRomSupported_static(const DetectInfo *info)
 	// Sanity checks for some values.
 	if (romFooter->zero != 0) {
 		// Not supported.
-		return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// This is probably a WonderSwan ROM.
 	switch (romFooter->system_id) {
 		case WS_SYSTEM_ID_ORIGINAL:
-			return static_cast<int>(WonderSwanPrivate::RomType::Original);
+			return static_cast<int>(Private::RomType::Original);
 		case WS_SYSTEM_ID_COLOR:
-			return static_cast<int>(WonderSwanPrivate::RomType::Color);
+			return static_cast<int>(Private::RomType::Color);
 		default:
-			return static_cast<int>(WonderSwanPrivate::RomType::Unknown);
+			return static_cast<int>(Private::RomType::Unknown);
 	}
 }
 
@@ -753,7 +753,7 @@ int WonderSwan::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) 
 
 	// Subdirectory is 'C' for color or 'M' for original/mono.
 	char subdir[2];
-	subdir[0] = (d->romType == WonderSwanPrivate::RomType::Color) ? 'C' : 'M';
+	subdir[0] = (d->romType == Private::RomType::Color) ? 'C' : 'M';
 	subdir[1] = '\0';
 
 	// Add the URLs.

@@ -23,19 +23,17 @@ using namespace LibRpTexture;
 using std::shared_ptr;
 using std::wstring;
 
-/** RP_ThumbnailProvider_Private **/
+/** RP_ThumbnailProvider::Private **/
 #include "RP_ThumbnailProvider_p.hpp"
 
-/** RP_ThumbnailProvider_Private **/
-
-RP_ThumbnailProvider_Private::RP_ThumbnailProvider_Private()
+RP_ThumbnailProvider::Private::Private()
 	: grfMode(0)
 {}
 
 /** RP_ThumbnailProvider **/
 
 RP_ThumbnailProvider::RP_ThumbnailProvider()
-	: d_ptr(new RP_ThumbnailProvider_Private())
+	: d_ptr(new Private())
 {}
 
 RP_ThumbnailProvider::~RP_ThumbnailProvider()

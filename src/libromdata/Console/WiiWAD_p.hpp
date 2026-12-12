@@ -9,11 +9,12 @@
 #pragma once
 
 #include "librpbase/config.librpbase.h"
-
 #include "common.h"
 
-// Other rom-properties libraries
 #include "librpbase/RomData_p.hpp"
+#include "WiiWAD.hpp"
+
+// Other rom-properties libraries
 #include "librpbase/crypto/KeyManager.hpp"
 #include "librpfile/IRpFile.hpp"
 
@@ -41,15 +42,15 @@ namespace LibRpBase {
 
 namespace LibRomData {
 
-class WiiWADPrivate final : public LibRpBase::RomDataPrivate
+class WiiWAD::Private final : public LibRpBase::RomData::Private
 {
 public:
-	WiiWADPrivate(const LibRpFile::IRpFilePtr &file);
+	explicit Private(const LibRpFile::IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiWADPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/

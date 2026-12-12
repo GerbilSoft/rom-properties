@@ -32,15 +32,15 @@ using std::unordered_map;
 
 namespace LibRomData {
 
-class ParamSFOPrivate final : public RomDataPrivate
+class ParamSFO::Private final : public RomData::Private
 {
 public:
-	explicit ParamSFOPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ParamSFOPrivate);
+	RP_DISABLE_COPY(Private);
 
 public:
 	// Maximum string length (TODO: Better maximum?)
@@ -95,13 +95,13 @@ public:
 ROMDATA_IMPL(ParamSFO)
 ROMDATA_IMPL_systemName(ParamSFO, "Sony PlayStation PARAM.SFO", "PARAM.SFO", "SFO")
 
-const array<const char*, 1+1> ParamSFOPrivate::exts = {{
+const array<const char*, 1+1> ParamSFO::Private::exts = {{
 	".sfo",
 
 	nullptr
 }};
 
-const array<const char*, 1+1> ParamSFOPrivate::mimeTypes = {{
+const array<const char*, 1+1> ParamSFO::Private::mimeTypes = {{
 	// Unofficial MIME type.
 	// TODO: Get this upstreamed on FreeDesktop.org.
 	"application/x-playstation-sfo",
@@ -109,11 +109,11 @@ const array<const char*, 1+1> ParamSFOPrivate::mimeTypes = {{
 	nullptr
 }};
 
-const RomDataInfo ParamSFOPrivate::romDataInfo = {
+const RomDataInfo ParamSFO::Private::romDataInfo = {
 	"PARAM.SFO", exts.data(), mimeTypes.data()
 };
 
-ParamSFOPrivate::ParamSFOPrivate(const IRpFilePtr &file)
+ParamSFO::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	memset(&fileHeader, 0, sizeof(fileHeader));
@@ -125,7 +125,7 @@ ParamSFOPrivate::ParamSFOPrivate(const IRpFilePtr &file)
  * @param str 		[out] NULL-terminated string
  * @return 0 on success; negative POSIX error code on error.
  */
-int ParamSFOPrivate::readNullTerminatedString(uint32_t offset, string &str)
+int ParamSFO::Private::readNullTerminatedString(uint32_t offset, string &str)
 {
 	str.clear();
 	if (offset == 0) {
@@ -164,7 +164,7 @@ int ParamSFOPrivate::readNullTerminatedString(uint32_t offset, string &str)
  * @param str 		[out] NULL-terminated string
  * @return 0 on success; negative POSIX error code on error.
  */
-int ParamSFOPrivate::readString(uint32_t offset, size_t length, string &str)
+int ParamSFO::Private::readString(uint32_t offset, size_t length, string &str)
 {
 	str.clear();
 	if (offset == 0) {
@@ -182,7 +182,7 @@ int ParamSFOPrivate::readString(uint32_t offset, size_t length, string &str)
 	return 0;
 }
 
-ParamSFO::SFOValueType ParamSFOPrivate::getKeyValueType(const char *key) const
+ParamSFO::SFOValueType ParamSFO::Private::getKeyValueType(const char *key) const
 {
 	auto iter = keyLookup.find(key);
 	if (iter == keyLookup.end()) {
@@ -210,7 +210,7 @@ ParamSFO::SFOValueType ParamSFOPrivate::getKeyValueType(const char *key) const
 	return ret;
 }
 
-string ParamSFOPrivate::getStringValue(const char *key)
+string ParamSFO::Private::getStringValue(const char *key)
 {
 	string s_value;
 	string s_key(key);
@@ -252,10 +252,10 @@ string ParamSFOPrivate::getStringValue(const char *key)
 		return s_value;
 	}
 	// Limit data length to 1,024.
-	assert(psfKey.dataLength <= ParamSFOPrivate::MAX_STRING_LENGTH);
+	assert(psfKey.dataLength <= MAX_STRING_LENGTH);
 	int dataLength = psfKey.dataLength;
-	if (dataLength > ParamSFOPrivate::MAX_STRING_LENGTH) {
-		dataLength = ParamSFOPrivate::MAX_STRING_LENGTH;
+	if (dataLength > MAX_STRING_LENGTH) {
+		dataLength = MAX_STRING_LENGTH;
 	}
 
 	if (readString(fileHeader.dataOffset + psfKey.dataOffset, dataLength, s_value) != 0) {
@@ -280,7 +280,7 @@ string ParamSFOPrivate::getStringValue(const char *key)
 	return s_value;
 }
 
-uint32_t ParamSFOPrivate::getIntValue(const char *key)
+uint32_t ParamSFO::Private::getIntValue(const char *key)
 {
 	// TODO: Can we error out of this function?
 	string s_key(key);
@@ -340,7 +340,7 @@ uint32_t ParamSFOPrivate::getIntValue(const char *key)
  * Get the minimum OS version.
  * @return Minimum OS version, or empty string if not found.
  */
-string ParamSFOPrivate::getMinimumOSVersion(void)
+string ParamSFO::Private::getMinimumOSVersion(void)
 {
 	// Check for PSP.
 	string s_ret = getStringValue("PSP_SYSTEM_VER");
@@ -379,7 +379,7 @@ string ParamSFOPrivate::getMinimumOSVersion(void)
 }
 
 ParamSFO::ParamSFO(const IRpFilePtr &file)
-	: super(new ParamSFOPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(ParamSFO);
 

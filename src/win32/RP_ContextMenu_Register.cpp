@@ -31,7 +31,7 @@ extern const TCHAR RP_ProgID[];
  * @param hkey_Assoc File association key to register under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ContextMenu_Private::RegisterFileType(RegKey &hkey_Assoc)
+LONG RP_ContextMenu::Private::RegisterFileType(RegKey &hkey_Assoc)
 {
 	// Register as a context menu handler for this file association.
 
@@ -69,7 +69,7 @@ LONG RP_ContextMenu::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 	}
 
 	// Register the main association.
-	LONG lResult = RP_ContextMenu_Private::RegisterFileType(hkcr_ext);
+	LONG lResult = Private::RegisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -89,7 +89,7 @@ LONG RP_ContextMenu::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
 			}
 			return lResult;
 		}
-		lResult = RP_ContextMenu_Private::RegisterFileType(hkcr_ProgID);
+		lResult = Private::RegisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler registered.
@@ -105,7 +105,7 @@ LONG RP_ContextMenu::RegisterFileType(_In_ RegKey &hkcr, _In_ LPCTSTR ext)
  * @param hkey_Assoc File association key to unregister under.
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ContextMenu_Private::UnregisterFileType(RegKey &hkey_Assoc)
+LONG RP_ContextMenu::Private::UnregisterFileType(RegKey &hkey_Assoc)
 {
 	// Unregister as a property sheet handler for this file association.
 
@@ -203,7 +203,7 @@ LONG RP_ContextMenu::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 	}
 
 	// Unregister the main association.
-	LONG lResult = RP_ContextMenu_Private::UnregisterFileType(hkcr_ext);
+	LONG lResult = Private::UnregisterFileType(hkcr_ext);
 	if (lResult != ERROR_SUCCESS) {
 		return lResult;
 	}
@@ -223,7 +223,7 @@ LONG RP_ContextMenu::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ LPCTSTR ext)
 			}
 			return lResult;
 		}
-		lResult = RP_ContextMenu_Private::UnregisterFileType(hkcr_ProgID);
+		lResult = Private::UnregisterFileType(hkcr_ProgID);
 	}
 
 	// File type handler unregistered.

@@ -28,15 +28,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SPCPrivate final : public RomDataPrivate
+class SPC::Private final : public RomData::Private
 {
 public:
-	explicit SPCPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SPCPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -207,25 +207,25 @@ public:
 ROMDATA_IMPL(SPC)
 ROMDATA_IMPL_systemName(SPC, "Super NES SPC Audio", "SPC", "SPC")
 
-/** SPCPrivate **/
+/** SPC::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> SPCPrivate::exts = {{
+const array<const char*, 1+1> SPC::Private::exts = {{
 	".spc",
 
 	nullptr
 }};
-const array<const char*, 1+1> SPCPrivate::mimeTypes = {{
+const array<const char*, 1+1> SPC::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"audio/x-spc",
 
 	nullptr
 }};
-const RomDataInfo SPCPrivate::romDataInfo = {
+const RomDataInfo SPC::Private::romDataInfo = {
 	"SPC", exts.data(), mimeTypes.data()
 };
 
-SPCPrivate::SPCPrivate(const IRpFilePtr &file)
+SPC::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the SPC header struct.
@@ -236,7 +236,7 @@ SPCPrivate::SPCPrivate(const IRpFilePtr &file)
  * Parse the tag section.
  * @return Map containing key/value entries.
  */
-SPCPrivate::spc_tags_t SPCPrivate::parseTags(void)
+SPC::Private::spc_tags_t SPC::Private::parseTags(void)
 {
 	spc_tags_t kv;
 
@@ -585,7 +585,7 @@ SPCPrivate::spc_tags_t SPCPrivate::parseTags(void)
  * @param kv spc_tags_t
  * @return Duration (in milliseconds), or 0 if not found.
  */
-unsigned int SPCPrivate::getDurationMs(const SPCPrivate::spc_tags_t &kv)
+unsigned int SPC::Private::getDurationMs(const Private::spc_tags_t &kv)
 {
 	const auto iter = kv.find(SPC_xID6_ITEM_LOOP_COUNT);
 	if (iter == kv.cend())
@@ -659,7 +659,7 @@ unsigned int SPCPrivate::getDurationMs(const SPCPrivate::spc_tags_t &kv)
  * @param file Open ROM image.
  */
 SPC::SPC(const IRpFilePtr &file)
-	: super(new SPCPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(SPC);
 	d->mimeType = "audio/x-spc";	// unofficial

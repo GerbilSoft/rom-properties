@@ -47,15 +47,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class PowerVR3Private final : public FileFormatPrivate
+class PowerVR3::Private final : public FileFormat::Private
 {
 public:
-	PowerVR3Private(PowerVR3 *q, const IRpFilePtr &file);
+	explicit Private(PowerVR3 *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(PowerVR3Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -162,27 +162,27 @@ public:
 
 FILEFORMAT_IMPL(PowerVR3)
 
-/** PowerVR3Private **/
+/** PowerVR3::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> PowerVR3Private::exts = {{
+const array<const char*, 1+1> PowerVR3::Private::exts = {{
 	".pvr",		// NOTE: Same as SegaPVR.
 
 	nullptr
 }};
-const array<const char*, 1+1> PowerVR3Private::mimeTypes = {{
+const array<const char*, 1+1> PowerVR3::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-pvr",
 
 	nullptr
 }};
-const TextureInfo PowerVR3Private::textureInfo = {
+const TextureInfo PowerVR3::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
 // Uncompressed format lookup table (UBYTE, UBYTE_NORM)
-const array<PowerVR3Private::FmtLkup_t, 11> PowerVR3Private::fmtLkup_tbl_U8 = {{
+const array<PowerVR3::Private::FmtLkup_t, 11> PowerVR3::Private::fmtLkup_tbl_U8 = {{
 	//{   'i', 0x00000008, ImageDecoder::PixelFormat::I8,		 8},
 	//{   'r', 0x00000008, ImageDecoder::PixelFormat::R8,		 8},
 	{   'a', 0x00000008, ImageDecoder::PixelFormat::A8,		 8},
@@ -216,7 +216,7 @@ const array<PowerVR3Private::FmtLkup_t, 11> PowerVR3Private::fmtLkup_tbl_U8 = {{
 }};
 
 // Uncompressed format lookup table (USHORT, USHORT_NORM)
-const array<PowerVR3Private::FmtLkup_t, 1> PowerVR3Private::fmtLkup_tbl_U16 = {{
+const array<PowerVR3::Private::FmtLkup_t, 1> PowerVR3::Private::fmtLkup_tbl_U16 = {{
 	//{'\0\0\0r', 0x00000010, ImageDecoder::PixelFormat::R16,		16},
 	{ '\0\0gr', 0x00001010, ImageDecoder::PixelFormat::G16R16,	32},
 #if 0
@@ -227,7 +227,7 @@ const array<PowerVR3Private::FmtLkup_t, 1> PowerVR3Private::fmtLkup_tbl_U16 = {{
 
 #if 0
 // Uncompressed format lookup table (UINT, UINT_NORM)
-const array<PowerVR3Private::FmtLkup_t, 0> PowerVR3Private::fmtLkup_tbl_U32 = {{
+const array<PowerVR3::Private::FmtLkup_t, 0> PowerVR3::Private::fmtLkup_tbl_U32 = {{
 	//{'\0\0\0r', 0x00000020, ImageDecoder::PixelFormat::R32,			32},
 	//{ '\0\0gr', 0x00002020, ImageDecoder::PixelFormat::G32R32,		32},
 	//{  '\0bgr', 0x00202020, ImageDecoder::PixelFormat::B32G32R32,		32},
@@ -245,7 +245,7 @@ const array<PowerVR3Private::FmtLkup_t, 0> PowerVR3Private::fmtLkup_tbl_U32 = {{
  * Index == PowerVR_Legacy_Pixel_Format_e
  * TODO: Compressed formats?
  */
-const array<PowerVR3Private::FmtLkup_t, 32> PowerVR3Private::fmtLkup_tbl_legacy = {{
+const array<PowerVR3::Private::FmtLkup_t, 32> PowerVR3::Private::fmtLkup_tbl_legacy = {{
 	// TODO: Test these formats.
 
 	// MGL Formats
@@ -285,7 +285,7 @@ const array<PowerVR3Private::FmtLkup_t, 32> PowerVR3Private::fmtLkup_tbl_legacy 
 	{        0,          0, ImageDecoder::PixelFormat::Unknown,   0},
 }};
 
-PowerVR3Private::PowerVR3Private(PowerVR3 *q, const IRpFilePtr &file)
+PowerVR3::Private::Private(PowerVR3 *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, pvrType(PVRType::Unknown)
 	, isByteswapNeeded(false)
@@ -304,7 +304,7 @@ PowerVR3Private::PowerVR3Private(PowerVR3 *q, const IRpFilePtr &file)
  * @param out_fmt	[out,opt] FmtLkup_t describing the format, if available.
  * @return Expected size, or 0 on error.
  */
-size_t PowerVR3Private::calcExpectedSizeForMip0(const FmtLkup_t **out_fmt) const
+size_t PowerVR3::Private::calcExpectedSizeForMip0(const FmtLkup_t **out_fmt) const
 {
 	const int height = (pvr3Header.height > 0 ? pvr3Header.height : 1);
 
@@ -498,7 +498,7 @@ size_t PowerVR3Private::calcExpectedSizeForMip0(const FmtLkup_t **out_fmt) const
  * @param mip Mipmap number (0 == full image)
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr PowerVR3Private::loadImage(int mip)
+rp_image_const_ptr PowerVR3::Private::loadImage(int mip)
 {
 	rp_image_ptr img;
 
@@ -829,7 +829,7 @@ rp_image_const_ptr PowerVR3Private::loadImage(int mip)
  * Load PowerVR3 metadata.
  * @return 0 on success; negative POSIX error code on error.
  */
-int PowerVR3Private::loadPvr3Metadata(void)
+int PowerVR3::Private::loadPvr3Metadata(void)
 {
 	if (pvr3Header.metadata_size == 0) {
 		// No metadata.
@@ -922,7 +922,7 @@ int PowerVR3Private::loadPvr3Metadata(void)
  * This applies the specified format to this->pvr3Header.
  * @param pixel_format Legacy PowerVR pixel format
  */
-void PowerVR3Private::legacyPowerVRPixelFormatToPVR3(PowerVR_Legacy_Pixel_Format_e pixel_format)
+void PowerVR3::Private::legacyPowerVRPixelFormatToPVR3(PowerVR_Legacy_Pixel_Format_e pixel_format)
 {
 	if (static_cast<size_t>(pixel_format) >= fmtLkup_tbl_legacy.size()) {
 		// Out of range.
@@ -951,7 +951,7 @@ void PowerVR3Private::legacyPowerVRPixelFormatToPVR3(PowerVR_Legacy_Pixel_Format
  * @param file Open ROM image.
  */
 PowerVR3::PowerVR3(const IRpFilePtr &file)
-	: super(new PowerVR3Private(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(PowerVR3);
 	d->mimeType = "image/x-pvr";	// unofficial, not on fd.o
@@ -981,7 +981,7 @@ PowerVR3::PowerVR3(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for PowerVR3)
 		file->size()	// szFile
 	};
-	d->pvrType = static_cast<PowerVR3Private::PVRType>(isRomSupported_static(&info));
+	d->pvrType = static_cast<Private::PVRType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->pvrType) >= 0);
 
 	if (!d->isValid) {
@@ -995,7 +995,7 @@ PowerVR3::PowerVR3(const IRpFilePtr &file)
 			d->isValid = false;
 			return;
 
-		case PowerVR3Private::PVRType::PVR3:
+		case Private::PVRType::PVR3:
 			// Verify the PVR3 magic/version.
 			if (header.pvr3.version == PVR3_VERSION_HOST) {
 				// Host-endian. Byteswapping is not needed.
@@ -1047,7 +1047,7 @@ PowerVR3::PowerVR3(const IRpFilePtr &file)
 			d->textureFormatName = "PowerVR 3.0.0";
 			break;
 
-		case PowerVR3Private::PVRType::PVR2: {
+		case Private::PVRType::PVR2: {
 			// Convert the header from PVR2 to PVR3.
 			uint32_t pixel_format_and_flags;
 			if (header.pvrLegacy.magic == PVR2_MAGIC_HOST) {
@@ -1197,7 +1197,7 @@ int PowerVR3::isRomSupported_static(const DetectInfo *info)
 	    pvr3Header->version == PVR3_VERSION_SWAP)
 	{
 		// This is a PVR3 texture.
-		return static_cast<int>(PowerVR3Private::PVRType::PVR3);
+		return static_cast<int>(Private::PVRType::PVR3);
 	}
 
 	// Check for a PVR2 texture.
@@ -1208,7 +1208,7 @@ int PowerVR3::isRomSupported_static(const DetectInfo *info)
 	    pvrLegacyHeader->magic == PVR2_MAGIC_SWAP)
 	{
 		// This is a PVR2 texture.
-		return static_cast<int>(PowerVR3Private::PVRType::PVR2);
+		return static_cast<int>(Private::PVRType::PVR2);
 	}
 
 	// Not supported.
@@ -1336,10 +1336,10 @@ int PowerVR3::getFields(RomFields *fields) const
 		default:
 			s_version = nullptr;
 			break;
-		case PowerVR3Private::PVRType::PVR3:
+		case Private::PVRType::PVR3:
 			s_version = "3.0.0";
 			break;
-		case PowerVR3Private::PVRType::PVR2:
+		case Private::PVRType::PVR2:
 			s_version = "2.0";
 			break;
 	}
@@ -1482,7 +1482,7 @@ rp_image_const_ptr PowerVR3::mipmap(int mip) const
 	}
 
 	// Load the image.
-	return const_cast<PowerVR3Private*>(d)->loadImage(mip);
+	return const_cast<Private*>(d)->loadImage(mip);
 }
 
 } // namespace LibRpTexture

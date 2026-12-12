@@ -51,16 +51,16 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameCubePrivate final : public RomDataPrivate
+class GameCube::Private final : public RomData::Private
 {
 public:
-	explicit GameCubePrivate(const IRpFilePtr &file);
-	~GameCubePrivate() final;
+	explicit Private(const IRpFilePtr &file);
+	~Private() final;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameCubePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -234,10 +234,10 @@ public:
 ROMDATA_IMPL(GameCube)
 ROMDATA_IMPL_IMG(GameCube)
 
-/** GameCubePrivate **/
+/** GameCube::Private **/
 
 /* RomDataInfo */
-const array<const char*, 13+1> GameCubePrivate::exts = {{
+const array<const char*, 13+1> GameCube::Private::exts = {{
 	".gcm", ".rvm",
 	".wbfs",
 	".ciso", ".cso",
@@ -256,7 +256,7 @@ const array<const char*, 13+1> GameCubePrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 14+1> GameCubePrivate::mimeTypes = {{
+const array<const char*, 14+1> GameCube::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-gamecube-rom",
 	"application/x-gamecube-iso-image",
@@ -278,12 +278,12 @@ const array<const char*, 14+1> GameCubePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo GameCubePrivate::romDataInfo = {
+const RomDataInfo GameCube::Private::romDataInfo = {
 	"GameCube", exts.data(), mimeTypes.data()
 };
 
 // NDDEMO header
-const array<uint8_t, 64> GameCubePrivate::nddemo_header = {{
+const array<uint8_t, 64> GameCube::Private::nddemo_header = {{
 	0x30, 0x30, 0x00, 0x45, 0x30, 0x31, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -294,7 +294,7 @@ const array<uint8_t, 64> GameCubePrivate::nddemo_header = {{
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 }};
 
-GameCubePrivate::GameCubePrivate(const IRpFilePtr &file)
+GameCube::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DISC_UNKNOWN)
 	, hasRegionCode(false)
@@ -309,7 +309,7 @@ GameCubePrivate::GameCubePrivate(const IRpFilePtr &file)
 	memset(&regionSetting, 0, sizeof(regionSetting));
 }
 
-GameCubePrivate::~GameCubePrivate()
+GameCube::Private::~Private()
 {
 	// Wii partition pointers.
 	updatePartition = nullptr;
@@ -324,7 +324,7 @@ GameCubePrivate::~GameCubePrivate()
  * Partition tables are loaded into wiiPtbl.
  * @return 0 on success; negative POSIX error code on error.
  */
-int GameCubePrivate::loadWiiPartitionTables(void)
+int GameCube::Private::loadWiiPartitionTables(void)
 {
 	if (!wiiPtbl.empty()) {
 		// Partition tables have already been loaded.
@@ -458,7 +458,7 @@ int GameCubePrivate::loadWiiPartitionTables(void)
  * Get the disc publisher.
  * @return Disc publisher.
  */
-string GameCubePrivate::getPublisher(void) const
+string GameCube::Private::getPublisher(void) const
 {
 	const char *const publisher = NintendoPublishers::lookup(discHeader.company);
 	if (publisher) {
@@ -488,7 +488,7 @@ string GameCubePrivate::getPublisher(void) const
  * Load opening.bnr.
  * @return 0 on success; negative POSIX error code on error.
  */
-int GameCubePrivate::loadOpeningBnr(void)
+int GameCube::Private::loadOpeningBnr(void)
 {
 	if (opening_bnr.romData) {
 		// Banner is already loaded.
@@ -600,7 +600,7 @@ int GameCubePrivate::loadOpeningBnr(void)
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int GameCubePrivate::addGameInfo(void)
+int GameCube::Private::addGameInfo(void)
 {
 	assert((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_TRIFORCE);
 	if ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_TRIFORCE) {
@@ -611,7 +611,7 @@ int GameCubePrivate::addGameInfo(void)
 
 	if (!opening_bnr.romData) {
 		// Attempt to load opening.bnr.
-		if (const_cast<GameCubePrivate*>(this)->loadOpeningBnr() != 0) {
+		if (const_cast<Private*>(this)->loadOpeningBnr() != 0) {
 			// Error loading opening.bnr.
 			return -ENOENT;
 		}
@@ -660,7 +660,7 @@ int GameCubePrivate::addGameInfo(void)
  * @param partition Partition to check.
  * @return nullptr if partition is readable; error message if not.
  */
-const char *GameCubePrivate::wii_getCryptoStatus(const WiiPartition *partition) const
+const char *GameCube::Private::wii_getCryptoStatus(const WiiPartition *partition) const
 {
 	const KeyManager::VerifyResult res = partition->verifyResult();
 	if (res == KeyManager::VerifyResult::KeyNotFound) {
@@ -688,7 +688,7 @@ const char *GameCubePrivate::wii_getCryptoStatus(const WiiPartition *partition) 
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string GameCubePrivate::getGameID(void) const
+inline string GameCube::Private::getGameID(void) const
 {
 	// Replace any non-printable characters with underscores.
 	// (GameCube NDDEMO has ID6 "00\0E01".)
@@ -706,7 +706,7 @@ inline string GameCubePrivate::getGameID(void) const
  * Get the region code.
  * @return Region code, or empty string on error.
  */
-string GameCubePrivate::getRegionCode(void) const
+string GameCube::Private::getRegionCode(void) const
 {
 	string s_region;
 	if (!hasRegionCode) {
@@ -716,7 +716,7 @@ string GameCubePrivate::getRegionCode(void) const
 
 	bool isDefault = true;	// assuming the ID4 represents the disc region if nothing else says otherwise
 	const char *region;
-	if ((discType & GameCubePrivate::DISC_SYSTEM_MASK) != DISC_SYSTEM_WII) {
+	if ((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_WII) {
 		// GameCube: Only 0 (JPN), 1 (USA), and 2 (EUR) are valid.
 		// 3 (ALL) is valid only when using certain debugging hardware.
 		if (gcnRegion <= GCN_REGION_EUR) {
@@ -760,7 +760,7 @@ string GameCubePrivate::getRegionCode(void) const
  * Get the title ID. (Wii only)
  * @return Title ID, or empty string on error.
  */
-string GameCubePrivate::wii_getTitleID(void) const
+string GameCube::Private::wii_getTitleID(void) const
 {
 	assert((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_WII);
 	assert(gamePartition != nullptr);
@@ -785,7 +785,7 @@ string GameCubePrivate::wii_getTitleID(void) const
  * Get the required IOS version. (Wii only)
  * @return IOS version, or empty string on error.
  */
-string GameCubePrivate::wii_getIOSVersion(void) const
+string GameCube::Private::wii_getIOSVersion(void) const
 {
 	assert((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_WII);
 	assert(gamePartition != nullptr);
@@ -822,7 +822,7 @@ string GameCubePrivate::wii_getIOSVersion(void) const
  * @param partition WiiPartition
  * @return Encryption key name, or nullptr on error.
  */
-const char *GameCubePrivate::wii_getEncryptionKeyName(const WiiPartition *partition) const
+const char *GameCube::Private::wii_getEncryptionKeyName(const WiiPartition *partition) const
 {
 	WiiTicket::EncryptionKeys encKey;
 	if (isNASOSFormatDiscImage()) {
@@ -855,7 +855,7 @@ const char *GameCubePrivate::wii_getEncryptionKeyName(const WiiPartition *partit
  * @param file Open disc image.
  */
 GameCube::GameCube(const IRpFilePtr &file)
-	: super(new GameCubePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(GameCube);
@@ -893,17 +893,17 @@ GameCube::GameCube(const IRpFilePtr &file)
 
 	// TODO: DiscReaderFactory?
 	// TODO: More MIME types for e.g. Triforce, CISO, TGC, etc.
-	switch (d->discType & GameCubePrivate::DISC_FORMAT_MASK) {
-		case GameCubePrivate::DISC_FORMAT_RAW:
-		case GameCubePrivate::DISC_FORMAT_PARTITION:
+	switch (d->discType & Private::DISC_FORMAT_MASK) {
+		case Private::DISC_FORMAT_RAW:
+		case Private::DISC_FORMAT_PARTITION:
 			d->discReader = std::make_shared<DiscReader>(d->file);
 			break;
-		case GameCubePrivate::DISC_FORMAT_SDK:
+		case Private::DISC_FORMAT_SDK:
 			// Skip the SDK header.
 			d->discReader = std::make_shared<DiscReader>(d->file, 32768, -1);
 			break;
 
-		case GameCubePrivate::DISC_FORMAT_TGC: {
+		case Private::DISC_FORMAT_TGC: {
 			d->mimeType = "application/x-gamecube-tgc";
 			d->fileType = FileType::EmbeddedDiscImage;
 			// Check the TGC header for the disc offset.
@@ -913,22 +913,22 @@ GameCube::GameCube(const IRpFilePtr &file)
 			break;
 		}
 
-		case GameCubePrivate::DISC_FORMAT_WIA:
+		case Private::DISC_FORMAT_WIA:
 			// TODO: Implement WiaReader.
 			// For now, only the header will be readable.
 			d->mimeType = "application/x-wia";
 			d->discReader = nullptr;
 			break;
-		case GameCubePrivate::DISC_FORMAT_RVZ:
+		case Private::DISC_FORMAT_RVZ:
 			// TODO: Implement RvzReader.
 			// For now, only the header will be readable.
 			d->mimeType = "application/x-rvz-image";
 			d->discReader = nullptr;
 			break;
 
-		case GameCubePrivate::DISC_FORMAT_UNKNOWN:
+		case Private::DISC_FORMAT_UNKNOWN:
 		default:
-			d->discType = GameCubePrivate::DISC_UNKNOWN;
+			d->discType = Private::DISC_UNKNOWN;
 			break;
 	}
 
@@ -943,9 +943,9 @@ GameCube::GameCube(const IRpFilePtr &file)
 	if (!d->discReader) {
 		// No WiaReader or RvzReader yet. If this is WIA or RVZ,
 		// retrieve the header from header[].
-		switch (d->discType & GameCubePrivate::DISC_FORMAT_MASK) {
-			case GameCubePrivate::DISC_FORMAT_WIA:
-			case GameCubePrivate::DISC_FORMAT_RVZ:
+		switch (d->discType & Private::DISC_FORMAT_MASK) {
+			case Private::DISC_FORMAT_WIA:
+			case Private::DISC_FORMAT_RVZ:
 				// GCN/Wii header starts at 0x58.
 				memcpy(&d->discHeader, &header[0x58], sizeof(d->discHeader));
 				break;
@@ -970,7 +970,7 @@ GameCube::GameCube(const IRpFilePtr &file)
 
 	// Save the disc header for later.
 	d->discReader->rewind();
-	if ((d->discType & GameCubePrivate::DISC_FORMAT_MASK) != GameCubePrivate::DISC_FORMAT_PARTITION) {
+	if ((d->discType & Private::DISC_FORMAT_MASK) != Private::DISC_FORMAT_PARTITION) {
 		// Regular disc image.
 		size = d->discReader->read(&d->discHeader, sizeof(d->discHeader));
 		if (size != sizeof(d->discHeader)) {
@@ -983,7 +983,7 @@ GameCube::GameCube(const IRpFilePtr &file)
 		// Standalone partition.
 		d->fileType = FileType::Partition;
 		d->wiiPtbl.resize(1);
-		GameCubePrivate::WiiPartEntry &pt = d->wiiPtbl[0];
+		Private::WiiPartEntry &pt = d->wiiPtbl[0];
 
 		// Open the partition.
 		// TODO: Identify channel partitions by the title ID high?
@@ -1045,19 +1045,19 @@ GameCube::GameCube(const IRpFilePtr &file)
 		d->hasRegionCode = false;
 	}
 
-	if (((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) != GameCubePrivate::DISC_SYSTEM_UNKNOWN) ||
+	if (((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_UNKNOWN) ||
 	      d->isNASOSFormatDiscImage())
 	{
 		// Verify that the NASOS header matches the disc format.
 		bool isOK = true;
-		switch (d->discType & GameCubePrivate::DISC_SYSTEM_MASK) {
-			case GameCubePrivate::DISC_SYSTEM_GCN:
+		switch (d->discType & Private::DISC_SYSTEM_MASK) {
+			case Private::DISC_SYSTEM_GCN:
 				// Must have GCN magic number or nddemo header.
 				if (d->discHeader.magic_gcn == cpu_to_be32(GCN_MAGIC)) {
 					// GCN magic number is present.
 					break;
-				} else if (!memcmp(&d->discHeader, GameCubePrivate::nddemo_header.data(),
-				                   GameCubePrivate::nddemo_header.size()))
+				} else if (!memcmp(&d->discHeader, Private::nddemo_header.data(),
+				                   Private::nddemo_header.size()))
 				{
 					// nddemo header is present.
 					break;
@@ -1067,7 +1067,7 @@ GameCube::GameCube(const IRpFilePtr &file)
 				isOK = false;
 				break;
 
-			case GameCubePrivate::DISC_SYSTEM_WII:
+			case Private::DISC_SYSTEM_WII:
 				// Must have Wii magic number.
 				if (d->discHeader.magic_wii != cpu_to_be32(WII_MAGIC)) {
 					// Wii magic number is NOT present.
@@ -1086,8 +1086,8 @@ GameCube::GameCube(const IRpFilePtr &file)
 		}
 	}
 
-	if (d->discType != GameCubePrivate::DISC_UNKNOWN &&
-	    ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) == GameCubePrivate::DISC_SYSTEM_UNKNOWN))
+	if (d->discType != Private::DISC_UNKNOWN &&
+	    ((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_UNKNOWN))
 	{
 		// isRomSupported() was unable to determine the
 		// system type, possibly due to format limitations.
@@ -1098,19 +1098,19 @@ GameCube::GameCube(const IRpFilePtr &file)
 		// - SDK has a 32 KB SDK header before the disc image.
 		if (d->discHeader.magic_wii == cpu_to_be32(WII_MAGIC)) {
 			// Wii disc image.
-			d->discType &= ~GameCubePrivate::DISC_SYSTEM_MASK;
-			d->discType |=  GameCubePrivate::DISC_SYSTEM_WII;
+			d->discType &= ~Private::DISC_SYSTEM_MASK;
+			d->discType |=  Private::DISC_SYSTEM_WII;
 		} else if (d->discHeader.magic_gcn == cpu_to_be32(GCN_MAGIC)) {
 			// GameCube disc image.
 			// TODO: Check for Triforce?
-			d->discType &= ~GameCubePrivate::DISC_SYSTEM_MASK;
-			d->discType |=  GameCubePrivate::DISC_SYSTEM_GCN;
-		} else if (!memcmp(&d->discHeader, GameCubePrivate::nddemo_header.data(),
-			           GameCubePrivate::nddemo_header.size()))
+			d->discType &= ~Private::DISC_SYSTEM_MASK;
+			d->discType |=  Private::DISC_SYSTEM_GCN;
+		} else if (!memcmp(&d->discHeader, Private::nddemo_header.data(),
+			           Private::nddemo_header.size()))
 		{
 			// NDDEMO disc.
-			d->discType &= ~GameCubePrivate::DISC_SYSTEM_MASK;
-			d->discType |=  GameCubePrivate::DISC_SYSTEM_GCN;
+			d->discType &= ~Private::DISC_SYSTEM_MASK;
+			d->discType |=  Private::DISC_SYSTEM_GCN;
 		} else {
 			// Unknown system type.
 			goto notSupported;
@@ -1118,10 +1118,10 @@ GameCube::GameCube(const IRpFilePtr &file)
 	}
 
 	// Get the GCN region code. (bi2.bin or RVL_RegionSetting)
-	switch (d->discType & GameCubePrivate::DISC_SYSTEM_MASK) {
-		case GameCubePrivate::DISC_SYSTEM_GCN:
-		case GameCubePrivate::DISC_SYSTEM_TRIFORCE: {	// TODO?
-			GCN_Boot_Info bootInfo;	// TODO: Save in GameCubePrivate?
+	switch (d->discType & Private::DISC_SYSTEM_MASK) {
+		case Private::DISC_SYSTEM_GCN:
+		case Private::DISC_SYSTEM_TRIFORCE: {	// TODO?
+			GCN_Boot_Info bootInfo;	// TODO: Save in Private?
 			size = d->discReader->seekAndRead(GCN_Boot_Info_ADDRESS, &bootInfo, sizeof(bootInfo));
 			if (size != sizeof(bootInfo)) {
 				// Cannot read bi2.bin.
@@ -1133,7 +1133,7 @@ GameCube::GameCube(const IRpFilePtr &file)
 			break;
 		}
 
-		case GameCubePrivate::DISC_SYSTEM_WII:
+		case Private::DISC_SYSTEM_WII:
 			// TODO: Figure out region code for standalone partitions.
 			if (d->hasRegionCode) {
 				size = d->discReader->seekAndRead(RVL_RegionSetting_ADDRESS, &d->regionSetting, sizeof(d->regionSetting));
@@ -1155,13 +1155,13 @@ GameCube::GameCube(const IRpFilePtr &file)
 	if (!d->mimeType) {
 		// MIME type hasn't been set yet.
 		// Set it based on the system ID.
-		switch (d->discType & GameCubePrivate::DISC_SYSTEM_MASK) {
-			case GameCubePrivate::DISC_SYSTEM_GCN:
-			case GameCubePrivate::DISC_SYSTEM_TRIFORCE:
+		switch (d->discType & Private::DISC_SYSTEM_MASK) {
+			case Private::DISC_SYSTEM_GCN:
+			case Private::DISC_SYSTEM_TRIFORCE:
 				// TODO: Separate MIME type for Triforce.
 				d->mimeType = "application/x-gamecube-iso-image";
 				break;
-			case GameCubePrivate::DISC_SYSTEM_WII:
+			case Private::DISC_SYSTEM_WII:
 				d->mimeType = "application/x-wii-iso-image";
 				break;
 			default:
@@ -1180,7 +1180,7 @@ notSupported:
 	// This disc image is not supported.
 	d->discReader.reset();
 	d->file.reset();
-	d->discType = GameCubePrivate::DISC_UNKNOWN;
+	d->discType = Private::DISC_UNKNOWN;
 	d->isValid = false;
 }
 
@@ -1190,18 +1190,18 @@ notSupported:
 void GameCube::close(void)
 {
 	RP_D(GameCube);
-	if (d->discType > GameCubePrivate::DISC_UNKNOWN) {
+	if (d->discType > Private::DISC_UNKNOWN) {
 		// Close opening.bnr subclasses.
 		// NOTE: Don't delete them, since they
 		// may be needed for images and fields.
-		switch (d->discType & GameCubePrivate::DISC_SYSTEM_MASK) {
-			case GameCubePrivate::DISC_SYSTEM_GCN:
+		switch (d->discType & Private::DISC_SYSTEM_MASK) {
+			case Private::DISC_SYSTEM_GCN:
 				if (d->opening_bnr.romData) {
 					d->opening_bnr.romData->close();
 				}
 				d->opening_bnr.gcnPartition.reset();
 				break;
-			case GameCubePrivate::DISC_SYSTEM_WII:
+			case Private::DISC_SYSTEM_WII:
 				// No subclass for Wii yet.
 				break;
 			default:
@@ -1231,7 +1231,7 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return GameCubePrivate::DISC_UNKNOWN;
+		return Private::DISC_UNKNOWN;
 	}
 
 	// Check for the magic numbers.
@@ -1239,19 +1239,19 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 		reinterpret_cast<const GCN_DiscHeader*>(info->header.pData);
 	if (gcn_header->magic_wii == cpu_to_be32(WII_MAGIC)) {
 		// Wii disc image.
-		return (GameCubePrivate::DISC_SYSTEM_WII | GameCubePrivate::DISC_FORMAT_RAW);
+		return (Private::DISC_SYSTEM_WII | Private::DISC_FORMAT_RAW);
 	} else if (gcn_header->magic_gcn == cpu_to_be32(GCN_MAGIC)) {
 		// GameCube disc image.
 		// TODO: Check for Triforce?
-		return (GameCubePrivate::DISC_SYSTEM_GCN | GameCubePrivate::DISC_FORMAT_RAW);
+		return (Private::DISC_SYSTEM_GCN | Private::DISC_FORMAT_RAW);
 	}
 
 	// Check for NDDEMO. (Early GameCube demo discs.)
-	if (!memcmp(gcn_header, GameCubePrivate::nddemo_header.data(),
-	            GameCubePrivate::nddemo_header.size()))
+	if (!memcmp(gcn_header, Private::nddemo_header.data(),
+	            Private::nddemo_header.size()))
 	{
 		// NDDEMO disc.
-		return (GameCubePrivate::DISC_SYSTEM_GCN | GameCubePrivate::DISC_FORMAT_RAW);
+		return (Private::DISC_SYSTEM_GCN | Private::DISC_FORMAT_RAW);
 	}
 
 	// Check for SDK headers.
@@ -1266,14 +1266,14 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 	if (pData32[0] == cpu_to_be32(sdk_0x0000)) {
 		if (info->header.size < 0x0830) {
 			// Can't check 0x082C, so assume it has the SDK headers.
-			return (GameCubePrivate::DISC_SYSTEM_UNKNOWN | GameCubePrivate::DISC_FORMAT_SDK);
+			return (Private::DISC_SYSTEM_UNKNOWN | Private::DISC_FORMAT_SDK);
 		}
 
 		if (pData32[0x082C/4] == cpu_to_be32(sdk_0x082C) ||
 		    pData32[0x0820/4] == cpu_to_be32(sdk_0x0820))
 		{
 			// This is a valid GCN/Wii SDK disc image header.
-			return (GameCubePrivate::DISC_SYSTEM_UNKNOWN | GameCubePrivate::DISC_FORMAT_SDK);
+			return (Private::DISC_SYSTEM_UNKNOWN | Private::DISC_FORMAT_SDK);
 		}
 	}
 
@@ -1283,7 +1283,7 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 	if (tgcHeader->tgc_magic == cpu_to_be32(TGC_MAGIC)) {
 		// TGC images have their own 32 KB header, so we can't
 		// check the actual GCN/Wii header here.
-		return (GameCubePrivate::DISC_SYSTEM_UNKNOWN | GameCubePrivate::DISC_FORMAT_TGC);
+		return (Private::DISC_SYSTEM_UNKNOWN | Private::DISC_FORMAT_TGC);
 	}
 
 	// Check for WIA or RVZ.
@@ -1295,18 +1295,18 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 	{
 		// This is a WIA or RVZ image.
 		const uint32_t disc_format = (likely(pData32[0] == cpu_to_be32(rvz_magic)))
-			? GameCubePrivate::DISC_FORMAT_RVZ
-			: GameCubePrivate::DISC_FORMAT_WIA;
+			? Private::DISC_FORMAT_RVZ
+			: Private::DISC_FORMAT_WIA;
 
 		// NOTE: We're using the WIA system ID if it's valid.
 		// Otherwise, fall back to GCN/Wii magic.
 		switch (be32_to_cpu(pData32[0x48/sizeof(uint32_t)])) {
 			case 1:
 				// GameCube disc image. (WIA format)
-				return (GameCubePrivate::DISC_SYSTEM_GCN | disc_format);
+				return (Private::DISC_SYSTEM_GCN | disc_format);
 			case 2:
 				// Wii disc image. (WIA format)
-				return (GameCubePrivate::DISC_SYSTEM_WII | disc_format);
+				return (Private::DISC_SYSTEM_WII | disc_format);
 			default:
 				break;
 		}
@@ -1316,14 +1316,14 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 		gcn_header = reinterpret_cast<const GCN_DiscHeader*>(&info->header.pData[0x58]);
 		if (gcn_header->magic_wii == cpu_to_be32(WII_MAGIC)) {
 			// Wii disc image. (WIA format)
-			return (GameCubePrivate::DISC_SYSTEM_WII | disc_format);
+			return (Private::DISC_SYSTEM_WII | disc_format);
 		} else if (gcn_header->magic_gcn == cpu_to_be32(GCN_MAGIC)) {
 			// GameCube disc image. (WIA format)
-			return (GameCubePrivate::DISC_SYSTEM_GCN | disc_format);
+			return (Private::DISC_SYSTEM_GCN | disc_format);
 		}
 
 		// Unrecognized WIA image...
-		return (GameCubePrivate::DISC_SYSTEM_UNKNOWN | disc_format);
+		return (Private::DISC_SYSTEM_UNKNOWN | disc_format);
 	}
 
 	// Check for a standalone Wii partition.
@@ -1333,13 +1333,13 @@ int GameCube::isRomSupported_static(const DetectInfo *info)
 		if (info->header.size >= 0x144) {
 			if (pData32[0x140/4] == cpu_to_be32('Root')) {
 				// Issuer field starts with "Root".
-				return (GameCubePrivate::DISC_SYSTEM_WII | GameCubePrivate::DISC_FORMAT_PARTITION);
+				return (Private::DISC_SYSTEM_WII | Private::DISC_FORMAT_PARTITION);
 			}
 		}
 	}
 
 	// Not supported.
-	return GameCubePrivate::DISC_UNKNOWN;
+	return Private::DISC_UNKNOWN;
 }
 
 /**
@@ -1371,7 +1371,7 @@ const char *GameCube::systemName(unsigned int type) const
 	// Special check for GCN abbreviation in Japan.
 	if ((type & SYSNAME_REGION_MASK) == SYSNAME_REGION_ROM_LOCAL) {
 		// Localized system name.
-		if (((d->discType & 3) == GameCubePrivate::DISC_SYSTEM_GCN) &&
+		if (((d->discType & 3) == Private::DISC_SYSTEM_GCN) &&
 		    ((type & SYSNAME_TYPE_MASK) == SYSNAME_TYPE_ABBREVIATION))
 		{
 			// GameCube abbreviation.
@@ -1547,7 +1547,7 @@ int GameCube::loadFieldData(void)
 			d->fields.addField_string(C_("RomData", "Region Code"), s_region);
 		}
 
-		if ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) != GameCubePrivate::DISC_SYSTEM_WII) {
+		if ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_WII) {
 			// GameCube-specific fields.
 
 			// Add the Game Info field from opening.bnr.
@@ -1639,7 +1639,7 @@ int GameCube::loadFieldData(void)
 			const char *const game_info_title = C_("GameCube", "Game Info");
 			if (!d->gamePartition) {
 				// No game partition.
-				if ((d->discType & GameCubePrivate::DISC_FORMAT_MASK) != GameCubePrivate::DISC_FORMAT_PARTITION) {
+				if ((d->discType & Private::DISC_FORMAT_MASK) != Private::DISC_FORMAT_PARTITION) {
 					d->fields.addField_string(game_info_title,
 						C_("GameCube", "ERROR: No game partition was found."));
 				}
@@ -1806,7 +1806,7 @@ int GameCube::loadFieldData(void)
 			data_row.reserve(5);	// 5 fields per row.
 
 			// Partition entry
-			const GameCubePrivate::WiiPartEntry &entry = *src_iter;
+			const Private::WiiPartEntry &entry = *src_iter;
 
 			// Partition number
 			data_row.emplace_back(fmt::format(FSTR("{:d}p{:d}"), entry.vg, entry.pt));
@@ -1814,11 +1814,11 @@ int GameCube::loadFieldData(void)
 			// Partition type
 			string s_ptype;
 			static const array<const char*, 3> part_type_tbl = {{
-				// tr: GameCubePrivate::RVL_PT_GAME (Game partition)
+				// tr: RVL_PT_GAME (Game partition)
 				NOP_C_("Wii|Partition", "Game"),
-				// tr: GameCubePrivate::RVL_PT_UPDATE (Update partition)
+				// tr: RVL_PT_UPDATE (Update partition)
 				NOP_C_("Wii|Partition", "Update"),
-				// tr: GameCubePrivate::RVL_PT_CHANNEL (Channel partition)
+				// tr: RVL_PT_CHANNEL (Channel partition)
 				NOP_C_("Wii|Partition", "Channel"),
 			}};
 			if (entry.type <= RVL_PT_CHANNEL) {
@@ -1921,7 +1921,7 @@ int GameCube::loadMetaData(void)
 	// Add opening.bnr metadata if it's available.
 	bool addedBnrMetaData = false;
 	do {
-		if ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) == GameCubePrivate::DISC_SYSTEM_TRIFORCE)
+		if ((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_TRIFORCE)
 			break;
 
 		if (!d->opening_bnr.romData) {
@@ -1990,7 +1990,7 @@ int GameCube::loadMetaData(void)
 	}
 
 	// IOS version
-	if ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) == GameCubePrivate::DISC_SYSTEM_WII) {
+	if ((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_WII) {
 		d->metaData.addMetaData_string(Property::OSVersion, d->wii_getIOSVersion());
 	}
 
@@ -2036,19 +2036,19 @@ int GameCube::loadInternalImage(ImageType imageType, rp_image_const_ptr &pImage)
 	}
 
 	// Internal images are currently only supported for GCN.
-	if ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) != GameCubePrivate::DISC_SYSTEM_GCN) {
+	if ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_GCN) {
 		// opening.bnr doesn't have an image.
 		pImage.reset();
 		return -ENOENT;
 	}
 
 	// Verify the disc format.
-	switch (d->discType & GameCubePrivate::DISC_FORMAT_MASK) {
+	switch (d->discType & Private::DISC_FORMAT_MASK) {
 		default:
 			break;
 
-		case GameCubePrivate::DISC_FORMAT_WIA:
-		case GameCubePrivate::DISC_FORMAT_RVZ:
+		case Private::DISC_FORMAT_WIA:
+		case Private::DISC_FORMAT_RVZ:
 			// WIA/RVZ isn't fully supported, so we can't load images.
 			pImage.reset();
 			return -ENOENT;
@@ -2096,7 +2096,7 @@ int GameCube::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) co
 	if (d->discType < 0) {
 		// Unknown disc type.
 		return -EIO;
-	} else if ((d->discType & GameCubePrivate::DISC_FORMAT_MASK) == GameCubePrivate::DISC_FORMAT_TGC) {
+	} else if ((d->discType & Private::DISC_FORMAT_MASK) == Private::DISC_FORMAT_TGC) {
 		// TGC game IDs aren't unique, so we can't get
 		// an image URL that makes any sense.
 		return -ENOENT;
@@ -2244,14 +2244,14 @@ int GameCube::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) co
 int GameCube::checkViewedAchievements(void) const
 {
 	RP_D(const GameCube);
-	if (!d->isValid || ((d->discType & GameCubePrivate::DISC_SYSTEM_MASK) != GameCubePrivate::DISC_SYSTEM_WII)) {
+	if (!d->isValid || ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_WII)) {
 		// Disc is either not valid or is not Wii.
 		return 0;
 	}
 
 	Achievements *const pAch = Achievements::instance();
 
-	const int wiiPtLoaded = const_cast<GameCubePrivate*>(d)->loadWiiPartitionTables();
+	const int wiiPtLoaded = const_cast<Private*>(d)->loadWiiPartitionTables();
 	if (wiiPtLoaded != 0) {
 		// Unable to load Wii partition tables.
 		return 0;

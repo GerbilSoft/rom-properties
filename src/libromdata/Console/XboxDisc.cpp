@@ -40,34 +40,34 @@ using std::vector;
 
 namespace LibRomData {
 
-class XboxDiscPrivate final : public RomDataPrivate
+class XboxDisc::Private final : public RomData::Private
 {
 public:
 	/**
 	 * Open an Xbox disc image or XDVDFS partition.
 	 * @param file Xbox disc image or XDVDFS partition
 	 */
-	explicit XboxDiscPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 	/**
 	 * Open an extracted Xbox disc file system.
 	 * @param path Path to extracted Xbox disc file system (UTF-8)
 	 */
-	explicit XboxDiscPrivate(const char *path);
+	explicit Private(const char *path);
 #if defined(_WIN32) && defined(_UNICODE)
 	/**
 	 * Open an extracted Xbox disc file system.
 	 * @param path Path to extracted Xbox disc file system (UTF-16)
 	 */
-	explicit XboxDiscPrivate(const wchar_t *path);
+	explicit Private(const wchar_t *path);
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
-	~XboxDiscPrivate() final;
+	~Private() final;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(XboxDiscPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -164,17 +164,17 @@ public:
 
 ROMDATA_IMPL(XboxDisc)
 
-/** XboxDiscPrivate **/
+/** XboxDisc::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> XboxDiscPrivate::exts = {{
+const array<const char*, 2+1> XboxDisc::Private::exts = {{
 	".iso",		// ISO
 	".xiso",	// Xbox ISO image
 	// TODO: More?
 
 	nullptr
 }};
-const array<const char*, 2+1> XboxDiscPrivate::mimeTypes = {{
+const array<const char*, 2+1> XboxDisc::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org..
 	"application/x-cd-image",
 	"application/x-iso9660-image",
@@ -182,7 +182,7 @@ const array<const char*, 2+1> XboxDiscPrivate::mimeTypes = {{
 	// TODO: XDVDFS?
 	nullptr
 }};
-const RomDataInfo XboxDiscPrivate::romDataInfo = {
+const RomDataInfo XboxDisc::Private::romDataInfo = {
 	"XboxDisc", exts.data(), mimeTypes.data()
 };
 
@@ -190,7 +190,7 @@ const RomDataInfo XboxDiscPrivate::romDataInfo = {
  * Open an Xbox disc image or XDVDFS partition.
  * @param file Xbox disc image or XDVDFS partition
  */
-XboxDiscPrivate::XboxDiscPrivate(const IRpFilePtr &file)
+XboxDisc::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, wave(0)
@@ -203,7 +203,7 @@ XboxDiscPrivate::XboxDiscPrivate(const IRpFilePtr &file)
  * Open an extracted Xbox disc file system.
  * @param path Path to extracted Xbox disc file system (UTF-8)
  */
-XboxDiscPrivate::XboxDiscPrivate(const char *path)
+XboxDisc::Private::Private(const char *path)
 	: super({}, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, wave(0)
@@ -226,7 +226,7 @@ XboxDiscPrivate::XboxDiscPrivate(const char *path)
  * Open an extracted Xbox disc file system.
  * @param path Path to extracted Xbox disc file system (UTF-16)
  */
-XboxDiscPrivate::XboxDiscPrivate(const wchar_t *path)
+XboxDisc::Private::Private(const wchar_t *path)
 	: super({}, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, wave(0)
@@ -240,7 +240,7 @@ XboxDiscPrivate::XboxDiscPrivate(const wchar_t *path)
 }
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
-XboxDiscPrivate::~XboxDiscPrivate()
+XboxDisc::Private::~Private()
 {
 	if (isKreon) {
 		lockKreonDrive();
@@ -252,7 +252,7 @@ XboxDiscPrivate::~XboxDiscPrivate()
  * @param filename Filename (ASCII only?)
  * @return Opened file, or nullptr on error.
  */
-IRpFilePtr XboxDiscPrivate::open(const char *filename)
+IRpFilePtr XboxDisc::Private::open(const char *filename)
 {
 	IRpFilePtr f;
 
@@ -326,7 +326,7 @@ IRpFilePtr XboxDiscPrivate::open(const char *filename)
  * @param pExeType	[out] EXE type.
  * @return RomData* on success; nullptr on error.
  */
-RomData *XboxDiscPrivate::openDefaultExe(ExeType *pExeType)
+RomData *XboxDisc::Private::openDefaultExe(ExeType *pExeType)
 {
 	if (defaultExeData) {
 		// default.xbe / default.xex is already open.
@@ -383,11 +383,11 @@ RomData *XboxDiscPrivate::openDefaultExe(ExeType *pExeType)
  *
  * @return Console type.
  */
-XboxDiscPrivate::ConsoleType XboxDiscPrivate::getConsoleType(void) const
+XboxDisc::Private::ConsoleType XboxDisc::Private::getConsoleType(void) const
 {
 	// Check for the default executable.
 	ExeType exeType;
-	RomData *const defaultExeData = const_cast<XboxDiscPrivate*>(this)->openDefaultExe(&exeType);
+	RomData *const defaultExeData = const_cast<Private*>(this)->openDefaultExe(&exeType);
 	if (defaultExeData) {
 		// Default executable loaded.
 		switch (exeType) {
@@ -402,7 +402,7 @@ XboxDiscPrivate::ConsoleType XboxDiscPrivate::getConsoleType(void) const
 
 	// Unable to load the EXE.
 	// Use the disc type.
-	if (discType >= XboxDiscPrivate::DiscType::XGD2) {
+	if (discType >= DiscType::XGD2) {
 		return ConsoleType::Xbox360;
 	}
 
@@ -413,7 +413,7 @@ XboxDiscPrivate::ConsoleType XboxDiscPrivate::getConsoleType(void) const
 /**
  * Unlock the Kreon drive.
  */
-inline void XboxDiscPrivate::unlockKreonDrive(void)
+inline void XboxDisc::Private::unlockKreonDrive(void)
 {
 	if (!isKreon || !this->file) {
 		return;
@@ -429,7 +429,7 @@ inline void XboxDiscPrivate::unlockKreonDrive(void)
 /**
  * Lock the Kreon drive.
  */
-inline void XboxDiscPrivate::lockKreonDrive(void)
+inline void XboxDisc::Private::lockKreonDrive(void)
 {
 	if (!isKreon || !this->file) {
 		return;
@@ -458,7 +458,7 @@ inline void XboxDiscPrivate::lockKreonDrive(void)
  * @param file Open ROM image.
  */
 XboxDisc::XboxDisc(const IRpFilePtr &file)
-	: super(new XboxDiscPrivate(file))
+	: super(new Private(file))
 {
 	init();
 }
@@ -474,7 +474,7 @@ XboxDisc::XboxDisc(const IRpFilePtr &file)
  * @param path Local directory path (UTF-8)
  */
 XboxDisc::XboxDisc(const char *path)
-	: super(new XboxDiscPrivate(path))
+	: super(new Private(path))
 {
 	init();
 }
@@ -491,7 +491,7 @@ XboxDisc::XboxDisc(const char *path)
  * @param path Local directory path (UTF-16)
  */
 XboxDisc::XboxDisc(const wchar_t *path)
-	: super(new XboxDiscPrivate(path))
+	: super(new Private(path))
 {
 	init();
 }
@@ -526,7 +526,7 @@ void XboxDisc::init()
 			return;
 		}
 
-		d->discType = XboxDiscPrivate::DiscType::Extracted;
+		d->discType = Private::DiscType::Extracted;
 		d->isPAL = defaultExeData->isPAL();
 		d->isValid = true;
 		return;
@@ -545,18 +545,18 @@ void XboxDisc::init()
 	}
 
 	// Check if this disc image is supported.
-	d->discType = static_cast<XboxDiscPrivate::DiscType>(isRomSupported_static(&pvd, &d->wave));
+	d->discType = static_cast<Private::DiscType>(isRomSupported_static(&pvd, &d->wave));
 
 	switch (d->discType) {
-		case XboxDiscPrivate::DiscType::XGD1:
+		case Private::DiscType::XGD1:
 			d->xdvdfs_addr = XDVDFS_LBA_OFFSET_XGD1 * XDVDFS_BLOCK_SIZE;
 			break;
-		case XboxDiscPrivate::DiscType::XGD2:
+		case Private::DiscType::XGD2:
 			// NOTE: May be XGD3.
 			// If XDVDFS is not present at the XGD2 offset, try XGD3.
 			d->xdvdfs_addr = XDVDFS_LBA_OFFSET_XGD2 * XDVDFS_BLOCK_SIZE;
 			break;
-		case XboxDiscPrivate::DiscType::XGD3:
+		case Private::DiscType::XGD3:
 			d->xdvdfs_addr = XDVDFS_LBA_OFFSET_XGD3 * XDVDFS_BLOCK_SIZE;
 			break;
 		default:
@@ -605,14 +605,14 @@ void XboxDisc::init()
 		// If this is XGD2, try the XGD3 offset in case this happens
 		// to be an edge case where it's an XGD3 disc that has a video
 		// partition that matches an XGD2 timestamp.
-		if (d->discType == XboxDiscPrivate::DiscType::XGD2) {
+		if (d->discType == Private::DiscType::XGD2) {
 			static constexpr off64_t xgd3_offset = XDVDFS_LBA_OFFSET_XGD3 * XDVDFS_BLOCK_SIZE;
 			d->xdvdfs_addr = XDVDFS_LBA_OFFSET_XGD3 * XDVDFS_BLOCK_SIZE;
 			d->xdvdfsPartition = std::make_shared<XDVDFSPartition>(d->file,
 				xgd3_offset, d->file->size() - xgd3_offset);
 			if (d->xdvdfsPartition->isOpen()) {
 				// It's an XGD3.
-				d->discType = XboxDiscPrivate::DiscType::XGD3;
+				d->discType = Private::DiscType::XGD3;
 				d->wave = 0;
 				d->xdvdfs_addr = xgd3_offset;
 			} else {
@@ -631,9 +631,9 @@ void XboxDisc::init()
 	}
 
 	// XDVDFS partition is open.
-	if (d->discType <= XboxDiscPrivate::DiscType::Unknown) {
+	if (d->discType <= Private::DiscType::Unknown) {
 		// This is a standalone XDVDFS partition.
-		d->discType = XboxDiscPrivate::DiscType::XDVDFS;
+		d->discType = Private::DiscType::XDVDFS;
 	}
 
 	// Disc image is ready.
@@ -698,22 +698,22 @@ int XboxDisc::isRomSupported_static(
 	assert(pvd != nullptr);
 	if (!pvd) {
 		// Bad.
-		return static_cast<int>(XboxDiscPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	// Get the creation time.
-	const rp_time_t btime = RomDataPrivate::pvd_time_to_unix_time(
+	const rp_time_t btime = RomData::Private::pvd_time_to_unix_time(
 		&pvd->btime.notz, pvd->btime.tz_offset);
 	if (btime == -1) {
 		// Invalid creation time.
-		return static_cast<int>(XboxDiscPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	// Compare to known times.
 	// TODO: Enum with XGD waves?
 	// NOTE: XGD1 is no longer '1', so we're using the
-	// XboxDiscPrivate::DiscType enum now.
-	using DiscType = XboxDiscPrivate::DiscType;
+	// Private::DiscType enum now.
+	using DiscType = Private::DiscType;
 
 	struct xgd_pvd_t {
 		DiscType xgd;	// XGD type
@@ -820,12 +820,12 @@ int XboxDisc::isDirSupported_static(const char *path)
 		"Default.xex", "DEFAULT.XEX",
 	}};
 
-	if (RomDataPrivate::T_isDirSupported_anyFile_static(path, Xbox_exe_filenames)) {
-		return static_cast<int>(XboxDiscPrivate::DiscType::Extracted);
+	if (RomData::Private::T_isDirSupported_anyFile_static(path, Xbox_exe_filenames)) {
+		return static_cast<int>(Private::DiscType::Extracted);
 	}
 
 	// Not supported.
-	return static_cast<int>(XboxDiscPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 #if defined(_WIN32) && defined(_UNICODE)
@@ -848,12 +848,12 @@ int XboxDisc::isDirSupported_static(const wchar_t *path)
 		L"Default.xex", L"DEFAULT.XEX",
 	}};
 
-	if (XboxDiscPrivate::T_isDirSupported_anyFile_static(path, Xbox_exe_filenames)) {
-		return static_cast<int>(XboxDiscPrivate::DiscType::Extracted);
+	if (RomData::Private::T_isDirSupported_anyFile_static(path, Xbox_exe_filenames)) {
+		return static_cast<int>(Private::DiscType::Extracted);
 	}
 
 	// Not supported.
-	return static_cast<int>(XboxDiscPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
@@ -874,17 +874,17 @@ const char *XboxDisc::systemName(unsigned int type) const
 	static_assert(SYSNAME_TYPE_MASK == 3,
 		"XboxDisc::systemName() array index optimization needs to be updated.");
 
-	const XboxDiscPrivate::ConsoleType consoleType = d->getConsoleType();
+	const Private::ConsoleType consoleType = d->getConsoleType();
 	switch (consoleType) {
 		default:
-		case XboxDiscPrivate::ConsoleType::Xbox: {
+		case Private::ConsoleType::Xbox: {
 			static const array<const char*, 4> sysNames_Xbox = {{
 				"Microsoft Xbox", "Xbox", "Xbox", nullptr
 			}};
 			return sysNames_Xbox[type & SYSNAME_TYPE_MASK];
 		}
 
-		case XboxDiscPrivate::ConsoleType::Xbox360: {
+		case Private::ConsoleType::Xbox360: {
 			static const array<const char*, 4> sysNames_X360 = {{
 				"Microsoft Xbox 360", "Xbox 360", "X360", nullptr
 			}};
@@ -904,7 +904,7 @@ const char *XboxDisc::systemName(unsigned int type) const
 uint32_t XboxDisc::supportedImageTypes(void) const
 {
 	RP_D(const XboxDisc);
-	RomData *const defaultExeData = const_cast<XboxDiscPrivate*>(d)->openDefaultExe();
+	RomData *const defaultExeData = const_cast<Private*>(d)->openDefaultExe();
 	if (defaultExeData) {
 		return defaultExeData->supportedImageTypes();
 	}
@@ -922,7 +922,7 @@ vector<RomData::ImageSizeDef> XboxDisc::supportedImageSizes(ImageType imageType)
 	ASSERT_supportedImageSizes(imageType);
 
 	RP_D(const XboxDisc);
-	RomData *const defaultExeData = const_cast<XboxDiscPrivate*>(d)->openDefaultExe();
+	RomData *const defaultExeData = const_cast<Private*>(d)->openDefaultExe();
 	if (defaultExeData) {
 		return defaultExeData->supportedImageSizes(imageType);
 	}
@@ -944,7 +944,7 @@ uint32_t XboxDisc::imgpf(ImageType imageType) const
 	ASSERT_imgpf(imageType);
 
 	RP_D(const XboxDisc);
-	RomData *const defaultExeData = const_cast<XboxDiscPrivate*>(d)->openDefaultExe();
+	RomData *const defaultExeData = const_cast<Private*>(d)->openDefaultExe();
 	if (defaultExeData) {
 		return defaultExeData->imgpf(imageType);
 	}
@@ -990,14 +990,14 @@ int XboxDisc::loadFieldData(void)
 	}
 
 	// Get the console name.
-	const XboxDiscPrivate::ConsoleType consoleType = d->getConsoleType();
+	const Private::ConsoleType consoleType = d->getConsoleType();
 	const char *s_tab_name;
 	switch (consoleType) {
 		default:
-		case XboxDiscPrivate::ConsoleType::Xbox:
+		case Private::ConsoleType::Xbox:
 			s_tab_name = "Xbox";
 			break;
-		case XboxDiscPrivate::ConsoleType::Xbox360:
+		case Private::ConsoleType::Xbox360:
 			s_tab_name = "Xbox 360";
 			break;
 	}
@@ -1007,22 +1007,22 @@ int XboxDisc::loadFieldData(void)
 	const char *const s_disc_type = C_("XboxDisc", "Disc Type");
 	// NOTE: Not translating "Xbox Game Disc".
 	switch (d->discType) {
-		case XboxDiscPrivate::DiscType::XDVDFS:
+		case Private::DiscType::XDVDFS:
 			d->fields.addField_string(s_disc_type,
 				C_("XboxDisc", "XDVDFS Partition"));
 			break;
-		case XboxDiscPrivate::DiscType::Extracted:
+		case Private::DiscType::Extracted:
 			d->fields.addField_string(s_disc_type,
 				C_("XboxDisc", "Extracted Disc File System"));
 			break;
-		case XboxDiscPrivate::DiscType::XGD1:
+		case Private::DiscType::XGD1:
 			d->fields.addField_string(s_disc_type, "Xbox Game Disc 1");
 			break;
-		case XboxDiscPrivate::DiscType::XGD2:
+		case Private::DiscType::XGD2:
 			d->fields.addField_string(s_disc_type,
 				fmt::format(FSTR("Xbox Game Disc 2 (Wave {:d})"), d->wave));
 			break;
-		case XboxDiscPrivate::DiscType::XGD3:
+		case Private::DiscType::XGD3:
 			d->fields.addField_string(s_disc_type, "Xbox Game Disc 3");
 			break;
 		default:
@@ -1041,16 +1041,16 @@ int XboxDisc::loadFieldData(void)
 
 	// Do we have an XBE or XEX?
 	// If so, add it to the current tab.
-	XboxDiscPrivate::ExeType exeType;
+	Private::ExeType exeType;
 	RomData *const defaultExeData = d->openDefaultExe(&exeType);
 	if (defaultExeData) {
 		// Boot filename.
 		const char *s_boot_filename;
 		switch (exeType) {
-			case XboxDiscPrivate::ExeType::XBE:
+			case Private::ExeType::XBE:
 				s_boot_filename = "default.xbe";
 				break;
-			case XboxDiscPrivate::ExeType::XEX:
+			case Private::ExeType::XEX:
 				s_boot_filename = "default.xex";
 				break;
 			default:
@@ -1076,7 +1076,7 @@ int XboxDisc::loadFieldData(void)
 	}
 
 	// ISO object for ISO-9660 PVD
-	if (d->discType >= XboxDiscPrivate::DiscType::XGD1) {
+	if (d->discType >= Private::DiscType::XGD1) {
 		ISO isoData(d->file);
 		if (isoData.isOpen()) {
 			// Add the fields.
@@ -1175,7 +1175,7 @@ int XboxDisc::checkViewedAchievements(void) const
 		return 0;
 	}
 
-	RomData *const exe = const_cast<XboxDiscPrivate*>(d)->openDefaultExe();
+	RomData *const exe = const_cast<Private*>(d)->openDefaultExe();
 	if (!exe) {
 		// Unable to open the EXE.
 		return 0;

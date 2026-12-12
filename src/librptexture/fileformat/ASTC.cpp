@@ -30,15 +30,15 @@ using std::string;
 
 namespace LibRpTexture {
 
-class ASTCPrivate final : public FileFormatPrivate
+class ASTC::Private final : public FileFormat::Private
 {
 public:
-	ASTCPrivate(ASTC *q, const IRpFilePtr &file);
+	explicit Private(ASTC *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(ASTCPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -65,26 +65,26 @@ public:
 
 FILEFORMAT_IMPL(ASTC)
 
-/** ASTCPrivate **/
+/** ASTC::Private **/
 
 /* TextureInfo */
-const array<const char*, 2+1> ASTCPrivate::exts = {{
+const array<const char*, 2+1> ASTC::Private::exts = {{
 	".astc",
 	".dds",	// Some .dds files are actually ASTC.
 
 	nullptr
 }};
-const array<const char*, 1+1> ASTCPrivate::mimeTypes = {{
+const array<const char*, 1+1> ASTC::Private::mimeTypes = {{
 	// Official MIME types.
 	"image/astc",
 
 	nullptr
 }};
-const TextureInfo ASTCPrivate::textureInfo = {
+const TextureInfo ASTC::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-ASTCPrivate::ASTCPrivate(ASTC *q, const IRpFilePtr &file)
+ASTC::Private::Private(ASTC *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 {
 	// Clear the structs and arrays.
@@ -95,7 +95,7 @@ ASTCPrivate::ASTCPrivate(ASTC *q, const IRpFilePtr &file)
  * Load the image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ASTCPrivate::loadImage(void)
+rp_image_const_ptr ASTC::Private::loadImage(void)
 {
 	rp_image_ptr img;
 
@@ -195,7 +195,7 @@ rp_image_const_ptr ASTCPrivate::loadImage(void)
  * @param file Open ROM image.
  */
 ASTC::ASTC(const IRpFilePtr &file)
-	: super(new ASTCPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(ASTC);
 	d->mimeType = "image/astc";	// official
@@ -307,7 +307,7 @@ rp_image_const_ptr ASTC::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<ASTCPrivate*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

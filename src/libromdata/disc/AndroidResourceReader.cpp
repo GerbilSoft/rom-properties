@@ -28,13 +28,13 @@ using std::vector;
 
 namespace LibRomData {
 
-class AndroidResourceReaderPrivate
+class AndroidResourceReader::Private
 {
 public:
-	AndroidResourceReaderPrivate(const uint8_t *pArsc, size_t arscLen);
+	Private(const uint8_t *pArsc, size_t arscLen);
 
 public:
-	RP_DISABLE_COPY(AndroidResourceReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -232,9 +232,9 @@ string AndroidResourceReader::StringPoolAccessor::getString(unsigned int index)
 	return s_ret;
 }
 
-/** AndroidResourceReaderPrivate **/
+/** AndroidResourceReader::Private **/
 
-AndroidResourceReaderPrivate::AndroidResourceReaderPrivate(const uint8_t *pArsc, size_t arscLen)
+AndroidResourceReader::Private::Private(const uint8_t *pArsc, size_t arscLen)
 	: pArsc(pArsc)
 	, arscLen(arscLen)
 {
@@ -262,7 +262,7 @@ AndroidResourceReaderPrivate::AndroidResourceReaderPrivate(const uint8_t *pArsc,
  * @param rLC rom-properties language code
  * @param rCC rom-properties country code
  */
-void AndroidResourceReaderPrivate::androidLocaleToRP(uint32_t alocale, uint32_t &rLC, uint32_t &rCC)
+void AndroidResourceReader::Private::androidLocaleToRP(uint32_t alocale, uint32_t &rLC, uint32_t &rCC)
 {
 	// The individual elements are stored in big-endian regardless of runtime architecture.
 #if SYS_BYTEORDER == SYS_LIL_ENDIAN
@@ -303,8 +303,7 @@ void AndroidResourceReaderPrivate::androidLocaleToRP(uint32_t alocale, uint32_t 
  * @param package_id Package ID
  * @return 0 on success; negative POSIX error code on error.
  */
-ATTR_ACCESS_SIZE(read_only, 2, 3)
-int AndroidResourceReaderPrivate::processType(const uint8_t *data, size_t size, uint32_t package_id)
+int AndroidResourceReader::Private::processType(const uint8_t *data, size_t size, uint32_t package_id)
 {
 	const uint8_t *const pEnd = data + size;
 	assert(data + sizeof(ResTable_type) <= pEnd);
@@ -460,7 +459,7 @@ int AndroidResourceReaderPrivate::processType(const uint8_t *data, size_t size, 
  * @param size Size of package
  * @return 0 on success; negative POSIX error code on error.
  */
-int AndroidResourceReaderPrivate::processPackage(const uint8_t *data, size_t size)
+int AndroidResourceReader::Private::processPackage(const uint8_t *data, size_t size)
 {
 	const uint8_t *const pEnd = data + size;
 
@@ -528,7 +527,7 @@ int AndroidResourceReaderPrivate::processPackage(const uint8_t *data, size_t siz
  * @param arscLen	[in] Size of resource data
  * @return 0 on success; negative POSIX error code on error.
  */
-int AndroidResourceReaderPrivate::loadResourceAsrc(const uint8_t *pArsc, size_t arscLen)
+int AndroidResourceReader::Private::loadResourceAsrc(const uint8_t *pArsc, size_t arscLen)
 {
 	assert(pArsc != nullptr);
 	assert(arscLen > 0);
@@ -614,7 +613,7 @@ int AndroidResourceReaderPrivate::loadResourceAsrc(const uint8_t *pArsc, size_t 
  * @param arscLen	[in] Size of pArsc
  */
 AndroidResourceReader::AndroidResourceReader(const uint8_t *pArsc, size_t arscLen)
-	: d_ptr(new AndroidResourceReaderPrivate(pArsc, arscLen))
+	: d_ptr(new Private(pArsc, arscLen))
 { }
 
 AndroidResourceReader::~AndroidResourceReader()
@@ -677,7 +676,7 @@ const char *AndroidResourceReader::getStringFromResource(uint32_t id) const
 	// - Use 'en' if available.
 	// - Otherwise, use 0.
 	// - Otherwise, use the first available.
-	AndroidResourceReaderPrivate::response_map_t::const_iterator iter2 = response_map.find('en');
+	Private::response_map_t::const_iterator iter2 = response_map.find('en');
 	if (iter2 == response_map.end()) {
 		iter2 = response_map.find(0);
 		if (iter2 == response_map.end()) {

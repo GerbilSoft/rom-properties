@@ -37,15 +37,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class S98Private final : public RomDataPrivate
+class S98::Private final : public RomData::Private
 {
 public:
-	explicit S98Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(S98Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -73,26 +73,26 @@ public:
 ROMDATA_IMPL(S98)
 ROMDATA_IMPL_systemName(S98, "S98", "S98", "S98")
 
-/** S98Private **/
+/** S98::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> S98Private::exts = {{
+const array<const char*, 1+1> S98::Private::exts = {{
 	".s98",
 
 	nullptr
 }};
-const array<const char*, 1+1> S98Private::mimeTypes = {{
+const array<const char*, 1+1> S98::Private::mimeTypes = {{
         // Unofficial MIME types.
         // TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-s98",
 
 	nullptr
 }};
-const RomDataInfo S98Private::romDataInfo = {
+const RomDataInfo S98::Private::romDataInfo = {
 	"S98", exts.data(), mimeTypes.data()
 };
 
-S98Private::S98Private(const IRpFilePtr &file)
+S98::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the S98 header struct.
@@ -104,7 +104,7 @@ S98Private::S98Private(const IRpFilePtr &file)
  * @param tag_addr Tag section starting address.
  * @return Map containing key/value entries.
  */
-unordered_map<string, string> S98Private::parseTags(off64_t tag_addr)
+unordered_map<string, string> S98::Private::parseTags(off64_t tag_addr)
 {
 	// Load the tag section.
 	// NOTE: Maximum of 16 KB.
@@ -147,7 +147,7 @@ unordered_map<string, string> S98Private::parseTags(off64_t tag_addr)
  * @param file Open ROM image.
  */
 S98::S98(const IRpFilePtr &file)
-	: super(new S98Private(file))
+	: super(new Private(file))
 {
 	RP_D(S98);
 	d->mimeType = "audio/x-s98";	// unofficial (TODO: x-minipsf?)

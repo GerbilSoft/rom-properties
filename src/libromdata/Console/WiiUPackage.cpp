@@ -63,10 +63,10 @@ ROMDATA_IMPL(WiiUPackage)
 // TODO: Handle split Wii packages?
 ROMDATA_IMPL_systemName(WiiUPackage, "Nintendo Wii U", "Wii U", "Wii U")
 
-/** WiiUPackagePrivate **/
+/** WiiUPackage::Private **/
 
 /* RomDataInfo */
-const array<const char*, WiiUPackagePrivate::ZARCHIVE_EXT_COUNT+0+1> WiiUPackagePrivate::exts = {{
+const array<const char*, WiiUPackage::Private::ZARCHIVE_EXT_COUNT+0+1> WiiUPackage::Private::exts = {{
 	// NUS packages are directories.
 
 #ifdef HAVE_ZARCHIVE
@@ -76,7 +76,7 @@ const array<const char*, WiiUPackagePrivate::ZARCHIVE_EXT_COUNT+0+1> WiiUPackage
 
 	nullptr
 }};
-const array<const char*, WiiUPackagePrivate::ZARCHIVE_MIME_COUNT+1+1> WiiUPackagePrivate::mimeTypes = {{
+const array<const char*, WiiUPackage::Private::ZARCHIVE_MIME_COUNT+1+1> WiiUPackage::Private::mimeTypes = {{
 	// NUS packages are directories.
 	"inode/directory",
 
@@ -87,11 +87,11 @@ const array<const char*, WiiUPackagePrivate::ZARCHIVE_MIME_COUNT+1+1> WiiUPackag
 
 	nullptr
 }};
-const RomDataInfo WiiUPackagePrivate::romDataInfo = {
+const RomDataInfo WiiUPackage::Private::romDataInfo = {
 	"WiiUPackage", exts.data(), mimeTypes.data()
 };
 
-WiiUPackagePrivate::WiiUPackagePrivate(const IRpFilePtr &file)
+WiiUPackage::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, packageType(PackageType::Unknown)
 {
@@ -100,7 +100,7 @@ WiiUPackagePrivate::WiiUPackagePrivate(const IRpFilePtr &file)
 #endif /* HAVE_ZARCHIVE */
 }
 
-WiiUPackagePrivate::WiiUPackagePrivate(const char *path)
+WiiUPackage::Private::Private(const char *path)
 	: super({}, &romDataInfo)
 	, packageType(PackageType::Unknown)
 {
@@ -120,7 +120,7 @@ WiiUPackagePrivate::WiiUPackagePrivate(const char *path)
 }
 
 #if defined(_WIN32) && defined(_UNICODE)
-WiiUPackagePrivate::WiiUPackagePrivate(const wchar_t *path)
+WiiUPackage::Private::Private(const wchar_t *path)
 	: super({}, &romDataInfo)
 	, packageType(PackageType::Unknown)
 {
@@ -138,7 +138,7 @@ WiiUPackagePrivate::WiiUPackagePrivate(const wchar_t *path)
 /**
  * Clear everything.
  */
-void WiiUPackagePrivate::reset(void)
+void WiiUPackage::Private::reset(void)
 {
 	this->data = std::monostate();
 
@@ -152,7 +152,7 @@ void WiiUPackagePrivate::reset(void)
  * @param idx Content index (TMD index)
  * @return Content file, or nullptr on error.
  */
-IDiscReaderPtr WiiUPackagePrivate::openContentFile(unsigned int idx)
+IDiscReaderPtr WiiUPackage::Private::openContentFile(unsigned int idx)
 {
 	IDiscReaderPtr discReader;
 
@@ -235,7 +235,7 @@ IDiscReaderPtr WiiUPackagePrivate::openContentFile(unsigned int idx)
  * @param filename Filename within the package
  * @return Host system filename
  */
-std::tstring WiiUPackagePrivate::host_system_filename(const char *filename) const
+std::tstring WiiUPackage::Private::host_system_filename(const char *filename) const
 {
 	tstring ts_full_filename;
 	assert(packageType == PackageType::Extracted);
@@ -282,7 +282,7 @@ std::tstring WiiUPackagePrivate::host_system_filename(const char *filename) cons
  * @param filename Filename
  * @return IRpFile, or nullptr on error.
  */
-IRpFilePtr WiiUPackagePrivate::open(const char *filename)
+IRpFilePtr WiiUPackage::Private::open(const char *filename)
 {
 	IRpFilePtr fp;
 	if (!filename || filename[0] == '\0') {
@@ -358,7 +358,7 @@ IRpFilePtr WiiUPackagePrivate::open(const char *filename)
  * @param filename Filename
  * @return True if the file exists; false if not.
  */
-bool WiiUPackagePrivate::file_exists(const char *filename) const
+bool WiiUPackage::Private::file_exists(const char *filename) const
 {
 	if (!filename || filename[0] == '\0') {
 		return false;
@@ -423,7 +423,7 @@ bool WiiUPackagePrivate::file_exists(const char *filename) const
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr WiiUPackagePrivate::loadIcon(void)
+rp_image_const_ptr WiiUPackage::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -480,7 +480,7 @@ rp_image_const_ptr WiiUPackagePrivate::loadIcon(void)
  * @param file Open ROM image.
  */
 WiiUPackage::WiiUPackage(const IRpFilePtr &file)
-	: super(new WiiUPackagePrivate(file))
+	: super(new Private(file))
 {
 #ifdef HAVE_ZARCHIVE
 	init();
@@ -500,7 +500,7 @@ WiiUPackage::WiiUPackage(const IRpFilePtr &file)
  * @param path Local directory path (UTF-8)
  */
 WiiUPackage::WiiUPackage(const char *path)
-	: super(new WiiUPackagePrivate(path))
+	: super(new Private(path))
 {
 	init();
 }
@@ -517,7 +517,7 @@ WiiUPackage::WiiUPackage(const char *path)
  * @param path Local directory path (UTF-8)
  */
 WiiUPackage::WiiUPackage(const wchar_t *path)
-	: super(new WiiUPackagePrivate(path))
+	: super(new Private(path))
 {
 	init();
 }
@@ -531,9 +531,9 @@ void WiiUPackage::init(void)
 	RP_D(WiiUPackage);
 	d->fileType = FileType::Unknown;
 
-	using nus_t = WiiUPackagePrivate::nus_t;
+	using nus_t = Private::nus_t;
 #ifdef HAVE_ZARCHIVE
-	using wua_t = WiiUPackagePrivate::wua_t;
+	using wua_t = Private::wua_t;
 #endif /* HAVE_ZARCHIVE */
 
 	if (std::holds_alternative<nus_t>(d->data)) {
@@ -623,7 +623,7 @@ void WiiUPackage::init(void)
 			return;
 		}
 
-		d->packageType = WiiUPackagePrivate::PackageType::WUA;
+		d->packageType = Private::PackageType::WUA;
 		ts_path = _T("/");
 		ts_path += U82T_str(wua.package_name);
 		ts_path += _T('/');
@@ -638,7 +638,7 @@ void WiiUPackage::init(void)
 			return;
 		}
 		const nus_t &nus = std::get<nus_t>(d->data);
-		d->packageType = static_cast<WiiUPackagePrivate::PackageType>(isDirSupported_static(nus.path));
+		d->packageType = static_cast<Private::PackageType>(isDirSupported_static(nus.path));
 		if ((int)d->packageType < 0) {
 			d->reset();
 			return;
@@ -662,7 +662,7 @@ void WiiUPackage::init(void)
 	// TODO: Use '/' instead of RP_DIR_SEPARATOR_T for .wua?
 	const size_t orig_path_size = ts_path.size();
 
-	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
+	if (d->packageType != Private::PackageType::NUS) {
 		ts_path += _T("code");
 		ts_path += RP_DIR_SEPARATOR_T;
 	}
@@ -670,7 +670,7 @@ void WiiUPackage::init(void)
 
 	IRpFilePtr subfile;
 #ifdef HAVE_ZARCHIVE
-	if (d->packageType == WiiUPackagePrivate::PackageType::WUA) {
+	if (d->packageType == Private::PackageType::WUA) {
 		const wua_t &wua = std::get<wua_t>(d->data);
 		subfile = std::make_shared<RpFile_ZArchiveReader>(wua.zarchive, wua.package_name, T2U8_str(ts_path));
 	} else
@@ -695,7 +695,7 @@ void WiiUPackage::init(void)
 		}
 	}
 	subfile.reset();
-	if (!ticket && d->packageType == WiiUPackagePrivate::PackageType::NUS) {
+	if (!ticket && d->packageType == Private::PackageType::NUS) {
 		// Unable to load the ticket.
 		d->reset();
 		d->isValid = false;
@@ -709,14 +709,14 @@ void WiiUPackage::init(void)
 	int tmdFormatVersion = -1;
 
 	ts_path.resize(orig_path_size);
-	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
+	if (d->packageType != Private::PackageType::NUS) {
 		ts_path += _T("code");
 		ts_path += RP_DIR_SEPARATOR_T;
 	}
 	ts_path += _T("title.tmd");
 
 #ifdef HAVE_ZARCHIVE
-	if (d->packageType == WiiUPackagePrivate::PackageType::WUA) {
+	if (d->packageType == Private::PackageType::WUA) {
 		const wua_t &wua = std::get<wua_t>(d->data);
 		subfile = std::make_shared<RpFile_ZArchiveReader>(wua.zarchive, wua.package_name, T2U8_str(ts_path));
 	} else
@@ -740,7 +740,7 @@ void WiiUPackage::init(void)
 		}
 	}
 	subfile.reset();
-	if (!tmd && d->packageType == WiiUPackagePrivate::PackageType::NUS) {
+	if (!tmd && d->packageType == Private::PackageType::NUS) {
 		// Unable to load the TMD.
 		d->reset();
 		d->isValid = false;
@@ -758,7 +758,7 @@ void WiiUPackage::init(void)
 		d->fileType = FileType::ApplicationPackage;
 	}
 
-	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
+	if (d->packageType != Private::PackageType::NUS) {
 		// Only NUS format needs decryption.
 		// Extracted and .wua formats are already decrypted.
 		return;
@@ -860,20 +860,20 @@ int WiiUPackage::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+		return static_cast<int>(Private::PackageType::Unknown);
 	}
 
 	// Check for a .wua file.
 	// File extension must be .wua, and it must start with the zstd magic number.
 	if (rp_ascii_strcasecmp(info->ext, ".wua") != 0) {
 		// Not a .wua file.
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+		return static_cast<int>(Private::PackageType::Unknown);
 	}
 
 	const uint32_t *const pData32 = reinterpret_cast<const uint32_t*>(info->header.pData);
 	if (pData32[0] != cpu_to_be32(0x28B52FFD)) {
 		// Not the ZSTD magic number.
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+		return static_cast<int>(Private::PackageType::Unknown);
 	}
 
 #  if defined(_MSC_VER) && defined(ZSTD_IS_DLL)
@@ -882,16 +882,16 @@ int WiiUPackage::isRomSupported_static(const DetectInfo *info)
 	if (err != 0) {
 		// Delay load failed.
 		// .wua format is not supported without zstd.
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+		return static_cast<int>(Private::PackageType::Unknown);
 	}
 #  endif /* _MSC_VER && ZSTD_IS_DLL */
 
 	// May be a .wua file.
-	return static_cast<int>(WiiUPackagePrivate::PackageType::WUA);
+	return static_cast<int>(Private::PackageType::WUA);
 #else /* !HAVE_ZARCHIVE */
 	// Can't open .wua on this system...
 	RP_UNUSED(info);
-	return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+	return static_cast<int>(Private::PackageType::Unknown);
 #endif /* HAVE_ZARCHIVE */
 }
 
@@ -909,8 +909,8 @@ int WiiUPackage::isDirSupported_static(const char *path)
 		"title.cert",	// Certificate chain
 	}};
 
-	if (RomDataPrivate::T_isDirSupported_allFiles_static(path, NUS_package_filenames)) {
-		return static_cast<int>(WiiUPackagePrivate::PackageType::NUS);
+	if (RomData::Private::T_isDirSupported_allFiles_static(path, NUS_package_filenames)) {
+		return static_cast<int>(Private::PackageType::NUS);
 	}
 
 	// Check for an extracted title.
@@ -921,12 +921,12 @@ int WiiUPackage::isDirSupported_static(const char *path)
 		"meta/meta.xml",
 	}};
 
-	if (RomDataPrivate::T_isDirSupported_allFiles_static(path, extracted_package_filenames)) {
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Extracted);
+	if (RomData::Private::T_isDirSupported_allFiles_static(path, extracted_package_filenames)) {
+		return static_cast<int>(Private::PackageType::Extracted);
 	}
 
 	// Not supported.
-	return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+	return static_cast<int>(Private::PackageType::Unknown);
 }
 
 #if defined(_WIN32) && defined(_UNICODE)
@@ -944,8 +944,8 @@ int WiiUPackage::isDirSupported_static(const wchar_t *path)
 		L"title.cert",	// Certificate chain
 	}};
 
-	if (RomDataPrivate::T_isDirSupported_allFiles_static(path, NUS_package_filenames)) {
-		return static_cast<int>(WiiUPackagePrivate::PackageType::NUS);
+	if (RomData::Private::T_isDirSupported_allFiles_static(path, NUS_package_filenames)) {
+		return static_cast<int>(Private::PackageType::NUS);
 	}
 
 	// Check for an extracted title.
@@ -956,12 +956,12 @@ int WiiUPackage::isDirSupported_static(const wchar_t *path)
 		L"meta/meta.xml",
 	}};
 
-	if (RomDataPrivate::T_isDirSupported_allFiles_static(path, extracted_package_filenames)) {
-		return static_cast<int>(WiiUPackagePrivate::PackageType::Extracted);
+	if (RomData::Private::T_isDirSupported_allFiles_static(path, extracted_package_filenames)) {
+		return static_cast<int>(Private::PackageType::Extracted);
 	}
 
 	// Not supported.
-	return static_cast<int>(WiiUPackagePrivate::PackageType::Unknown);
+	return static_cast<int>(Private::PackageType::Unknown);
 }
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
@@ -1124,7 +1124,7 @@ int WiiUPackage::loadFieldData(void)
 			assert(!"Unsupported Wii U package type.");
 			return d->fields.count();
 
-		case WiiUPackagePrivate::PackageType::NUS: {
+		case Private::PackageType::NUS: {
 			// Check if the decryption keys were loaded.
 			const KeyManager::VerifyResult verifyResult = d->ticket->verifyResult();
 			if (verifyResult == KeyManager::VerifyResult::OK) {
@@ -1145,9 +1145,9 @@ int WiiUPackage::loadFieldData(void)
 			break;
 		}
 
-		case WiiUPackagePrivate::PackageType::Extracted:
+		case Private::PackageType::Extracted:
 #ifdef HAVE_ZARCHIVE
-		case WiiUPackagePrivate::PackageType::WUA:
+		case Private::PackageType::WUA:
 #endif /* HAVE_ZARCHIVE */
 			// XML can always be loaded in extracted packages and WUA archives.
 			canLoadXMLs = true;
@@ -1235,7 +1235,7 @@ int WiiUPackage::loadMetaData(void)
 #ifdef ENABLE_XML
 	// Check if the decryption keys were loaded.
 	// NOTE: If not in Extracted or .wua format, requires a valid ticket.
-	if (d->packageType != WiiUPackagePrivate::PackageType::NUS) {
+	if (d->packageType != Private::PackageType::NUS) {
 		// Extracted or .wua format. We can always add the XMLs.
 		// Parse the Wii U System XMLs.
 		const bool hasTicket = (bool)d->ticket;
@@ -1307,7 +1307,7 @@ int WiiUPackage::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size)
 		// Get the game ID and application type from the system XML.
 		// Format: "WUP-X-ABCD"
 		uint32_t applType = 0;
-		const string productCode = const_cast<WiiUPackagePrivate*>(d)->getProductCodeAndApplType_xml(&applType);
+		const string productCode = const_cast<Private*>(d)->getProductCodeAndApplType_xml(&applType);
 		if (productCode.empty() || productCode.size() != 10 || productCode.compare(0, 4, "WUP-", 4) != 0 || productCode[5] != '-') {
 			// Invalid product code.
 			// TODO: Check 'X'?

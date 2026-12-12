@@ -62,7 +62,7 @@ extern int DelayLoad_test_PugiXML(void);
  * @param rootNode	[in] Root node for verification
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiUPackagePrivate::loadSystemXml(xml_document &doc, const char *filename, const char *rootNode)
+int WiiUPackage::Private::loadSystemXml(xml_document &doc, const char *filename, const char *rootNode)
 {
 	assert(this->isValid);
 	assert(rootNode != nullptr);	// not checking in release builds
@@ -150,7 +150,7 @@ int WiiUPackagePrivate::loadSystemXml(xml_document &doc, const char *filename, c
  * @param defval	[in] Default value to return if the node isn't found
  * @return unsignedInt data (returns 0 on error)
  */
-unsigned int WiiUPackagePrivate::parseUnsignedInt(xml_node rootNode, const char *name, unsigned int defval)
+unsigned int WiiUPackage::Private::parseUnsignedInt(xml_node rootNode, const char *name, unsigned int defval)
 {
 	if (!rootNode) {
 		return defval;
@@ -188,7 +188,7 @@ unsigned int WiiUPackagePrivate::parseUnsignedInt(xml_node rootNode, const char 
  * @param name		[in] Node name
  * @return hexBinary data (returns 0 on error)
  */
-uint64_t WiiUPackagePrivate::parseHexBinary(xml_node rootNode, const char *name)
+uint64_t WiiUPackage::Private::parseHexBinary(xml_node rootNode, const char *name)
 {
 	if (!rootNode) {
 		return 0;
@@ -236,7 +236,7 @@ uint64_t WiiUPackagePrivate::parseHexBinary(xml_node rootNode, const char *name)
  * @param addTicketFields Add ticket properties, i.e. if title.tik isn't available.
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiUPackagePrivate::addFields_System_XMLs(bool addTicketFields)
+int WiiUPackage::Private::addFields_System_XMLs(bool addTicketFields)
 {
 #if defined(_MSC_VER) && defined(XML_IS_DLL)
 	// Delay load verification.
@@ -568,7 +568,7 @@ int WiiUPackagePrivate::addFields_System_XMLs(bool addTicketFields)
  * @param addTicketProperties Add ticket properties, i.e. if title.tik isn't available.
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiUPackagePrivate::addMetaData_System_XMLs(bool addTicketProperties)
+int WiiUPackage::Private::addMetaData_System_XMLs(bool addTicketProperties)
 {
 #if defined(_MSC_VER) && defined(XML_IS_DLL)
 	// Delay load verification.
@@ -688,7 +688,7 @@ int WiiUPackagePrivate::addMetaData_System_XMLs(bool addTicketProperties)
  * @param pApplType	[out] Pointer to uint32_t for application type
  * @return Product code, or empty string on error.
  */
-string WiiUPackagePrivate::getProductCodeAndApplType_xml(uint32_t *pApplType)
+string WiiUPackage::Private::getProductCodeAndApplType_xml(uint32_t *pApplType)
 {
 	string s_ret;
 

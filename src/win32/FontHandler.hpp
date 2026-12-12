@@ -13,7 +13,6 @@
 // libwin32common
 #include "libwin32common/RpWin32_sdk.h"
 
-class FontHandlerPrivate;
 class FontHandler
 {
 public:
@@ -21,8 +20,8 @@ public:
 	~FontHandler();
 
 private:
-	friend class FontHandlerPrivate;
-	FontHandlerPrivate *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(FontHandler)
 

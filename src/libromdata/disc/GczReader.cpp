@@ -37,15 +37,15 @@ namespace LibRomData {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER && ZLIB_IS_DLL */
 
-class GczReaderPrivate : public SparseDiscReaderPrivate
+class GczReader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit GczReaderPrivate(GczReader *q);
+	explicit Private(GczReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(GczReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// GCZ header
@@ -77,9 +77,9 @@ public:
 	uint32_t getBlockCompressedSize(uint32_t blockNum) const;
 };
 
-/** GczReaderPrivate **/
+/** GczReader::Private **/
 
-GczReaderPrivate::GczReaderPrivate(GczReader *q)
+GczReader::Private::Private(GczReader *q)
 	: super(q)
 	, blockCacheIdx(~0U)
 	, dataOffset(0)
@@ -93,7 +93,7 @@ GczReaderPrivate::GczReaderPrivate(GczReader *q)
  * @param blockNum Block number
  * @return Block's compressed size, or 0 on error
  */
-uint32_t GczReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
+uint32_t GczReader::Private::getBlockCompressedSize(uint32_t blockNum) const
 {
 	assert(blockNum < blockPointers.size());
 	if (blockNum >= blockPointers.size()) {
@@ -115,7 +115,7 @@ uint32_t GczReaderPrivate::getBlockCompressedSize(uint32_t blockNum) const
 /** GczReader **/
 
 GczReader::GczReader(const IRpFilePtr &file)
-	: super(new GczReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.

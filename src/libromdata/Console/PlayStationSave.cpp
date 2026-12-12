@@ -29,15 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class PlayStationSavePrivate final : public RomDataPrivate
+class PlayStationSave::Private final : public RomData::Private
 {
 public:
-	explicit PlayStationSavePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PlayStationSavePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -87,10 +87,10 @@ ROMDATA_IMPL(PlayStationSave)
 ROMDATA_IMPL_IMG(PlayStationSave)
 ROMDATA_IMPL_systemName(PlayStationSave, "Sony PlayStation", "PlayStation", "PS1")
 
-/** PlayStationSavePrivate **/
+/** PlayStationSave::Private **/
 
 /* RomDataInfo */
-const array<const char*, 7+1> PlayStationSavePrivate::exts = {{
+const array<const char*, 7+1> PlayStationSave::Private::exts = {{
 	".psv",
 	".mcb", ".mcx", ".pda", ".psx",
 	".mcs", ".ps1",
@@ -98,18 +98,18 @@ const array<const char*, 7+1> PlayStationSavePrivate::exts = {{
 	// TODO: support RAW?
 	nullptr
 }};
-const array<const char*, 1+1> PlayStationSavePrivate::mimeTypes = {{
+const array<const char*, 1+1> PlayStationSave::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-ps1-save",
 
 	nullptr
 }};
-const RomDataInfo PlayStationSavePrivate::romDataInfo = {
+const RomDataInfo PlayStationSave::Private::romDataInfo = {
 	"PlayStationSave", exts.data(), mimeTypes.data()
 };
 
-PlayStationSavePrivate::PlayStationSavePrivate(const IRpFilePtr &file)
+PlayStationSave::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, iconAnimData(nullptr)
 	, saveType(SaveType::Unknown)
@@ -127,7 +127,7 @@ PlayStationSavePrivate::PlayStationSavePrivate(const IRpFilePtr &file)
  *
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr PlayStationSavePrivate::loadIcon(void)
+rp_image_const_ptr PlayStationSave::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -217,7 +217,7 @@ rp_image_const_ptr PlayStationSavePrivate::loadIcon(void)
  * @param file Open ROM image.
  */
 PlayStationSave::PlayStationSave(const IRpFilePtr &file)
-	: super(new PlayStationSavePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles save files.
 	RP_D(PlayStationSave);
@@ -244,29 +244,29 @@ PlayStationSave::PlayStationSave(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for PlayStationSave)
 		d->file->size()	// szFile
 	};
-	d->saveType = static_cast<PlayStationSavePrivate::SaveType>(isRomSupported(&info));
+	d->saveType = static_cast<Private::SaveType>(isRomSupported(&info));
 
 	switch (d->saveType) {
-		case PlayStationSavePrivate::SaveType::PSV:
+		case Private::SaveType::PSV:
 			// PSV (PS1 on PS3)
 			memcpy(&d->mxh.psvHeader, header, sizeof(d->mxh.psvHeader));
 			memcpy(&d->scHeader, &header[sizeof(d->mxh.psvHeader)], sizeof(d->scHeader));
 			break;
-		case PlayStationSavePrivate::SaveType::Raw:
+		case Private::SaveType::Raw:
 			memcpy(&d->scHeader, header, sizeof(d->scHeader));
 			break;
-		case PlayStationSavePrivate::SaveType::Block:
+		case Private::SaveType::Block:
 			memcpy(&d->mxh.blockHeader, header, sizeof(d->mxh.blockHeader));
 			memcpy(&d->scHeader, &header[sizeof(d->mxh.blockHeader)], sizeof(d->scHeader));
 			break;
-		case PlayStationSavePrivate::SaveType::_54:
+		case Private::SaveType::_54:
 			memcpy(&d->mxh.ps54Header, header, sizeof(d->mxh.ps54Header));
 			memcpy(&d->scHeader, &header[sizeof(d->mxh.ps54Header)], sizeof(d->scHeader));
 			break;
 		default:
 			// Unknown save type.
 			d->file.reset();
-			d->saveType = PlayStationSavePrivate::SaveType::Unknown;
+			d->saveType = Private::SaveType::Unknown;
 			return;
 	}
 
@@ -290,7 +290,7 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(PlayStationSavePrivate::SaveType::Unknown);
+		return static_cast<int>(Private::SaveType::Unknown);
 	}
 
 	// Check for PSV+SC.
@@ -305,11 +305,11 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 				reinterpret_cast<const PS1_PSV_Header*>(info->header.pData);
 			if (psvHeader->magic == cpu_to_be64(PS1_PSV_MAGIC)) {
 				// This is a PSV (PS1 on PS3) save file.
-				return static_cast<int>(PlayStationSavePrivate::SaveType::PSV);
+				return static_cast<int>(Private::SaveType::PSV);
 			}
 
 			// PSV magic is incorrect.
-			return static_cast<int>(PlayStationSavePrivate::SaveType::Unknown);
+			return static_cast<int>(Private::SaveType::Unknown);
 		}
 	}
 
@@ -328,7 +328,7 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 			}};
 			if (memcmp(header, block_magic.data(), block_magic.size()) != 0) {
 				// Block magic is incorrect.
-				return static_cast<int>(PlayStationSavePrivate::SaveType::Unknown);
+				return static_cast<int>(Private::SaveType::Unknown);
 			}
 
 			// Check the checksum
@@ -338,7 +338,7 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 			}
 			if (checksum != 0) return -1;
 
-			return static_cast<int>(PlayStationSavePrivate::SaveType::Block);
+			return static_cast<int>(Private::SaveType::Block);
 		}
 	}
 
@@ -351,7 +351,7 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 		if (scHeader->magic == cpu_to_be16(PS1_SC_MAGIC)) {
 			// Extra filesize check to prevent false-positives
 			if (info->szFile % 8192 != 54) return -1;
-			return static_cast<int>(PlayStationSavePrivate::SaveType::_54);
+			return static_cast<int>(Private::SaveType::_54);
 		}
 	}
 
@@ -361,12 +361,12 @@ int PlayStationSave::isRomSupported_static(const DetectInfo *info)
 	if (scHeader->magic == cpu_to_be16(PS1_SC_MAGIC)) {
 		// Extra filesize check to prevent false-positives
 		if (info->szFile % 8192 == 0) {
-			return static_cast<int>(PlayStationSavePrivate::SaveType::Raw);
+			return static_cast<int>(Private::SaveType::Raw);
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(PlayStationSavePrivate::SaveType::Unknown);
+	return static_cast<int>(Private::SaveType::Unknown);
 }
 
 /**
@@ -419,7 +419,7 @@ uint32_t PlayStationSave::imgpf(ImageType imageType) const
 			// Use nearest-neighbor scaling when resizing.
 			// Also, need to check if this is an animated icon.
 			RP_D(const PlayStationSave);
-			const_cast<PlayStationSavePrivate*>(d)->loadIcon();
+			const_cast<Private*>(d)->loadIcon();
 			if (d->iconAnimData && d->iconAnimData->count > 1) {
 				// Animated icon.
 				ret = IMGPF_RESCALE_NEAREST | IMGPF_ICON_ANIMATED;
@@ -462,13 +462,13 @@ int PlayStationSave::loadFieldData(void)
 	// Filename.
 	const char* filename = nullptr;
 	switch (d->saveType) {
-		case PlayStationSavePrivate::SaveType::PSV:
+		case Private::SaveType::PSV:
 			filename = d->mxh.psvHeader.filename;
 			break;
-		case PlayStationSavePrivate::SaveType::Block:
+		case Private::SaveType::Block:
 			filename = d->mxh.blockHeader.filename;
 			break;
-		case PlayStationSavePrivate::SaveType::_54:
+		case Private::SaveType::_54:
 			filename = d->mxh.ps54Header.filename;
 			break;
 		default:
@@ -572,7 +572,7 @@ IconAnimDataConstPtr PlayStationSave::iconAnimData(void) const
 	RP_D(const PlayStationSave);
 	if (!d->iconAnimData) {
 		// Load the icon.
-		if (!const_cast<PlayStationSavePrivate*>(d)->loadIcon()) {
+		if (!const_cast<Private*>(d)->loadIcon()) {
 			// Error loading the icon.
 			return {};
 		}

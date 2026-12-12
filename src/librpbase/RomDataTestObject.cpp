@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRpBase {
 
-class RomDataTestObjectPrivate final : public RomDataPrivate
+class RomDataTestObject::Private final : public RomData::Private
 {
 public:
-	explicit RomDataTestObjectPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(RomDataTestObjectPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -50,17 +50,17 @@ ROMDATA_IMPL_systemName(RomDataTestObject, "RomData Dummy Implementation for Uni
 /** RomDataTestObject **/
 
 /* RomDataInfo */
-const array<const char*, 0+1> RomDataTestObjectPrivate::exts = {{
+const array<const char*, 0+1> RomDataTestObject::Private::exts = {{
 	nullptr
 }};
-const array<const char*, 0+1> RomDataTestObjectPrivate::mimeTypes = {{
+const array<const char*, 0+1> RomDataTestObject::Private::mimeTypes = {{
 	nullptr
 }};
-const RomDataInfo RomDataTestObjectPrivate::romDataInfo = {
+const RomDataInfo RomDataTestObject::Private::romDataInfo = {
 	"RomDataTestObject", exts.data(), mimeTypes.data()
 };
 
-RomDataTestObjectPrivate::RomDataTestObjectPrivate(const IRpFilePtr &file)
+RomDataTestObject::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 { }
 
@@ -72,7 +72,7 @@ RomDataTestObjectPrivate::RomDataTestObjectPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 RomDataTestObject::RomDataTestObject(const IRpFilePtr &file)
-	: super(new RomDataTestObjectPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(RomDataTestObject);
 

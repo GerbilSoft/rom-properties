@@ -33,16 +33,16 @@ using std::unordered_map;
 
 namespace LibRomData {
 
-class IsoPartitionPrivate
+class IsoPartition::Private
 {
 public:
-	IsoPartitionPrivate(IsoPartition *q, off64_t partition_offset, int iso_start_offset);
-	~IsoPartitionPrivate();
+	explicit Private(IsoPartition *q, off64_t partition_offset, int iso_start_offset);
+	~Private();
 
 protected:
 	IsoPartition *const q_ptr;
 public:
-	RP_DISABLE_COPY(IsoPartitionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Partition start offset (in bytes)
@@ -167,9 +167,9 @@ public:
 	static rp_time_t parseTimestamp(const ISO_Dir_DateTime_t *isofiletime);
 };
 
-/** IsoPartitionPrivate **/
+/** IsoPartition::Private **/
 
-IsoPartitionPrivate::IsoPartitionPrivate(IsoPartition *q,
+IsoPartition::Private::Private(IsoPartition *q,
 	off64_t partition_offset, int iso_start_offset)
 	: q_ptr(q)
 	, partition_offset(partition_offset)
@@ -260,7 +260,7 @@ IsoPartitionPrivate::IsoPartitionPrivate(IsoPartition *q,
 	getDirectory("/");
 }
 
-IsoPartitionPrivate::~IsoPartitionPrivate()
+IsoPartition::Private::~Private()
 {
 	assert(fstDirCount == 0);
 }
@@ -275,7 +275,7 @@ IsoPartitionPrivate::~IsoPartitionPrivate()
  * @param path Path to sanitize
  * @return Sanitized path (empty string for "/")
  */
-string IsoPartitionPrivate::sanitize_path(const char *path)
+string IsoPartition::Private::sanitize_path(const char *path)
 {
 	string s_path;
 
@@ -306,7 +306,7 @@ string IsoPartitionPrivate::sanitize_path(const char *path)
  * @param bFindDir	[in] True to find a subdirectory; false to find a file.
  * @return ISO directory entry.
  */
-const ISO_DirEntry *IsoPartitionPrivate::lookup_int(const DirData_t *pDir, const char *filename, bool bFindDir)
+const ISO_DirEntry *IsoPartition::Private::lookup_int(const DirData_t *pDir, const char *filename, bool bFindDir)
 {
 	// Find the file in the directory.
 	// NOTE: Filenames are case-insensitive.
@@ -437,7 +437,7 @@ const ISO_DirEntry *IsoPartitionPrivate::lookup_int(const DirData_t *pDir, const
  * @param pError	[out] POSIX error code on error.
  * @return Directory on success; nullptr on error.
  */
-const IsoPartitionPrivate::DirData_t *IsoPartitionPrivate::getDirectory(const char *path, int *pError)
+const IsoPartition::Private::DirData_t *IsoPartition::Private::getDirectory(const char *path, int *pError)
 {
 	RP_Q(IsoPartition);
 	if (!path || !strcmp(path, "/")) {
@@ -585,7 +585,7 @@ const IsoPartitionPrivate::DirData_t *IsoPartitionPrivate::getDirectory(const ch
  * @param filename Filename [UTF-8]
  * @return ISO directory entry
  */
-const ISO_DirEntry *IsoPartitionPrivate::lookup(const char *filename)
+const ISO_DirEntry *IsoPartition::Private::lookup(const char *filename)
 {
 	assert(filename != nullptr);
 	assert(filename[0] != '\0');
@@ -626,7 +626,7 @@ const ISO_DirEntry *IsoPartitionPrivate::lookup(const char *filename)
  * @param isofiletime File timestamp
  * @return Unix time
  */
-rp_time_t IsoPartitionPrivate::parseTimestamp(const ISO_Dir_DateTime_t *isofiletime)
+rp_time_t IsoPartition::Private::parseTimestamp(const ISO_Dir_DateTime_t *isofiletime)
 {
 	// Convert to Unix time.
 	// NOTE: struct tm has some oddities:
@@ -672,7 +672,7 @@ rp_time_t IsoPartitionPrivate::parseTimestamp(const ISO_Dir_DateTime_t *isofilet
  */
 IsoPartition::IsoPartition(const IRpFilePtr &discReader, off64_t partition_offset, int iso_start_offset)
 	: super(discReader)
-	, d_ptr(new IsoPartitionPrivate(this, partition_offset, iso_start_offset))
+	, d_ptr(new Private(this, partition_offset, iso_start_offset))
 { }
 
 IsoPartition::~IsoPartition()
@@ -812,7 +812,7 @@ IFst::Dir *IsoPartition::opendir(const char *path)
 	// Sanitize the path.
 	// If the return value is an empty string, that means root directory.	
 	string s_path = d->sanitize_path(path);
-	const IsoPartitionPrivate::DirData_t *const pDir = d->getDirectory(s_path.c_str());
+	const Private::DirData_t *const pDir = d->getDirectory(s_path.c_str());
 	if (!pDir) {
 		// Path not found.
 		// TODO: Return an error code?
@@ -854,8 +854,8 @@ const IFst::DirEnt *IsoPartition::readdir(IFst::Dir *dirp)
 		return nullptr;
 	}
 
-	const IsoPartitionPrivate::DirData_t *const pDir =
-		reinterpret_cast<const IsoPartitionPrivate::DirData_t*>(dirp->dir_idx);
+	const Private::DirData_t *const pDir =
+		reinterpret_cast<const Private::DirData_t*>(dirp->dir_idx);
 	const uint8_t *p = pDir->data();
 	const uint8_t *const p_end = p + pDir->size();
 	p += dirp->entry.idx;
@@ -939,7 +939,7 @@ const IFst::DirEnt *IsoPartition::readdir(IFst::Dir *dirp)
 	// TODO: Convert to UTF-8 for readdir()?
 	RP_D(IsoPartition);
 	uint8_t dirEntry_filename_len = dirEntry->filename_length;
-	if (d->jolietSVDType > IsoPartitionPrivate::JolietSVDType::None) {
+	if (d->jolietSVDType > Private::JolietSVDType::None) {
 		// dirEntry_filename_len is in bytes, which means it's double
 		// the number of UCS-2 code points.
 		// NOTE: UCS-2 *Big-Endian*.

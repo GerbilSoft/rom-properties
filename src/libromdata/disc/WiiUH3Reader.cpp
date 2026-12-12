@@ -34,15 +34,15 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class WiiUH3ReaderPrivate final
+class WiiUH3Reader::Private final
 {
 public:
-	WiiUH3ReaderPrivate(WiiUH3Reader *q, const uint8_t *pKey, size_t keyLen);
+	explicit Private(WiiUH3Reader *q, const uint8_t *pKey, size_t keyLen);
 
 private:
 	WiiUH3Reader *const q_ptr;
 public:
-	RP_DISABLE_COPY(WiiUH3ReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Decrypted read position (0xFC00 bytes out of 0x10000)
@@ -71,9 +71,9 @@ public:
 #endif
 };
 
-/** WiiUH3ReaderPrivate **/
+/** WiiUH3Reader::Private **/
 
-WiiUH3ReaderPrivate::WiiUH3ReaderPrivate(WiiUH3Reader *q, const uint8_t *pKey, size_t keyLen)
+WiiUH3Reader::Private::Private(WiiUH3Reader *q, const uint8_t *pKey, size_t keyLen)
 	: q_ptr(q)
 	, pos_FC00(-1)
 	, partition_size(0)
@@ -132,7 +132,7 @@ WiiUH3Reader::~WiiUH3Reader()
  * @param sector_num Sector number. (address / 0x7C00)
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiUH3ReaderPrivate::readSector(uint32_t sector_num)
+int WiiUH3Reader::Private::readSector(uint32_t sector_num)
 {
 	if (this->sector_num == sector_num) {
 		// Sector is already in memory.
@@ -204,7 +204,7 @@ int WiiUH3ReaderPrivate::readSector(uint32_t sector_num)
  */
 WiiUH3Reader::WiiUH3Reader(const IRpFilePtr &file, const uint8_t *pKey, size_t keyLen)
 	: super(file)
-	, d_ptr(new WiiUH3ReaderPrivate(this, pKey, keyLen))
+	, d_ptr(new Private(this, pKey, keyLen))
 {
 	// q->m_lastError is handled by GcnPartitionPrivate's constructor.
 	if (!m_file || !m_file->isOpen()) {

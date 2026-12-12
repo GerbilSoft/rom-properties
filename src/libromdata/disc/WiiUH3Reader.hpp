@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class WiiUH3ReaderPrivate;
 class WiiUH3Reader final : public LibRpBase::IPartition
 {
 public:
@@ -31,8 +30,8 @@ public:
 private:
 	typedef IPartition super;
 protected:
-	friend class WiiUH3ReaderPrivate;
-	WiiUH3ReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(WiiUH3Reader)
 

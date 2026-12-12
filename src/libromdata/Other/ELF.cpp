@@ -43,15 +43,15 @@ using vhvc::reinterpret_span;
 
 namespace LibRomData {
 
-class ELFPrivate final : public RomDataPrivate
+class ELF::Private final : public RomData::Private
 {
 public:
-	explicit ELFPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ELFPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -222,10 +222,10 @@ public:
 
 ROMDATA_IMPL(ELF)
 
-/** ELFPrivate **/
+/** ELF::Private **/
 
 /* RomDataInfo */
-const array<const char*, 7+1> ELFPrivate::exts = {{
+const array<const char*, 7+1> ELF::Private::exts = {{
 	//".",		// FIXME: Does this work for files with no extension?
 	".elf",		// Common for Wii homebrew.
 	".so",		// Shared libraries. (TODO: Versioned .so files.)
@@ -239,7 +239,7 @@ const array<const char*, 7+1> ELFPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 4+1> ELFPrivate::mimeTypes = {{
+const array<const char*, 4+1> ELF::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-object",
 	"application/x-executable",
@@ -248,11 +248,11 @@ const array<const char*, 4+1> ELFPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo ELFPrivate::romDataInfo = {
+const RomDataInfo ELF::Private::romDataInfo = {
 	"ELF", exts.data(), mimeTypes.data()
 };
 
-ELFPrivate::ELFPrivate(const IRpFilePtr &file)
+ELF::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, elfFormat(Elf_Format::Unknown)
 	, hasCheckedPH(false)
@@ -273,7 +273,7 @@ ELFPrivate::ELFPrivate(const IRpFilePtr &file)
  * @param phbuf	[in] Pointer to program header.
  * @return Header information.
  */
-Elf64_Phdr ELFPrivate::readProgramHeader(const uint8_t *phbuf)
+Elf64_Phdr ELF::Private::readProgramHeader(const uint8_t *phbuf)
 {
 	Elf64_Phdr out;
 
@@ -322,7 +322,7 @@ Elf64_Phdr ELFPrivate::readProgramHeader(const uint8_t *phbuf)
  * Check program headers.
  * @return 0 on success; non-zero on error.
  */
-int ELFPrivate::checkProgramHeaders(void)
+int ELF::Private::checkProgramHeaders(void)
 {
 	if (hasCheckedPH) {
 		// Already checked.
@@ -439,7 +439,7 @@ int ELFPrivate::checkProgramHeaders(void)
  * @param shbuf	[in] Pointer to section header.
  * @return Header information.
  */
-Elf64_Shdr ELFPrivate::readSectionHeader(const uint8_t *shbuf)
+Elf64_Shdr ELF::Private::readSectionHeader(const uint8_t *shbuf)
 {
 	Elf64_Shdr out;
 	if (Elf_Header.primary.e_class == ELFCLASS64) {
@@ -480,7 +480,7 @@ Elf64_Shdr ELFPrivate::readSectionHeader(const uint8_t *shbuf)
  * Check section headers.
  * @return 0 on success; non-zero on error.
  */
-int ELFPrivate::checkSectionHeaders(void)
+int ELF::Private::checkSectionHeaders(void)
 {
 	if (hasCheckedSH) {
 		// Already checked.
@@ -772,7 +772,7 @@ int ELFPrivate::checkSectionHeaders(void)
  * @param out The output vector. Its size determines how much data is read.
  * @return 0 on success; non-zero on error.
  */
-int ELFPrivate::readDataAtVA(uint64_t vaddr, rp::uvector<uint8_t> &out)
+int ELF::Private::readDataAtVA(uint64_t vaddr, rp::uvector<uint8_t> &out)
 {
 	// Find the segment
 	const uint64_t vend = vaddr + out.size();
@@ -806,7 +806,7 @@ int ELFPrivate::readDataAtVA(uint64_t vaddr, rp::uvector<uint8_t> &out)
  * Add PT_DYNAMIC fields.
  * @return 0 on success; non-zero on error.
  */
-int ELFPrivate::addPtDynamicFields(void)
+int ELF::Private::addPtDynamicFields(void)
 {
 	if (isWiiU || pt_dynamic.p_offset == 0) {
 		// Not a dynamic object.
@@ -999,7 +999,7 @@ int ELFPrivate::addPtDynamicFields(void)
  * @param sym   [out] Returned symbol information
  * @param sbuf	[in] Pointer to symbol
  */
-void ELFPrivate::readSymbol(Elf64_Sym *sym, const uint8_t *sbuf)
+void ELF::Private::readSymbol(Elf64_Sym *sym, const uint8_t *sbuf)
 {
 	if (Elf_Header.primary.e_class == ELFCLASS64) {
 		const Elf64_Sym *const sym64 = reinterpret_cast<const Elf64_Sym *>(sbuf);
@@ -1028,7 +1028,7 @@ void ELFPrivate::readSymbol(Elf64_Sym *sym, const uint8_t *sbuf)
  * Add SYMTAB fields.
  * @return 0 on success; non-zero on error.
  */
-int ELFPrivate::addSymbolFields(span<const char> dynsym_strtab)
+int ELF::Private::addSymbolFields(span<const char> dynsym_strtab)
 {
 	/* Symbol table
 	 *
@@ -1246,7 +1246,7 @@ int ELFPrivate::addSymbolFields(span<const char> dynsym_strtab)
  * @param file Open ROM image.
  */
 ELF::ELF(const IRpFilePtr &file)
-	: super(new ELFPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles different types of files.
 	// d->fileType will be set later.
@@ -1274,7 +1274,7 @@ ELF::ELF(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for ELF)
 		0		// szFile (not needed for ELF)
 	};
-	d->elfFormat = static_cast<ELFPrivate::Elf_Format>(isRomSupported_static(&info));
+	d->elfFormat = static_cast<Private::Elf_Format>(isRomSupported_static(&info));
 
 	d->isValid = ((int)d->elfFormat >= 0);
 	if (!d->isValid) {
@@ -1289,16 +1289,16 @@ ELF::ELF(const IRpFilePtr &file)
 			// Should not get here...
 			assert(!"Should not get here...");
 			d->isValid = false;
-			d->elfFormat = ELFPrivate::Elf_Format::Unknown;
+			d->elfFormat = Private::Elf_Format::Unknown;
 			d->file.reset();
 			return;
 
-		case ELFPrivate::Elf_Format::_32HOST:
-		case ELFPrivate::Elf_Format::_64HOST:
+		case Private::Elf_Format::_32HOST:
+		case Private::Elf_Format::_64HOST:
 			// Host-endian. Nothing to do.
 			break;
 
-		case ELFPrivate::Elf_Format::_32SWAP: {
+		case Private::Elf_Format::_32SWAP: {
 			// 32-bit, swapped endian.
 			// NOTE: Not swapping the magic number.
 			Elf32_Ehdr *const elf32 = &d->Elf_Header.elf32;
@@ -1318,7 +1318,7 @@ ELF::ELF(const IRpFilePtr &file)
 			break;
 		}
 
-		case ELFPrivate::Elf_Format::_64SWAP: {
+		case Private::Elf_Format::_64SWAP: {
 			// 64-bit, swapped endian.
 			// NOTE: Not swapping the magic number.
 			Elf64_Ehdr *const elf64 = &d->Elf_Header.elf64;
@@ -1345,7 +1345,7 @@ ELF::ELF(const IRpFilePtr &file)
 	// Is this a Wii U executable?
 	if (primary->e_osabi == ELFOSABI_CAFEOS &&
 	    primary->e_osabiversion == 0xFE &&
-	    d->elfFormat == ELFPrivate::Elf_Format::_32MSB &&
+	    d->elfFormat == Private::Elf_Format::_32MSB &&
 	    primary->e_machine == EM_PPC)
 	{
 		// OS ABI and version is 0xCAFE.
@@ -1412,7 +1412,7 @@ ELF::ELF(const IRpFilePtr &file)
 				// This is basically a shared library.
 				// TODO: Use something like "isWiiU"?
 				const uint32_t e_flags = d->Elf_Header.elf32.e_flags;
-				if (d->elfFormat == ELFPrivate::Elf_Format::_32LSB &&
+				if (d->elfFormat == Private::Elf_Format::_32LSB &&
 				    primary->e_machine == EM_MIPS &&
 				    !(e_flags & 0x20) /* O32 */ &&
 				    (e_flags >> 28) == 0 /* MIPS-I */)
@@ -1448,7 +1448,7 @@ int ELF::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(ELFPrivate::Elf_Format::Unknown);
+		return static_cast<int>(Private::Elf_Format::Unknown);
 	}
 
 	const Elf_PrimaryEhdr *const pHdr =
@@ -1457,26 +1457,26 @@ int ELF::isRomSupported_static(const DetectInfo *info)
 	// Check the magic number.
 	if (pHdr->e_magic != cpu_to_be32(ELF_MAGIC)) {
 		// Invalid magic.
-		return static_cast<int>(ELFPrivate::Elf_Format::Unknown);
+		return static_cast<int>(Private::Elf_Format::Unknown);
 	}
 
 	// Verify the bitness and endianness fields.
-	ELFPrivate::Elf_Format elfFormat;
+	Private::Elf_Format elfFormat;
 	switch (pHdr->e_data) {
 		case ELFDATA2LSB:
 			// Little-endian.
 			switch (pHdr->e_class) {
 				case ELFCLASS32:
 					// 32-bit LSB.
-					elfFormat = ELFPrivate::Elf_Format::_32LSB;
+					elfFormat = Private::Elf_Format::_32LSB;
 					break;
 				case ELFCLASS64:
 					// 64-bit LSB.
-					elfFormat = ELFPrivate::Elf_Format::_64LSB;
+					elfFormat = Private::Elf_Format::_64LSB;
 					break;
 				default:
 					// Unknown bitness.
-					elfFormat = ELFPrivate::Elf_Format::Unknown;
+					elfFormat = Private::Elf_Format::Unknown;
 					break;
 			}
 			break;
@@ -1486,22 +1486,22 @@ int ELF::isRomSupported_static(const DetectInfo *info)
 			switch (pHdr->e_class) {
 				case ELFCLASS32:
 					// 32-bit MSB.
-					elfFormat = ELFPrivate::Elf_Format::_32MSB;
+					elfFormat = Private::Elf_Format::_32MSB;
 					break;
 				case ELFCLASS64:
 					// 64-bit MSB.
-					elfFormat = ELFPrivate::Elf_Format::_64MSB;
+					elfFormat = Private::Elf_Format::_64MSB;
 					break;
 				default:
 					// Unknown bitness.
-					elfFormat = ELFPrivate::Elf_Format::Unknown;
+					elfFormat = Private::Elf_Format::Unknown;
 					break;
 			}
 			break;
 
 		default:
 			// Unknown endianness.
-			elfFormat = ELFPrivate::Elf_Format::Unknown;
+			elfFormat = Private::Elf_Format::Unknown;
 			break;
 	}
 
@@ -1580,7 +1580,7 @@ int ELF::loadFieldData(void)
 		NOP_C_("RomData|ExecType", "64-bit Big-Endian"),
 	}};
 	const char *const format_title = C_("ELF", "Format");
-	if (d->elfFormat > ELFPrivate::Elf_Format::Unknown &&
+	if (d->elfFormat > Private::Elf_Format::Unknown &&
 	    (int)d->elfFormat < (int)exec_type_tbl.size())
 	{
 		d->fields.addField_string(format_title,

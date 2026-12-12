@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiSettingTxtPrivate final : public RomDataPrivate
+class WiiSettingTxt::Private final : public RomData::Private
 {
 public:
-	explicit WiiSettingTxtPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiSettingTxtPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -58,28 +58,28 @@ public:
 ROMDATA_IMPL(WiiSettingTxt)
 ROMDATA_IMPL_systemName(WiiSettingTxt, "Nintendo Wii", "Wii", "Wii")
 
-/** WiiSettingTxtPrivate **/
+/** WiiSettingTxt::Private **/
 
 /* RomDataInfo */
 // NOTE: This will be handled using the same
 // settings as WiiSave.
-const array<const char*, 1+1> WiiSettingTxtPrivate::exts = {{
+const array<const char*, 1+1> WiiSettingTxt::Private::exts = {{
 	".txt",		// NOTE: Conflicts with plain text files.
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiSettingTxtPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiSettingTxt::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-setting-txt",
 
 	nullptr
 }};
-const RomDataInfo WiiSettingTxtPrivate::romDataInfo = {
+const RomDataInfo WiiSettingTxt::Private::romDataInfo = {
 	"WiiSettingTxt", exts.data(), mimeTypes.data()
 };
 
-WiiSettingTxtPrivate::WiiSettingTxtPrivate(const IRpFilePtr &file)
+WiiSettingTxt::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 { }
 
@@ -91,14 +91,14 @@ WiiSettingTxtPrivate::WiiSettingTxtPrivate(const IRpFilePtr &file)
  * @param value		[in] Value
  * @return 0 to continue; 1 to stop.
  */
-int WiiSettingTxtPrivate::parse_setting_txt(void *user, const char *section, const char *name, const char *value)
+int WiiSettingTxt::Private::parse_setting_txt(void *user, const char *section, const char *name, const char *value)
 {
 	if (section[0] != '\0') {
 		// Sections aren't expected here...
 		return 1;
 	}
 
-	WiiSettingTxtPrivate *const d = static_cast<WiiSettingTxtPrivate*>(user);
+	Private *const d = static_cast<Private*>(user);
 
 	// If "VIDEO=PAL", set isPAL.
 	if (!strcmp(name, "VIDEO")) {
@@ -127,7 +127,7 @@ int WiiSettingTxtPrivate::parse_setting_txt(void *user, const char *section, con
  * @param file Open disc image.
  */
 WiiSettingTxt::WiiSettingTxt(const IRpFilePtr &file)
-	: super(new WiiSettingTxtPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles configuration files.
 	RP_D(WiiSettingTxt);

@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class BCSTMPrivate final : public RomDataPrivate
+class BCSTM::Private final : public RomData::Private
 {
 public:
-	explicit BCSTMPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(BCSTMPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -86,17 +86,17 @@ public:
 
 ROMDATA_IMPL(BCSTM)
 
-/** BCSTMPrivate **/
+/** BCSTM::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> BCSTMPrivate::exts = {{
+const array<const char*, 3+1> BCSTM::Private::exts = {{
 	".bcstm",
 	".bfstm",
 	".bcwav",
 
 	nullptr
 }};
-const array<const char*, 3+1> BCSTMPrivate::mimeTypes = {{
+const array<const char*, 3+1> BCSTM::Private::mimeTypes = {{
 	// NOTE: Ordering matches AudioFormat.
 
 	// Unofficial MIME types.
@@ -107,11 +107,11 @@ const array<const char*, 3+1> BCSTMPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo BCSTMPrivate::romDataInfo = {
+const RomDataInfo BCSTM::Private::romDataInfo = {
 	"BCSTM", exts.data(), mimeTypes.data()
 };
 
-BCSTMPrivate::BCSTMPrivate(const IRpFilePtr &file)
+BCSTM::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, audioFormat(AudioFormat::Unknown)
 	, needsByteswap(false)
@@ -137,7 +137,7 @@ BCSTMPrivate::BCSTMPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 BCSTM::BCSTM(const IRpFilePtr &file)
-	: super(new BCSTMPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(BCSTM);
 	d->fileType = FileType::AudioFile;
@@ -161,7 +161,7 @@ BCSTM::BCSTM(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for BCSTM)
 		0		// szFile (not needed for BCSTM)
 	};
-	d->audioFormat = static_cast<BCSTMPrivate::AudioFormat>(isRomSupported_static(&info));
+	d->audioFormat = static_cast<Private::AudioFormat>(isRomSupported_static(&info));
 
 	if (static_cast<int>(d->audioFormat) < 0) {
 		d->file.reset();
@@ -176,17 +176,17 @@ BCSTM::BCSTM(const IRpFilePtr &file)
 	// Get the INFO block.
 	const uint32_t info_offset = d->bcstm32_to_cpu(d->bcstmHeader.info.ref.offset);
 	const uint32_t info_size = d->bcstm32_to_cpu(d->bcstmHeader.info.size);
-	const size_t req_size = (d->audioFormat == BCSTMPrivate::AudioFormat::BCWAV
+	const size_t req_size = (d->audioFormat == Private::AudioFormat::BCWAV
 		? sizeof(d->infoBlock.cwav) : sizeof(d->infoBlock.cstm));
        if (info_offset == 0 || info_offset == ~0U ||
 	    info_size < req_size)
 	{
 		// Invalid INFO block.
-		d->audioFormat = BCSTMPrivate::AudioFormat::Unknown;
+		d->audioFormat = Private::AudioFormat::Unknown;
 		d->file.reset();
 		return;
 	}
-	if (d->audioFormat == BCSTMPrivate::AudioFormat::BCWAV) {
+	if (d->audioFormat == Private::AudioFormat::BCWAV) {
 		size = d->file->seekAndRead(info_offset,
 			&d->infoBlock.cwav, sizeof(d->infoBlock.cwav));
 	} else {
@@ -195,7 +195,7 @@ BCSTM::BCSTM(const IRpFilePtr &file)
 	}
 	if (size != req_size) {
 		// Seek and/or read error.
-		d->audioFormat = BCSTMPrivate::AudioFormat::Unknown;
+		d->audioFormat = Private::AudioFormat::Unknown;
 		d->file.reset();
 		return;
 	}
@@ -205,7 +205,7 @@ BCSTM::BCSTM(const IRpFilePtr &file)
 	// magic and size, so we don't have to check the fileType.
        if (d->infoBlock.cstm.magic != cpu_to_be32(BCSTM_INFO_MAGIC)) {
 		// Incorrect magic number.
-		d->audioFormat = BCSTMPrivate::AudioFormat::Unknown;
+		d->audioFormat = Private::AudioFormat::Unknown;
 		d->file.reset();
 		return;
 	}
@@ -230,26 +230,26 @@ int BCSTM::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(BCSTMPrivate::AudioFormat::Unknown);
+		return static_cast<int>(Private::AudioFormat::Unknown);
 	}
 
 	const BCSTM_Header *const bcstmHeader =
 		reinterpret_cast<const BCSTM_Header*>(info->header.pData);
 
 	// Check the magic number.
-	BCSTMPrivate::AudioFormat audioFormat;
+	Private::AudioFormat audioFormat;
 	if (bcstmHeader->magic == cpu_to_be32(BCSTM_MAGIC)) {
 		// BCSTM magic number.
-		audioFormat = BCSTMPrivate::AudioFormat::BCSTM;
+		audioFormat = Private::AudioFormat::BCSTM;
 	} else if (bcstmHeader->magic == cpu_to_be32(BFSTM_MAGIC)) {
 		// BFSTM magic number.
-		audioFormat = BCSTMPrivate::AudioFormat::BFSTM;
+		audioFormat = Private::AudioFormat::BFSTM;
        } else if (bcstmHeader->magic == cpu_to_be32(BCWAV_MAGIC)) {
 		// BCWAV magic number.
-		audioFormat = BCSTMPrivate::AudioFormat::BCWAV;
+		audioFormat = Private::AudioFormat::BCWAV;
 	} else {
 		// Invalid magic number.
-		return (int)BCSTMPrivate::AudioFormat::Unknown;
+		return (int)Private::AudioFormat::Unknown;
 	}
 
 	// Check the byte-order mark.
@@ -265,7 +265,7 @@ int BCSTM::isRomSupported_static(const DetectInfo *info)
 			break;
 		default:
 			// Invalid
-			return (int)BCSTMPrivate::AudioFormat::Unknown;
+			return (int)Private::AudioFormat::Unknown;
 	}
 
 	// TODO: Check the version number, file size, and header size?
@@ -277,10 +277,10 @@ int BCSTM::isRomSupported_static(const DetectInfo *info)
 		? __swab16(bcstmHeader->block_count)
 		: bcstmHeader->block_count);
 	const uint16_t req_block_count =
-		(audioFormat != BCSTMPrivate::AudioFormat::BCWAV ? 3 : 2);
+		(audioFormat != Private::AudioFormat::BCWAV ? 3 : 2);
 	if (block_count < req_block_count) {
 		// Not enough blocks.
-		return (int)BCSTMPrivate::AudioFormat::Unknown;
+		return (int)Private::AudioFormat::Unknown;
 	}
 
 	// INFO, SEEK, and DATA offset and sizes must both be valid.
@@ -292,18 +292,18 @@ int BCSTM::isRomSupported_static(const DetectInfo *info)
 	    bcstmHeader->info.size == ~0U)
 	{
 		// Missing a required block.
-		return (int)BCSTMPrivate::AudioFormat::Unknown;
+		return (int)Private::AudioFormat::Unknown;
 	}
 
 	// SEEK is not present in BCWAV.
-	if (audioFormat == BCSTMPrivate::AudioFormat::BCWAV) {
+	if (audioFormat == Private::AudioFormat::BCWAV) {
 		if (bcstmHeader->cwav.data.ref.offset == 0 ||
 		    bcstmHeader->cwav.data.ref.offset == ~0U ||
 		    bcstmHeader->cwav.data.size == 0 ||
 		    bcstmHeader->cwav.data.size == ~0U)
 		{
 			// Missing a required block.
-			return (int)BCSTMPrivate::AudioFormat::Unknown;
+			return (int)Private::AudioFormat::Unknown;
 		}
 	} else {
 		// BCSTM/BFSTM
@@ -317,7 +317,7 @@ int BCSTM::isRomSupported_static(const DetectInfo *info)
 		    bcstmHeader->cstm.data.size == ~0U)
 		{
 			// Missing a required block.
-			return (int)BCSTMPrivate::AudioFormat::Unknown;
+			return (int)Private::AudioFormat::Unknown;
 		}
 	}
 
@@ -343,8 +343,8 @@ const char *BCSTM::systemName(unsigned int type) const
 		"BCSTM::systemName() array index optimization needs to be updated.");
 
 	switch (d->audioFormat) {
-		case BCSTMPrivate::AudioFormat::BCSTM:
-		case BCSTMPrivate::AudioFormat::BCWAV: {
+		case Private::AudioFormat::BCSTM:
+		case Private::AudioFormat::BCWAV: {
 			// Nintendo 3DS
 			static const array<const char*, 4> sysNames_3DS = {{
 				"Nintendo 3DS", "Nintendo 3DS", "3DS", nullptr
@@ -352,7 +352,7 @@ const char *BCSTM::systemName(unsigned int type) const
 			return sysNames_3DS[type & SYSNAME_TYPE_MASK];
 		}
 
-		case BCSTMPrivate::AudioFormat::BFSTM: {
+		case Private::AudioFormat::BFSTM: {
 			// Wii U and/or Switch
 			if (d->bcstmHeader.bom == cpu_to_be16(BCSTM_BOM_HOST)) {
 				// Big-Endian
@@ -407,7 +407,7 @@ int BCSTM::loadFieldData(void)
 		"BCSTM", "BFSTM", "BCWAV"
 	};
 	const char *const type_title = C_("RomData", "Type");
-	if (d->audioFormat > BCSTMPrivate::AudioFormat::Unknown &&
+	if (d->audioFormat > Private::AudioFormat::Unknown &&
 	    static_cast<int>(d->audioFormat) < ARRAY_SIZE_I(type_tbl))
 	{
 		d->fields.addField_string(type_title, type_tbl[static_cast<int>(d->audioFormat)]);
@@ -427,7 +427,7 @@ int BCSTM::loadFieldData(void)
 	// Get stream info data.
 	uint8_t codec, loop_flag, channel_count;
 	uint32_t sample_rate, sample_count, loop_start, loop_end;
-	if (d->audioFormat == BCSTMPrivate::AudioFormat::BCWAV) {
+	if (d->audioFormat == Private::AudioFormat::BCWAV) {
 		// BCWAV uses a simpler info block.
 		const BCWAV_INFO_Block *const info = &d->infoBlock.cwav;
 		codec		= info->codec;
@@ -448,7 +448,7 @@ int BCSTM::loadFieldData(void)
 		sample_rate	= d->bcstm32_to_cpu(info->sample_rate);
 		loop_start	= d->bcstm32_to_cpu(info->loop_start);
 
-		if (d->audioFormat == BCSTMPrivate::AudioFormat::BCSTM) {
+		if (d->audioFormat == Private::AudioFormat::BCSTM) {
 			loop_end = d->bcstm32_to_cpu(info->loop_end);
 
 			// BCSTM: Sample count needs to be calculated based on
@@ -458,7 +458,7 @@ int BCSTM::loadFieldData(void)
 				((d->bcstm32_to_cpu(info->sample_block_count) - 1) *
 				 d->bcstm32_to_cpu(info->sample_block_sample_count)) +
 				d->bcstm32_to_cpu(info->last_sample_block_sample_count);
-		} else /* if (d->audioFormat == BCSTMPrivate::AudioFormat::BFSTM) */ {
+		} else /* if (d->audioFormat == Private::AudioFormat::BFSTM) */ {
 			// TODO: Verify that this isn't used in looping BFSTMs.
 			loop_end = 0;
 
@@ -492,7 +492,7 @@ int BCSTM::loadFieldData(void)
 
 	// Length (non-looping)
 	// TODO: Figure this out for BCWAV.
-	if (d->audioFormat != BCSTMPrivate::AudioFormat::BCWAV) {
+	if (d->audioFormat != Private::AudioFormat::BCWAV) {
 		d->fields.addField_string(C_("RomData|Audio", "Length"),
 			formatSampleAsTime(sample_count, sample_rate));
 	}
@@ -503,7 +503,7 @@ int BCSTM::loadFieldData(void)
 	if (loop_flag) {
 		d->fields.addField_string(C_("RomData|Audio", "Loop Start"),
 			formatSampleAsTime(loop_start, sample_rate));
-		if (d->audioFormat == BCSTMPrivate::AudioFormat::BCSTM) {
+		if (d->audioFormat == Private::AudioFormat::BCSTM) {
 			// TODO: Verify that this isn't used in looping BFSTMs.
 			d->fields.addField_string(C_("RomData|Audio", "Loop End"),
 				formatSampleAsTime(loop_end, sample_rate));
@@ -538,7 +538,7 @@ int BCSTM::loadMetaData(void)
 	// Get stream info data.
 	uint8_t channel_count;
 	uint32_t sample_rate, sample_count;
-	if (d->audioFormat == BCSTMPrivate::AudioFormat::BCWAV) {
+	if (d->audioFormat == Private::AudioFormat::BCWAV) {
 		// BCWAV uses a simpler info block.
 		const BCWAV_INFO_Block *const info = &d->infoBlock.cwav;
 		channel_count	= 2;    // fixed value for CWAV
@@ -552,7 +552,7 @@ int BCSTM::loadMetaData(void)
 		channel_count	= info->channel_count;
 		sample_rate	= d->bcstm32_to_cpu(info->sample_rate);
 
-		if (d->audioFormat == BCSTMPrivate::AudioFormat::BCSTM) {
+		if (d->audioFormat == Private::AudioFormat::BCSTM) {
 			// BCSTM: Sample count needs to be calculated based on
 			// sample block count, number of samples per block, and
 			// number of samples in the last block.
@@ -560,7 +560,7 @@ int BCSTM::loadMetaData(void)
 				(d->bcstm32_to_cpu(info->sample_block_count - 1) *
 				 d->bcstm32_to_cpu(info->sample_block_sample_count)) +
 				d->bcstm32_to_cpu(info->last_sample_block_sample_count);
-		} else /* if (d->audioFormat == BCSTMPrivate::AudioFormat::BFSTM) */ {
+		} else /* if (d->audioFormat == Private::AudioFormat::BFSTM) */ {
 			// BFSTM: Sample block count is too high for some reason.
 			// Use the total frame count instead.
 			sample_count = d->bcstm32_to_cpu(info->frame_count);
@@ -575,7 +575,7 @@ int BCSTM::loadMetaData(void)
 
 	// Length, in milliseconds (non-looping)
 	// TODO: Figure this out for BCWAV.
-	if (d->audioFormat != BCSTMPrivate::AudioFormat::BCWAV) {
+	if (d->audioFormat != Private::AudioFormat::BCWAV) {
 		d->metaData.addMetaData_integer(Property::Duration,
 			convSampleToMs(sample_count, sample_rate));
 	}

@@ -15,7 +15,6 @@
 
 namespace LibRpBase {
 
-class CBCReaderPrivate;
 class CBCReader final : public LibRpBase::IDiscReader
 {
 public:
@@ -41,8 +40,8 @@ public:
 private:
 	typedef IDiscReader super;
 protected:
-	friend class CBCReaderPrivate;
-	CBCReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(CBCReader)
 

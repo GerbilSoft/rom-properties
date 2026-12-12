@@ -8,8 +8,9 @@
 
 #pragma once
 
-// librpbase
 #include "librpbase/config.librpbase.h"
+
+#include "RP_ContextMenu.hpp"
 #include "common.h"
 
 // Reference: http://www.codeproject.com/Articles/338268/COM-in-C
@@ -22,8 +23,6 @@ namespace LibWin32UI {
 	class RegKey;
 }
 
-class RP_ContextMenu_Private;
-
 class UUID_ATTR("{150715EA-6843-472C-9709-2CFA56690501}")
 RP_ContextMenu final : public LibWin32Common::ComBase<IShellExtInit, IContextMenu>
 {
@@ -34,8 +33,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IPersistFile, IContextMenu> super;
-	friend class RP_ContextMenu_Private;
-	RP_ContextMenu_Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ContextMenu)
 

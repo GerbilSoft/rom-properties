@@ -116,9 +116,9 @@ static constexpr unsigned int VALID_DOS_ATTRIBUTES_NTFS = \
 	FILE_ATTRIBUTE_COMPRESSED | \
 	FILE_ATTRIBUTE_ENCRYPTED;
 
-/** XAttrReaderPrivate **/
+/** XAttrReader::Private **/
 
-XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
+XAttrReader::Private::Private(const char *filename)
 	: fd(-1)
 	, lastError(0)
 	, hasAttributes(0)
@@ -165,7 +165,7 @@ XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
 	fd = -1;
 }
 
-XAttrReaderPrivate::~XAttrReaderPrivate()
+XAttrReader::Private::~Private()
 {
 	// Just in case fd wasn't closed for some reason...
 	if (fd >= 0) {
@@ -178,7 +178,7 @@ XAttrReaderPrivate::~XAttrReaderPrivate()
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadExt2Attrs(void)
+int XAttrReader::Private::loadExt2Attrs(void)
 {
 	// Attempt to get Ext2 flags.
 
@@ -213,7 +213,7 @@ int XAttrReaderPrivate::loadExt2Attrs(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadXfsAttrs(void)
+int XAttrReader::Private::loadXfsAttrs(void)
 {
 	// Attempt to get the XFS flags and project ID.
 
@@ -252,7 +252,7 @@ int XAttrReaderPrivate::loadXfsAttrs(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadDosAttrs(void)
+int XAttrReader::Private::loadDosAttrs(void)
 {
 	// Attempt to get MS-DOS attributes.
 
@@ -340,7 +340,7 @@ int XAttrReaderPrivate::loadDosAttrs(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadZAlgorithm(void)
+int XAttrReader::Private::loadZAlgorithm(void)
 {
 	hasAttributes &= ~static_cast<uint8_t>(AttrBit::ZAlgorithm);
 	zAlgorithm = XAttrReader::ZAlgorithm::None;
@@ -412,7 +412,7 @@ int XAttrReaderPrivate::loadZAlgorithm(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadGenericXattrs(void)
+int XAttrReader::Private::loadGenericXattrs(void)
 {
 	genericXAttrs.clear();
 

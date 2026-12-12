@@ -30,15 +30,15 @@ using std::vector;
 
 namespace LibRpBase {
 
-/** RomDataPrivate **/
+/** RomData::Private **/
 
 /**
- * Initialize a RomDataPrivate storage class.
+ * Initialize a RomData::Private storage class.
  * NOTE: Can only be called by a subclass's constructor.
  * @param file ROM file
  * @param pRomDataInfo RomData subclass information
  */
-RomDataPrivate::RomDataPrivate(const IRpFilePtr &file, const RomDataInfo *pRomDataInfo)
+RomData::Private::Private(const IRpFilePtr &file, const RomDataInfo *pRomDataInfo)
 	: pRomDataInfo(pRomDataInfo)
 	, mimeType(nullptr)
 	, fileType(RomData::FileType::ROM_Image)
@@ -91,7 +91,7 @@ RomDataPrivate::RomDataPrivate(const IRpFilePtr &file, const RomDataInfo *pRomDa
  * @param ext File extension, e.g. ".png" or ".jpg".
  * @return GameTDB URL
  */
-string RomDataPrivate::getURL_GameTDB(
+string RomData::Private::getURL_GameTDB(
 	string_view system, string_view type,
 	string_view region, string_view gameID,
 	string_view ext)
@@ -109,7 +109,7 @@ string RomDataPrivate::getURL_GameTDB(
  * @param ext File extension, e.g. ".png" or ".jpg".
  * @return GameTDB cache key
  */
-string RomDataPrivate::getCacheKey_GameTDB(
+string RomData::Private::getCacheKey_GameTDB(
 	string_view system, string_view type,
 	string_view region, string_view gameID,
 	string_view ext)
@@ -127,7 +127,7 @@ string RomDataPrivate::getCacheKey_GameTDB(
  * @param ext File extension, e.g. ".png" or ".jpg".
  * @return RPDB URL
  */
-string RomDataPrivate::getURL_RPDB(
+string RomData::Private::getURL_RPDB(
 	string_view system, string_view type,
 	string_view region, string_view gameID,
 	string_view ext)
@@ -148,7 +148,7 @@ string RomDataPrivate::getURL_RPDB(
  * @param ext File extension, e.g. ".png" or ".jpg".
  * @return RPDB cache key
  */
-string RomDataPrivate::getCacheKey_RPDB(
+string RomData::Private::getCacheKey_RPDB(
 	string_view system, string_view type,
 	string_view region, string_view gameID,
 	string_view ext)
@@ -164,7 +164,7 @@ string RomDataPrivate::getCacheKey_RPDB(
  * @param size Requested thumbnail dimension. (assuming a square thumbnail)
  * @return Image size definition, or nullptr on error.
  */
-const RomData::ImageSizeDef *RomDataPrivate::selectBestSize(const vector<RomData::ImageSizeDef> &sizeDefs, int size)
+const RomData::ImageSizeDef *RomData::Private::selectBestSize(const vector<RomData::ImageSizeDef> &sizeDefs, int size)
 {
 	if (sizeDefs.empty() || size < RomData::IMAGE_SIZE_MIN_VALUE) {
 		// No sizes, or invalid size value.
@@ -264,7 +264,7 @@ const RomData::ImageSizeDef *RomDataPrivate::selectBestSize(const vector<RomData
  * @param ascii_date ASCII release date. (Must be 8 characters.)
  * @return Unix time_t, or -1 on error.
  */
-rp_time_t RomDataPrivate::ascii_yyyymmdd_to_unix_time(string_view ascii_date)
+rp_time_t RomData::Private::ascii_yyyymmdd_to_unix_time(string_view ascii_date)
 {
 	// Release date format: "YYYYMMDD"
 	assert(ascii_date.size() == 8);
@@ -326,7 +326,7 @@ rp_time_t RomDataPrivate::ascii_yyyymmdd_to_unix_time(string_view ascii_date)
  * not likely to be valid, since the first programmable
  * video game consoles were released in the late 1970s.
  */
-rp_time_t RomDataPrivate::bcd_to_unix_time(const uint8_t *bcd_tm, size_t size)
+rp_time_t RomData::Private::bcd_to_unix_time(const uint8_t *bcd_tm, size_t size)
 {
 	// Convert BCD time to Unix time.
 	// NOTE: struct tm has some oddities:
@@ -384,7 +384,7 @@ rp_time_t RomDataPrivate::bcd_to_unix_time(const uint8_t *bcd_tm, size_t size)
  * @param tz_offset PVD timezone offset
  * @return UNIX time, or -1 if invalid or not set.
  */
-rp_time_t RomDataPrivate::pvd_time_to_unix_time(const char (*pvd_time)[16], int8_t tz_offset)
+rp_time_t RomData::Private::pvd_time_to_unix_time(const char (*pvd_time)[16], int8_t tz_offset)
 {
 	// TODO: Verify tz_offset range? [-48, +52]
 	assert(pvd_time != nullptr);
@@ -459,7 +459,7 @@ rp_time_t RomDataPrivate::pvd_time_to_unix_time(const char (*pvd_time)[16], int8
  * @param iso_date ISO date
  * @return Unix time, or -1 if invalid or not set.
  */
-rp_time_t RomDataPrivate::iso_format_time_to_unix_time(const char *iso_date)
+rp_time_t RomData::Private::iso_format_time_to_unix_time(const char *iso_date)
 {
 	assert(iso_date != nullptr);
 	if (!iso_date)
@@ -501,7 +501,7 @@ rp_time_t RomDataPrivate::iso_format_time_to_unix_time(const char *iso_date)
  * @return True if all of the files are found; false if any files are missing.
  */
 template<typename CharType>
-bool RomDataPrivate::T_isDirSupported_allFiles_static(const CharType *path, const CharType *const *filenames_to_check, size_t size)
+bool RomData::Private::T_isDirSupported_allFiles_static(const CharType *path, const CharType *const *filenames_to_check, size_t size)
 {
 	assert(path != nullptr);
 	assert(path[0] != '\0');
@@ -529,9 +529,9 @@ bool RomDataPrivate::T_isDirSupported_allFiles_static(const CharType *path, cons
 	return true;
 }
 
-template bool RomDataPrivate::T_isDirSupported_allFiles_static<char>(const char *path, const char *const *filenames_to_check, size_t size);
+template bool RomData::Private::T_isDirSupported_allFiles_static<char>(const char *path, const char *const *filenames_to_check, size_t size);
 #if defined(_WIN32) && defined(_UNICODE)
-template bool RomDataPrivate::T_isDirSupported_allFiles_static<wchar_t>(const wchar_t *path, const wchar_t *const *filenames_to_check, size_t size);
+template bool RomData::Private::T_isDirSupported_allFiles_static<wchar_t>(const wchar_t *path, const wchar_t *const *filenames_to_check, size_t size);
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
 /**
@@ -545,7 +545,7 @@ template bool RomDataPrivate::T_isDirSupported_allFiles_static<wchar_t>(const wc
  * @return True if any of the files are found; false if all files are missing.
  */
 template<typename CharType>
-bool RomDataPrivate::T_isDirSupported_anyFile_static(const CharType *path, const CharType *const *filenames_to_check, size_t size)
+bool RomData::Private::T_isDirSupported_anyFile_static(const CharType *path, const CharType *const *filenames_to_check, size_t size)
 {
 	assert(path != nullptr);
 	assert(path[0] != '\0');
@@ -573,9 +573,9 @@ bool RomDataPrivate::T_isDirSupported_anyFile_static(const CharType *path, const
 	return false;
 }
 
-template bool RomDataPrivate::T_isDirSupported_anyFile_static<char>(const char *path, const char *const *filenames_to_check, size_t size);
+template bool RomData::Private::T_isDirSupported_anyFile_static<char>(const char *path, const char *const *filenames_to_check, size_t size);
 #if defined(_WIN32) && defined(_UNICODE)
-template bool RomDataPrivate::T_isDirSupported_anyFile_static<wchar_t>(const wchar_t *path, const wchar_t *const *filenames_to_check, size_t size);
+template bool RomData::Private::T_isDirSupported_anyFile_static<wchar_t>(const wchar_t *path, const wchar_t *const *filenames_to_check, size_t size);
 #endif /* defined(_WIN32) && defined(_UNICODE) */
 
 /** RomData **/
@@ -591,9 +591,9 @@ template bool RomDataPrivate::T_isDirSupported_anyFile_static<wchar_t>(const wch
  *
  * NOTE: Check isValid() to determine if this is a valid ROM.
  *
- * @param d RomDataPrivate subclass.
+ * @param d RomData::Private subclass.
  */
-RomData::RomData(RomDataPrivate *d)
+RomData::RomData(Private *d)
 	: d_ptr(d)
 { }
 

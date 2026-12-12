@@ -32,13 +32,13 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class DpfReaderPrivate
+class DpfReader::Private
 {
 public:
-	explicit DpfReaderPrivate();
+	explicit Private();
 
 public:
-	RP_DISABLE_COPY(DpfReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// DPF/RPF header
@@ -55,9 +55,9 @@ public:
 	off64_t pos;
 };
 
-/** DpfReaderPrivate **/
+/** DpfReader::Private **/
 
-DpfReaderPrivate::DpfReaderPrivate()
+DpfReader::Private::Private()
 	: disc_size(0)
 	, pos(0)
 {
@@ -69,7 +69,7 @@ DpfReaderPrivate::DpfReaderPrivate()
 
 DpfReader::DpfReader(const IRpFilePtr &file)
 	: super(file)
-	, d_ptr(new DpfReaderPrivate())
+	, d_ptr(new Private())
 {
 	if (!m_file) {
 		// File could not be ref()'d.

@@ -33,16 +33,16 @@ using std::vector;
 
 namespace LibRomData {
 
-class GdiReaderPrivate final : public SparseDiscReaderPrivate
+class GdiReader::Private final : public SparseDiscReader::Private
 {
 public:
-	explicit GdiReaderPrivate(GdiReader *q);
-	~GdiReaderPrivate() final;
+	explicit Private(GdiReader *q);
+	~Private() final;
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(GdiReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// GDI filename
@@ -103,14 +103,14 @@ public:
 	int getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size);
 };
 
-/** GdiReaderPrivate **/
+/** GdiReader::Private **/
 
-GdiReaderPrivate::GdiReaderPrivate(GdiReader *q)
+GdiReader::Private::Private(GdiReader *q)
 	: super(q)
 	, blockCount(0)
 { }
 
-GdiReaderPrivate::~GdiReaderPrivate()
+GdiReader::Private::~Private()
 {
 	close();
 }
@@ -118,7 +118,7 @@ GdiReaderPrivate::~GdiReaderPrivate()
 /**
  * Close all opened files.
  */
-void GdiReaderPrivate::close(void)
+void GdiReader::Private::close(void)
 {
 	for (BlockRange &blockRange : blockRanges) {
 		delete blockRange.file;
@@ -137,7 +137,7 @@ void GdiReaderPrivate::close(void)
  * NOTE: gdibuf is modified by strtok_r().
  * @return 0 on success; negative POSIX error code on error.
  */
-int GdiReaderPrivate::parseGdiFile(char *gdibuf)
+int GdiReader::Private::parseGdiFile(char *gdibuf)
 {
 	assert(blockRanges.empty());
 	assert(trackMappings.empty());
@@ -274,7 +274,7 @@ int GdiReaderPrivate::parseGdiFile(char *gdibuf)
  * @param trackNumber Track number. (starts with 1)
  * @return 0 on success; negative POSIX error code on error.
  */
-int GdiReaderPrivate::openTrack(int trackNumber)
+int GdiReader::Private::openTrack(int trackNumber)
 {
 	assert(trackNumber > 0);
 	assert(trackNumber <= 99);
@@ -348,7 +348,7 @@ int GdiReaderPrivate::openTrack(int trackNumber)
  * @param lba_size	[out] Length of track, in LBAs
  * @return 0 on success; negative POSIX error code on error.
  */
-int GdiReaderPrivate::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size)
+int GdiReader::Private::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size)
 {
 	if (openTrack(trackNumber) != 0) {
 		// Cannot open the track.
@@ -377,7 +377,7 @@ int GdiReaderPrivate::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, 
 /** GdiReader **/
 
 GdiReader::GdiReader(const IRpFilePtr &file)
-	: super(new GdiReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.
@@ -441,7 +441,7 @@ GdiReader::GdiReader(const IRpFilePtr &file)
 	std::for_each(d->trackMappings.crbegin(), d->trackMappings.crend(),
 		[&lastDataTrack, d](const int mapping) noexcept -> void {
 			if (mapping >= 0) {
-				const GdiReaderPrivate::BlockRange &blockRange = d->blockRanges[mapping];
+				const Private::BlockRange &blockRange = d->blockRanges[mapping];
 				if (static_cast<int>(blockRange.trackNumber) > lastDataTrack) {
 					lastDataTrack = blockRange.trackNumber;
 				}
@@ -589,8 +589,8 @@ int GdiReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 
 	// Find the block.
 	// TODO: Cache this lookup somewhere or something.
-	const GdiReaderPrivate::BlockRange *blockRange = nullptr;
-	for (const GdiReaderPrivate::BlockRange &vbr : d->blockRanges) {
+	const Private::BlockRange *blockRange = nullptr;
+	for (const Private::BlockRange &vbr : d->blockRanges) {
 		if (blockIdx < vbr.blockStart) {
 			// Not in this track.
 			continue;
@@ -610,7 +610,7 @@ int GdiReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 		// Check the end block.
 		if (vbr.blockEnd != 0 && blockIdx <= vbr.blockEnd) {
 			// Found the track.
-			blockRange = (const GdiReaderPrivate::BlockRange*)&vbr;
+			blockRange = (const Private::BlockRange*)&vbr;
 			break;
 		}
 	}

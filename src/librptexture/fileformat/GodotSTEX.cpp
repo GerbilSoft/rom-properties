@@ -46,15 +46,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class GodotSTEXPrivate final : public FileFormatPrivate
+class GodotSTEX::Private final : public FileFormat::Private
 {
 public:
-	GodotSTEXPrivate(GodotSTEX *q, const IRpFilePtr &file);
+	explicit Private(GodotSTEX *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(GodotSTEXPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -131,16 +131,16 @@ public:
 
 FILEFORMAT_IMPL(GodotSTEX)
 
-/** GodotSTEXPrivate **/
+/** GodotSTEX::Private **/
 
 /* TextureInfo */
-const array<const char*, 2+1> GodotSTEXPrivate::exts = {{
+const array<const char*, 2+1> GodotSTEX::Private::exts = {{
 	".stex",
 	".ctex",
 
 	nullptr
 }};
-const array<const char*, 2+1> GodotSTEXPrivate::mimeTypes = {{
+const array<const char*, 2+1> GodotSTEX::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-godot-stex",
@@ -148,12 +148,12 @@ const array<const char*, 2+1> GodotSTEXPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo GodotSTEXPrivate::textureInfo = {
+const TextureInfo GodotSTEX::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
 // Image format table (STEX v3)
-const array<const char*, 0x26> GodotSTEXPrivate::img_format_tbl_v3 = {{
+const array<const char*, 0x26> GodotSTEX::Private::img_format_tbl_v3 = {{
 	// 0x00
 	"L8", "LA8", "R8", "RG8",
 	"RGB8", "RGBA8", "RGBA4444", "RGB565",
@@ -182,7 +182,7 @@ const array<const char*, 0x26> GodotSTEXPrivate::img_format_tbl_v3 = {{
 }};
 
 // Image format table (STEX v4)
-const array<const char*, 0x31> GodotSTEXPrivate::img_format_tbl_v4 = {{
+const array<const char*, 0x31> GodotSTEX::Private::img_format_tbl_v4 = {{
 	// 0x00
 	"L8", "LA8", "R8", "RG8",
 	"RGB8", "RGBA8", "RGBA4444", "RGB565",
@@ -247,7 +247,7 @@ const array<const char*, 0x31> GodotSTEXPrivate::img_format_tbl_v4 = {{
 	OpCode::Align4		/* STEX_FORMAT_BPTC_RGBFU */	/* TODO: Verify */
 
 // ImageSizeCalc opcode table (STEX v3)
-const array<ImageSizeCalc::OpCode, 0x26> GodotSTEXPrivate::op_tbl_v3 = {{
+const array<ImageSizeCalc::OpCode, 0x26> GodotSTEX::Private::op_tbl_v3 = {{
 	STEX_COMMON_FORMATS_ImageSizeCalc_0x00_to_0x18,
 
 	// 0x19
@@ -271,7 +271,7 @@ const array<ImageSizeCalc::OpCode, 0x26> GodotSTEXPrivate::op_tbl_v3 = {{
 }};
 
 // ImageSizeCalc opcode table (STEX v3)
-const array<ImageSizeCalc::OpCode, 0x31> GodotSTEXPrivate::op_tbl_v4 = {{
+const array<ImageSizeCalc::OpCode, 0x31> GodotSTEX::Private::op_tbl_v4 = {{
 	STEX_COMMON_FORMATS_ImageSizeCalc_0x00_to_0x18,
 
 	// 0x19
@@ -307,21 +307,21 @@ const array<ImageSizeCalc::OpCode, 0x31> GodotSTEXPrivate::op_tbl_v4 = {{
 	OpCode::None,		// STEX4_FORMAT_ASTC_6x6_HDR	// 6x6 = 3.56bpp; use calcImageSizeASTC().
 }};
 
-GodotSTEXPrivate::GodotSTEXPrivate(GodotSTEX *q, const IRpFilePtr &file)
+GodotSTEX::Private::Private(GodotSTEX *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, stexVersion(0)
 	, pixelFormat(static_cast<STEX_Format_e>(~0U))
 	, format_flags(~0U)
 {
-	static_assert(GodotSTEXPrivate::img_format_tbl_v3.size() == STEX3_FORMAT_MAX,
-		"GodotSTEXPrivate::img_format_tbl_v3[] is not the correct size.");
-	static_assert(GodotSTEXPrivate::img_format_tbl_v4.size() == STEX4_FORMAT_MAX,
-		"GodotSTEXPrivate::img_format_tbl_v4[] is not the correct size.");
+	static_assert(GodotSTEX::Private::img_format_tbl_v3.size() == STEX3_FORMAT_MAX,
+		"GodotSTEX::Private::img_format_tbl_v3[] is not the correct size.");
+	static_assert(GodotSTEX::Private::img_format_tbl_v4.size() == STEX4_FORMAT_MAX,
+		"GodotSTEX::Private::img_format_tbl_v4[] is not the correct size.");
 
-	static_assert(GodotSTEXPrivate::op_tbl_v3.size() == STEX3_FORMAT_MAX,
-		"GodotSTEXPrivate::op_tbl_v3[] is not the correct size.");
-	static_assert(GodotSTEXPrivate::op_tbl_v4.size() == STEX4_FORMAT_MAX,
-		"GodotSTEXPrivate::op_tbl_v4[] is not the correct size.");
+	static_assert(GodotSTEX::Private::op_tbl_v3.size() == STEX3_FORMAT_MAX,
+		"GodotSTEX::Private::op_tbl_v3[] is not the correct size.");
+	static_assert(GodotSTEX::Private::op_tbl_v4.size() == STEX4_FORMAT_MAX,
+		"GodotSTEX::Private::op_tbl_v4[] is not the correct size.");
 
 	// Clear the structs and arrays.
 	memset(&stexHeader, 0, sizeof(stexHeader));
@@ -335,7 +335,7 @@ GodotSTEXPrivate::GodotSTEXPrivate(GodotSTEX *q, const IRpFilePtr &file)
  * @param height
  * @return Expected size
  */
-unsigned int GodotSTEXPrivate::getExpectedSize(int width, int height) const
+unsigned int GodotSTEX::Private::getExpectedSize(int width, int height) const
 {
 	unsigned int expected_size = 0;
 
@@ -367,7 +367,7 @@ unsigned int GodotSTEXPrivate::getExpectedSize(int width, int height) const
  * Get mipmap information.
  * @return 0 on success; non-zero on error.
  */
-int GodotSTEXPrivate::getMipmapInfo(void)
+int GodotSTEX::Private::getMipmapInfo(void)
 {
 	if (!mipmaps.empty()) {
 		// Mipmap info was already obtained.
@@ -534,7 +534,7 @@ int GodotSTEXPrivate::getMipmapInfo(void)
  * @param mip Mipmap number (0 == full image)
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr GodotSTEXPrivate::loadImage(int mip)
+rp_image_const_ptr GodotSTEX::Private::loadImage(int mip)
 {
 	rp_image_ptr img;
 
@@ -938,7 +938,7 @@ rp_image_const_ptr GodotSTEXPrivate::loadImage(int mip)
  * @param file Open ROM image.
  */
 GodotSTEX::GodotSTEX(const IRpFilePtr &file)
-	: super(new GodotSTEXPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(GodotSTEX);
 
@@ -1077,7 +1077,7 @@ GodotSTEX::GodotSTEX(const IRpFilePtr &file)
 			if (d->stexHeader.v3.format & STEX_FORMAT_FLAG_HAS_MIPMAPS) {
 				// Make sure the mipmap info is loaded.
 				// TODO: Some way to get the mipmap count without loading mipmap info.
-				int ret = const_cast<GodotSTEXPrivate*>(d)->getMipmapInfo();
+				int ret = const_cast<Private*>(d)->getMipmapInfo();
 				assert(ret == 0);
 				assert(!d->mipmap_data.empty());
 				if (ret == 0 && !d->mipmap_data.empty()) {
@@ -1332,7 +1332,7 @@ rp_image_const_ptr GodotSTEX::mipmap(int mip) const
 	}
 
 	// Load the image.
-	return const_cast<GodotSTEXPrivate*>(d)->loadImage(mip);
+	return const_cast<Private*>(d)->loadImage(mip);
 }
 
 } // namespace LibRpTexture

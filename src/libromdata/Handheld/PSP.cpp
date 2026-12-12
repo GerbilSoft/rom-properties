@@ -35,15 +35,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class PSPPrivate final : public LibRpBase::RomDataPrivate
+class PSP::Private final : public RomData::Private
 {
 public:
-	explicit PSPPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PSPPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -112,10 +112,10 @@ public:
 ROMDATA_IMPL(PSP)
 ROMDATA_IMPL_IMG(PSP)
 
-/** PSPPrivate **/
+/** PSP::Private **/
 
 /* RomDataInfo */
-const char *const PSPPrivate::exts[] = {
+const char *const PSP::Private::exts[] = {
 	".iso",			// ISO
 	".img",			// USER_L0.IMG on PSP dev DVD-Rs
 	".dax",			// DAX
@@ -130,7 +130,7 @@ const char *const PSPPrivate::exts[] = {
 
 	nullptr
 };
-const char *const PSPPrivate::mimeTypes[] = {
+const char *const PSP::Private::mimeTypes[] = {
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-cd-image",
 	"application/x-iso9660-image",
@@ -150,11 +150,11 @@ const char *const PSPPrivate::mimeTypes[] = {
 
 	nullptr
 };
-const RomDataInfo PSPPrivate::romDataInfo = {
+const RomDataInfo PSP::Private::romDataInfo = {
 	"PSP", exts, mimeTypes
 };
 
-PSPPrivate::PSPPrivate(const IRpFilePtr &file)
+PSP::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DiscType::Unknown)
 {
@@ -166,7 +166,7 @@ PSPPrivate::PSPPrivate(const IRpFilePtr &file)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr PSPPrivate::loadIcon(void)
+rp_image_const_ptr PSP::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -202,7 +202,7 @@ rp_image_const_ptr PSPPrivate::loadIcon(void)
  * Load the banner.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr PSPPrivate::loadBanner(void)
+rp_image_const_ptr PSP::Private::loadBanner(void)
 {
 	if (img_banner) {
 		// Banner has already been loaded.
@@ -233,7 +233,7 @@ rp_image_const_ptr PSPPrivate::loadBanner(void)
  * Open the boot executable.
  * @return RomData* on success; nullptr on error.
  */
-RomDataPtr PSPPrivate::openBootExe(void)
+RomDataPtr PSP::Private::openBootExe(void)
 {
 	// FIXME: Returning `const RomDataPtr &` would be better,
 	// but the compiler is complaining that the nullptrs end up
@@ -274,7 +274,7 @@ RomDataPtr PSPPrivate::openBootExe(void)
  * Open the PARAM.SFO.
  * @return RomData* on success; nullptr on error.
  */
-ParamSFOPtr PSPPrivate::openParamSfo(void)
+ParamSFOPtr PSP::Private::openParamSfo(void)
 {
 	// FIXME: Returning `const RomDataPtr &` would be better,
 	// but the compiler is complaining that the nullptrs end up
@@ -314,7 +314,7 @@ ParamSFOPtr PSPPrivate::openParamSfo(void)
  * Get the game ID.
  * @return Game ID
  */
-string PSPPrivate::getGameID(void) const
+string PSP::Private::getGameID(void) const
 {
 	// Game ID is stored in UMD_DATA.BIN.
 	// FIXME: Figure out what the remaining fields are.
@@ -366,7 +366,7 @@ string PSPPrivate::getGameID(void) const
  * @param file Open ROM image.
  */
 PSP::PSP(const IRpFilePtr &file)
-	: super(new PSPPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(PSP);
@@ -395,7 +395,7 @@ PSP::PSP(const IRpFilePtr &file)
 	}
 
 	// Verify the system ID.
-	d->discType = static_cast<PSPPrivate::DiscType>(isRomSupported_static(&d->pvd));
+	d->discType = static_cast<Private::DiscType>(isRomSupported_static(&d->pvd));
 	if (static_cast<int>(d->discType) < 0) {
 		// Incorrect system ID.
 		d->file.reset();
@@ -446,7 +446,7 @@ int PSP::isRomSupported_static(const DetectInfo *info)
 	RP_UNUSED(info);
 	// NOTE: Cannot check the PVD here, and compressed disc images are
 	// handled by RomDataFactory.
-	return static_cast<int>(PSPPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 /**
@@ -457,7 +457,7 @@ int PSP::isRomSupported_static(const DetectInfo *info)
 int PSP::isRomSupported_static(
 	const ISO_Primary_Volume_Descriptor *pvd)
 {
-	PSPPrivate::DiscType discType = PSPPrivate::DiscType::Unknown;
+	Private::DiscType discType = Private::DiscType::Unknown;
 
 	assert(pvd != nullptr);
 	if (!pvd) {
@@ -469,16 +469,16 @@ int PSP::isRomSupported_static(
 	// UMD video discs have the system ID "UMD VIDEO".
 	int pos = -1;
 	if (!memcmp(pvd->sysID, "PSP GAME ", 9)) {
-		discType = PSPPrivate::DiscType::PspGame;
+		discType = Private::DiscType::PspGame;
 		pos = 9;
 	} else if (!memcmp(pvd->sysID, "UMD VIDEO ", 10)) {
-		discType = PSPPrivate::DiscType::UmdVideo;
+		discType = Private::DiscType::UmdVideo;
 		pos = 10;
 	}
 
 	if (pos < 0) {
 		// Not valid.
-		return static_cast<int>(PSPPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	// Make sure the rest of the system ID is either spaces or NULLs.
@@ -497,7 +497,7 @@ int PSP::isRomSupported_static(
 	}
 
 	// Not a PlayStation Portable disc.
-	return static_cast<int>(PSPPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 /**
@@ -607,7 +607,7 @@ int PSP::loadFieldData(void)
 	}
 
 	d->fields.reserve(6);	// Maximum of 6 fields.
-	d->fields.setTabName(0, (unlikely(d->discType == PSPPrivate::DiscType::UmdVideo) ? "UMD" : "PSP"));
+	d->fields.setTabName(0, (unlikely(d->discType == Private::DiscType::UmdVideo) ? "UMD" : "PSP"));
 
 	// Game ID
 	// TODO: Use the version from PARAM.SFO, if available?
@@ -615,17 +615,17 @@ int PSP::loadFieldData(void)
 	if (!s_gameID.empty()) {
 		// Game ID field on UMD Video discs is the video title.
 		const char *const gameID_title =
-			(unlikely(d->discType == PSPPrivate::DiscType::UmdVideo)
+			(unlikely(d->discType == Private::DiscType::UmdVideo)
 				? C_("RomData", "Video Title")
 				: C_("RomData", "Game ID"));
 		d->fields.addField_string(gameID_title, s_gameID);
 	}
 
 	// Get metadata from the PARAM.SFO.
-	const ParamSFOPtr paramSfo = const_cast<PSPPrivate *>(d)->openParamSfo();
+	const ParamSFOPtr paramSfo = const_cast<Private *>(d)->openParamSfo();
 	if (paramSfo) {
 		// Add game-specific metadata.
-		if (d->discType == PSPPrivate::DiscType::PspGame) {
+		if (d->discType == Private::DiscType::PspGame) {
 			if (paramSfo->getKeyValueType("TITLE") == ParamSFO::SFOValueType::UTF8) {
 				d->fields.addField_string(
 					C_("RomData", "Title"), paramSfo->getStringValue("TITLE"));
@@ -783,7 +783,7 @@ int PSP::loadMetaData(void)
 	// Get metadata from PARAM.SFO.
 	// If it has the game title, we'll use it.
 	// Otherwise, we'll use the disc ID and/or title from UMD_DATA.BIN.
-	ParamSFOPtr paramSfo = const_cast<PSPPrivate*>(d)->openParamSfo();
+	ParamSFOPtr paramSfo = const_cast<Private*>(d)->openParamSfo();
 	if (paramSfo) {
 		// Add all of the metadata from PARAM.SFO.
 		d->metaData.addMetaData_metaData(paramSfo->metaData());
@@ -798,7 +798,7 @@ int PSP::loadMetaData(void)
 	} else {
 		// No game ID. Use the ID from UMD_DATA.BIN.
 		// (The PVD title is useless in most cases.)
-		if (d->discType != PSPPrivate::DiscType::UmdVideo) {
+		if (d->discType != Private::DiscType::UmdVideo) {
 			s_gameID = d->getGameID();
 		}
 	}
@@ -816,7 +816,7 @@ int PSP::loadMetaData(void)
 	/** Custom properties! **/
 
 	// Game ID
-	if (d->discType != PSPPrivate::DiscType::UmdVideo) {
+	if (d->discType != Private::DiscType::UmdVideo) {
 		d->metaData.addMetaData_string(Property::GameID, s_gameID);
 	}
 

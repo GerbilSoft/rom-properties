@@ -19,9 +19,6 @@
 // C includes (C++ namespace)
 #include <cstring>
 
-// Workaround for RP_D() expecting the no-underscore, UpperCamelCase naming convention.
-#define rp_imagePrivate rp_image_private
-
 namespace LibRpTexture {
 
 /** rp_image_backend_default **/
@@ -178,12 +175,12 @@ int rp_image_backend_default::shrink(int width, int height)
 	return 0;
 }
 
-/** rp_image_private **/
+/** rp_image::Private **/
 
-rp_image::rp_image_backend_creator_fn rp_image_private::backend_fn = nullptr;
+rp_image::rp_image_backend_creator_fn rp_image::Private::backend_fn = nullptr;
 
 /**
- * Create an rp_image_private.
+ * Create an rp_image::Private.
  *
  * If an rp_image_backend has been registered, that backend
  * will be used; otherwise, the defaul tbackend will be used.
@@ -192,7 +189,7 @@ rp_image::rp_image_backend_creator_fn rp_image_private::backend_fn = nullptr;
  * @param height Image height
  * @param format Image format
  */
-rp_image_private::rp_image_private(int width, int height, rp_image::Format format)
+rp_image::Private::Private(int width, int height, rp_image::Format format)
 	: has_sBIT(false)
 {
 	// Clear the metadata.
@@ -215,13 +212,13 @@ rp_image_private::rp_image_private(int width, int height, rp_image::Format forma
 }
 
 /**
- * Create an rp_image_private using the specified rp_image_backend.
+ * Create an rp_image::Private using the specified rp_image_backend.
  *
  * NOTE: This rp_image will take ownership of the rp_image_backend.
  *
  * @param backend rp_image_backend
  */
-rp_image_private::rp_image_private(rp_image_backend *backend)
+rp_image::Private::Private(rp_image_backend *backend)
 	: backend(backend)
 	, has_sBIT(false)
 {
@@ -243,7 +240,7 @@ rp_image_private::rp_image_private(rp_image_backend *backend)
  * @param format Image format
  */
 rp_image::rp_image(int width, int height, rp_image::Format format)
-	: d_ptr(new rp_image_private(width, height, format))
+	: d_ptr(new rp_image::Private(width, height, format))
 { }
 
 /**
@@ -254,7 +251,7 @@ rp_image::rp_image(int width, int height, rp_image::Format format)
  * @param backend rp_image_backend.
  */
 rp_image::rp_image(rp_image_backend *backend)
-	: d_ptr(new rp_image_private(backend))
+	: d_ptr(new rp_image::Private(backend))
 { }
 
 rp_image::~rp_image()
@@ -270,7 +267,7 @@ rp_image::~rp_image()
  */
 void rp_image::setBackendCreatorFn(rp_image_backend_creator_fn backend_fn)
 {
-	rp_image_private::backend_fn = backend_fn;
+	rp_image::Private::backend_fn = backend_fn;
 }
 
 /**
@@ -279,7 +276,7 @@ void rp_image::setBackendCreatorFn(rp_image_backend_creator_fn backend_fn)
  */
 rp_image::rp_image_backend_creator_fn rp_image::backendCreatorFn(void)
 {
-	return rp_image_private::backend_fn;
+	return rp_image::Private::backend_fn;
 }
 
 /**

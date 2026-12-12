@@ -28,12 +28,12 @@ namespace LibRpFile {
 /** XAttrReader **/
 
 XAttrReader::XAttrReader(const char *filename)
-	: d_ptr(new XAttrReaderPrivate(filename))
+	: d_ptr(new Private(filename))
 { }
 
 #if defined(_WIN32) && defined(UNICODE)
 XAttrReader::XAttrReader(const wchar_t *filename)
-	: d_ptr(new XAttrReaderPrivate(filename))
+	: d_ptr(new Private(filename))
 { }
 #endif /* _WIN32 && UNICODE */
 
@@ -95,7 +95,7 @@ const char *XAttrReader::zAlgorithmToString(ZAlgorithm zAlgorithm)
 bool XAttrReader::hasExt2Attributes(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::Ext2Attributes));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::Ext2Attributes));
 }
 
 /**
@@ -115,7 +115,7 @@ int XAttrReader::ext2Attributes(void) const
 bool XAttrReader::hasXfsAttributes(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::XfsAttributes));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::XfsAttributes));
 }
 
 /**
@@ -145,7 +145,7 @@ uint32_t XAttrReader::xfsProjectId(void) const
 bool XAttrReader::hasDosAttributes(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::DosAttributes));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::DosAttributes));
 }
 
 /**
@@ -186,7 +186,7 @@ XAttrReader::ZAlgorithm XAttrReader::zAlgorithm(void) const
 bool XAttrReader::hasZAlgorithm(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::ZAlgorithm));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::ZAlgorithm));
 }
 
 /**
@@ -206,7 +206,7 @@ int XAttrReader::zLevel(void) const
 bool XAttrReader::hasZLevel(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::ZLevel));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::ZLevel));
 }
 
 /**
@@ -217,7 +217,7 @@ bool XAttrReader::hasZLevel(void) const
 bool XAttrReader::hasGenericXAttrs(void) const
 {
 	RP_D(const XAttrReader);
-	return !!(d->hasAttributes & static_cast<uint8_t>(XAttrReaderPrivate::AttrBit::GenericXAttrs));
+	return !!(d->hasAttributes & static_cast<uint8_t>(Private::AttrBit::GenericXAttrs));
 }
 
 /**

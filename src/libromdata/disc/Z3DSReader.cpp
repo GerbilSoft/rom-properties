@@ -42,16 +42,16 @@ namespace LibRomData {
 DELAYLOAD_TEST_FUNCTION_IMPL1(ZSTD_freeDCtx, nullptr);
 #endif /* _MSC_VER && ZSTD_IS_DLL */
 
-class Z3DSReaderPrivate
+class Z3DSReader::Private
 {
 public:
-	Z3DSReaderPrivate(Z3DSReader *q);
-	~Z3DSReaderPrivate();
+	explicit Private(Z3DSReader *q);
+	~Private();
 
 protected:
 	Z3DSReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(Z3DSReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Z3DS header
@@ -63,9 +63,9 @@ public:
 	off64_t uncompressed_pos;
 };
 
-/** Z3DSReaderPrivate **/
+/** Z3DSReader::Private **/
 
-Z3DSReaderPrivate::Z3DSReaderPrivate(Z3DSReader *q)
+Z3DSReader::Private::Private(Z3DSReader *q)
 	: q_ptr(q)
 	, seekable(nullptr)
 	, seekable_start(0)
@@ -130,7 +130,7 @@ Z3DSReaderPrivate::Z3DSReaderPrivate(Z3DSReader *q)
 	ZSTD_seekable_customFile custom_file;
 	custom_file.opaque = this;
 	custom_file.read = [](void* opaque, void* buffer, size_t n) -> int {
-		Z3DSReaderPrivate *const d = static_cast<Z3DSReaderPrivate*>(opaque);
+		Private *const d = static_cast<Private*>(opaque);
 		IRpFile *const file = d->q_ptr->m_file.get();
 		size_t size = file->read(buffer, n);
 		if (size != n) {
@@ -139,7 +139,7 @@ Z3DSReaderPrivate::Z3DSReaderPrivate(Z3DSReader *q)
 		return 0;
 	};
 	custom_file.seek = [](void* opaque, long long offset, int origin) -> int {
-		Z3DSReaderPrivate *const d = static_cast<Z3DSReaderPrivate*>(opaque);
+		Private *const d = static_cast<Private*>(opaque);
 
 		// Adjust the offset for SEEK_SET.
 		if (origin == SEEK_SET) {
@@ -162,7 +162,7 @@ Z3DSReaderPrivate::Z3DSReaderPrivate(Z3DSReader *q)
 	// zstd_seekable is set up.
 }
 
-Z3DSReaderPrivate::~Z3DSReaderPrivate()
+Z3DSReader::Private::~Private()
 {
 	if (seekable) {
 		ZSTD_seekable_free(seekable);
@@ -177,7 +177,7 @@ Z3DSReaderPrivate::~Z3DSReaderPrivate()
  */
 Z3DSReader::Z3DSReader(const IRpFilePtr &file)
 	: super(file)
-	, d_ptr(new Z3DSReaderPrivate(this))
+	, d_ptr(new Private(this))
 {}
 
 Z3DSReader::~Z3DSReader()

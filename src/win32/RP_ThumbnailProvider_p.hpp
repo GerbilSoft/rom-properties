@@ -20,20 +20,17 @@ _COM_SMARTPTR_TYPEDEF(IStream, __uuidof(IStream));
 #  endif /* RP_IStreamPtr_DEFINED */
 #endif /* _MSC_VER */
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ThumbnailProviderPrivate RP_ThumbnailProvider_Private
-
 namespace LibRpFile {
 	class IRpFile;
 }
 
-class RP_ThumbnailProvider_Private
+class RP_ThumbnailProvider::Private
 {
 public:
-	RP_ThumbnailProvider_Private();
+	explicit Private();
 
 public:
-	RP_DISABLE_COPY(RP_ThumbnailProvider_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Set by IInitializeWithStream::Initialize().

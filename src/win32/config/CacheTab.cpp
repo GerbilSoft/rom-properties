@@ -64,14 +64,14 @@ using std::wstring;
 // Timer ID for the XP drive update procedure.
 static constexpr unsigned int TMRID_XP_DRIVE_UPDATE = 0xD103;
 
-class CacheTabPrivate
+class CacheTab::Private
 {
 public:
-	CacheTabPrivate();
-	~CacheTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(CacheTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -146,9 +146,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** CacheTabPrivate **/
+/** CacheTab::Private **/
 
-CacheTabPrivate::CacheTabPrivate()
+CacheTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, dwUnitmaskXP(0)
@@ -167,7 +167,7 @@ CacheTabPrivate::CacheTabPrivate()
 	}
 }
 
-CacheTabPrivate::~CacheTabPrivate()
+CacheTab::Private::~Private()
 {
 	// Dark mode background brush
 	if (hbrBkgnd) {
@@ -179,7 +179,7 @@ CacheTabPrivate::~CacheTabPrivate()
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void CacheTabPrivate::initDialog(void)
+void CacheTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -283,7 +283,7 @@ void CacheTabPrivate::initDialog(void)
 /**
  * Enumerate all drives. (XP version)
  */
-void CacheTabPrivate::enumDrivesXP(void)
+void CacheTab::Private::enumDrivesXP(void)
 {
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_CACHE_XP_DRIVES);
 	assert(hListView != nullptr);
@@ -329,7 +329,7 @@ void CacheTabPrivate::enumDrivesXP(void)
  * Update drives in the drive list.
  * @param unitmask Drive mask. (may have multiple bits set)
  */
-void CacheTabPrivate::updateDrivesXP(DWORD unitmask)
+void CacheTab::Private::updateDrivesXP(DWORD unitmask)
 {
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_CACHE_XP_DRIVES);
 	assert(hListView != nullptr);
@@ -403,7 +403,7 @@ void CacheTabPrivate::updateDrivesXP(DWORD unitmask)
  * Clear the Thumbnail Cache. (Windows Vista and later.)
  * @return 0 on success; non-zero on error.
  */
-int CacheTabPrivate::clearThumbnailCacheVista(void)
+int CacheTab::Private::clearThumbnailCacheVista(void)
 {
 	HWND hStatusLabel = GetDlgItem(hWndPropSheet, IDC_CACHE_STATUS);
 	HWND hProgressBar = GetDlgItem(hWndPropSheet, IDC_CACHE_PROGRESS);
@@ -603,7 +603,7 @@ int CacheTabPrivate::clearThumbnailCacheVista(void)
 * Clear the rom-properties cache.
 * @return 0 on success; non-zero on error.
 */
-int CacheTabPrivate::clearRomPropertiesCache(void)
+int CacheTab::Private::clearRomPropertiesCache(void)
 {
 	// TODO: Use a separate thread with callbacks?
 	HWND hStatusLabel = GetDlgItem(hWndPropSheet, IDC_CACHE_STATUS);
@@ -807,20 +807,22 @@ int CacheTabPrivate::clearRomPropertiesCache(void)
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK CacheTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_INITDIALOG: {
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return TRUE;
+			}
 
-			// Get the pointer to the CacheTabPrivate object.
-			CacheTabPrivate *const d = reinterpret_cast<CacheTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the CacheTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return TRUE;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -834,9 +836,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No CacheTabPrivate. Can't do anything...
+				// No CacheTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -854,9 +856,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No CacheTabPrivate. Can't do anything...
+				// No CacheTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -893,9 +895,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		}
 
 		case WM_DEVICECHANGE: {
-			auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d || d->isVista) {
-				// No CacheTabPrivate, or using Vista+.
+				// No CacheTab::Private, or using Vista+.
 				// Nothing to do here.
 				break;
 			}
@@ -922,9 +924,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 			if (wParam != TMRID_XP_DRIVE_UPDATE) {
 				break;
 			}
-			auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d || d->isVista) {
-				// No CacheTabPrivate, or using Vista+.
+				// No CacheTab::Private, or using Vista+.
 				// Nothing to do here.
 				return FALSE;
 			}
@@ -937,9 +939,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		}
 
 		case WM_WTSSESSION_CHANGE: {
-			auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d || d->isVista) {
-				// No CacheTabPrivate, or using Vista+.
+				// No CacheTab::Private, or using Vista+.
 				// Nothing to do here.
 				return FALSE;
 			}
@@ -971,9 +973,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No CacheTabPrivate. Can't do anything...
+					// No CacheTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -995,9 +997,9 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
 
 		case WM_THEMECHANGED:
 			if (g_darkModeSupported) {
-				auto *const d = reinterpret_cast<CacheTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No ImageTypesTabPrivate. Can't do anything...
+					// No CacheTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -1032,7 +1034,7 @@ INT_PTR CALLBACK CacheTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, L
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK CacheTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK CacheTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -1058,7 +1060,7 @@ UINT CALLBACK CacheTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAG
 /** CacheTab **/
 
 CacheTab::CacheTab(void)
-	: d_ptr(new CacheTabPrivate())
+	: d_ptr(new Private())
 {}
 
 CacheTab::~CacheTab()
@@ -1092,10 +1094,10 @@ HPROPSHEETPAGE CacheTab::getHPropSheetPage(void)
 	psp.hInstance = HINST_THISCOMPONENT;
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = CacheTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = CacheTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	const unsigned int resId = likely(d->isVista) ? IDD_CONFIG_CACHE : IDD_CONFIG_CACHE_XP;
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, resId);

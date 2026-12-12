@@ -33,7 +33,7 @@ namespace LibRomData {
  */
 GcnPartition::GcnPartition(const IDiscReaderPtr &discReader, off64_t partition_offset)
 	: super(discReader)
-	, d_ptr(new GcnPartitionPrivate(this, partition_offset, discReader->size()))
+	, d_ptr(new Private(this, partition_offset, discReader->size()))
 { }
 
 GcnPartition::~GcnPartition()
@@ -43,10 +43,10 @@ GcnPartition::~GcnPartition()
 
 /**
  * Construct a GcnPartition. (subclass version)
- * @param d GcnPartitionPrivate subclass.
+ * @param d GcnPartition::Private subclass.
  * @param discReader IDiscReader.
  */
-GcnPartition::GcnPartition(GcnPartitionPrivate *d, const IDiscReaderPtr &discReader)
+GcnPartition::GcnPartition(Private *d, const IDiscReaderPtr &discReader)
 	: super(discReader)
 	, d_ptr(d)
 { }
@@ -158,14 +158,14 @@ off64_t GcnPartition::partition_size(void) const
 off64_t GcnPartition::partition_size_used(void) const
 {
 	RP_D(const GcnPartition);
-	int ret = const_cast<GcnPartitionPrivate*>(d)->loadBootBlockAndInfo();
+	int ret = const_cast<Private*>(d)->loadBootBlockAndInfo();
 	if (ret != 0) {
 		// Error loading the boot block.
 		return -1;
 	}
 	if (!d->fst) {
 		// FST isn't loaded.
-		if (const_cast<GcnPartitionPrivate*>(d)->loadFst() != 0) {
+		if (const_cast<Private*>(d)->loadFst() != 0) {
 			// FST load failed.
 			// TODO: Errors?
 			return -1;

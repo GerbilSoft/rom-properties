@@ -21,7 +21,6 @@
 
 namespace LibRpFile {
 
-class XAttrReaderPrivate;
 class RP_LIBROMDATA_PUBLIC XAttrReader
 {
 public:
@@ -32,9 +31,9 @@ public:
 public:
 	~XAttrReader();
 
-protected:
-	friend class XAttrReaderPrivate;
-	XAttrReaderPrivate *const d_ptr;
+private:
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(XAttrReader)
 

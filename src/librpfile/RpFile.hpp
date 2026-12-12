@@ -32,7 +32,6 @@ struct _FILETIME;
 
 namespace LibRpFile {
 
-class RpFilePrivate;
 class RpFile final : public IRpFile
 {
 public:
@@ -63,8 +62,8 @@ public:
 private:
 	typedef IRpFile super;
 protected:
-	friend class RpFilePrivate;
-	RpFilePrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RpFile)
 

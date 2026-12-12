@@ -25,15 +25,15 @@ using std::string;
 
 namespace LibRomData {
 
-class N64Private final : public RomDataPrivate
+class N64::Private final : public RomData::Private
 {
 public:
-	explicit N64Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(N64Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -87,25 +87,25 @@ public:
 ROMDATA_IMPL(N64)
 ROMDATA_IMPL_systemName(N64, "Nintendo 64", "Nintendo 64", "N64")
 
-/** N64Private **/
+/** N64::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> N64Private::exts = {{
+const array<const char*, 3+1> N64::Private::exts = {{
 	".z64", ".n64", ".v64",
 
 	nullptr
 }};
-const array<const char*, 1+1> N64Private::mimeTypes = {{
+const array<const char*, 1+1> N64::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-n64-rom",
 
 	nullptr
 }};
-const RomDataInfo N64Private::romDataInfo = {
+const RomDataInfo N64::Private::romDataInfo = {
 	"N64", exts.data(), mimeTypes.data()
 };
 
-N64Private::N64Private(const IRpFilePtr &file)
+N64::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 {
@@ -117,7 +117,7 @@ N64Private::N64Private(const IRpFilePtr &file)
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string N64Private::getGameID(void) const
+inline string N64::Private::getGameID(void) const
 {
 	string id4;
 	id4.resize(4, '_');
@@ -133,7 +133,7 @@ inline string N64Private::getGameID(void) const
  * Get the OS version.
  * @return OS version, or empty string if not recognized.
  */
-string N64Private::getOSVersion(void) const
+string N64::Private::getOSVersion(void) const
 {
 	string s_ret;
 
@@ -167,7 +167,7 @@ string N64Private::getOSVersion(void) const
  * @param file Open ROM image.
  */
 N64::N64(const IRpFilePtr &file)
-	: super(new N64Private(file))
+	: super(new Private(file))
 {
 	RP_D(N64);
 	d->mimeType = "application/x-n64-rom";	// unofficial
@@ -191,28 +191,28 @@ N64::N64(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for N64)
 		0		// szFile (not needed for N64)
 	};
-	d->romType = static_cast<N64Private::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 
 	switch (d->romType) {
-		case N64Private::RomType::Z64:
+		case Private::RomType::Z64:
 			// Z64 format. Byteswapping will be done afterwards.
 			break;
 
-		case N64Private::RomType::V64:
+		case Private::RomType::V64:
 			// V64 format. (16-bit byteswapped)
 			// Convert the header to Z64 first.
 			rp_byte_swap_16_array(d->romHeader.u16, sizeof(d->romHeader.u16));
 			break;
 
-		case N64Private::RomType::SWAP2:
+		case Private::RomType::SWAP2:
 			// swap2 format. (wordswapped)
 			// Convert the header to Z64 first.
 			for (size_t i = 0; i < ARRAY_SIZE(d->romHeader.u32); i++) {
-				d->romHeader.u32[i] = N64Private::UNSWAP2(d->romHeader.u32[i]);
+				d->romHeader.u32[i] = Private::UNSWAP2(d->romHeader.u32[i]);
 			}
 			break;
 
-		case N64Private::RomType::LE32:
+		case Private::RomType::LE32:
 			// LE32 format. (32-bit byteswapped)
 			// Convert the header to Z64 first.
 			// TODO: Optimize by not converting the non-text fields
@@ -223,7 +223,7 @@ N64::N64(const IRpFilePtr &file)
 
 		default:
 			// Unknown ROM type.
-			d->romType = N64Private::RomType::Unknown;
+			d->romType = Private::RomType::Unknown;
 			d->file.reset();
 			return;
 	}
@@ -261,7 +261,7 @@ int N64::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(N64Private::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	const N64_RomHeader *const romHeader =
@@ -270,15 +270,15 @@ int N64::isRomSupported_static(const DetectInfo *info)
 	// Check the magic number.
 	// NOTE: This technically isn't a "magic number",
 	// but it appears to be the same for all N64 ROMs.
-	N64Private::RomType romType = N64Private::RomType::Unknown;
+	Private::RomType romType = Private::RomType::Unknown;
 	if ((romHeader->magic64 & cpu_to_be64(N64_Z64_MAGIC_MASK)) == cpu_to_be64(N64_Z64_MAGIC)) {
-		romType = N64Private::RomType::Z64;
+		romType = Private::RomType::Z64;
 	} else if ((romHeader->magic64 & cpu_to_be64(N64_V64_MAGIC_MASK)) == cpu_to_be64(N64_V64_MAGIC)) {
-		romType = N64Private::RomType::V64;
+		romType = Private::RomType::V64;
 	} else if ((romHeader->magic64 & cpu_to_be64(N64_SWAP2_MAGIC_MASK)) == cpu_to_be64(N64_SWAP2_MAGIC)) {
-		romType = N64Private::RomType::SWAP2;
+		romType = Private::RomType::SWAP2;
 	} else if ((romHeader->magic64 & cpu_to_be64(N64_LE32_MAGIC_MASK)) == cpu_to_be64(N64_LE32_MAGIC)) {
-		romType = N64Private::RomType::LE32;
+		romType = Private::RomType::LE32;
 	}
 
 	return static_cast<int>(romType);

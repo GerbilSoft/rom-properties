@@ -32,10 +32,12 @@ namespace LibRpBase {
 class RomFields;
 class RomMetaData;
 
-class RomDataPrivate;
 class NOVTABLE RomData
 {
 protected:
+	// NOTE: Private class must be declared before the constructor.
+	class Private;
+
 	/**
 	 * ROM data base class.
 	 *
@@ -47,16 +49,15 @@ protected:
 	 *
 	 * NOTE: Check isValid() to determine if this is a valid ROM.
 	 *
-	 * @param d RomDataPrivate subclass.
+	 * @param d RomData::Private subclass.
 	 */
-	explicit RomData(RomDataPrivate *d);
+	explicit RomData(Private *d);
 public:
 	RP_LIBROMDATA_PUBLIC
 	virtual ~RomData();
 
 protected:
-	friend class RomDataPrivate;
-	RomDataPrivate *const d_ptr;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RomData)
 

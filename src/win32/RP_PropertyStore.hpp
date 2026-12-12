@@ -22,8 +22,6 @@ namespace LibWin32UI {
 	class RegKey;
 }
 
-class RP_PropertyStore_Private;
-
 class UUID_ATTR("{4A1E3510-50BD-4B03-A801-E4C954F43B96}")
 RP_PropertyStore final : public LibWin32Common::ComBase<IInitializeWithStream, IPropertyStore, IPropertyStoreCapabilities>
 {
@@ -34,8 +32,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IInitializeWithStream, IPropertyStore, IPropertyStoreCapabilities> super;
-	friend class RP_PropertyStore_Private;
-	RP_PropertyStore_Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_PropertyStore)
 

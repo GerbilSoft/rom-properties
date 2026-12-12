@@ -19,9 +19,9 @@ using namespace LibRpFile;
 
 namespace LibRpBase {
 
-/** SparseDiscReaderPrivate **/
+/** SparseDiscReader::Private **/
 
-SparseDiscReaderPrivate::SparseDiscReaderPrivate(SparseDiscReader *q)
+SparseDiscReader::Private::Private(SparseDiscReader *q)
 	: q_ptr(q)
 	, disc_size(0)
 	, pos(-1)
@@ -41,7 +41,7 @@ SparseDiscReaderPrivate::SparseDiscReaderPrivate(SparseDiscReader *q)
 
 /** SparseDiscReader **/
 
-SparseDiscReader::SparseDiscReader(SparseDiscReaderPrivate *d, const IRpFilePtr &file)
+SparseDiscReader::SparseDiscReader(Private *d, const IRpFilePtr &file)
 	: super(file)
 	, d_ptr(d)
 { }

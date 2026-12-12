@@ -32,15 +32,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class CdiReaderPrivate final : public SparseDiscReaderPrivate
+class CdiReader::Private final : public SparseDiscReader::Private
 {
 public:
-	explicit CdiReaderPrivate(CdiReader *q);
+	explicit Private(CdiReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(CdiReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// GDI filename
@@ -115,20 +115,20 @@ public:
 	int getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size, unsigned int &pregap_length);
 };
 
-/** CdiReaderPrivate **/
+/** CdiReader::Private **/
 
 // SectorReadMode to sector size map
-const array<uint16_t, static_cast<size_t>(CdiReaderPrivate::SectorReadMode::Max)> CdiReaderPrivate::sectorReadModeToSizeMap = {{
+const array<uint16_t, static_cast<size_t>(CdiReader::Private::SectorReadMode::Max)> CdiReader::Private::sectorReadModeToSizeMap = {{
 	2048, 2336, 2352, 2352+16, 2352+96
 }};
 // SectorReadMode to CD-ROM mode map
-const array<uint8_t, static_cast<size_t>(CdiReaderPrivate::SectorReadMode::Max)> CdiReaderPrivate::sectorReadModeToCdromModeMap = {{
+const array<uint8_t, static_cast<size_t>(CdiReader::Private::SectorReadMode::Max)> CdiReader::Private::sectorReadModeToCdromModeMap = {{
 	1, 2, 0,
 	// subchannel modes (TODO)
 	1, 1,
 }};
 
-CdiReaderPrivate::CdiReaderPrivate(CdiReader *q)
+CdiReader::Private::Private(CdiReader *q)
 	: super(q)
 	, blockCount(0)
 {}
@@ -136,7 +136,7 @@ CdiReaderPrivate::CdiReaderPrivate(CdiReader *q)
 /**
  * Close all opened files.
  */
-void CdiReaderPrivate::close(void)
+void CdiReader::Private::close(void)
 {
 	blockRanges.clear();
 	trackMappings.clear();
@@ -150,7 +150,7 @@ void CdiReaderPrivate::close(void)
  * Parse the CDI file.
  * @return 0 on success; negative POSIX error code on error.
  */
-int CdiReaderPrivate::parseCdiFile(void)
+int CdiReader::Private::parseCdiFile(void)
 {
 	assert(blockRanges.empty());
 	assert(trackMappings.empty());
@@ -432,7 +432,7 @@ int CdiReaderPrivate::parseCdiFile(void)
  * @param pregap_length	[out] Pregap length, in LBAs
  * @return 0 on success; negative POSIX error code on error.
  */
-int CdiReaderPrivate::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size, unsigned int &pregap_length)
+int CdiReader::Private::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, unsigned int &lba_size, unsigned int &pregap_length)
 {
 	if (trackMappings.empty()) {
 		// No tracks...
@@ -460,7 +460,7 @@ int CdiReaderPrivate::getTrackLBAInfo(int trackNumber, unsigned int &lba_start, 
 /** CdiReader **/
 
 CdiReader::CdiReader(const IRpFilePtr &file)
-	: super(new CdiReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.
@@ -489,7 +489,7 @@ CdiReader::CdiReader(const IRpFilePtr &file)
 	std::for_each(d->trackMappings.crbegin(), d->trackMappings.crend(),
 		[&lastDataTrack, d](const int mapping) noexcept -> void {
 			if (mapping >= 0) {
-				const CdiReaderPrivate::BlockRange &blockRange = d->blockRanges[mapping];
+				const Private::BlockRange &blockRange = d->blockRanges[mapping];
 				if (static_cast<int>(blockRange.trackNumber) > lastDataTrack) {
 					lastDataTrack = blockRange.trackNumber;
 				}
@@ -593,8 +593,8 @@ int CdiReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 
 	// Find the block.
 	// TODO: Cache this lookup somewhere or something.
-	const CdiReaderPrivate::BlockRange *blockRange = nullptr;
-	for (const CdiReaderPrivate::BlockRange &vbr : d->blockRanges) {
+	const Private::BlockRange *blockRange = nullptr;
+	for (const Private::BlockRange &vbr : d->blockRanges) {
 		if (blockIdx < vbr.blockStart) {
 			// Not in this track.
 			continue;
@@ -603,7 +603,7 @@ int CdiReader::readBlock(uint32_t blockIdx, int pos, void *ptr, size_t size)
 		// Check the end block.
 		if (vbr.blockEnd != 0 && blockIdx <= vbr.blockEnd) {
 			// Found the track.
-			blockRange = (const CdiReaderPrivate::BlockRange*)&vbr;
+			blockRange = (const Private::BlockRange*)&vbr;
 			break;
 		}
 	}

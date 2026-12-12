@@ -33,7 +33,7 @@ using std::vector;
 
 namespace LibRomData {
 
-/** EXEPrivate **/
+/** EXE::Private **/
 
 /**
  * Format the PE subsystem name.
@@ -42,7 +42,7 @@ namespace LibRomData {
  * @param subsystem_ver_minor Subsystem minor version
  * @return Formatted PE subsystem name
  */
-std::string EXEPrivate::formatPESubsystemName(uint16_t pe_subsystem, uint32_t subsystem_ver_major, uint32_t subsystem_ver_minor)
+std::string EXE::Private::formatPESubsystemName(uint16_t pe_subsystem, uint32_t subsystem_ver_major, uint32_t subsystem_ver_minor)
 {
 	const char *const s_subsystem = EXEData::lookup_pe_subsystem(pe_subsystem);
 	if (s_subsystem) {
@@ -69,7 +69,7 @@ std::string EXEPrivate::formatPESubsystemName(uint16_t pe_subsystem, uint32_t su
  *
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::loadPESectionTable(void)
+int EXE::Private::loadPESectionTable(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -142,7 +142,7 @@ int EXEPrivate::loadPESectionTable(void)
  * @param size Size of the virtual section.
  * @return Physical address, or 0 if not mappable.
  */
-uint32_t EXEPrivate::pe_vaddr_to_paddr(uint32_t vaddr, uint32_t size)
+uint32_t EXE::Private::pe_vaddr_to_paddr(uint32_t vaddr, uint32_t size)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -177,7 +177,7 @@ uint32_t EXEPrivate::pe_vaddr_to_paddr(uint32_t vaddr, uint32_t size)
  * Load the top-level PE resource directory.
  * @return 0 on success; negative POSIX error code on error. (-ENOENT if not found)
  */
-int EXEPrivate::loadPEResourceTypes(void)
+int EXE::Private::loadPEResourceTypes(void)
 {
 	if (rsrcReader) {
 		// Resource reader is already initialized.
@@ -252,7 +252,7 @@ int EXEPrivate::loadPEResourceTypes(void)
  * @param dirTbl Vector into which the directory will be read.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::readPEImpExpDir(IMAGE_DATA_DIRECTORY &dataDir, int type,
+int EXE::Private::readPEImpExpDir(IMAGE_DATA_DIRECTORY &dataDir, int type,
 	size_t minSize, size_t maxSize, rp::uvector<uint8_t> &dirTbl)
 {
 	if (!file || !file->isOpen()) {
@@ -326,7 +326,7 @@ int EXEPrivate::readPEImpExpDir(IMAGE_DATA_DIRECTORY &dataDir, int type,
  * @param outSize How much data was read.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::readPENullBlock(uint32_t low, uint32_t high, uint32_t minExtra,
+int EXE::Private::readPENullBlock(uint32_t low, uint32_t high, uint32_t minExtra,
 	uint32_t minMax, uint32_t maxExtra, std::unique_ptr<char[]> &outPtr,
 	size_t &outSize)
 {
@@ -354,7 +354,7 @@ int EXEPrivate::readPENullBlock(uint32_t low, uint32_t high, uint32_t minExtra,
  * Read PE Import Directory (peImportDir) and DLL names (peImportNames).
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::readPEImportDir(void)
+int EXE::Private::readPEImportDir(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -463,7 +463,7 @@ int EXEPrivate::readPEImportDir(void)
  * @param size	[in] Amount of data to read, in bytes
  * @return Number of bytes read on success; 0 on seek or read error.
  */
-size_t EXEPrivate::readFromPEVAddr(uint32_t vaddr, void *ptr, size_t size)
+size_t EXE::Private::readFromPEVAddr(uint32_t vaddr, void *ptr, size_t size)
 {
 	uint32_t paddr = pe_vaddr_to_paddr(vaddr, size);
 	if (paddr == 0) {
@@ -478,7 +478,7 @@ size_t EXEPrivate::readFromPEVAddr(uint32_t vaddr, void *ptr, size_t size)
  * @param refLink String to store the download link.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::findPERuntimeDLL(string &refDesc, string &refLink)
+int EXE::Private::findPERuntimeDLL(string &refDesc, string &refLink)
 {
 	refDesc.clear();
 	refLink.clear();
@@ -665,7 +665,7 @@ int EXEPrivate::findPERuntimeDLL(string &refDesc, string &refLink)
 /**
  * Add fields for PE and PE32+ executables.
  */
-void EXEPrivate::addFields_PE(void)
+void EXE::Private::addFields_PE(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -883,7 +883,7 @@ void EXEPrivate::addFields_PE(void)
  * Add fields for PE export table.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::addFields_PE_Export(void)
+int EXE::Private::addFields_PE_Export(void)
 {
 	IMAGE_DATA_DIRECTORY dataDir;
 	rp::uvector<uint8_t> expDirTbl;
@@ -1095,7 +1095,7 @@ int EXEPrivate::addFields_PE_Export(void)
  * Add fields for PE import table.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::addFields_PE_Import(void)
+int EXE::Private::addFields_PE_Import(void)
 {
 	const bool is64 = exeType == ExeType::PE32PLUS;
 
@@ -1354,7 +1354,7 @@ int EXEPrivate::addFields_PE_Import(void)
 }
 
 
-int EXEPrivate::addFields_PE_PDB(void)
+int EXE::Private::addFields_PE_PDB(void)
 {
 	if (!file || !file->isOpen()) {
 		// File isn't open.
@@ -1501,7 +1501,7 @@ int EXEPrivate::addFields_PE_PDB(void)
  * Load the IMAGE_LOAD_CONFIG_DIRECTORY.
  * @return 0 on success; negative POSIX error code on error. (-ENOENT if not found)
  */
-int EXEPrivate::loadPEImageLoadConfigDirectory(void)
+int EXE::Private::loadPEImageLoadConfigDirectory(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -1516,7 +1516,7 @@ int EXEPrivate::loadPEImageLoadConfigDirectory(void)
 	}
 	memset(&ilcd, 0, sizeof(ilcd));
 
-	if (exeType == EXEPrivate::ExeType::PE) {
+	if (exeType == ExeType::PE) {
 		// 32-bit version
 		// FIXME: How does XEX handle this?
 		IMAGE_DATA_DIRECTORY dirEntry = hdr.pe.OptionalHeader.opt32.DataDirectory[IMAGE_DATA_DIRECTORY_LOAD_CONFIG_TABLE];
@@ -1553,7 +1553,7 @@ int EXEPrivate::loadPEImageLoadConfigDirectory(void)
 			ilcd.Size = 0;
 			return -EIO;
 		}
-	} else if (exeType == EXEPrivate::ExeType::PE32PLUS) {
+	} else if (exeType == ExeType::PE32PLUS) {
 		// 64-bit version
 		IMAGE_DATA_DIRECTORY dirEntry = hdr.pe.OptionalHeader.opt64.DataDirectory[IMAGE_DATA_DIRECTORY_LOAD_CONFIG_TABLE];
 #if SYS_BYTEORDER == SYS_BIG_ENDIAN
@@ -1597,7 +1597,7 @@ int EXEPrivate::loadPEImageLoadConfigDirectory(void)
  * Get the hybrid metadata pointer, if present.
  * @return Hybrid metadata pointer, or 0 if not present.
  */
-uint64_t EXEPrivate::getHybridMetadataPointer(void)
+uint64_t EXE::Private::getHybridMetadataPointer(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -1614,7 +1614,7 @@ uint64_t EXEPrivate::getHybridMetadataPointer(void)
 		}
 	}
 
-	if (exeType == EXEPrivate::ExeType::PE) {
+	if (exeType == ExeType::PE) {
 		const IMAGE_LOAD_CONFIG_DIRECTORY32 ilcd32 = ilcd.ilcd32;
 		if (ilcd32.Size < (offsetof(IMAGE_LOAD_CONFIG_DIRECTORY32, CHPEMetadataPointer) + sizeof(uint32_t))) {
 			// No CHPE metadata pointer.
@@ -1622,7 +1622,7 @@ uint64_t EXEPrivate::getHybridMetadataPointer(void)
 		}
 
 		return le32_to_cpu(ilcd32.CHPEMetadataPointer);
-	} else if (exeType == EXEPrivate::ExeType::PE32PLUS) {
+	} else if (exeType == ExeType::PE32PLUS) {
 		const IMAGE_LOAD_CONFIG_DIRECTORY64 ilcd64 = ilcd.ilcd64;
 		if (ilcd64.Size < (offsetof(IMAGE_LOAD_CONFIG_DIRECTORY64, CHPEMetadataPointer) + sizeof(uint64_t))) {
 			// No CHPE metadata pointer.
@@ -1641,7 +1641,7 @@ uint64_t EXEPrivate::getHybridMetadataPointer(void)
  * Get the Dependent Load Flags, if present.
  * @return Dependent Load Flags, or 0 if not present.
  */
-uint16_t EXEPrivate::getDependentLoadFlags(void)
+uint16_t EXE::Private::getDependentLoadFlags(void)
 {
 	if (!std::holds_alternative<PE_data_t>(EXE_data)) {
 		// Not a PE executable.
@@ -1658,7 +1658,7 @@ uint16_t EXEPrivate::getDependentLoadFlags(void)
 		}
 	}
 
-	if (exeType == EXEPrivate::ExeType::PE) {
+	if (exeType == ExeType::PE) {
 		const IMAGE_LOAD_CONFIG_DIRECTORY32 ilcd32 = ilcd.ilcd32;
 		if (ilcd32.Size < (offsetof(IMAGE_LOAD_CONFIG_DIRECTORY32, DependentLoadFlags) + sizeof(uint16_t))) {
 			// No Dependent Load Flags.
@@ -1666,7 +1666,7 @@ uint16_t EXEPrivate::getDependentLoadFlags(void)
 		}
 
 		return le16_to_cpu(ilcd32.DependentLoadFlags);
-	} else if (exeType == EXEPrivate::ExeType::PE32PLUS) {
+	} else if (exeType == ExeType::PE32PLUS) {
 		const IMAGE_LOAD_CONFIG_DIRECTORY64 ilcd64 = ilcd.ilcd64;
 		if (ilcd64.Size < (offsetof(IMAGE_LOAD_CONFIG_DIRECTORY64, DependentLoadFlags) + sizeof(uint16_t))) {
 			// No Dependent Load Flags.
@@ -1685,7 +1685,7 @@ uint16_t EXEPrivate::getDependentLoadFlags(void)
  * Open the XDBF resource, if available.
  * @teurn Xbox360_XDBF if found; nullptr if not.
  */
-RomDataPtr EXEPrivate::openXDBF(void)
+RomDataPtr EXE::Private::openXDBF(void)
 {
 	RomDataPtr romData;
 

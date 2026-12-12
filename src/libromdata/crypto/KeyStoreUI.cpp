@@ -44,15 +44,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class KeyStoreUIPrivate
+class KeyStoreUI::Private
 {
 public:
-	explicit KeyStoreUIPrivate(KeyStoreUI *q);
+	explicit Private(KeyStoreUI *q);
 
 private:
 	KeyStoreUI *const q_ptr;
 public:
-	RP_DISABLE_COPY(KeyStoreUIPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Has the user changed anything?
@@ -180,7 +180,7 @@ public:
 		klass::encryptionVerifyData_static \
 	}
 
-	static const array<KeyStoreUIPrivate::EncKeyFns_t, 4> encKeyFns;
+	static const array<EncKeyFns_t, 4> encKeyFns;
 
 public:
 	// Hexadecimal lookup table
@@ -226,9 +226,9 @@ public:
 	KeyStoreUI::ImportReturn importN3DSaeskeydb(IRpFile *file);
 };
 
-/** KeyStoreUIPrivate **/
+/** KeyStoreUI::Private **/
 
-const array<KeyStoreUIPrivate::EncKeyFns_t, 4> KeyStoreUIPrivate::encKeyFns = {{
+const array<KeyStoreUI::Private::EncKeyFns_t, 4> KeyStoreUI::Private::encKeyFns = {{
 	ENCKEYFNS(WiiTicket),
 	ENCKEYFNS(CtrKeyScrambler),
 	ENCKEYFNS(N3DSVerifyKeys),
@@ -236,12 +236,12 @@ const array<KeyStoreUIPrivate::EncKeyFns_t, 4> KeyStoreUIPrivate::encKeyFns = {{
 }};
 
 // Hexadecimal lookup table
-const array<char, 16> KeyStoreUIPrivate::hex_lookup = {{
+const array<char, 16> KeyStoreUI::Private::hex_lookup = {{
 	'0','1','2','3','4','5','6','7',
 	'8','9','A','B','C','D','E','F',
 }};
 
-KeyStoreUIPrivate::KeyStoreUIPrivate(KeyStoreUI *q)
+KeyStoreUI::Private::Private(KeyStoreUI *q)
 	: q_ptr(q)
 	, changed(false)
 	, cipher(AesCipherFactory::create())
@@ -320,7 +320,7 @@ KeyStoreUIPrivate::KeyStoreUIPrivate(KeyStoreUI *q)
 /**
  * (Re-)Load the keys from keys.conf.
  */
-void KeyStoreUIPrivate::reset(void)
+void KeyStoreUI::Private::reset(void)
 {
 	if (keys.empty())
 		return;
@@ -337,7 +337,7 @@ void KeyStoreUIPrivate::reset(void)
 	int keyIdxStart = 0;
 	KeyManager::KeyData_t keyData;
 	for (int encSysNum = 0; encSysNum < static_cast<int>(encKeyFns.size()); encSysNum++) {
-		const KeyStoreUIPrivate::EncKeyFns_t &encSys = encKeyFns[encSysNum];
+		const EncKeyFns_t &encSys = encKeyFns[encSysNum];
 		const int keyCount = encSys.pfnKeyCount();
 		assert(keyCount > 0);
 		if (keyCount <= 0)
@@ -428,7 +428,7 @@ void KeyStoreUIPrivate::reset(void)
  * @param keyIdx	[in] Key index.
  * @return Flat key index, or -1 if invalid.
  */
-inline int KeyStoreUIPrivate::sectKeyToIdx(int sectIdx, int keyIdx) const
+inline int KeyStoreUI::Private::sectKeyToIdx(int sectIdx, int keyIdx) const
 {
 	assert(sectIdx >= 0);
 	assert(sectIdx < static_cast<int>(sections.size()));
@@ -450,7 +450,7 @@ inline int KeyStoreUIPrivate::sectKeyToIdx(int sectIdx, int keyIdx) const
  * @param pKeyIdx	[out] Key index.
  * @return 0 on success; negative POSIX error code on error.
  */
-inline int KeyStoreUIPrivate::idxToSectKey(int idx, int *pSectIdx, int *pKeyIdx) const
+inline int KeyStoreUI::Private::idxToSectKey(int idx, int *pSectIdx, int *pKeyIdx) const
 {
 	assert(pSectIdx != nullptr);
 	assert(pKeyIdx != nullptr);
@@ -464,7 +464,7 @@ inline int KeyStoreUIPrivate::idxToSectKey(int idx, int *pSectIdx, int *pKeyIdx)
 
 	// Figure out what section this key is in.
 	for (int i = 0; i < static_cast<int>(sections.size()); i++) {
-		const KeyStoreUIPrivate::Section &section = sections[i];
+		const Section &section = sections[i];
 		if (idx < (section.keyIdxStart + section.keyCount)) {
 			// Found the section.
 			*pSectIdx = i;
@@ -489,7 +489,7 @@ inline int KeyStoreUIPrivate::idxToSectKey(int idx, int *pSectIdx, int *pKeyIdx)
  */
 ATTR_ACCESS_SIZE(read_only, 3, 4)
 ATTR_ACCESS_SIZE(read_only, 5, 6)
-KeyStoreUI::ImportReturn KeyStoreUIPrivate::importKeysFromBlob(SectionID sectIdx,
+KeyStoreUI::ImportReturn KeyStoreUI::Private::importKeysFromBlob(SectionID sectIdx,
 	const KeyBinAddress *kba, size_t kba_len,
 	const uint8_t *buf, size_t buf_len)
 {
@@ -588,7 +588,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importKeysFromBlob(SectionID sectIdx
  * @param pKey	[out] Key output.
  * @return 0 on success; non-zero on error.
  */
-int KeyStoreUIPrivate::getAesKeyDB_key(u128_t *pKey) const
+int KeyStoreUI::Private::getAesKeyDB_key(u128_t *pKey) const
 {
 	assert(pKey != nullptr);
 	if (!pKey) {
@@ -633,7 +633,7 @@ int KeyStoreUIPrivate::getAesKeyDB_key(u128_t *pKey) const
  * @param str UTF-8 string [NULL-terminated]
  * @return Converted string [ASCII], or empty string on error.
  */
-string KeyStoreUIPrivate::convertKanjiToHex(const char *str)
+string KeyStoreUI::Private::convertKanjiToHex(const char *str)
 {
 	string s_ret;
 
@@ -689,7 +689,7 @@ string KeyStoreUIPrivate::convertKanjiToHex(const char *str)
  * @param len		[in] Length of keyData and verifyData (must be 16)
  * @return 0 if the key is verified; non-zero if not.
  */
-int KeyStoreUIPrivate::verifyKeyData(const uint8_t *keyData, const uint8_t *verifyData, size_t len)
+int KeyStoreUI::Private::verifyKeyData(const uint8_t *keyData, const uint8_t *verifyData, size_t len)
 {
 	assert(len == 16);
 	if (len != 16) {
@@ -720,7 +720,7 @@ int KeyStoreUIPrivate::verifyKeyData(const uint8_t *keyData, const uint8_t *veri
  * @param sectIdx Section index.
  * @param keyIdx Key index.
  */
-void KeyStoreUIPrivate::verifyKey(int sectIdx, int keyIdx)
+void KeyStoreUI::Private::verifyKey(int sectIdx, int keyIdx)
 {
 	const int idx = sectKeyToIdx(sectIdx, keyIdx);
 	if (idx < 0)
@@ -781,7 +781,7 @@ void KeyStoreUIPrivate::verifyKey(int sectIdx, int keyIdx)
  * @param len	[in] Length of binary key, in bytes
  * @return Hexadecimal string
  */
-string KeyStoreUIPrivate::binToHexStr(const uint8_t *data, size_t len)
+string KeyStoreUI::Private::binToHexStr(const uint8_t *data, size_t len)
 {
 	string s_ret;
 
@@ -810,7 +810,7 @@ string KeyStoreUIPrivate::binToHexStr(const uint8_t *data, size_t len)
  * Create a new KeyStoreUI object.
  */
 KeyStoreUI::KeyStoreUI()
-	: d_ptr(new KeyStoreUIPrivate(this))
+	: d_ptr(new Private(this))
 { }
 
 KeyStoreUI::~KeyStoreUI()
@@ -887,7 +887,7 @@ const char *KeyStoreUI::sectName(int sectIdx) const
 		NOP_C_("KeyStoreUI|Section", "Nintendo 3DS AES Keys"),
 		NOP_C_("KeyStoreUI|Section", "Microsoft Xbox 360 AES Keys"),
 	}};
-	static_assert(sectNames.size() == KeyStoreUIPrivate::encKeyFns.size(),
+	static_assert(sectNames.size() == Private::encKeyFns.size(),
 		"sectNames[] is out of sync with d->encKeyFns[].");
 
 	return pgettext_expr("KeyStoreUI|Section", sectNames[sectIdx]);
@@ -916,7 +916,7 @@ int KeyStoreUI::totalKeyCount(void) const
 {
 	RP_D(const KeyStoreUI);
 	int ret = std::accumulate(d->sections.cbegin(), d->sections.cend(), 0,
-		[](int a, const KeyStoreUIPrivate::Section &section) noexcept -> int {
+		[](int a, const Private::Section &section) noexcept -> int {
 			return a + section.keyCount;
 		}
 	);
@@ -1113,7 +1113,7 @@ bool KeyStoreUI::hasChanged(void) const
  * @param file Opened keys.bin file
  * @return Key import status
  */
-KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiKeysBin(IRpFile *file)
+KeyStoreUI::ImportReturn KeyStoreUI::Private::importWiiKeysBin(IRpFile *file)
 {
 	KeyStoreUI::ImportReturn iret = {KeyStoreUI::ImportStatus::InvalidParams, 0, 0, 0, 0, 0, 0, 0};
 
@@ -1146,7 +1146,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiKeysBin(IRpFile *file)
 	// TODO:
 	// - SD keys are not present in keys.bin.
 
-	static const array<KeyStoreUIPrivate::KeyBinAddress, 3> keyBinAddress = {{
+	static const array<Private::KeyBinAddress, 3> keyBinAddress = {{
 		{0x114, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVL_Common)},
 		{0x114, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVT_Debug)},
 		{0x274, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVL_Korean)},
@@ -1154,7 +1154,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiKeysBin(IRpFile *file)
 
 	// Import the keys.
 	// NOTE: Assigning to `iret` for named-return-value optimization.
-	iret = importKeysFromBlob(KeyStoreUIPrivate::SectionID::WiiTicket,
+	iret = importKeysFromBlob(Private::SectionID::WiiTicket,
 		keyBinAddress.data(), keyBinAddress.size(), buf, sizeof(buf));
 	return iret;
 }
@@ -1164,7 +1164,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiKeysBin(IRpFile *file)
  * @param file Opened otp.bin file
  * @return Key import status
  */
-KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiUOtpBin(IRpFile *file)
+KeyStoreUI::ImportReturn KeyStoreUI::Private::importWiiUOtpBin(IRpFile *file)
 {
 	KeyStoreUI::ImportReturn iret = {KeyStoreUI::ImportStatus::InvalidParams, 0, 0, 0, 0, 0, 0, 0};
 
@@ -1212,7 +1212,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiUOtpBin(IRpFile *file)
 	// Key addresses and indexes.
 	// TODO:
 	// - SD keys are not present in otp.bin.
-	static const array<KeyStoreUIPrivate::KeyBinAddress, 3> keyBinAddress_retail = {{
+	static const array<KeyBinAddress, 3> keyBinAddress_retail = {{
 		{0x014, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVL_Common)},
 		{0x348, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVL_Korean)},
 		{0x0D0, static_cast<int>(WiiTicket::EncryptionKeys::Key_WUP_Starbuck_vWii_Common)},
@@ -1224,7 +1224,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiUOtpBin(IRpFile *file)
 #endif
 	}};
 
-	static const array<KeyStoreUIPrivate::KeyBinAddress, 3> keyBinAddress_debug = {{
+	static const array<KeyBinAddress, 3> keyBinAddress_debug = {{
 		{0x014, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVT_Debug)},
 		{0x348, static_cast<int>(WiiTicket::EncryptionKeys::Key_RVT_Korean)},
 		{0x0D0, static_cast<int>(WiiTicket::EncryptionKeys::Key_CAT_Starbuck_vWii_Common)},
@@ -1239,10 +1239,10 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiUOtpBin(IRpFile *file)
 	// Import the keys.
 	// NOTE: Assigning to `iret` for named-return-value optimization.
 	if (likely(!isDebug)) {
-		iret = importKeysFromBlob(KeyStoreUIPrivate::SectionID::WiiTicket,
+		iret = importKeysFromBlob(SectionID::WiiTicket,
 			keyBinAddress_retail.data(), keyBinAddress_retail.size(), buf, sizeof(buf));
 	} else {
-		iret = importKeysFromBlob(KeyStoreUIPrivate::SectionID::WiiTicket,
+		iret = importKeysFromBlob(SectionID::WiiTicket,
 			keyBinAddress_debug.data(), keyBinAddress_debug.size(), buf, sizeof(buf));
 	}
 	return iret;
@@ -1253,7 +1253,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importWiiUOtpBin(IRpFile *file)
  * @param file Opened boot9.bin file
  * @return Key import status
  */
-KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSboot9bin(IRpFile *file)
+KeyStoreUI::ImportReturn KeyStoreUI::Private::importN3DSboot9bin(IRpFile *file)
 {
 	KeyStoreUI::ImportReturn iret = {KeyStoreUI::ImportStatus::InvalidParams, 0, 0, 0, 0, 0, 0, 0};
 
@@ -1301,7 +1301,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSboot9bin(IRpFile *file)
 	}
 
 	// Key addresses and indexes.
-	static const array<KeyStoreUIPrivate::KeyBinAddress, 8> keyBinAddress = {{
+	static const array<KeyBinAddress, 8> keyBinAddress = {{
 		{0x5720, static_cast<int>(N3DSVerifyKeys::EncryptionKeys::Key_Retail_NtrBoot)},
 		{0x5730, static_cast<int>(N3DSVerifyKeys::EncryptionKeys::Key_Retail_SpiBoot)},
 		{0x59D0, static_cast<int>(N3DSVerifyKeys::EncryptionKeys::Key_Retail_Slot0x2CKeyX)},
@@ -1315,7 +1315,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSboot9bin(IRpFile *file)
 
 	// Import the keys.
 	// NOTE: Assigning to `iret` for named-return-value optimization.
-	iret = importKeysFromBlob(KeyStoreUIPrivate::SectionID::N3DSVerifyKeys,
+	iret = importKeysFromBlob(SectionID::N3DSVerifyKeys,
 		keyBinAddress.data(), keyBinAddress.size(), buf->data(), buf->size());
 	return iret;
 }
@@ -1325,7 +1325,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSboot9bin(IRpFile *file)
  * @param file Opened aeskeydb.bin file
  * @return Key import status
  */
-KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSaeskeydb(IRpFile *file)
+KeyStoreUI::ImportReturn KeyStoreUI::Private::importN3DSaeskeydb(IRpFile *file)
 {
 	KeyStoreUI::ImportReturn iret = {KeyStoreUI::ImportStatus::InvalidParams, 0, 0, 0, 0, 0, 0, 0};
 
@@ -1376,7 +1376,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSaeskeydb(IRpFile *file)
 	RP_Q(KeyStoreUI);
 	AesKeyInfo *aesKey = reinterpret_cast<AesKeyInfo*>(buf.get());
 	const AesKeyInfo *const aesKeyEnd = reinterpret_cast<const AesKeyInfo*>(buf.get() + fileSize);
-	const int keyIdxStart = sections[static_cast<size_t>(KeyStoreUIPrivate::SectionID::N3DSVerifyKeys)].keyIdxStart;
+	const int keyIdxStart = sections[static_cast<size_t>(SectionID::N3DSVerifyKeys)].keyIdxStart;
 	bool wereKeysImported = false;
 	do {
 		// Check if this is a supported keyslot.
@@ -1548,7 +1548,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSaeskeydb(IRpFile *file)
 						pKey->modified = true;
 						iret.keysImportedVerify++;
 						wereKeysImported = true;
-						emit q->keyChanged_int(static_cast<int>(KeyStoreUIPrivate::SectionID::N3DSVerifyKeys), *pKeyIdx);
+						emit q->keyChanged_int(static_cast<int>(SectionID::N3DSVerifyKeys), *pKeyIdx);
 						emit q->keyChanged_int(keyIdxStart + *pKeyIdx);
 					} else {
 						// No change.
@@ -1569,7 +1569,7 @@ KeyStoreUI::ImportReturn KeyStoreUIPrivate::importN3DSaeskeydb(IRpFile *file)
 					pKey->modified = true;
 					iret.keysImportedNoVerify++;
 					wereKeysImported = true;
-					emit q->keyChanged_int(static_cast<int>(KeyStoreUIPrivate::SectionID::N3DSVerifyKeys), *pKeyIdx);
+					emit q->keyChanged_int(static_cast<int>(SectionID::N3DSVerifyKeys), *pKeyIdx);
 					emit q->keyChanged_int(keyIdxStart + *pKeyIdx);
 				} else {
 					// No change.

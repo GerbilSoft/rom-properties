@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiWIBNPrivate final : public RomDataPrivate
+class WiiWIBN::Private final : public RomData::Private
 {
 public:
-	explicit WiiWIBNPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiWIBNPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -75,30 +75,30 @@ ROMDATA_IMPL(WiiWIBN)
 ROMDATA_IMPL_IMG(WiiWIBN)
 ROMDATA_IMPL_systemName(WiiWIBN, "Nintendo Wii U", "Wii U", "Wii U")
 
-/** WiiWIBNPrivate **/
+/** WiiWIBN::Private **/
 
 /* RomDataInfo */
 // NOTE: This will be handled using the same
 // settings as WiiSave.
-const array<const char*, 2+1> WiiWIBNPrivate::exts = {{
+const array<const char*, 2+1> WiiWIBN::Private::exts = {{
 	// Save banner is usually "banner.bin" in the save directory.
 	".bin",
 	".wibn",	// Custom
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiWIBNPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiWIBN::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-wibn",	// .wibn
 
 	nullptr
 }};
-const RomDataInfo WiiWIBNPrivate::romDataInfo = {
+const RomDataInfo WiiWIBN::Private::romDataInfo = {
 	"WiiSave", exts.data(), mimeTypes.data()
 };
 
-WiiWIBNPrivate::WiiWIBNPrivate(const IRpFilePtr &file)
+WiiWIBN::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the WIBN header struct.
@@ -113,7 +113,7 @@ WiiWIBNPrivate::WiiWIBNPrivate(const IRpFilePtr &file)
  *
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr WiiWIBNPrivate::loadIcon(void)
+rp_image_const_ptr WiiWIBN::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -222,7 +222,7 @@ rp_image_const_ptr WiiWIBNPrivate::loadIcon(void)
  * Load the save file's banner.
  * @return Banner, or nullptr on error.
  */
-rp_image_const_ptr WiiWIBNPrivate::loadBanner(void)
+rp_image_const_ptr WiiWIBN::Private::loadBanner(void)
 {
 	rp_image_ptr banner;
 
@@ -270,7 +270,7 @@ rp_image_const_ptr WiiWIBNPrivate::loadBanner(void)
  * @param file Open disc image.
  */
 WiiWIBN::WiiWIBN(const IRpFilePtr &file)
-	: super(new WiiWIBNPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles banner files.
 	// NOTE: This will be handled using the same
@@ -393,7 +393,7 @@ uint32_t WiiWIBN::imgpf(ImageType imageType) const
 			RP_D(const WiiWIBN);
 			// Use nearest-neighbor scaling when resizing.
 			// Also, need to check if this is an animated icon.
-			const_cast<WiiWIBNPrivate*>(d)->loadIcon();
+			const_cast<Private*>(d)->loadIcon();
 			if (d->iconAnimData && d->iconAnimData->count > 1) {
 				// Animated icon.
 				ret = IMGPF_RESCALE_NEAREST | IMGPF_ICON_ANIMATED;
@@ -572,7 +572,7 @@ IconAnimDataConstPtr WiiWIBN::iconAnimData(void) const
 	RP_D(const WiiWIBN);
 	if (!d->iconAnimData) {
 		// Load the icon.
-		if (!const_cast<WiiWIBNPrivate*>(d)->loadIcon()) {
+		if (!const_cast<Private*>(d)->loadIcon()) {
 			// Error loading the icon.
 			return {};
 		}

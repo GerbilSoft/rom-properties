@@ -12,8 +12,10 @@
 #include "config.libromdata.h"
 #include "common.h"
 
+#include "librpbase/RomData_p.hpp"
+#include "WiiUPackage.hpp"
+
 // RomData subclasses
-#include "RomData_p.hpp"
 #include "WiiTicket.hpp"
 #include "WiiTMD.hpp"
 
@@ -60,19 +62,19 @@
 
 namespace LibRomData {
 
-class WiiUPackagePrivate final : public LibRpBase::RomDataPrivate
+class WiiUPackage::Private final : public LibRpBase::RomData::Private
 {
 public:
-	WiiUPackagePrivate(const LibRpFile::IRpFilePtr &file);
-	WiiUPackagePrivate(const char *path);
+	explicit Private(const LibRpFile::IRpFilePtr &file);
+	explicit Private(const char *path);
 #if defined(_WIN32) && defined(_UNICODE)
-	WiiUPackagePrivate(const wchar_t *path);
+	explicit Private(const wchar_t *path);
 #endif /* _WIN32 && _UNICODE */
 
 private:
-	typedef LibRpBase::RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiUPackagePrivate)
+	RP_DISABLE_COPY(Private)
 
 private:
 #ifdef HAVE_ZARCHIVE

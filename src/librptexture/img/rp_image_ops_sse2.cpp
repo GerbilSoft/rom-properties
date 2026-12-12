@@ -17,9 +17,6 @@
 // C includes (C++ namespace)
 #include <cerrno>
 
-// Workaround for RP_D() expecting the no-underscore, UpperCamelCase naming convention.
-#define rp_imagePrivate rp_image_private
-
 namespace LibRpTexture {
 
 /** Image operations. **/

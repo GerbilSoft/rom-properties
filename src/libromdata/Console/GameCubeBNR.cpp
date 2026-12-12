@@ -32,15 +32,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class GameCubeBNRPrivate final : public RomDataPrivate
+class GameCubeBNR::Private final : public RomData::Private
 {
 public:
-	explicit GameCubeBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegion = ~0U);
+	explicit Private(const IRpFilePtr &file, uint32_t gcnRegion = ~0U);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GameCubeBNRPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -127,28 +127,28 @@ public:
 ROMDATA_IMPL(GameCubeBNR)
 ROMDATA_IMPL_IMG(GameCubeBNR)
 
-/** GameCubeBNRPrivate **/
+/** GameCubeBNR::Private **/
 
 /* RomDataInfo */
 // NOTE: This will be handled using the same
 // settings as GameCube.
-const array<const char*, 1+1> GameCubeBNRPrivate::exts = {{
+const array<const char*, 1+1> GameCubeBNR::Private::exts = {{
 	".bnr",
 
 	nullptr
 }};
-const array<const char*, 1+1> GameCubeBNRPrivate::mimeTypes = {{
+const array<const char*, 1+1> GameCubeBNR::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-gamecube-bnr",	// .bnr
 
 	nullptr
 }};
-const RomDataInfo GameCubeBNRPrivate::romDataInfo = {
+const RomDataInfo GameCubeBNR::Private::romDataInfo = {
 	"GameCube", exts.data(), mimeTypes.data()
 };
 
-GameCubeBNRPrivate::GameCubeBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegion)
+GameCubeBNR::Private::Private(const IRpFilePtr &file, uint32_t gcnRegion)
 	: super(file, &romDataInfo)
 	, bannerType(BannerType::Unknown)
 	, gcnRegion(gcnRegion)
@@ -159,7 +159,7 @@ GameCubeBNRPrivate::GameCubeBNRPrivate(const IRpFilePtr &file, uint32_t gcnRegio
  * Load the banner image.
  * @return Banner, or nullptr on error.
  */
-rp_image_const_ptr GameCubeBNRPrivate::loadBanner(void)
+rp_image_const_ptr GameCubeBNR::Private::loadBanner(void)
 {
 	if (img_banner) {
 		// Banner is already loaded.
@@ -190,7 +190,7 @@ rp_image_const_ptr GameCubeBNRPrivate::loadBanner(void)
  * @param chr0 First character in the description.
  * @return True if it should be handled as Shift-JIS; false if not.
  */
-bool GameCubeBNRPrivate::shouldHandleStringAsShiftJIS(char chr0) const
+bool GameCubeBNR::Private::shouldHandleStringAsShiftJIS(char chr0) const
 {
 	if (bannerType == BannerType::BNR2) {
 		// BNR2 is always cp1252.
@@ -241,7 +241,7 @@ bool GameCubeBNRPrivate::shouldHandleStringAsShiftJIS(char chr0) const
  * @param comment gcn_banner_comment_t*
  * @return Game name string (UTF-8), or empty string on error.
  */
-string GameCubeBNRPrivate::getGameNameString(const gcn_banner_comment_t *comment) const
+string GameCubeBNR::Private::getGameNameString(const gcn_banner_comment_t *comment) const
 {
 	string s_ret;
 
@@ -275,7 +275,7 @@ string GameCubeBNRPrivate::getGameNameString(const gcn_banner_comment_t *comment
  * @param comment gcn_banner_comment_t*
  * @return Company string (UTF-8), or empty string on error.
  */
-string GameCubeBNRPrivate::getCompanyString(const gcn_banner_comment_t *comment) const
+string GameCubeBNR::Private::getCompanyString(const gcn_banner_comment_t *comment) const
 {
 	string s_ret;
 
@@ -309,7 +309,7 @@ string GameCubeBNRPrivate::getCompanyString(const gcn_banner_comment_t *comment)
  * @param comment gcn_banner_comment_t*
  * @return Game description string (UTF-8), or empty string on error.
  */
-string GameCubeBNRPrivate::getGameDescriptionString(const gcn_banner_comment_t *comment) const
+string GameCubeBNR::Private::getGameDescriptionString(const gcn_banner_comment_t *comment) const
 {
 	string s_ret;
 
@@ -342,7 +342,7 @@ string GameCubeBNRPrivate::getGameDescriptionString(const gcn_banner_comment_t *
  * @param comment gcn_banner_comment_t*
  * @return Game information string, or empty string on error.
  */
-string GameCubeBNRPrivate::getGameInfoString(const gcn_banner_comment_t *comment) const
+string GameCubeBNR::Private::getGameInfoString(const gcn_banner_comment_t *comment) const
 {
 	// Game info string.
 	string s_gameInfo;
@@ -400,7 +400,7 @@ string GameCubeBNRPrivate::getGameInfoString(const gcn_banner_comment_t *comment
  * @param file Open banner file
  */
 GameCubeBNR::GameCubeBNR(const IRpFilePtr &file, uint32_t gcnRegion)
-	: super(new GameCubeBNRPrivate(file, gcnRegion))
+	: super(new Private(file, gcnRegion))
 {
 	// This class handles banner files.
 	// NOTE: This will be handled using the same
@@ -429,7 +429,7 @@ GameCubeBNR::GameCubeBNR(const IRpFilePtr &file, uint32_t gcnRegion)
 		nullptr,	// ext (not needed for GameCubeBNR)
 		d->file->size()	// szFile
 	};
-	d->bannerType = static_cast<GameCubeBNRPrivate::BannerType>(isRomSupported_static(&info));
+	d->bannerType = static_cast<Private::BannerType>(isRomSupported_static(&info));
 	d->isValid = ((int)d->bannerType >= 0);
 
 	if (!d->isValid) {
@@ -444,11 +444,11 @@ GameCubeBNR::GameCubeBNR(const IRpFilePtr &file, uint32_t gcnRegion)
 			// Unknown banner type.
 			num = 0;
 			break;
-		case GameCubeBNRPrivate::BannerType::BNR1:
+		case Private::BannerType::BNR1:
 			// US/JP: One comment.
 			num = 1;
 			break;
-		case GameCubeBNRPrivate::BannerType::BNR2:
+		case Private::BannerType::BNR2:
 			// PAL: Six comments.
 			assert(d->gcnRegion == GCN_REGION_EUR || d->gcnRegion == ~0U);
 			num = 6;
@@ -469,7 +469,7 @@ GameCubeBNR::GameCubeBNR(const IRpFilePtr &file, uint32_t gcnRegion)
 	}
 
 	// Is PAL?
-	d->isPAL = (d->bannerType == GameCubeBNRPrivate::BannerType::BNR2);
+	d->isPAL = (d->bannerType == Private::BannerType::BNR2);
 }
 
 /** ROM detection functions. **/
@@ -490,24 +490,24 @@ int GameCubeBNR::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(GameCubeBNRPrivate::BannerType::Unknown);
+		return static_cast<int>(Private::BannerType::Unknown);
 	}
 
 	const uint32_t bnr_magic = be32_to_cpu(
 		*(reinterpret_cast<const uint32_t*>(info->header.pData)));
 
-	GameCubeBNRPrivate::BannerType bannerType = GameCubeBNRPrivate::BannerType::Unknown;
+	Private::BannerType bannerType = Private::BannerType::Unknown;
 	switch (bnr_magic) {
 		case GCN_BANNER_MAGIC_BNR1:
 			if (info->szFile >= (off64_t)sizeof(gcn_banner_bnr1_t)) {
 				// This is BNR1.
-				bannerType = GameCubeBNRPrivate::BannerType::BNR1;
+				bannerType = Private::BannerType::BNR1;
 			}
 			break;
 		case GCN_BANNER_MAGIC_BNR2:
 			if (info->szFile >= (off64_t)sizeof(gcn_banner_bnr2_t)) {
 				// This is BNR2.
-				bannerType = GameCubeBNRPrivate::BannerType::BNR2;
+				bannerType = Private::BannerType::BNR2;
 			}
 			// TODO: If size is >= BNR1 but not BNR2, handle as BNR1?
 			break;
@@ -627,7 +627,7 @@ int GameCubeBNR::loadFieldData(void)
 	const char *const s_company_title = C_("GameCubeBNR", "Company");
 	const char *const s_description_title = C_("RomData", "Description");
 
-	if (d->bannerType == GameCubeBNRPrivate::BannerType::BNR1 && d->comments.size() >= 1) {
+	if (d->bannerType == Private::BannerType::BNR1 && d->comments.size() >= 1) {
 		// BNR1: Assuming Shift-JIS with cp1252 fallback.
 		// The language is either English or Japanese, so we're
 		// using RFT_STRING here.
@@ -652,7 +652,7 @@ int GameCubeBNR::loadFieldData(void)
 		if (!s_tmp.empty()) {
 			d->fields.addField_string(s_description_title, s_tmp);
 		}
-	} else if (d->bannerType == GameCubeBNRPrivate::BannerType::BNR2) {
+	} else if (d->bannerType == Private::BannerType::BNR2) {
 		// BNR2: Assuming cp1252.
 		// Multiple languages may be present, so we're using
 		// RFT_STRING_MULTI here.
@@ -781,7 +781,7 @@ int GameCubeBNR::loadMetaData(void)
 	// company_full[], and an empty gamename_full[].
 
 	const gcn_banner_comment_t *comment;
-	if (d->bannerType == GameCubeBNRPrivate::BannerType::BNR1) {
+	if (d->bannerType == Private::BannerType::BNR1) {
 		// BNR1: Assuming Shift-JIS with cp1252 fallback.
 		comment = &d->comments.at(0);
 	} else {
@@ -874,7 +874,7 @@ int GameCubeBNR::addField_gameInfo(LibRpBase::RomFields *fields) const
 	// since this function is used by GameCube, not GameCubeBNR.
 	const char *const game_info_title = C_("GameCube", "Game Info");
 
-	if (d->bannerType == GameCubeBNRPrivate::BannerType::BNR1) {
+	if (d->bannerType == Private::BannerType::BNR1) {
 		// BNR1: Assuming Shift-JIS with cp1252 fallback.
 		// The language is either English or Japanese, so we're
 		// using RFT_STRING here.

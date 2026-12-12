@@ -34,10 +34,10 @@ namespace LibRomData {
 
 ROMDATA_IMPL(EXE)
 
-/** EXEPrivate **/
+/** EXE::Private **/
 
 /* RomDataInfo */
-const array<const char*, (9*2)+1> EXEPrivate::exts = {{
+const array<const char*, (9*2)+1> EXE::Private::exts = {{
 	// References:
 	// - https://en.wikipedia.org/wiki/Portable_Executable
 
@@ -60,7 +60,7 @@ const array<const char*, (9*2)+1> EXEPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 6+1> EXEPrivate::mimeTypes = {{
+const array<const char*, 6+1> EXE::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-ms-dos-executable",
 	"application/x-ms-ne-executable",
@@ -79,11 +79,11 @@ const array<const char*, 6+1> EXEPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo EXEPrivate::romDataInfo = {
+const RomDataInfo EXE::Private::romDataInfo = {
 	"EXE", exts.data(), mimeTypes.data()
 };
 
-EXEPrivate::EXEPrivate(const IRpFilePtr &file)
+EXE::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, exeType(ExeType::Unknown)
 {
@@ -96,7 +96,7 @@ EXEPrivate::EXEPrivate(const IRpFilePtr &file)
  * Make sure the resource reader is loaded.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::loadResourceReader(void)
+int EXE::Private::loadResourceReader(void)
 {
 	if (rsrcReader) {
 		// Resource reader is already loaded.
@@ -109,13 +109,13 @@ int EXEPrivate::loadResourceReader(void)
 			// Unable to load resources from this type of executable.
 			return -ENOENT;
 
-		case EXEPrivate::ExeType::NE:
-		case EXEPrivate::ExeType::COM_NE:
+		case ExeType::NE:
+		case ExeType::COM_NE:
 			ret = loadNEResourceTable();
 			break;
 
-		case EXEPrivate::ExeType::PE:
-		case EXEPrivate::ExeType::PE32PLUS:
+		case ExeType::PE:
+		case ExeType::PE32PLUS:
 			ret = loadPEResourceTypes();
 			break;
 	}
@@ -132,7 +132,7 @@ int EXEPrivate::loadResourceReader(void)
  * @param pVsFfi	[in] VS_FIXEDFILEINFO (host-endian)
  * @param pVsSfi	[in,opt] IResourceReader::StringFileInfo
  */
-void EXEPrivate::addFields_VS_VERSION_INFO(const VS_FIXEDFILEINFO *pVsFfi, const IResourceReader::StringFileInfo *pVsSfi)
+void EXE::Private::addFields_VS_VERSION_INFO(const VS_FIXEDFILEINFO *pVsFfi, const IResourceReader::StringFileInfo *pVsSfi)
 {
 	// Reference: https://docs.microsoft.com/en-us/windows/win32/api/verrsrc/ns-verrsrc-vs_fixedfileinfo
 	assert(pVsFfi != nullptr);
@@ -374,7 +374,7 @@ void EXEPrivate::addFields_VS_VERSION_INFO(const VS_FIXEDFILEINFO *pVsFfi, const
 /**
  * Add fields for MZ executables.
  */
-void EXEPrivate::addFields_MZ(void)
+void EXE::Private::addFields_MZ(void)
 {
 	/* MS-DOS allocation algorithm (all sizes in paragraphs):
 	 *     progsize = e_cp*512/16 - e_cparhdr
@@ -404,7 +404,7 @@ void EXEPrivate::addFields_MZ(void)
 	// File size warnings
 	// Only show them if it's an MZ-only executable and if e_cblp is sane
 	bool shownWarning = false;
-	if (exeType == EXEPrivate::ExeType::MZ && le16_to_cpu(mz.e_cblp) > 511) {
+	if (exeType == ExeType::MZ && le16_to_cpu(mz.e_cblp) > 511) {
 		const off64_t file_size = file->size();
 		if (file_size != -1) {
 			off64_t image_size = le16_to_cpu(mz.e_cp)*512;
@@ -466,7 +466,7 @@ void EXEPrivate::addFields_MZ(void)
 /**
  * Add fields for LE/LX executables.
  */
-void EXEPrivate::addFields_LE(void)
+void EXE::Private::addFields_LE(void)
 {
 	// TODO: Handle fields that indicate byteorder.
 	// Currently assuming little-endian.
@@ -517,7 +517,7 @@ void EXEPrivate::addFields_LE(void)
  * @param file Open ROM image.
  */
 EXE::EXE(const IRpFilePtr &file)
-	: super(new EXEPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles different types of files.
 	// d->fileType will be set later.
@@ -544,7 +544,7 @@ EXE::EXE(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for EXE)
 		d->file->size()	// szFile (needed for COM/NE)
 	};
-	d->exeType = static_cast<EXEPrivate::ExeType>(isRomSupported_static(&info));
+	d->exeType = static_cast<Private::ExeType>(isRomSupported_static(&info));
 
 	d->isValid = (static_cast<int>(d->exeType) >= 0);
 	if (!d->isValid) {
@@ -559,13 +559,13 @@ EXE::EXE(const IRpFilePtr &file)
 
 	// Special check for 16-bit COM/NE hybrid executables.
 	// Only used by Multitasking MS-DOS 4.0's IBMDOS.COM.
-	if (d->exeType == EXEPrivate::ExeType::COM_NE) {
+	if (d->exeType == Private::ExeType::COM_NE) {
 		// Check for the NE header at 0x1190.
 		// TODO: Is there a way to determine the offset from the header?
 		size_t size = d->file->seekAndRead(0x1190, &d->hdr.ne, sizeof(d->hdr.ne));
 		if (size != sizeof(d->hdr.ne)) {
 			// Seek and/or read error.
-			d->exeType = EXEPrivate::ExeType::Unknown;
+			d->exeType = Private::ExeType::Unknown;
 			d->isValid = false;
 			d->file.reset();
 			return;
@@ -573,13 +573,13 @@ EXE::EXE(const IRpFilePtr &file)
 
 		if (d->hdr.ne.sig == cpu_to_be16('NE')) {
 			// NE signature found.
-			d->exeType = EXEPrivate::ExeType::COM_NE;
+			d->exeType = Private::ExeType::COM_NE;
 			d->fileType = FileType::Executable;
 		} else {
 			// No NE signature found.
 			// This might be a valid COM executable,
 			// but COMs don't have useful headers.
-			d->exeType = EXEPrivate::ExeType::Unknown;
+			d->exeType = Private::ExeType::Unknown;
 			d->isValid = false;
 			d->file.reset();
 		}
@@ -610,7 +610,7 @@ EXE::EXE(const IRpFilePtr &file)
 		}
 
 		if (isDOS) {
-			d->exeType = EXEPrivate::ExeType::MZ;
+			d->exeType = Private::ExeType::MZ;
 			// TODO: Check for MS-DOS device drivers?
 			d->fileType = FileType::Executable;
 			return;
@@ -623,7 +623,7 @@ EXE::EXE(const IRpFilePtr &file)
 	const uint32_t hdr_addr = le32_to_cpu(d->mz.e_lfanew);
 	if (hdr_addr < sizeof(d->mz) || hdr_addr >= (d->file->size() - sizeof(d->hdr))) {
 		// PE header address is out of range.
-		d->exeType = EXEPrivate::ExeType::MZ;
+		d->exeType = Private::ExeType::MZ;
 		d->fileType = FileType::Executable;
 		return;
 	}
@@ -633,7 +633,7 @@ EXE::EXE(const IRpFilePtr &file)
 		// Seek and/or read error.
 		// TODO: Check the signature first instead of
 		// depending on the full union being available?
-		d->exeType = EXEPrivate::ExeType::Unknown;
+		d->exeType = Private::ExeType::Unknown;
 		d->isValid = false;
 		return;
 	}
@@ -648,19 +648,19 @@ EXE::EXE(const IRpFilePtr &file)
 		switch (le16_to_cpu(d->hdr.pe.OptionalHeader.Magic)) {
 			case IMAGE_NT_OPTIONAL_HDR32_MAGIC:
 			case 0:	// some Win32s binaries
-				d->exeType = EXEPrivate::ExeType::PE;
+				d->exeType = Private::ExeType::PE;
 				pe_subsystem = le16_to_cpu(d->hdr.pe.OptionalHeader.opt32.Subsystem);
-				d->EXE_data = EXEPrivate::PE_data_t(pe_subsystem);
+				d->EXE_data = Private::PE_data_t(pe_subsystem);
 				break;
 			case IMAGE_NT_OPTIONAL_HDR64_MAGIC:
-				d->exeType = EXEPrivate::ExeType::PE32PLUS;
+				d->exeType = Private::ExeType::PE32PLUS;
 				pe_subsystem = le16_to_cpu(d->hdr.pe.OptionalHeader.opt64.Subsystem);
-				d->EXE_data = EXEPrivate::PE_data_t(pe_subsystem);
+				d->EXE_data = Private::PE_data_t(pe_subsystem);
 				break;
 			default:
 				// Unsupported PE executable.
 				// Fall back to MZ.
-				d->exeType = EXEPrivate::ExeType::MZ;
+				d->exeType = Private::ExeType::MZ;
 				d->fileType = FileType::Executable;
 				return;
 		}
@@ -695,9 +695,9 @@ EXE::EXE(const IRpFilePtr &file)
 		}
 	} else if (d->hdr.ne.sig == cpu_to_be16('NE')) {
 		// New Executable
-		d->exeType = EXEPrivate::ExeType::NE;
+		d->exeType = Private::ExeType::NE;
 		d->mimeType = "application/x-ms-ne-executable";
-		d->EXE_data = EXEPrivate::NE_data_t();
+		d->EXE_data = Private::NE_data_t();
 
 		// Check if this is a resource library.
 		// (All segment size values are 0.)
@@ -727,9 +727,9 @@ EXE::EXE(const IRpFilePtr &file)
 	{
 		// Linear Executable.
 		if (d->hdr.le.sig == cpu_to_be16('LE')) {
-			d->exeType = EXEPrivate::ExeType::LE;
+			d->exeType = Private::ExeType::LE;
 		} else /*if (d->hdr.le.sig == cpu_to_be16('LX'))*/ {
-			d->exeType = EXEPrivate::ExeType::LX;
+			d->exeType = Private::ExeType::LX;
 		}
 
 		// TODO: Check byteorder flags and adjust as necessary.
@@ -747,11 +747,11 @@ EXE::EXE(const IRpFilePtr &file)
 		// W3 executable. (Collection of LE executables.)
 		// Only used by WIN386.EXE.
 		// TODO: Check for W4. (Compressed version of W3 used by Win9x.)
-		d->exeType = EXEPrivate::ExeType::W3;
+		d->exeType = Private::ExeType::W3;
 		d->fileType = FileType::Executable;
 	} else {
 		// Unrecognized secondary header.
-		d->exeType = EXEPrivate::ExeType::MZ;
+		d->exeType = Private::ExeType::MZ;
 		d->fileType = FileType::Executable;
 		return;
 	}
@@ -775,7 +775,7 @@ int EXE::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(EXEPrivate::ExeType::Unknown);
+		return static_cast<int>(Private::ExeType::Unknown);
 	}
 
 	const uint8_t *const pData = info->header.pData;
@@ -789,7 +789,7 @@ int EXE::isRomSupported_static(const DetectInfo *info)
 	if (pMZ->e_magic == 'ZM' || pMZ->e_magic == 'MZ') {
 		// This is a DOS "MZ" executable.
 		// Specific subtypes are checked later.
-		return static_cast<int>(EXEPrivate::ExeType::MZ);
+		return static_cast<int>(Private::ExeType::MZ);
 	}
 
 	// Check for an x86 jump instruction.
@@ -817,11 +817,11 @@ int EXE::isRomSupported_static(const DetectInfo *info)
 		// Has a jump instruction.
 		// NOTE: Can't verify the NE header here,
 		// since it's at 0x1190.
-		return static_cast<int>(EXEPrivate::ExeType::COM_NE);
+		return static_cast<int>(Private::ExeType::COM_NE);
 	}
 
 	// Not supported.
-	return static_cast<int>(EXEPrivate::ExeType::Unknown);
+	return static_cast<int>(Private::ExeType::Unknown);
 }
 
 /**
@@ -863,7 +863,7 @@ const char *EXE::systemName(unsigned int type) const
 	}};
 
 	switch (d->exeType) {
-		case EXEPrivate::ExeType::MZ: {
+		case Private::ExeType::MZ: {
 			// DOS executable.
 			static const array<const char*, 4> sysNames_DOS = {{
 				"Microsoft MS-DOS", "MS-DOS", "DOS", nullptr
@@ -871,7 +871,7 @@ const char *EXE::systemName(unsigned int type) const
 			return sysNames_DOS[type & SYSNAME_TYPE_MASK];
 		}
 
-		case EXEPrivate::ExeType::NE: {
+		case Private::ExeType::NE: {
 			// New Executable.
 			if (d->hdr.ne.targOS > NE_OS_BOSS) {
 				// Check for Phar Lap 286 extenders.
@@ -892,7 +892,7 @@ const char *EXE::systemName(unsigned int type) const
 			return sysNames_NE[d->hdr.ne.targOS][type & SYSNAME_TYPE_MASK];
 		}
 
-		case EXEPrivate::ExeType::COM_NE: {
+		case Private::ExeType::COM_NE: {
 			// 16-bit COM/NE hybrid.
 			// Used by Multitasking MS-DOS 4.0's IBMDOS.COM.
 			static const array<const char*, 4> sysNames_MultiDOS = {{
@@ -901,8 +901,8 @@ const char *EXE::systemName(unsigned int type) const
 			return sysNames_MultiDOS[type & SYSNAME_TYPE_MASK];
 		}
 
-		case EXEPrivate::ExeType::LE:
-		case EXEPrivate::ExeType::LX: {
+		case Private::ExeType::LE:
+		case Private::ExeType::LX: {
 			// Linear Executable.
 			// TODO: Some DOS extenders have the target OS set to OS/2.
 			// Check 'file' msdos magic.
@@ -914,17 +914,17 @@ const char *EXE::systemName(unsigned int type) const
 			return C_("EXE", "Unknown LE/LX");
 		}
 
-		case EXEPrivate::ExeType::W3: {
+		case Private::ExeType::W3: {
 			// W3 executable. (Collection of LE executables.)
 			// Only used by WIN386.EXE.
 			return sysNames_Windows[type & SYSNAME_TYPE_MASK];
 		}
 
-		case EXEPrivate::ExeType::PE:
-		case EXEPrivate::ExeType::PE32PLUS: {
+		case Private::ExeType::PE:
+		case Private::ExeType::PE32PLUS: {
 			// Portable Executable.
 			// TODO: Also used by older SkyOS and BeOS, and HX for DOS.
-			using PE_data_t = EXEPrivate::PE_data_t;
+			using PE_data_t = Private::PE_data_t;
 			assert(std::holds_alternative<PE_data_t>(d->EXE_data));
 			if (!std::holds_alternative<PE_data_t>(d->EXE_data)) {
 				// Should have PE_data_t, but doesn't...
@@ -1006,16 +1006,16 @@ uint32_t EXE::supportedImageTypes(void) const
 		default:
 			break;
 
-		case EXEPrivate::ExeType::NE:
-		case EXEPrivate::ExeType::COM_NE:
+		case Private::ExeType::NE:
+		case Private::ExeType::COM_NE:
 			// Application icon may be present.
 			// TODO: Verify that it is first.
 			// TODO: Verify Win1.x/2.x.
 			ret = IMGBF_INT_ICON;
 			break;
 
-		case EXEPrivate::ExeType::PE:
-		case EXEPrivate::ExeType::PE32PLUS:
+		case Private::ExeType::PE:
+		case Private::ExeType::PE32PLUS:
 			// Application icon may be present.
 			// TODO: Verify that it is first.
 			ret = IMGBF_INT_ICON;
@@ -1093,7 +1093,7 @@ uint32_t EXE::imgpf(ImageType imageType) const
 
 	// Need to ensure the icon is loaded.
 	RP_D(const EXE);
-	const_cast<EXEPrivate*>(d)->loadIcon();
+	const_cast<Private*>(d)->loadIcon();
 	if (!d->img_icon) {
 		// No icon...
 		return 0;
@@ -1153,10 +1153,10 @@ int EXE::loadFieldData(void)
 		0, 18, 40, 61, 90, 109, 134, 161
 	}};
 	static_assert(sizeof(exeTypes_strtbl) == 189, "exeTypes_offtbl[] needs to be recalculated");
-	static_assert(exeTypes_offtbl.size() == static_cast<size_t>(EXEPrivate::ExeType::Max), "Update exeTypes[]!");
+	static_assert(exeTypes_offtbl.size() == static_cast<size_t>(Private::ExeType::Max), "Update exeTypes[]!");
 
 	const char *const type_title = C_("RomData", "Type");
-	if (d->exeType >= EXEPrivate::ExeType::MZ && d->exeType < EXEPrivate::ExeType::Max) {
+	if (d->exeType >= Private::ExeType::MZ && d->exeType < Private::ExeType::Max) {
 		const unsigned int offset = exeTypes_offtbl[static_cast<size_t>(d->exeType)];
 		d->fields.addField_string(type_title, &exeTypes_strtbl[offset]);
 	} else {
@@ -1164,22 +1164,22 @@ int EXE::loadFieldData(void)
 	}
 
 	switch (d->exeType) {
-		case EXEPrivate::ExeType::MZ:
+		case Private::ExeType::MZ:
 			d->addFields_MZ();
 			break;
 
-		case EXEPrivate::ExeType::NE:
-		case EXEPrivate::ExeType::COM_NE:
+		case Private::ExeType::NE:
+		case Private::ExeType::COM_NE:
 			d->addFields_NE();
 			break;
 
-		case EXEPrivate::ExeType::LE:
-		case EXEPrivate::ExeType::LX:
+		case Private::ExeType::LE:
+		case Private::ExeType::LX:
 			d->addFields_LE();
 			break;
 
-		case EXEPrivate::ExeType::PE:
-		case EXEPrivate::ExeType::PE32PLUS:
+		case Private::ExeType::PE:
+		case Private::ExeType::PE32PLUS:
 			d->addFields_PE();
 			break;
 
@@ -1189,8 +1189,8 @@ int EXE::loadFieldData(void)
 	}
 
 	// Add MZ tab for non-MZ executables
-	if (d->exeType != EXEPrivate::ExeType::MZ &&
-	    d->exeType != EXEPrivate::ExeType::COM_NE)
+	if (d->exeType != Private::ExeType::MZ &&
+	    d->exeType != Private::ExeType::COM_NE)
 	{
 		// NOTE: This doesn't actually create a separate tab for non-implemented types.
 		d->fields.addTab("MZ");
@@ -1232,7 +1232,7 @@ int EXE::loadMetaData(void)
 		default:
 			break;
 
-		case EXEPrivate::ExeType::NE: {
+		case Private::ExeType::NE: {
 			// Get the runtime DLL and if KERNEL is imported.
 			// NOTE: We only really need hasKernel here...
 			string runtime_dll, runtime_link;
@@ -1287,22 +1287,22 @@ int EXE::loadMetaData(void)
 			break;
 		}
 
-		case EXEPrivate::ExeType::PE:
-		case EXEPrivate::ExeType::PE32PLUS: {
+		case Private::ExeType::PE:
+		case Private::ExeType::PE32PLUS: {
 			// Using Subsystem, not the version resource.
 			// Subsystem name and version
 			uint16_t subsystem_ver_major, subsystem_ver_minor;
-			if (d->exeType == EXEPrivate::ExeType::PE) {
+			if (d->exeType == Private::ExeType::PE) {
 				const auto &opthdr = d->hdr.pe.OptionalHeader.opt32;
 				subsystem_ver_major = le16_to_cpu(opthdr.MajorSubsystemVersion);
 				subsystem_ver_minor = le16_to_cpu(opthdr.MinorSubsystemVersion);
-			} else /*if (exeType == EXEPrivate::ExeType::PE32PLUS)*/ {
+			} else /*if (exeType == Private::ExeType::PE32PLUS)*/ {
 				const auto &opthdr = d->hdr.pe.OptionalHeader.opt64;
 				subsystem_ver_major = le16_to_cpu(opthdr.MajorSubsystemVersion);
 				subsystem_ver_minor = le16_to_cpu(opthdr.MinorSubsystemVersion);
 			}
 
-			using PE_data_t = EXEPrivate::PE_data_t;
+			using PE_data_t = Private::PE_data_t;
 			assert(std::holds_alternative<PE_data_t>(d->EXE_data));
 			if (std::holds_alternative<PE_data_t>(d->EXE_data)) {
 				const PE_data_t &PE_data = std::get<PE_data_t>(d->EXE_data);
@@ -1441,8 +1441,8 @@ bool EXE::hasDangerousPermissions(void) const
 #ifdef ENABLE_XML
 	RP_D(const EXE);
 	// PE executables only.
-	if (d->exeType != EXEPrivate::ExeType::PE &&
-	    d->exeType != EXEPrivate::ExeType::PE32PLUS)
+	if (d->exeType != Private::ExeType::PE &&
+	    d->exeType != Private::ExeType::PE32PLUS)
 	{
 		// Not a PE executable.
 		return false;
@@ -1492,14 +1492,14 @@ int EXE::checkViewedAchievements(void) const
 	// Checking for PE and PE32+ only, and only for
 	// Windows GUI and console programs.
 	switch (d->exeType) {
-		case EXEPrivate::ExeType::PE:
+		case Private::ExeType::PE:
 			// Check for .NET.
 			if (d->hdr.pe.OptionalHeader.opt32.DataDirectory[IMAGE_DATA_DIRECTORY_CLR_HEADER].Size != 0) {
 				// It's .NET. Ignore this.
 				return 0;
 			}
 			break;
-		case EXEPrivate::ExeType::PE32PLUS:
+		case Private::ExeType::PE32PLUS:
 			if (d->hdr.pe.OptionalHeader.opt64.DataDirectory[IMAGE_DATA_DIRECTORY_CLR_HEADER].Size != 0) {
 				// It's .NET. Ignore this.
 				return 0;
@@ -1509,7 +1509,7 @@ int EXE::checkViewedAchievements(void) const
 			return 0;
 	}
 
-	using PE_data_t = EXEPrivate::PE_data_t;
+	using PE_data_t = Private::PE_data_t;
 	assert(std::holds_alternative<PE_data_t>(d->EXE_data));
 	if (!std::holds_alternative<PE_data_t>(d->EXE_data)) {
 		// Should have PE_data_t, but doesn't...

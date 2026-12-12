@@ -16,7 +16,6 @@
 
 namespace LibRpFile {
 
-class GzipFilePrivate;
 class GzipFile final : public IRpFile
 {
 public:
@@ -30,9 +29,8 @@ public:
 
 private:
 	typedef IRpFile super;
-protected:
-	friend class GzipFilePrivate;
-	GzipFilePrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(GzipFile)
 

@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class WuxReaderPrivate;
 class WuxReader : public LibRpBase::SparseDiscReader
 {
 public:
@@ -26,7 +25,7 @@ public:
 
 private:
 	typedef SparseDiscReader super;
-	friend class WuxReaderPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(WuxReader)
 

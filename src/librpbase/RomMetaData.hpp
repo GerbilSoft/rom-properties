@@ -143,7 +143,6 @@ enum class PropertyType : uint8_t {
 	LastPropertyType = PropertyTypeCount-1,
 };
 
-class RomMetaDataPrivate;
 class RomMetaData
 {
 public:
@@ -217,8 +216,8 @@ public:
 	~RomMetaData();
 
 private:
-	friend class RomMetaDataPrivate;
-	RomMetaDataPrivate *d_ptr;
+	class Private;
+	Private *d_ptr;
 public:
 	RP_DISABLE_COPY(RomMetaData)
 

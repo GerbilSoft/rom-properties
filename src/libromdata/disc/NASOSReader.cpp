@@ -23,15 +23,15 @@ using namespace LibRpFile;
 
 namespace LibRomData {
 
-class NASOSReaderPrivate : public SparseDiscReaderPrivate
+class NASOSReader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit NASOSReaderPrivate(NASOSReader *q);
+	explicit Private(NASOSReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(NASOSReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// NASOS header
@@ -62,9 +62,9 @@ public:
 	rp::uvector<uint32_t> blockMap;
 };
 
-/** NASOSReaderPrivate **/
+/** NASOSReader::Private **/
 
-NASOSReaderPrivate::NASOSReaderPrivate(NASOSReader *q)
+NASOSReader::Private::Private(NASOSReader *q)
 	: super(q)
 	, discType(DiscType::Unknown)
 	, blockMapShift(0)
@@ -76,7 +76,7 @@ NASOSReaderPrivate::NASOSReaderPrivate(NASOSReader *q)
 /** NASOSReader **/
 
 NASOSReader::NASOSReader(const IRpFilePtr &file)
-	: super(new NASOSReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.
@@ -99,7 +99,7 @@ NASOSReader::NASOSReader(const IRpFilePtr &file)
 	// TODO: Check the actual disc header magic?
 	unsigned int blockMapStart, blockCount;
 	if (d->header.nasos.magic == cpu_to_be32(NASOS_MAGIC_GCML)) {
-		d->discType = NASOSReaderPrivate::DiscType::GCML;
+		d->discType = Private::DiscType::GCML;
 		d->block_size = 2048;			// NOTE: Not stored in the header.
 		blockMapStart = sizeof(d->header.gcml);
 		blockCount = NASOS_GCML_BlockCount;	// NOTE: Not stored in the header.
@@ -107,7 +107,7 @@ NASOSReader::NASOSReader(const IRpFilePtr &file)
 	} else if ((d->header.nasos.magic == cpu_to_be32(NASOS_MAGIC_WII5)) ||
 		   (d->header.nasos.magic == cpu_to_be32(NASOS_MAGIC_WII9)))
 	{
-		d->discType = NASOSReaderPrivate::DiscType::WIIx;
+		d->discType = Private::DiscType::WIIx;
 		d->block_size = 1024;	// TODO: Is this stored in the header?
 		blockMapStart = sizeof(d->header.wiix);
 		// TODO: Verify against WII5 (0x460900) and WII9 (0x7ED380).

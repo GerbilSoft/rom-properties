@@ -15,16 +15,16 @@ using namespace LibRpFile;
 
 namespace LibRpTexture {
 
-/** FileFormatPrivate **/
+/** FileFormat::Private **/
 
 /**
- * Initialize a FileFormatPrivate storage class.
+ * Initialize a FileFormat::Private storage class.
  *
  * @param q FileFormat class
  * @param file Texture file
  * @param pTextureInfo FileFormat subclass information
  */
-FileFormatPrivate::FileFormatPrivate(FileFormat *q, const IRpFilePtr &file, const TextureInfo *pTextureInfo)
+FileFormat::Private::Private(FileFormat *q, const IRpFilePtr &file, const TextureInfo *pTextureInfo)
 	: q_ptr(q)
 	, isValid(false)
 	, file(file)
@@ -45,7 +45,7 @@ FileFormatPrivate::FileFormatPrivate(FileFormat *q, const IRpFilePtr &file, cons
 
 /** FileFormat **/
 
-FileFormat::FileFormat(FileFormatPrivate *d)
+FileFormat::FileFormat(Private *d)
 	: d_ptr(d)
 { }
 

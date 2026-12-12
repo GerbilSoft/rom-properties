@@ -78,14 +78,14 @@ static constexpr array<uint16_t, 4> import_menu_actions_ids = {{
 	IDM_KEYMANAGER_IMPORT_3DS_AESKEYDB,
 }};
 
-class KeyManagerTabPrivate
+class KeyManagerTab::Private
 {
 public:
-	KeyManagerTabPrivate();
-	~KeyManagerTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(KeyManagerTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -124,12 +124,12 @@ public:
 
 	/**
 	 * ListView subclass procedure.
-	 * @param hWnd		Control handle.
-	 * @param uMsg		Message.
+	 * @param hWnd		Control handle
+	 * @param uMsg		Message
 	 * @param wParam	WPARAM
 	 * @param lParam	LPARAM
-	 * @param uIdSubclass	Subclass ID. (usually the control ID)
-	 * @param dwRefData	KeyManagerTabPrivate*
+	 * @param uIdSubclass	Subclass ID (usually the control ID)
+	 * @param dwRefData	KeyManagerTab::Private*
 	 * @return
 	 */
 	static LRESULT CALLBACK ListViewSubclassProc(
@@ -139,12 +139,12 @@ public:
 
 	/**
 	 * ListView EDIT control subclass procedure.
-	 * @param hWnd		Control handle.
-	 * @param uMsg		Message.
+	 * @param hWnd		Control handle
+	 * @param uMsg		Message
 	 * @param wParam	WPARAM
 	 * @param lParam	LPARAM
-	 * @param uIdSubclass	Subclass ID. (usually the control ID)
-	 * @param dwRefData	KeyManagerTabPrivate*
+	 * @param uIdSubclass	Subclass ID (usually the control ID)
+	 * @param dwRefData	KeyManagerTab::Private*
 	 * @return
 	 */
 	static LRESULT CALLBACK ListViewEditSubclassProc(
@@ -269,9 +269,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** KeyManagerTabPrivate **/
+/** KeyManagerTab::Private **/
 
-KeyManagerTabPrivate::KeyManagerTabPrivate()
+KeyManagerTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, hMenuImport(nullptr)
@@ -295,7 +295,7 @@ KeyManagerTabPrivate::KeyManagerTabPrivate()
 	isComCtl32_v610 = LibWin32UI::isComCtl32_v610();
 }
 
-KeyManagerTabPrivate::~KeyManagerTabPrivate()
+KeyManagerTab::Private::~Private()
 {
 	if (hMenuImport) {
 		DestroyMenu(hMenuImport);
@@ -329,7 +329,7 @@ KeyManagerTabPrivate::~KeyManagerTabPrivate()
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void KeyManagerTabPrivate::initDialog(void)
+void KeyManagerTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -557,7 +557,7 @@ void KeyManagerTabPrivate::initDialog(void)
 /**
  * Reset the configuration.
  */
-void KeyManagerTabPrivate::reset(void)
+void KeyManagerTab::Private::reset(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -570,7 +570,7 @@ void KeyManagerTabPrivate::reset(void)
 /**
  * Save the configuration.
  */
-void KeyManagerTabPrivate::save(void)
+void KeyManagerTab::Private::save(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -621,20 +621,22 @@ void KeyManagerTabPrivate::save(void)
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK KeyManagerTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_INITDIALOG: {
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return true;
+			}
 
-			// Get the pointer to the KeyManagerTabPrivate object.
-			KeyManagerTabPrivate *const d = reinterpret_cast<KeyManagerTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the KeyManagerTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return true;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -648,9 +650,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -707,9 +709,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -764,9 +766,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_RP_PROP_SHEET_RESET: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -781,7 +783,7 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 			// SPI_GETFONTSMOOTHING or SPI_GETFONTSMOOTHINGTYPE,
 			// but that message isn't sent when previewing changes
 			// for ClearType. (It's sent when applying the changes.)
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d) {
 				// Update the fonts.
 				d->fontHandler.updateFonts();
@@ -790,9 +792,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_KEYSTORE_KEYCHANGED_IDX: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -806,9 +808,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_KEYSTORE_ALLKEYSCHANGED: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -822,9 +824,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_KEYSTORE_MODIFIED: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -834,9 +836,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_WTSSESSION_CHANGE: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 			HWND hListView = GetDlgItem(d->hWndPropSheet, IDC_KEYMANAGER_LIST);
@@ -863,9 +865,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_DPICHANGED: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -875,9 +877,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_SYSCOLORCHANGE: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -895,9 +897,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No KeyManagerTabPrivate. Can't do anything...
+					// No KeyManagerTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -918,9 +920,9 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 			break;
 
 		case WM_THEMECHANGED: {
-			auto *const d = reinterpret_cast<KeyManagerTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No KeyManagerTabPrivate. Can't do anything...
+				// No KeyManagerTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -960,7 +962,7 @@ INT_PTR CALLBACK KeyManagerTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK KeyManagerTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK KeyManagerTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -985,15 +987,15 @@ UINT CALLBACK KeyManagerTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHE
 
 /**
  * ListView subclass procedure.
- * @param hWnd		Control handle.
- * @param uMsg		Message.
+ * @param hWnd		Control handle
+ * @param uMsg		Message
  * @param wParam	WPARAM
  * @param lParam	LPARAM
  * @param uIdSubclass	Subclass ID. (usually the control ID)
- * @param dwRefData	KeyManagerTabPrivate*
+ * @param dwRefData	KeyManagerTab::Private*
  * @return
  */
-LRESULT CALLBACK KeyManagerTabPrivate::ListViewSubclassProc(
+LRESULT CALLBACK KeyManagerTab::Private::ListViewSubclassProc(
 	HWND hWnd, UINT uMsg,
 	WPARAM wParam, LPARAM lParam,
 	UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
@@ -1006,11 +1008,11 @@ LRESULT CALLBACK KeyManagerTabPrivate::ListViewSubclassProc(
 	switch (uMsg) {
 		case WM_LBUTTONDBLCLK: {
 			// Reference: http://www.cplusplus.com/forum/windows/107679/
-			KeyManagerTabPrivate *const d =
-				reinterpret_cast<KeyManagerTabPrivate*>(dwRefData);
+			Private *const d = reinterpret_cast<Private*>(dwRefData);
 			assert(d->hWndPropSheet != nullptr);
-			if (!d->hWndPropSheet)
+			if (!d->hWndPropSheet) {
 				return false;
+			}
 
 			// Check for a double-click in the ListView.
 			// ListView only directly supports editing of the
@@ -1078,15 +1080,15 @@ LRESULT CALLBACK KeyManagerTabPrivate::ListViewSubclassProc(
 
 /**
  * ListView EDIT control subclass procedure.
- * @param hWnd		Control handle.
- * @param uMsg		Message.
+ * @param hWnd		Control handle
+ * @param uMsg		Message
  * @param wParam	WPARAM
  * @param lParam	LPARAM
  * @param uIdSubclass	Subclass ID. (usually the control ID)
- * @param dwRefData	KeyManagerTabPrivate*
+ * @param dwRefData	KeyManagerTab::Private*
  * @return
  */
-LRESULT CALLBACK KeyManagerTabPrivate::ListViewEditSubclassProc(
+LRESULT CALLBACK KeyManagerTab::Private::ListViewEditSubclassProc(
 	HWND hWnd, UINT uMsg,
 	WPARAM wParam, LPARAM lParam,
 	UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
@@ -1096,24 +1098,26 @@ LRESULT CALLBACK KeyManagerTabPrivate::ListViewEditSubclassProc(
 		return DefSubclassProc(hWnd, uMsg, wParam, lParam);
 	}
 
-	KeyManagerTabPrivate *const d =
-		reinterpret_cast<KeyManagerTabPrivate*>(dwRefData);
+	Private *const d = reinterpret_cast<Private*>(dwRefData);
 	assert(d->hWndPropSheet != nullptr);
-	if (!d->hWndPropSheet)
+	if (!d->hWndPropSheet) {
 		return false;
+	}
 
 	switch (uMsg) {
 		case WM_KILLFOCUS: {
 			ShowWindow(hWnd, SW_HIDE);
-			if (d->bCancelEdit)
+			if (d->bCancelEdit) {
 				break;
+			}
 
 			// NOTE: ListView_SetItem() doesn't work with LVS_OWNERDATA.
 			// We'll have to edit the KeyStore directly.
-			if (!d->keyStore)
+			if (!d->keyStore) {
 				break;
-			else if (d->iEditItem < 0 || d->iEditItem >= d->keyStore->totalKeyCount())
+			} else if (d->iEditItem < 0 || d->iEditItem >= d->keyStore->totalKeyCount()) {
 				break;
+			}
 
 			// Save the key.
 			TCHAR tbuf[128];
@@ -1273,12 +1277,13 @@ LRESULT CALLBACK KeyManagerTabPrivate::ListViewEditSubclassProc(
 /**
  * Update the ListView style.
  */
-void KeyManagerTabPrivate::updateListViewStyle(void)
+void KeyManagerTab::Private::updateListViewStyle(void)
 {
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_KEYMANAGER_LIST);
 	assert(hListView != nullptr);
-	if (!hListView)
+	if (!hListView) {
 		return;
+	}
 
 	// Set extended ListView styles.
 	// Double-buffering is enabled if using RDP or RemoteFX.
@@ -1300,7 +1305,7 @@ void KeyManagerTabPrivate::updateListViewStyle(void)
  * @param plvdi	[in/out] NMLVDISPINFO
  * @return True if handled; false if not.
  */
-inline BOOL KeyManagerTabPrivate::ListView_GetDispInfo(NMLVDISPINFO *plvdi)
+inline BOOL KeyManagerTab::Private::ListView_GetDispInfo(NMLVDISPINFO *plvdi)
 {
 	LVITEM *const plvItem = &plvdi->item;
 	if (plvItem->iItem < 0 || plvItem->iItem >= keyStore->totalKeyCount()) {
@@ -1341,7 +1346,7 @@ inline BOOL KeyManagerTabPrivate::ListView_GetDispInfo(NMLVDISPINFO *plvdi)
  * @param plvcd	[in/out] NMLVCUSTOMDRAW
  * @return Return value.
  */
-inline int KeyManagerTabPrivate::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
+inline int KeyManagerTab::Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
 {
 	// Check if this is an "odd" row.
 	bool isOdd;
@@ -1517,7 +1522,7 @@ inline int KeyManagerTabPrivate::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
 /**
  * Load images.
  */
-void KeyManagerTabPrivate::loadImages(void)
+void KeyManagerTab::Private::loadImages(void)
 {
 	// Get the current DPI.
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_KEYMANAGER_LIST);
@@ -1585,7 +1590,7 @@ void KeyManagerTabPrivate::loadImages(void)
  * @param keyType Key type
  * @param iret ImportReturn
  */
-void KeyManagerTabPrivate::showKeyImportReturnStatus(
+void KeyManagerTab::Private::showKeyImportReturnStatus(
 	const tstring &filename,
 	LPCTSTR keyType,
 	KeyStoreUI::ImportReturn iret)
@@ -1808,7 +1813,7 @@ void KeyManagerTabPrivate::showKeyImportReturnStatus(
  * Import keys from a binary file.
  * @param id Type of file
  */
-void KeyManagerTabPrivate::importKeysFromBin(KeyStoreUI::ImportFileID id)
+void KeyManagerTab::Private::importKeysFromBin(KeyStoreUI::ImportFileID id)
 {
 	assert(id >= KeyStoreUI::ImportFileID::WiiKeysBin);
 	assert(id <= KeyStoreUI::ImportFileID::N3DSaeskeydb);
@@ -1861,7 +1866,7 @@ void KeyManagerTabPrivate::importKeysFromBin(KeyStoreUI::ImportFileID id)
 /** KeyManagerTab **/
 
 KeyManagerTab::KeyManagerTab(void)
-	: d_ptr(new KeyManagerTabPrivate())
+	: d_ptr(new Private())
 {}
 
 KeyManagerTab::~KeyManagerTab()
@@ -1896,10 +1901,10 @@ HPROPSHEETPAGE KeyManagerTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_KEYMANAGER);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = KeyManagerTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = KeyManagerTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

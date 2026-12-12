@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class GcnPartitionPrivate;
 class GcnPartition : public LibRpBase::IPartition
 {
 public:
@@ -30,13 +29,14 @@ public:
 public:
 	~GcnPartition() override;
 protected:
-	explicit GcnPartition(GcnPartitionPrivate *d, const LibRpBase::IDiscReaderPtr &discReader);
+	// NOTE: Private class must be declared before the constructor.
+	class Private;
+	explicit GcnPartition(GcnPartition::Private *d, const LibRpBase::IDiscReaderPtr &discReader);
 
 private:
 	typedef IPartition super;
 protected:
-	friend class GcnPartitionPrivate;
-	GcnPartitionPrivate *const d_ptr;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(GcnPartition)
 

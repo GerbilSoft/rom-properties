@@ -15,7 +15,6 @@
 
 namespace LibRomData {
 
-class AndroidResourceReaderPrivate;
 class AndroidResourceReader
 {
 public:
@@ -34,8 +33,8 @@ public:
 	~AndroidResourceReader();
 
 protected:
-	friend class AndroidResourceReaderPrivate;
-	AndroidResourceReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 
 public:
 	class StringPoolAccessor {

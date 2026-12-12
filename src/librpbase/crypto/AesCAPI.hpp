@@ -12,17 +12,16 @@
 
 namespace LibRpBase {
 
-class AesCAPIPrivate;
 class AesCAPI final : public IAesCipher
 {
 public:
-	AesCAPI();
+	explicit AesCAPI();
 	~AesCAPI() final;
 
 private:
 	typedef IAesCipher super;
-	friend class AesCAPIPrivate;
-	AesCAPIPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(AesCAPI)
 

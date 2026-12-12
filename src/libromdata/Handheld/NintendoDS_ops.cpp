@@ -31,7 +31,7 @@ using std::vector;
 
 namespace LibRomData {
 
-/** NintendoDSPrivate **/
+/** NintendoDS::Private **/
 
 /**
  * Check the NDS security data.
@@ -45,7 +45,7 @@ namespace LibRomData {
  *
  * @return NDS security data flags.
  */
-uint32_t NintendoDSPrivate::checkNDSSecurityData(void)
+uint32_t NintendoDS::Private::checkNDSSecurityData(void)
 {
 	// TODO: Verify the entire area. (Not sure if we can calculate the
 	// Random data correctly...)
@@ -105,7 +105,7 @@ uint32_t NintendoDSPrivate::checkNDSSecurityData(void)
  * This reads from the ROM, so the ROM must be open.
  * @return Secure area type.
  */
-NintendoDSPrivate::NDS_SecureArea NintendoDSPrivate::checkNDSSecureArea(void)
+NintendoDS::Private::NDS_SecureArea NintendoDS::Private::checkNDSSecureArea(void)
 {
 	if (!file || !file->isOpen()) {
 		// File was closed...
@@ -154,7 +154,7 @@ NintendoDSPrivate::NDS_SecureArea NintendoDSPrivate::checkNDSSecureArea(void)
  * This uses the cached secArea value.
  * @return NDS Secure Area type string.
  */
-const char *NintendoDSPrivate::getNDSSecureAreaString(void)
+const char *NintendoDS::Private::getNDSSecureAreaString(void)
 {
 	static const array<const char*, 5> nds_secure_area_type = {{
 		nullptr,
@@ -164,8 +164,8 @@ const char *NintendoDSPrivate::getNDSSecureAreaString(void)
 		NOP_C_("NintendoDS|SecureArea", "Encrypted"),
 	}};
 
-	if (secArea >= NintendoDSPrivate::NDS_SECAREA_HOMEBREW &&
-	    secArea <= NintendoDSPrivate::NDS_SECAREA_ENCRYPTED)
+	if (secArea >= NDS_SECAREA_HOMEBREW &&
+	    secArea <= NDS_SECAREA_ENCRYPTED)
 	{
 		return pgettext_expr("NintendoDS|SecureArea", nds_secure_area_type[secArea]);
 	}
@@ -226,11 +226,11 @@ vector<RomData::RomOp> NintendoDS::romOps_int(void) const
 	// Encrypt/Decrypt ROM
 	bool showEncrypt = false;
 	switch (d->secArea) {
-		case NintendoDSPrivate::NDS_SECAREA_DECRYPTED:
+		case Private::NDS_SECAREA_DECRYPTED:
 			showEncrypt = true;
 			flags = RomOp::ROF_ENABLED | RomOp::ROF_REQ_WRITABLE;
 			break;
-		case NintendoDSPrivate::NDS_SECAREA_ENCRYPTED:
+		case Private::NDS_SECAREA_ENCRYPTED:
 			showEncrypt = false;
 			flags = RomOp::ROF_ENABLED | RomOp::ROF_REQ_WRITABLE;
 			break;
@@ -382,11 +382,11 @@ int NintendoDS::doRomOp_int(int id, RomOpParams *pParams)
 			// Encrypt/Decrypt ROM.
 			bool doEncrypt = false;
 			switch (d->secArea) {
-				case NintendoDSPrivate::NDS_SECAREA_DECRYPTED:
+				case Private::NDS_SECAREA_DECRYPTED:
 					// Encrypt the secure area.
 					doEncrypt = true;
 					break;
-				case NintendoDSPrivate::NDS_SECAREA_ENCRYPTED:
+				case Private::NDS_SECAREA_ENCRYPTED:
 					// Decrypt the secure area.
 					doEncrypt = false;
 					break;

@@ -37,18 +37,19 @@ namespace LibRpBase {
 
 namespace LibRpTexture {
 
-class FileFormatPrivate;
 class NOVTABLE FileFormat
 {
 protected:
-	explicit FileFormat(FileFormatPrivate *d);
+	// NOTE: Private class must be declared before the constructor.
+	class Private;
+
+	explicit FileFormat(Private *d);
 
 public:
 	virtual ~FileFormat();
 
 protected:
-	friend class FileFormatPrivate;
-	FileFormatPrivate *const d_ptr;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(FileFormat)
 

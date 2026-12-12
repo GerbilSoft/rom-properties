@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "XAttrReader.hpp"
+
 // Common macros
 #include "common.h"
 #include "dll-macros.h"	// for RP_LIBROMDATA_PUBLIC
@@ -23,19 +25,19 @@
 
 namespace LibRpFile {
 
-class XAttrReaderPrivate
+class XAttrReader::Private
 {
 public:
-	explicit XAttrReaderPrivate(const char *filename);
+	explicit Private(const char *filename);
 #if defined(_WIN32) && defined(UNICODE)
-	explicit XAttrReaderPrivate(const wchar_t *filename);
+	explicit Private(const wchar_t *filename);
 #endif /* _WIN32 && UNICODE */
 #ifndef _WIN32
-	~XAttrReaderPrivate();
+	~Private();
 #endif /* !_WIN32 */
 
 public:
-	RP_DISABLE_COPY(XAttrReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**

@@ -77,16 +77,16 @@ static constexpr unsigned int VALID_DOS_ATTRIBUTES_FAT = \
 	FILE_ATTRIBUTE_SYSTEM | \
 	FILE_ATTRIBUTE_ARCHIVE;
 
-/** XAttrReaderPrivate **/
+/** XAttrReader::Private **/
 
 #ifdef _UNICODE
-XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
-	: XAttrReaderPrivate(U82T(filename))
+XAttrReader::Private::Private(const char *filename)
+	: Private(U82T(filename))
 {}
 
-XAttrReaderPrivate::XAttrReaderPrivate(const wchar_t *filename)
+XAttrReader::Private::Private(const wchar_t *filename)
 #else /* !_UNICODE */
-XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
+XAttrReader::Private::Private(const char *filename)
 #endif /* _UNICODE */
 	: filename(filename)
 	, lastError(0)
@@ -121,7 +121,7 @@ XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
  * @param fd File descriptor of the open file
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadExt2Attrs(void)
+int XAttrReader::Private::loadExt2Attrs(void)
 {
 	// FIXME: WSL support?
 	ext2Attributes = 0;
@@ -134,7 +134,7 @@ int XAttrReaderPrivate::loadExt2Attrs(void)
  * @param fd File descriptor of the open file
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadXfsAttrs(void)
+int XAttrReader::Private::loadXfsAttrs(void)
 {
 	// FIXME: WSL support?
 	xfsXFlags = 0;
@@ -148,7 +148,7 @@ int XAttrReaderPrivate::loadXfsAttrs(void)
  * @param fd File descriptor of the open file
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadDosAttrs(void)
+int XAttrReader::Private::loadDosAttrs(void)
 {
 	dosAttributes = GetFileAttributes(filename.c_str());
 	if (dosAttributes == INVALID_FILE_ATTRIBUTES) {
@@ -214,7 +214,7 @@ int XAttrReaderPrivate::loadDosAttrs(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadZAlgorithm(void)
+int XAttrReader::Private::loadZAlgorithm(void)
 {
 	HANDLE hFile = CreateFile(filename.c_str(),
 		GENERIC_READ, FILE_SHARE_READ, nullptr,
@@ -311,7 +311,7 @@ int XAttrReaderPrivate::loadZAlgorithm(void)
 #ifdef UNICODE
 
 #ifdef RP_SUPPORTS_WINDOWS_XP
-namespace Private {
+namespace FFSW {
 
 // Windows XP: Use GetProcAddress() for the FindFirstStreamW() and FindNextStreamW() functions.
 static std::once_flag once_FindFirstStreamW;
@@ -348,10 +348,10 @@ static void init_FindFirstStreamW(void)
 	}
 }
 
-} // namespace Private
+} // namespace FFSW
 
-#  define _FindFirstStreamW(lpFileName, InfoLevel, lpFindStreamData, dwFlags) Private::pfnFindFirstStreamW((lpFileName), (InfoLevel), (lpFindStreamData), (dwFlags))
-#  define _FindNextStreamW(hFindStream, lpFindStreamData) Private::pfnFindNextStreamW((hFindStream), (lpFindStreamData))
+#  define _FindFirstStreamW(lpFileName, InfoLevel, lpFindStreamData, dwFlags) FFSW::pfnFindFirstStreamW((lpFileName), (InfoLevel), (lpFindStreamData), (dwFlags))
+#  define _FindNextStreamW(hFindStream, lpFindStreamData) FFSW::pfnFindNextStreamW((hFindStream), (lpFindStreamData))
 #else /* !RP_SUPPORTS_WINDOWS_XP */
 #  define _FindFirstStreamW(lpFileName, InfoLevel, lpFindStreamData, dwFlags) FindFirstStreamW((lpFileName), (InfoLevel), (lpFindStreamData), (dwFlags))
 #  define _FindNextStreamW(hFindStream, lpFindStreamData) FindNextStreamW((hFindStream), (lpFindStreamData))
@@ -364,13 +364,13 @@ static void init_FindFirstStreamW(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadGenericXattrs_FindFirstStreamW(void)
+int XAttrReader::Private::loadGenericXattrs_FindFirstStreamW(void)
 {
 	// Windows Vista: Use FindFirstStream().
 	// Windows XP: Use BackupRead(). [TODO]
 #ifdef RP_SUPPORTS_WINDOWS_XP
-	std::call_once(Private::once_FindFirstStreamW, Private::init_FindFirstStreamW);
-	if (!Private::pfnFindFirstStreamW || !Private::pfnFindNextStreamW) {
+	std::call_once(FFSW::once_FindFirstStreamW, FFSW::init_FindFirstStreamW);
+	if (!FFSW::pfnFindFirstStreamW || !FFSW::pfnFindNextStreamW) {
 		// Unable to retrieve the procedure addresses.
 		return -ENOTSUP;
 	}
@@ -498,7 +498,7 @@ int XAttrReaderPrivate::loadGenericXattrs_FindFirstStreamW(void)
  * Internal fd (filename on Windows) must be set.
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadGenericXattrs_BackupRead(void)
+int XAttrReader::Private::loadGenericXattrs_BackupRead(void)
 {
 	// TODO: Implement this.
 	return -ENOSYS;
@@ -510,7 +510,7 @@ int XAttrReaderPrivate::loadGenericXattrs_BackupRead(void)
  * @param fd File descriptor of the open file
  * @return 0 on success; negative POSIX error code on error.
  */
-int XAttrReaderPrivate::loadGenericXattrs(void)
+int XAttrReader::Private::loadGenericXattrs(void)
 {
 	genericXAttrs.clear();
 

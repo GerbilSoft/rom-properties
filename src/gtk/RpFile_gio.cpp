@@ -24,14 +24,14 @@ using std::array;
 using std::string;
 using std::string_view;
 
-class RpFileGioPrivate
+class RpFileGio::Private
 {
 public:
-	explicit RpFileGioPrivate(string_view uri, IRpFile::FileMode mode);
-	~RpFileGioPrivate();
+	explicit Private(string_view uri, IRpFile::FileMode mode);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RpFileGioPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// File stream. May be one of the following:
@@ -76,9 +76,9 @@ public:
 	GObject *reOpenStream(IRpFile::FileMode mode, bool *p_isWritable, int *p_err);
 };
 
-/** RpFileGioPrivate **/
+/** RpFileGio::Private **/
 
-RpFileGioPrivate::RpFileGioPrivate(string_view uri, IRpFile::FileMode mode)
+RpFileGio::Private::Private(string_view uri, IRpFile::FileMode mode)
 	: stream(nullptr)
 	, file(nullptr)
 	, mode(mode)
@@ -89,7 +89,7 @@ RpFileGioPrivate::RpFileGioPrivate(string_view uri, IRpFile::FileMode mode)
 	}
 }
 
-RpFileGioPrivate::~RpFileGioPrivate()
+RpFileGio::Private::~Private()
 {
 	g_clear_object(&stream);
 	g_clear_object(&file);
@@ -100,7 +100,7 @@ RpFileGioPrivate::~RpFileGioPrivate()
  * @param gioerr GIO error code.
  * @return POSIX error code.
  */
-int RpFileGioPrivate::gioerr_to_posix(gint gioerr)
+int RpFileGio::Private::gioerr_to_posix(gint gioerr)
 {
 	// glib has g_io_error_from_errno(), but not the other way around.
 	// This function implements the other way around, using the most
@@ -181,7 +181,7 @@ int RpFileGioPrivate::gioerr_to_posix(gint gioerr)
  * Get the GInputStream.
  * @return GInputStream, or nullptr if not available.
  */
-GInputStream *RpFileGioPrivate::get_GInputStream(void)
+GInputStream *RpFileGio::Private::get_GInputStream(void)
 {
 	// Likely a GInputStream, so check that first.
 	if (G_IS_INPUT_STREAM(stream)) {
@@ -196,7 +196,7 @@ GInputStream *RpFileGioPrivate::get_GInputStream(void)
  * Get the GOutputStream.
  * @return GOutputStream, or nullptr if not available.
  */
-GOutputStream *RpFileGioPrivate::get_GOutputStream(void)
+GOutputStream *RpFileGio::Private::get_GOutputStream(void)
 {
 	// Likely a GIOStream, so check that first.
 	if (G_IS_IO_STREAM(stream)) {
@@ -215,7 +215,7 @@ GOutputStream *RpFileGioPrivate::get_GOutputStream(void)
  * @param p_err		[out] 0 on success; positive POSIX error code on error
  * @return GIO stream object, or nullptr on error.
  */
-GObject *RpFileGioPrivate::reOpenStream(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
+GObject *RpFileGio::Private::reOpenStream(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
 {
 	assert(p_isWritable != nullptr);
 	assert(p_err != nullptr);
@@ -321,7 +321,7 @@ GObject *RpFileGioPrivate::reOpenStream(IRpFile::FileMode mode, bool *p_isWritab
  * @param uri GVfs URI.
  */
 RpFileGio::RpFileGio(string_view uri, FileMode mode)
-	: d_ptr(new RpFileGioPrivate(uri, mode))
+	: d_ptr(new Private(uri, mode))
 {
 	// Make sure the GFile has been opened.
 	RP_D(RpFileGio);

@@ -24,9 +24,9 @@ using namespace LibRpFile;
 
 namespace LibRpBase {
 
-/** ConfReaderPrivate **/
+/** ConfReader::Private **/
 
-ConfReaderPrivate::ConfReaderPrivate(const char *filename)
+ConfReader::Private::Private(const char *filename)
 	: conf_rel_filename(filename)
 	, conf_mtime(0)
 	, conf_last_checked(0)
@@ -37,24 +37,24 @@ ConfReaderPrivate::ConfReaderPrivate(const char *filename)
  * Process a configuration line.
  * Static function; used by inih as a C-style callback function.
  *
- * @param user ConfReaderPrivate object.
- * @param section Section.
- * @param name Key.
- * @param value Value.
+ * @param user ConfReader::Private object
+ * @param section Section
+ * @param name Key
+ * @param value Value
  * @return 1 on success; 0 on error.
  */
-int ConfReaderPrivate::processConfigLine_static(void *user, const char *section, const char *name, const char *value)
+int ConfReader::Private::processConfigLine_static(void *user, const char *section, const char *name, const char *value)
 {
-	return static_cast<ConfReaderPrivate*>(user)->processConfigLine(section, name, value);
+	return static_cast<Private*>(user)->processConfigLine(section, name, value);
 }
 
 /** ConfReader **/
 
 /**
  * Configuration reader.
- * @param d ConfReaderPrivate subclass.
+ * @param d ConfReader::Private subclass
  */
-ConfReader::ConfReader(ConfReaderPrivate *d)
+ConfReader::ConfReader(Private *d)
 	: d_ptr(d)
 { }
 
@@ -173,7 +173,7 @@ int ConfReader::load(bool force)
 	FILE *f_ini = _tfopen(U82T(d->conf_filename), _T("rb"));
 	if (f_ini) {
 		// Parse the INI file.
-		ret = ini_parse_file(f_ini, ConfReaderPrivate::processConfigLine_static, d);
+		ret = ini_parse_file(f_ini, Private::processConfigLine_static, d);
 		fclose(f_ini);
 	} else {
 		// Error opening the INI file.
@@ -182,7 +182,7 @@ int ConfReader::load(bool force)
 #else /* !_WIN32 */
 	// Linux or other systems: Use ini_parse().
 	int ret = ini_parse(d->conf_filename.c_str(),
-		ConfReaderPrivate::processConfigLine_static, d);
+		Private::processConfigLine_static, d);
 #endif /* _WIN32 */
 	if (ret != 0) {
 		// Error parsing the INI file.

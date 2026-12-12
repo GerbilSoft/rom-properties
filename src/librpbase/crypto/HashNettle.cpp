@@ -44,10 +44,13 @@ using std::array;
 
 namespace LibRpBase {
 
-class HashPrivate
+class Hash::Private
 {
 public:
-	explicit HashPrivate(Hash::Algorithm algorithm);
+	explicit Private(Hash::Algorithm algorithm);
+
+public:
+	RP_DISABLE_COPY(Private)
 
 public:
 	Hash::Algorithm algorithm;
@@ -64,16 +67,16 @@ public:
 	} ctx;
 };
 
-/** HashPrivate **/
+/** Hash::Private **/
 
-HashPrivate::HashPrivate(Hash::Algorithm algorithm)
+Hash::Private::Private(Hash::Algorithm algorithm)
 	: algorithm(algorithm)
 {}
 
 /** Hash **/
 
 Hash::Hash(Algorithm algorithm)
-	: d_ptr(new HashPrivate(algorithm))
+	: d_ptr(new Private(algorithm))
 {
 	// Initialize the appropriate hash struct.
 	reset();

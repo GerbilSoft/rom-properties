@@ -720,7 +720,7 @@ DragImageLabelWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			DragImageLabelPrivate *const d = reinterpret_cast<DragImageLabelPrivate*>(
 				GetWindowLongPtr(hWnd, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No DragImageLabelPrivate. Can't do anything...
 				return false;
 			}
 
@@ -733,7 +733,7 @@ DragImageLabelWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			DragImageLabelPrivate *const d = reinterpret_cast<DragImageLabelPrivate*>(
 				GetWindowLongPtr(hWnd, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No DragImageLabelPrivate. Can't do anything...
 				return false;
 			}
 

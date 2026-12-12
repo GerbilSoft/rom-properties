@@ -10,17 +10,16 @@
 
 #include "ITab.hpp"
 
-class CacheTabPrivate;
 class CacheTab final : public ITab
 {
 public:
-	CacheTab();
+	explicit CacheTab();
 	~CacheTab() final;
 
 private:
 	typedef ITab super;
-	friend class CacheTabPrivate;
-	CacheTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(CacheTab)
 

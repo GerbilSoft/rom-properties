@@ -39,15 +39,15 @@ using std::unordered_map;
 
 namespace LibRpBase {
 
-class KeyManagerPrivate : public ConfReaderPrivate
+class KeyManager::Private : public ConfReader::Private
 {
 public:
-	KeyManagerPrivate();
+	explicit Private();
 
 private:
-	typedef ConfReaderPrivate super;
+	typedef ConfReader::Private super;
 public:
-	RP_DISABLE_COPY(KeyManagerPrivate)
+	RP_DISABLE_COPY(Private)
 
 #ifdef ENABLE_DECRYPTION
 public:
@@ -101,13 +101,13 @@ public:
 #endif /* ENABLE_DECRYPTION */
 };
 
-/** KeyManagerPrivate **/
+/** KeyManager::Private **/
 
 #ifdef ENABLE_DECRYPTION
 // Singleton instance.
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-KeyManager KeyManagerPrivate::instance;
+KeyManager KeyManager::Private::instance;
 
 // Verification test string.
 // NOTE: This string is NOT NULL-terminated!
@@ -117,14 +117,14 @@ const char KeyManager::verifyTestString[] = {
 };
 #endif /* ENABLE_DECRYPTION */
 
-KeyManagerPrivate::KeyManagerPrivate()
+KeyManager::Private::Private()
 	: super("keys.conf")
 { }
 
 /**
  * Reset the configuration to the default values.
  */
-void KeyManagerPrivate::reset(void)
+void KeyManager::Private::reset(void)
 {
 #ifdef ENABLE_DECRYPTION
 	// Clear the loaded keys.
@@ -153,7 +153,7 @@ void KeyManagerPrivate::reset(void)
  * @param value Value
  * @return 1 on success; 0 on error.
  */
-int KeyManagerPrivate::processConfigLine(const char *section, const char *name, const char *value)
+int KeyManager::Private::processConfigLine(const char *section, const char *name, const char *value)
 {
 #ifdef ENABLE_DECRYPTION
 	// NOTE: Invalid lines are ignored, so we're always returning 1.
@@ -236,7 +236,7 @@ int KeyManagerPrivate::processConfigLine(const char *section, const char *name, 
 /** KeyManager **/
 
 KeyManager::KeyManager()
-	: super(new KeyManagerPrivate())
+	: super(new Private())
 { }
 
 /**
@@ -286,7 +286,7 @@ const char *KeyManager::verifyResultToString(VerifyResult res)
 KeyManager *KeyManager::instance(void)
 {
 	// Return the singleton instance.
-	return &KeyManagerPrivate::instance;
+	return &Private::instance;
 }
 
 /**

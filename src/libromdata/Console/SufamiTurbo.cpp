@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SufamiTurboPrivate final : public RomDataPrivate
+class SufamiTurbo::Private final : public RomData::Private
 {
 public:
-	explicit SufamiTurboPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SufamiTurboPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -61,17 +61,17 @@ ROMDATA_IMPL_IMG(SufamiTurbo)
 // Sufami Turbo was only released in Japan, so we can ignore the region selection.
 ROMDATA_IMPL_systemName(SufamiTurbo, "Sufami Turbo", "Sufami Turbo", "ST")
 
-/** SufamiTurboPrivate **/
+/** SufamiTurbo::Private **/
 
 /* RomDataInfo */
 // NOTE: Handling Sufami Turbo ROMs as if they're Super NES.
-const array<const char*, 1+1> SufamiTurboPrivate::exts = {{
+const array<const char*, 1+1> SufamiTurbo::Private::exts = {{
 	// NOTE: Not including ".smc" here.
 	".st",
 
 	nullptr
 }};
-const array<const char*, 3+1> SufamiTurboPrivate::mimeTypes = {{
+const array<const char*, 3+1> SufamiTurbo::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/vnd.nintendo.snes.rom",
 
@@ -81,11 +81,11 @@ const array<const char*, 3+1> SufamiTurboPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo SufamiTurboPrivate::romDataInfo = {
+const RomDataInfo SufamiTurbo::Private::romDataInfo = {
 	"SNES", exts.data(), mimeTypes.data()
 };
 
-SufamiTurboPrivate::SufamiTurboPrivate(const IRpFilePtr &file)
+SufamiTurbo::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -100,7 +100,7 @@ SufamiTurboPrivate::SufamiTurboPrivate(const IRpFilePtr &file)
  *
  * @return ROM title.
  */
-string SufamiTurboPrivate::getRomTitle(void) const
+string SufamiTurbo::Private::getRomTitle(void) const
 {
 	string s_ret;
 
@@ -161,7 +161,7 @@ string SufamiTurboPrivate::getRomTitle(void) const
  * @param file Open ROM image.
  */
 SufamiTurbo::SufamiTurbo(const IRpFilePtr &file)
-	: super(new SufamiTurboPrivate(file))
+	: super(new Private(file))
 {
 	// NOTE: Handling Sufami Turbo ROMs as if they're Super NES.
 	RP_D(SufamiTurbo);

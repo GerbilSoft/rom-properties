@@ -37,19 +37,16 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define Xbox360_XDBFPrivate Xbox360_XDBF_Private
-
-class Xbox360_XDBF_Private final : public RomDataPrivate
+class Xbox360_XDBF::Private final : public RomData::Private
 {
 public:
-	Xbox360_XDBF_Private(const IRpFilePtr &file, bool xex);
-	~Xbox360_XDBF_Private() final;
+	explicit Private(const IRpFilePtr &file, bool xex);
+	~Private() final;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Xbox360_XDBF_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -286,29 +283,29 @@ ROMDATA_IMPL_IMG_TYPES(Xbox360_XDBF)
 ROMDATA_IMPL_IMG_SIZES(Xbox360_XDBF)
 ROMDATA_IMPL_systemName(Xbox360_XDBF, "Microsoft Xbox 360", "Xbox 360", "X360")
 
-/** Xbox360_XDBF_Private **/
+/** Xbox360_XDBF::Private **/
 
 /* RomDataInfo */
 // NOTE: Using the same image settings as Xbox360_XEX.
-const array<const char*, 3+1> Xbox360_XDBF_Private::exts = {{
+const array<const char*, 3+1> Xbox360_XDBF::Private::exts = {{
 	".xdbf",
 	".spa",		// XEX XDBF files
 	".gpd",		// Gamer Profile Data
 
 	nullptr
 }};
-const array<const char*, 1+1> Xbox360_XDBF_Private::mimeTypes = {{
+const array<const char*, 1+1> Xbox360_XDBF::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-xbox360-xdbf",
 
 	nullptr
 }};
-const RomDataInfo Xbox360_XDBF_Private::romDataInfo = {
+const RomDataInfo Xbox360_XDBF::Private::romDataInfo = {
 	"Xbox360_XEX", exts.data(), mimeTypes.data()
 };
 
-Xbox360_XDBF_Private::Xbox360_XDBF_Private(const IRpFilePtr &file, bool xex)
+Xbox360_XDBF::Private::Private(const IRpFilePtr &file, bool xex)
 	: super(file, &romDataInfo)
 	, xdbfType(XDBFType::Unknown)
 	, data_offset(0)
@@ -323,7 +320,7 @@ Xbox360_XDBF_Private::Xbox360_XDBF_Private(const IRpFilePtr &file, bool xex)
 	strTblIndexes.fill(0);
 }
 
-Xbox360_XDBF_Private::~Xbox360_XDBF_Private()
+Xbox360_XDBF::Private::~Private()
 {
 	// Delete any allocated string tables.
 	for (rp::uvector<char> *pStrTbl : strTbls) {
@@ -337,7 +334,7 @@ Xbox360_XDBF_Private::~Xbox360_XDBF_Private()
  * @param resource_id Resource ID
  * @return XDBF_Entry*, or nullptr if not found.
  */
-const XDBF_Entry *Xbox360_XDBF_Private::findResource(uint16_t namespace_id, uint64_t resource_id) const
+const XDBF_Entry *Xbox360_XDBF::Private::findResource(uint16_t namespace_id, uint64_t resource_id) const
 {
 	if (entryTable.empty()) {
 		// Entry table isn't loaded...
@@ -365,7 +362,7 @@ const XDBF_Entry *Xbox360_XDBF_Private::findResource(uint16_t namespace_id, uint
  * This initializes the strTblIndexes array.
  * @return 0 on success; negative POSIX error code on error.
  */
-int Xbox360_XDBF_Private::initStrTblIndexes(void)
+int Xbox360_XDBF::Private::initStrTblIndexes(void)
 {
 	// Clear the array first.
 	strTblIndexes.fill(-1);
@@ -414,7 +411,7 @@ int Xbox360_XDBF_Private::initStrTblIndexes(void)
  * @param langID Language ID
  * @return Pointer to string table on success; nullptr on error.
  */
-const rp::uvector<char> *Xbox360_XDBF_Private::loadStringTable_SPA(XDBF_Language_e langID)
+const rp::uvector<char> *Xbox360_XDBF::Private::loadStringTable_SPA(XDBF_Language_e langID)
 {
 	assert(langID >= 0);
 	assert(langID < XDBF_LANGUAGE_MAX);
@@ -487,7 +484,7 @@ const rp::uvector<char> *Xbox360_XDBF_Private::loadStringTable_SPA(XDBF_Language
  * @param string_id String ID
  * @return String, or empty string on error.
  */
-string Xbox360_XDBF_Private::loadString_SPA(XDBF_Language_e langID, uint16_t string_id)
+string Xbox360_XDBF::Private::loadString_SPA(XDBF_Language_e langID, uint16_t string_id)
 {
 	string s_ret;
 
@@ -551,7 +548,7 @@ string Xbox360_XDBF_Private::loadString_SPA(XDBF_Language_e langID, uint16_t str
  * @param string_id String ID
  * @return String, or empty string on error.
  */
-string Xbox360_XDBF_Private::loadString_GPD(uint16_t string_id)
+string Xbox360_XDBF::Private::loadString_GPD(uint16_t string_id)
 {
 	string s_ret;
 
@@ -623,7 +620,7 @@ string Xbox360_XDBF_Private::loadString_GPD(uint16_t string_id)
  * Get the language ID to use for the title fields.
  * @return XDBF language ID.
  */
-XDBF_Language_e Xbox360_XDBF_Private::getLanguageID(void) const
+XDBF_Language_e Xbox360_XDBF::Private::getLanguageID(void) const
 {
 	// TODO: Show the default language (XSTC) in a field?
 	// (for both Xbox360_XDBF and Xbox360_XEX)
@@ -638,7 +635,7 @@ XDBF_Language_e Xbox360_XDBF_Private::getLanguageID(void) const
 	}
 
 	// Non-const pointer.
-	Xbox360_XDBF_Private *const ncthis = const_cast<Xbox360_XDBF_Private*>(this);
+	Private *const ncthis = const_cast<Private*>(this);
 
 	// Get the system language.
 	const XDBF_Language_e langID = static_cast<XDBF_Language_e>(XboxLanguage::getXbox360Language());
@@ -718,7 +715,7 @@ XDBF_Language_e Xbox360_XDBF_Private::getLanguageID(void) const
  * Get the default language code for the multi-string fields.
  * @return Language code, e.g. 'en' or 'es'.
  */
-inline uint32_t Xbox360_XDBF_Private::getDefaultLC(void) const
+inline uint32_t Xbox360_XDBF::Private::getDefaultLC(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -737,7 +734,7 @@ inline uint32_t Xbox360_XDBF_Private::getDefaultLC(void) const
  * @param image_id Image ID.
  * @return Decoded image, or nullptr on error.
  */
-rp_image_const_ptr Xbox360_XDBF_Private::loadImage(uint64_t image_id)
+rp_image_const_ptr Xbox360_XDBF::Private::loadImage(uint64_t image_id)
 {
 	rp_image_const_ptr img;
 
@@ -807,7 +804,7 @@ rp_image_const_ptr Xbox360_XDBF_Private::loadImage(uint64_t image_id)
  * Load the main title icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr Xbox360_XDBF_Private::loadIcon(void)
+rp_image_const_ptr Xbox360_XDBF::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -838,7 +835,7 @@ rp_image_const_ptr Xbox360_XDBF_Private::loadIcon(void)
  * @param pXthd	[out] Pointer to XDBF_XTHD
  * @return 0 on success; negative POSIX error code on error.
  */
-int Xbox360_XDBF_Private::getXTHD(XDBF_XTHD *pXthd) const
+int Xbox360_XDBF::Private::getXTHD(XDBF_XTHD *pXthd) const
 {
 	// Get the XTHD struct.
 	// TODO: Cache it?
@@ -873,7 +870,7 @@ int Xbox360_XDBF_Private::getXTHD(XDBF_XTHD *pXthd) const
  * @param pXthd XDBF_XTHD
  * @return Title type, or nullptr if not found.
  */
-const char *Xbox360_XDBF_Private::getTitleType(const XDBF_XTHD *pXthd)
+const char *Xbox360_XDBF::Private::getTitleType(const XDBF_XTHD *pXthd)
 {
 	static const array<const char*, 4> title_type_tbl = {{
 		NOP_C_("Xbox360_XDBF|TitleType", "System Title"),
@@ -899,14 +896,14 @@ const char *Xbox360_XDBF_Private::getTitleType(const XDBF_XTHD *pXthd)
  * @param fields RomFields*
  * @return 0 on success; non-zero on error.
  */
-int Xbox360_XDBF_Private::addFields_strings_SPA(RomFields *fields) const
+int Xbox360_XDBF::Private::addFields_strings_SPA(RomFields *fields) const
 {
 	// Title: Check if English is valid.
 	// If it is, we'll de-duplicate the fields.
 	// NOTE: English is language 1, so we can start the loop at 2 (Japanese).
 	string title_en;
 	if (strTblIndexes[XDBF_LANGUAGE_ENGLISH] >= 0) {
-		title_en = const_cast<Xbox360_XDBF_Private*>(this)->loadString_SPA(
+		title_en = const_cast<Private*>(this)->loadString_SPA(
 			XDBF_LANGUAGE_ENGLISH, XDBF_ID_TITLE);
 	}
 	const bool dedupe_titles = !title_en.empty();
@@ -922,7 +919,7 @@ int Xbox360_XDBF_Private::addFields_strings_SPA(RomFields *fields) const
 			continue;
 		}
 
-		string title_lang = const_cast<Xbox360_XDBF_Private*>(this)->loadString_SPA(
+		string title_lang = const_cast<Private*>(this)->loadString_SPA(
 			(XDBF_Language_e)langID, XDBF_ID_TITLE);
 		if (title_lang.empty()) {
 			// Title is not available for this language.
@@ -1009,7 +1006,7 @@ int Xbox360_XDBF_Private::addFields_strings_SPA(RomFields *fields) const
  * Add the Achievements RFT_LISTDATA field. (SPA)
  * @return 0 on success; non-zero on error.
  */
-int Xbox360_XDBF_Private::addFields_achievements_SPA(void)
+int Xbox360_XDBF::Private::addFields_achievements_SPA(void)
 {
 	if (entryTable.empty()) {
 		// Entry table isn't loaded...
@@ -1213,7 +1210,7 @@ int Xbox360_XDBF_Private::addFields_achievements_SPA(void)
  * Add the Avatar Awards RFT_LISTDATA field. (SPA)
  * @return 0 on success; non-zero on error.
  */
-int Xbox360_XDBF_Private::addFields_avatarAwards_SPA(void)
+int Xbox360_XDBF::Private::addFields_avatarAwards_SPA(void)
 {
 	if (entryTable.empty()) {
 		// Entry table isn't loaded...
@@ -1422,7 +1419,7 @@ int Xbox360_XDBF_Private::addFields_avatarAwards_SPA(void)
  * @param fields RomFields*
  * @return 0 on success; non-zero on error.
  */
-int Xbox360_XDBF_Private::addFields_strings_GPD(RomFields *fields) const
+int Xbox360_XDBF::Private::addFields_strings_GPD(RomFields *fields) const
 {
 	if (entryTable.empty()) {
 		// Entry table isn't loaded...
@@ -1439,7 +1436,7 @@ int Xbox360_XDBF_Private::addFields_strings_GPD(RomFields *fields) const
 
 	// Title
 	const char *const s_title_title = C_("RomData", "Title");
-	const string s_title = const_cast<Xbox360_XDBF_Private*>(this)->loadString_GPD(XDBF_ID_TITLE);
+	const string s_title = const_cast<Private*>(this)->loadString_GPD(XDBF_ID_TITLE);
 	if (!s_title.empty()) {
 		fields->addField_string(s_title_title, s_title);
 	} else {
@@ -1456,7 +1453,7 @@ int Xbox360_XDBF_Private::addFields_strings_GPD(RomFields *fields) const
  * Add the Achievements RFT_LISTDATA field. (GPD)
  * @return 0 on success; non-zero on error.
  */
-int Xbox360_XDBF_Private::addFields_achievements_GPD(void)
+int Xbox360_XDBF::Private::addFields_achievements_GPD(void)
 {
 	if (entryTable.empty()) {
 		// Entry table isn't loaded...
@@ -1635,7 +1632,7 @@ int Xbox360_XDBF_Private::addFields_achievements_GPD(void)
  * @param xex If true, hide fields that are displayed separately in XEX executables.
  */
 Xbox360_XDBF::Xbox360_XDBF(const IRpFilePtr &file, bool xex)
-	: super(new Xbox360_XDBF_Private(file, xex))
+	: super(new Private(file, xex))
 {
 	// This class handles XDBF files and/or sections only.
 	RP_D(Xbox360_XDBF);
@@ -1663,7 +1660,7 @@ Xbox360_XDBF::Xbox360_XDBF(const IRpFilePtr &file, bool xex)
 		nullptr,	// ext (not needed for Xbox360_XDBF)
 		0		// szFile (not needed for Xbox360_XDBF)
 	};
-	d->xdbfType = static_cast<Xbox360_XDBF_Private::XDBFType>(isRomSupported_static(&info));
+	d->xdbfType = static_cast<Private::XDBFType>(isRomSupported_static(&info));
 	d->isValid = ((int)d->xdbfType >= 0);
 
 	if (!d->isValid) {
@@ -1732,7 +1729,7 @@ int Xbox360_XDBF::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(Xbox360_XDBF_Private::XDBFType::Unknown);
+		return static_cast<int>(Private::XDBFType::Unknown);
 	}
 
 	// Check for XDBF.
@@ -1742,7 +1739,7 @@ int Xbox360_XDBF::isRomSupported_static(const DetectInfo *info)
 	    xdbfHeader->version != cpu_to_be32(XDBF_VERSION))
 	{
 		// Not an XDBF file.
-		return static_cast<int>(Xbox360_XDBF_Private::XDBFType::Unknown);
+		return static_cast<int>(Private::XDBFType::Unknown);
 	}
 
 	// We have an XDBF file.
@@ -1767,13 +1764,13 @@ int Xbox360_XDBF::isRomSupported_static(const DetectInfo *info)
 		{
 			// Found XSTC or XSRC.
 			// This is an SPA XDBF file.
-			return static_cast<int>(Xbox360_XDBF_Private::XDBFType::SPA);
+			return static_cast<int>(Private::XDBFType::SPA);
 		}
 	}
 
 	// XSTC or XSRC were not found.
 	// Assume this is a GPD XDBF file.
-	return static_cast<int>(Xbox360_XDBF_Private::XDBFType::GPD);
+	return static_cast<int>(Private::XDBFType::GPD);
 }
 
 /**
@@ -2030,10 +2027,10 @@ string Xbox360_XDBF::getString(LibRpBase::Property property) const
 		default:
 			assert(!"Unsupported XDBF type.");
 			break;
-		case Xbox360_XDBF_Private::XDBFType::SPA:
+		case Private::XDBFType::SPA:
 			s_ret = d->loadString_SPA(d->getLanguageID(), string_id);
 			break;
-		case Xbox360_XDBF_Private::XDBFType::GPD:
+		case Private::XDBFType::GPD:
 			s_ret = d->loadString_GPD(string_id);
 			break;
 	}

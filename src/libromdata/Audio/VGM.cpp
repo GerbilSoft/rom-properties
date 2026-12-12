@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class VGMPrivate final : public RomDataPrivate
+class VGM::Private final : public RomData::Private
 {
 public:
-	explicit VGMPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(VGMPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -76,27 +76,27 @@ public:
 ROMDATA_IMPL(VGM)
 ROMDATA_IMPL_systemName(VGM, "Video Game Music", "VGM", "VGM")
 
-/** VGMPrivate **/
+/** VGM::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> VGMPrivate::exts = {{
+const array<const char*, 2+1> VGM::Private::exts = {{
 	".vgm",
 	".vgz",	// gzipped
 	//".vgm.gz",	// NOTE: Windows doesn't support this.
 
 	nullptr
 }};
-const array<const char*, 1+1> VGMPrivate::mimeTypes = {{
+const array<const char*, 1+1> VGM::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"audio/x-vgm",
 
 	nullptr
 }};
-const RomDataInfo VGMPrivate::romDataInfo = {
+const RomDataInfo VGM::Private::romDataInfo = {
 	"VGM", exts.data(), mimeTypes.data()
 };
 
-VGMPrivate::VGMPrivate(const IRpFilePtr &file)
+VGM::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, s_clockrate(nullptr)
 	, s_dualchip(nullptr)
@@ -112,7 +112,7 @@ VGMPrivate::VGMPrivate(const IRpFilePtr &file)
  * @param addr Starting address of the GD3 tag block.
  * @return Allocated GD3 tags, or nullptr on error.
  */
-VGMPrivate::gd3_tags_t *VGMPrivate::loadGD3(unsigned int addr)
+VGM::Private::gd3_tags_t *VGM::Private::loadGD3(unsigned int addr)
 {
 	assert(file != nullptr);
 	assert(file->isOpen());
@@ -188,7 +188,7 @@ VGMPrivate::gd3_tags_t *VGMPrivate::loadGD3(unsigned int addr)
  * @param display Display name
  * @param dual If true, dual-chip mode is supported.
  */
-void VGMPrivate::addCommonSoundChip(unsigned int clk_full, const char *display, bool dual)
+void VGM::Private::addCommonSoundChip(unsigned int clk_full, const char *display, bool dual)
 {
 	unsigned int clk = clk_full;
 	if (dual) {
@@ -225,7 +225,7 @@ void VGMPrivate::addCommonSoundChip(unsigned int clk_full, const char *display, 
  * @param file Open ROM image.
  */
 VGM::VGM(const IRpFilePtr &file)
-	: super(new VGMPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(VGM);
 	d->mimeType = "audio/x-vgm";	// unofficial
@@ -353,7 +353,7 @@ int VGM::loadFieldData(void)
 	if (d->vgmHeader.gd3_offset != 0) {
 		// TODO: Make sure the GD3 offset is stored after the header.
 		const unsigned int addr = le32_to_cpu(d->vgmHeader.gd3_offset) + offsetof(VGM_Header, gd3_offset);
-		VGMPrivate::gd3_tags_t *const gd3_tags = d->loadGD3(addr);
+		Private::gd3_tags_t *const gd3_tags = d->loadGD3(addr);
 		if (gd3_tags) {
 			// TODO: Option to show Japanese instead of English.
 
@@ -849,7 +849,7 @@ int VGM::loadMetaData(void)
 	if (d->vgmHeader.gd3_offset != 0) {
 		// TODO: Make sure the GD3 offset is stored after the header.
 		const unsigned int addr = le32_to_cpu(d->vgmHeader.gd3_offset) + offsetof(VGM_Header, gd3_offset);
-		VGMPrivate::gd3_tags_t *const gd3_tags = d->loadGD3(addr);
+		Private::gd3_tags_t *const gd3_tags = d->loadGD3(addr);
 		if (gd3_tags) {
 			// TODO: Option to show Japanese instead of English.
 

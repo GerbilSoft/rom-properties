@@ -29,7 +29,9 @@ namespace LibRomData {
 ROMDATA_IMPL(Wim)
 ROMDATA_IMPL_systemName(Wim, "Microsoft WIM Image", "WIM Image", "WIM")
 
-const array<const char*, 3+1> WimPrivate::exts = {{
+/** Wim::Private **/
+
+	const array<const char*, 3+1> Wim::Private::exts = {{
 	".wim",
 	".esd",
 	".swm",
@@ -37,23 +39,25 @@ const array<const char*, 3+1> WimPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> WimPrivate::mimeTypes = {{
+const array<const char*, 1+1> Wim::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	"application/x-ms-wim",
 
 	nullptr
 }};
-const RomDataInfo WimPrivate::romDataInfo = {
+const RomDataInfo Wim::Private::romDataInfo = {
 	"WIM", exts.data(), mimeTypes.data()
 };
 
-WimPrivate::WimPrivate(const IRpFilePtr &file)
+Wim::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, versionType(Wim_Unknown)
 { 
 	// Clear the WIM header struct.
 	memset(&wimHeader, 0, sizeof(wimHeader));
 }
+
+/** Wim **/
 
 /**
  * Read a WIM image.
@@ -69,7 +73,7 @@ WimPrivate::WimPrivate(const IRpFilePtr &file)
  * @param file Open WIM image.
  */
 Wim::Wim(const IRpFilePtr &file)
-	: super(new WimPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(Wim);
 	d->mimeType = "application/x-ms-wim";

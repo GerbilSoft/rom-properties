@@ -29,18 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define NintendoDS_BNRPrivate NintendoDS_BNR_Private
-
-class NintendoDS_BNR_Private final : public RomDataPrivate
+class NintendoDS_BNR::Private final : public RomData::Private
 {
 public:
-	explicit NintendoDS_BNR_Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(NintendoDS_BNR_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -99,27 +96,27 @@ ROMDATA_IMPL(NintendoDS_BNR)
 ROMDATA_IMPL_IMG_TYPES(NintendoDS_BNR)
 ROMDATA_IMPL_IMG_SIZES(NintendoDS_BNR)
 
-/** NintendoDS_BNR_Private **/
+/** NintendoDS_BNR::Private **/
 
 /* RomDataInfo */
 // NOTE: Using the same image settings as Nintendo3DS.
-const array<const char*, 1+1> NintendoDS_BNR_Private::exts = {{
+const array<const char*, 1+1> NintendoDS_BNR::Private::exts = {{
 	".bnr",		// Banner file
 
 	nullptr
 }};
-const array<const char*, 1+1> NintendoDS_BNR_Private::mimeTypes = {{
+const array<const char*, 1+1> NintendoDS_BNR::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-ds-bnr",
 
 	nullptr
 }};
-const RomDataInfo NintendoDS_BNR_Private::romDataInfo = {
+const RomDataInfo NintendoDS_BNR::Private::romDataInfo = {
 	"Nintendo3DS", exts.data(), mimeTypes.data()
 };
 
-NintendoDS_BNR_Private::NintendoDS_BNR_Private(const IRpFilePtr &file)
+NintendoDS_BNR::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the icon/title data struct.
@@ -130,7 +127,7 @@ NintendoDS_BNR_Private::NintendoDS_BNR_Private(const IRpFilePtr &file)
  * Load the ROM image's icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr NintendoDS_BNR_Private::loadIcon(void)
+rp_image_const_ptr NintendoDS_BNR::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -257,7 +254,7 @@ rp_image_const_ptr NintendoDS_BNR_Private::loadIcon(void)
  * Get the language ID to use for the title fields.
  * @return NDS language ID.
  */
-NDS_Language_ID NintendoDS_BNR_Private::getLanguageID(void) const
+NDS_Language_ID NintendoDS_BNR::Private::getLanguageID(void) const
 {
 	// Version number check is required for ZH and KO.
 	const uint16_t version = le16_to_cpu(nds_icon_title.version);
@@ -289,7 +286,7 @@ NDS_Language_ID NintendoDS_BNR_Private::getLanguageID(void) const
  * Get the default language code for the multi-string fields.
  * @return Language code, e.g. 'en' or 'es'.
  */
-uint32_t NintendoDS_BNR_Private::getDefaultLC(void) const
+uint32_t NintendoDS_BNR::Private::getDefaultLC(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -323,7 +320,7 @@ uint32_t NintendoDS_BNR_Private::getDefaultLC(void) const
  * @param file Open SMDH file and/or section.
  */
 NintendoDS_BNR::NintendoDS_BNR(const IRpFilePtr &file)
-	: super(new NintendoDS_BNR_Private(file))
+	: super(new Private(file))
 {
 	// This class handles BNR files and/or icon/title sections only.
 	// NOTE: Using the same image settings as Nintendo3DS.
@@ -749,7 +746,7 @@ IconAnimDataConstPtr NintendoDS_BNR::iconAnimData(void) const
 	RP_D(const NintendoDS_BNR);
 	if (!d->iconAnimData) {
 		// Load the icon.
-		if (!const_cast<NintendoDS_BNR_Private*>(d)->loadIcon()) {
+		if (!const_cast<Private*>(d)->loadIcon()) {
 			// Error loading the icon.
 			return {};
 		}

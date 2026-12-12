@@ -45,11 +45,10 @@ public: \
  * @param klass Class name
  */
 #define FILEFORMAT_DECL_BEGIN_NO_CTOR(klass) \
-class klass##Private; \
 class klass final : public LibRpTexture::FileFormat { \
 private: \
 	typedef FileFormat super; \
-	friend class klass##Private; \
+	class Private; \
 public: \
 	RP_DISABLE_COPY(klass); \
 
@@ -161,5 +160,5 @@ public: \
  */ \
 const LibRpTexture::TextureInfo *klass::textureInfo(void) \
 { \
-	return &klass##Private::textureInfo; \
+	return &klass::Private::textureInfo; \
 }

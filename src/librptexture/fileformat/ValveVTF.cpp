@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class ValveVTFPrivate final : public FileFormatPrivate
+class ValveVTF::Private final : public FileFormat::Private
 {
 public:
-	ValveVTFPrivate(ValveVTF *q, const IRpFilePtr &file);
+	explicit Private(ValveVTF *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(ValveVTFPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -113,16 +113,16 @@ public:
 
 FILEFORMAT_IMPL(ValveVTF)
 
-/** ValveVTFPrivate **/
+/** ValveVTF::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> ValveVTFPrivate::exts = {{
+const array<const char*, 1+1> ValveVTF::Private::exts = {{
 	".vtf",
 	//".vtx",	// TODO: Some files might use the ".vtx" extension.
 
 	nullptr
 }};
-const array<const char*, 2+1> ValveVTFPrivate::mimeTypes = {{
+const array<const char*, 2+1> ValveVTF::Private::mimeTypes = {{
 	// Vendor-specific MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/vnd.valve.source.texture",
@@ -133,12 +133,12 @@ const array<const char*, 2+1> ValveVTFPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo ValveVTFPrivate::textureInfo = {
+const TextureInfo ValveVTF::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
 // Image format table
-const array<const char*, VTF_IMAGE_FORMAT_MAX> ValveVTFPrivate::img_format_tbl = {{
+const array<const char*, VTF_IMAGE_FORMAT_MAX> ValveVTF::Private::img_format_tbl = {{
 	"RGBA8888",
 	"ABGR8888",
 	"RGB888",
@@ -169,7 +169,7 @@ const array<const char*, VTF_IMAGE_FORMAT_MAX> ValveVTFPrivate::img_format_tbl =
 }};
 
 // ImageSizeCalc opcode table
-const array<ImageSizeCalc::OpCode, VTF_IMAGE_FORMAT_MAX> ValveVTFPrivate::op_tbl = {{
+const array<ImageSizeCalc::OpCode, VTF_IMAGE_FORMAT_MAX> ValveVTF::Private::op_tbl = {{
 	OpCode::Multiply4,	// VTF_IMAGE_FORMAT_RGBA8888
 	OpCode::Multiply4,	// VTF_IMAGE_FORMAT_ABGR8888
 	OpCode::Multiply3,	// VTF_IMAGE_FORMAT_RGB888
@@ -199,7 +199,7 @@ const array<ImageSizeCalc::OpCode, VTF_IMAGE_FORMAT_MAX> ValveVTFPrivate::op_tbl
 	OpCode::Multiply4,	// VTF_IMAGE_FORMAT_UVLX8888
 }};
 
-ValveVTFPrivate::ValveVTFPrivate(ValveVTF *q, const IRpFilePtr &file)
+ValveVTF::Private::Private(ValveVTF *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, texDataStartAddr(0)
 {
@@ -212,7 +212,7 @@ ValveVTFPrivate::ValveVTFPrivate(ValveVTF *q, const IRpFilePtr &file)
 * @param format VTF image format.
 * @return Minimum block size, or 0 if invalid.
 */
-unsigned int ValveVTFPrivate::getMinBlockSize(VTF_IMAGE_FORMAT format)
+unsigned int ValveVTF::Private::getMinBlockSize(VTF_IMAGE_FORMAT format)
 {
 	static constexpr array<uint8_t, VTF_IMAGE_FORMAT_MAX> block_size_tbl = {{
 		4,	// VTF_IMAGE_FORMAT_RGBA8888
@@ -257,7 +257,7 @@ unsigned int ValveVTFPrivate::getMinBlockSize(VTF_IMAGE_FORMAT format)
  * Get mipmap information.
  * @return 0 on success; non-zero on error.
  */
-int ValveVTFPrivate::getMipmapInfo(void)
+int ValveVTF::Private::getMipmapInfo(void)
 {
 	if (!mipmaps.empty()) {
 		// Mipmap info was already obtained.
@@ -351,7 +351,7 @@ int ValveVTFPrivate::getMipmapInfo(void)
  * @param mip Mipmap number (0 == full image)
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ValveVTFPrivate::loadImage(int mip)
+rp_image_const_ptr ValveVTF::Private::loadImage(int mip)
 {
 	// TODO: Option to load the low-res image instead?
 	rp_image_ptr img;
@@ -638,7 +638,7 @@ rp_image_const_ptr ValveVTFPrivate::loadImage(int mip)
  * @param file Open ROM image.
  */
 ValveVTF::ValveVTF(const IRpFilePtr &file)
-	: super(new ValveVTFPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(ValveVTF);
 	d->mimeType = "image/vnd.valve.source.texture";	// vendor-specific, not on fd.o
@@ -939,7 +939,7 @@ rp_image_const_ptr ValveVTF::mipmap(int mip) const
 	}
 
 	// Load the image.
-	return const_cast<ValveVTFPrivate*>(d)->loadImage(mip);
+	return const_cast<Private*>(d)->loadImage(mip);
 }
 
 } // namespace LibRpTexture

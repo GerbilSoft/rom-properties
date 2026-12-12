@@ -64,7 +64,6 @@ namespace LibRpBase {
 #define AFLD_ALIGN7(a,b,c,d,e,f,g)		(AFLD_ALIGN6(a,b,c,d,e,f)|(((g)&3U)<<12U))
 #define AFLD_ALIGN8(a,b,c,d,e,f,g,h)		(AFLD_ALIGN7(a,b,c,d,e,f,g)|(((h)&3U)<<14U))
 
-class RomFieldsPrivate;
 class RP_LIBROMDATA_PUBLIC RomFields
 {
 public:
@@ -470,8 +469,8 @@ public:
 	~RomFields();
 
 private:
-	friend class RomFieldsPrivate;
-	RomFieldsPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RomFields)
 

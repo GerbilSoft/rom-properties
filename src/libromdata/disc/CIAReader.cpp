@@ -35,10 +35,10 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class CIAReaderPrivate
+class CIAReader::Private
 {
 public:
-	CIAReaderPrivate(CIAReader *q,
+	Private(CIAReader *q,
 		off64_t content_offset, uint32_t content_length,
 		const N3DS_Ticket_t *ticket,
 		uint16_t tmd_content_index);
@@ -46,7 +46,7 @@ public:
 protected:
 	CIAReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(CIAReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	CBCReaderPtr cbcReader;
@@ -59,9 +59,9 @@ public:
 #endif /* ENABLE_DECRYPTION */
 };
 
-/** CIAReaderPrivate **/
+/** CIAReader::Private **/
 
-CIAReaderPrivate::CIAReaderPrivate(CIAReader *q,
+CIAReader::Private::Private(CIAReader *q,
 	off64_t content_offset, uint32_t content_length,
 	const N3DS_Ticket_t *ticket, uint16_t tmd_content_index)
 	: q_ptr(q)
@@ -201,7 +201,7 @@ CIAReader::CIAReader(const IRpFilePtr &file,
 		const N3DS_Ticket_t *ticket,
 		uint16_t tmd_content_index)
 	: super(file)
-	, d_ptr(new CIAReaderPrivate(this, content_offset, content_length, ticket, tmd_content_index))
+	, d_ptr(new Private(this, content_offset, content_length, ticket, tmd_content_index))
 { }
 
 CIAReader::~CIAReader()

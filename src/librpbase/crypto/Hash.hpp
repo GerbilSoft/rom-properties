@@ -42,8 +42,8 @@ public:
 	~Hash();
 
 protected:
-	friend class HashPrivate;
-	HashPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(Hash)
 

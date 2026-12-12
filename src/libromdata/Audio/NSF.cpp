@@ -30,15 +30,15 @@ namespace LibRomData {
 // NOTE: Limiting the maximum chunk size to 32 KB - 1.
 #define CHUNK_SIZE_MAX 32767U
 
-class NSFPrivate final : public RomDataPrivate
+class NSF::Private final : public RomData::Private
 {
 public:
-	explicit NSFPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(NSFPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -296,16 +296,16 @@ public:
 ROMDATA_IMPL(NSF)
 ROMDATA_IMPL_systemName(NSF, "Nintendo Sound Format", "NSF", "NSF")
 
-/** NSFPrivate **/
+/** NSF::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> NSFPrivate::exts = {{
+const array<const char*, 2+1> NSF::Private::exts = {{
 	".nsf",		// Common file extension
 	".nsfe",	// Sometimes used for NSFe
 
 	nullptr
 }};
-const array<const char*, 2+1> NSFPrivate::mimeTypes = {{
+const array<const char*, 2+1> NSF::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-nsf",
@@ -313,11 +313,11 @@ const array<const char*, 2+1> NSFPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo NSFPrivate::romDataInfo = {
+const RomDataInfo NSF::Private::romDataInfo = {
 	"NSF", exts.data(), mimeTypes.data()
 };
 
-NSFPrivate::NSFPrivate(const IRpFilePtr &file)
+NSF::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the NSF header struct.
@@ -334,7 +334,7 @@ NSFPrivate::NSFPrivate(const IRpFilePtr &file)
  * If NSFe, returns the beginning of the file, right after the "NSFE" magic number.
  * @return NSFe metadata start address, or 0 on error.
  */
-uint32_t NSFPrivate::getNSFeMetadataStartAddress(void) const
+uint32_t NSF::Private::getNSFeMetadataStartAddress(void) const
 {
 	uint32_t ret = 0;
 
@@ -343,7 +343,7 @@ uint32_t NSFPrivate::getNSFeMetadataStartAddress(void) const
 			assert(!"Invalid NSF audio format.");
 			break;
 
-		case NSFPrivate::AudioFormat::NSF: {
+		case AudioFormat::NSF: {
 			const NSF_Header *const nsfHeader = &header.nsf;
 			assert(nsfHeader->version == 2);
 			if (nsfHeader->version != 2) {
@@ -363,7 +363,7 @@ uint32_t NSFPrivate::getNSFeMetadataStartAddress(void) const
 			break;
 		}
 
-		case NSFPrivate::AudioFormat::NSFe:
+		case AudioFormat::NSFe:
 			ret = static_cast<unsigned int>(sizeof(NSFe_Header));
 			break;
 	}
@@ -375,7 +375,7 @@ uint32_t NSFPrivate::getNSFeMetadataStartAddress(void) const
  * Resize nsfe.tracks to match the track count.
  * @return Number of tracks (or 0 if no track count) on success; negative POSIX error code on error.
  */
-int NSFPrivate::initNSFeTracks(void)
+int NSF::Private::initNSFeTracks(void)
 {
 	if (!nsfe.tracks.empty()) {
 		// nsfe.tracks was already initialized.
@@ -389,11 +389,11 @@ int NSFPrivate::initNSFeTracks(void)
 			assert(!"Invalid NSF audio format.");
 			return -EINVAL;
 
-		case NSFPrivate::AudioFormat::NSF:
+		case AudioFormat::NSF:
 			track_count = header.nsf.track_count;
 			break;
 
-		case NSFPrivate::AudioFormat::NSFe:
+		case AudioFormat::NSFe:
 			// 'INFO' chunk must have been loaded before calling this function.
 			assert(nsfe.has.INFO);
 			if (!nsfe.has.INFO) {
@@ -416,7 +416,7 @@ int NSFPrivate::initNSFeTracks(void)
  * @param size Size of chunk data
  * @return Vector of string offsets, or empty vector on error.
  */
-vector<NSFPrivate::strtbl_offset_t> NSFPrivate::decodeChunkOfStrings(const char *data, size_t size)
+vector<NSF::Private::strtbl_offset_t> NSF::Private::decodeChunkOfStrings(const char *data, size_t size)
 {
 	vector<strtbl_offset_t> v_ret;
 
@@ -465,7 +465,7 @@ vector<NSFPrivate::strtbl_offset_t> NSFPrivate::decodeChunkOfStrings(const char 
  * Read the NSFe metadata.
  * @return 0 on success; negative POSIX error code on error.
  */
-int NSFPrivate::readNSFeMetadata(void)
+int NSF::Private::readNSFeMetadata(void)
 {
 	off64_t pos = getNSFeMetadataStartAddress();
 	if (pos == 0) {
@@ -478,7 +478,7 @@ int NSFPrivate::readNSFeMetadata(void)
 	// Hence, we'll use file->seekAndRead(pos) for every chunk read.
 
 	// If NSF2: 'INFO', 'DATA', 'BANK', and 'NSF2' chunks are invalid.
-	const bool isNSF2 = (audioFormat != NSFPrivate::AudioFormat::NSFe);
+	const bool isNSF2 = (audioFormat != AudioFormat::NSFe);
 
 	// Temporary read buffer
 	rp::uvector<char> buf;
@@ -860,7 +860,7 @@ int NSFPrivate::readNSFeMetadata(void)
  * @param duration Duration
  * @return Formatted duration ("<?>" if negative)
  */
-string NSFPrivate::formatDuration(int32_t duration)
+string NSF::Private::formatDuration(int32_t duration)
 {
 	string s_ret;
 
@@ -883,7 +883,7 @@ string NSFPrivate::formatDuration(int32_t duration)
  * Check if any of the strings might be Shift-JIS.
  * @return True if strings might be Shift-JIS; false if not.
  */
-bool NSFPrivate::isAnyStringShiftJIS(void) const
+bool NSF::Private::isAnyStringShiftJIS(void) const
 {
 	// Using a very simple algorithm for Shift-JIS detection:
 	// If the string contains 0x83 (cp1252 'ƒ'), it's probably Shift-JIS.
@@ -943,7 +943,7 @@ bool NSFPrivate::isAnyStringShiftJIS(void) const
  * @param file Open ROM image.
  */
 NSF::NSF(const IRpFilePtr &file)
-	: super(new NSFPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(NSF);
 	d->fileType = FileType::AudioFile;
@@ -967,7 +967,7 @@ NSF::NSF(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for NSF)
 		0		// szFile (not needed for NSF)
 	};
-	d->audioFormat = static_cast<NSFPrivate::AudioFormat>(isRomSupported_static(&info));
+	d->audioFormat = static_cast<Private::AudioFormat>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->audioFormat) >= 0);
 
 	if (!d->isValid) {
@@ -982,7 +982,7 @@ NSF::NSF(const IRpFilePtr &file)
 			d->file.reset();
 			break;
 
-		case NSFPrivate::AudioFormat::NSF: {
+		case Private::AudioFormat::NSF: {
 			d->mimeType = "audio/x-nsf";	// unofficial
 
 			const NSF_Header *const nsfHeader = &d->header.nsf;
@@ -996,7 +996,7 @@ NSF::NSF(const IRpFilePtr &file)
 			break;
 		}
 
-		case NSFPrivate::AudioFormat::NSFe:
+		case Private::AudioFormat::NSFe:
 			d->mimeType = "audio/x-nsfe";	// unofficial
 
 			// Read the NSFe metadata.
@@ -1024,7 +1024,7 @@ int NSF::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(NSFPrivate::AudioFormat::Unknown);
+		return static_cast<int>(Private::AudioFormat::Unknown);
 	}
 
 	const NSF_Header *const nsfHeader =
@@ -1036,7 +1036,7 @@ int NSF::isRomSupported_static(const DetectInfo *info)
 		// Version number must be either 1 or 2.
 		if (nsfHeader->version == 1 || nsfHeader->version == 2) {
 			// Valid version number.
-			return static_cast<int>(NSFPrivate::AudioFormat::NSF);
+			return static_cast<int>(Private::AudioFormat::NSF);
 		}
 	}
 
@@ -1045,11 +1045,11 @@ int NSF::isRomSupported_static(const DetectInfo *info)
 		reinterpret_cast<const NSFe_Header*>(info->header.pData);
 	if (nsfeHeader->magic == cpu_to_be32(NSFe_MAGIC)) {
 		// It's an NSFe file.
-		return static_cast<int>(NSFPrivate::AudioFormat::NSFe);
+		return static_cast<int>(Private::AudioFormat::NSFe);
 	}
 
 	// Not supported.
-	return static_cast<int>(NSFPrivate::AudioFormat::Unknown);
+	return static_cast<int>(Private::AudioFormat::Unknown);
 }
 
 /**
@@ -1086,10 +1086,10 @@ int NSF::loadFieldData(void)
 		default:
 			assert(!"Invalid NSF audio format.");
 			break;
-		case NSFPrivate::AudioFormat::NSF:
+		case Private::AudioFormat::NSF:
 			fmt::format_to(std::back_inserter(s_nsfVersion), FSTR("NSF{:d}"), d->header.nsf.version);
 			break;
-		case NSFPrivate::AudioFormat::NSFe:
+		case Private::AudioFormat::NSFe:
 			s_nsfVersion = "NSFe";
 			break;
 	}
@@ -1117,7 +1117,7 @@ int NSF::loadFieldData(void)
 	const bool isSJIS = d->isAnyStringShiftJIS();
 
 	bool hasNSFtab = false;
-	if (d->audioFormat == NSFPrivate::AudioFormat::NSF) {
+	if (d->audioFormat == Private::AudioFormat::NSF) {
 		// NSF header
 		const NSF_Header *const nsfHeader = &d->header.nsf;
 		d->fields.setTabName(0, "NSF");
@@ -1451,7 +1451,7 @@ int NSF::loadMetaData(void)
 	// Is any string Shift-JIS?
 	const bool isSJIS = d->isAnyStringShiftJIS();
 
-	if (d->audioFormat == NSFPrivate::AudioFormat::NSF) {
+	if (d->audioFormat == Private::AudioFormat::NSF) {
 		// NSF header
 		// TODO: Override NSF2 fields with NSFe metadata, if present?
 		// NOTE: The NSF specification says ASCII, but I'm assuming

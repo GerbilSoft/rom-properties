@@ -22,15 +22,15 @@ using std::array;
 
 namespace LibRomData {
 
-class LynxPrivate final : public RomDataPrivate
+class Lynx::Private final : public RomData::Private
 {
 public:
-	explicit LynxPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(LynxPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -46,26 +46,26 @@ public:
 ROMDATA_IMPL(Lynx)
 ROMDATA_IMPL_systemName(Lynx, "Atari Lynx", "Lynx", "LNX")
 
-/** LynxPrivate **/
+/** Lynx::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> LynxPrivate::exts = {{
+const array<const char*, 2+1> Lynx::Private::exts = {{
 	".lnx",
 	".lyx",
 
 	nullptr
 }};
-const array<const char*, 1+1> LynxPrivate::mimeTypes = {{
+const array<const char*, 1+1> Lynx::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-atari-lynx-rom",
 
 	nullptr
 }};
-const RomDataInfo LynxPrivate::romDataInfo = {
+const RomDataInfo Lynx::Private::romDataInfo = {
 	"Lynx", exts.data(), mimeTypes.data()
 };
 
-LynxPrivate::LynxPrivate(const IRpFilePtr &file)
+Lynx::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -88,7 +88,7 @@ LynxPrivate::LynxPrivate(const IRpFilePtr &file)
  * @param file Open ROM file.
  */
 Lynx::Lynx(const IRpFilePtr &file)
-	: super(new LynxPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(Lynx);
 	d->mimeType = "application/x-atari-lynx-rom";	// unofficial

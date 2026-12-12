@@ -39,7 +39,7 @@ using std::wstring;
 // libfmt
 #include "rp-libfmt.h"
 
-/** RP_PropertyStore_Private **/
+/** RP_PropertyStore::Private **/
 #include "RP_PropertyStore_p.hpp"
 
 /**
@@ -49,7 +49,7 @@ using std::wstring;
  *   - pkey: PROPERTYKEY (if nullptr, not implemented)
  *   - vtype: Expected variant type.
  */
-const array<RP_PropertyStore_Private::MetaDataConv, static_cast<size_t>(Property::PropertyCount)> RP_PropertyStore_Private::metaDataConv = {{
+const array<RP_PropertyStore::Private::MetaDataConv, static_cast<size_t>(Property::PropertyCount)> RP_PropertyStore::Private::metaDataConv = {{
 	{nullptr, VT_EMPTY},			// Empty
 
 	// Audio
@@ -156,14 +156,14 @@ static inline HRESULT InitPropVariantFromInt8(_In_ CHAR iVal, _Out_ PROPVARIANT 
 	return S_OK;
 }
 
-RP_PropertyStore_Private::RP_PropertyStore_Private()
+RP_PropertyStore::Private::Private()
 	: file(nullptr)
 	, grfMode(0)
 {
 	assert(metaDataConv.back().pkey != nullptr);
 }
 
-RP_PropertyStore_Private::~RP_PropertyStore_Private()
+RP_PropertyStore::Private::~Private()
 {
 	// Clear property variants.
 	for (PROPVARIANT &pv : prop_val) {
@@ -174,7 +174,7 @@ RP_PropertyStore_Private::~RP_PropertyStore_Private()
 /** RP_PropertyStore **/
 
 RP_PropertyStore::RP_PropertyStore()
-	: d_ptr(new RP_PropertyStore_Private())
+	: d_ptr(new Private())
 {}
 
 RP_PropertyStore::~RP_PropertyStore()
@@ -269,7 +269,7 @@ IFACEMETHODIMP RP_PropertyStore::Initialize(_In_ IStream *pstream, DWORD grfMode
 
 		// Convert from the RomMetaData property indexes to
 		// Windows property keys.
-		const RP_PropertyStore_Private::MetaDataConv &conv = d->metaDataConv[(int)prop.name];
+		const Private::MetaDataConv &conv = d->metaDataConv[(int)prop.name];
 		if (!conv.pkey || conv.vtype == VT_EMPTY) {
 			// FIXME: Should assert here, but Windows doesn't support
 			// certain properties...

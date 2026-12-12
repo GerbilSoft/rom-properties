@@ -23,15 +23,15 @@ using std::string;
 
 namespace LibRomData {
 
-class Sega8BitPrivate final : public RomDataPrivate
+class Sega8Bit::Private final : public RomData::Private
 {
 public:
-	explicit Sega8BitPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Sega8BitPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -123,28 +123,28 @@ public:
 
 ROMDATA_IMPL(Sega8Bit)
 
-/** Sega8BitPrivate **/
+/** Sega8Bit::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> Sega8BitPrivate::exts = {{
+const array<const char*, 2+1> Sega8Bit::Private::exts = {{
 	".sms",	// Sega Master System
 	".gg",	// Sega Game Gear
 	// TODO: Other Sega 8-bit formats?
 
 	nullptr
 }};
-const array<const char*, 2+1> Sega8BitPrivate::mimeTypes = {{
+const array<const char*, 2+1> Sega8Bit::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-sms-rom",
 	"application/x-gamegear-rom",
 
 	nullptr
 }};
-const RomDataInfo Sega8BitPrivate::romDataInfo = {
+const RomDataInfo Sega8Bit::Private::romDataInfo = {
 	"Sega8Bit", exts.data(), mimeTypes.data()
 };
 
-Sega8BitPrivate::Sega8BitPrivate(const IRpFilePtr &file)
+Sega8Bit::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -155,7 +155,7 @@ Sega8BitPrivate::Sega8BitPrivate(const IRpFilePtr &file)
  * Get the product code.
  * @return Product code
  */
-string Sega8BitPrivate::getProductCode(void) const
+string Sega8Bit::Private::getProductCode(void) const
 {
 	const Sega8_RomHeader *const tmr = &romHeader.tmr;
 
@@ -193,7 +193,7 @@ string Sega8BitPrivate::getProductCode(void) const
  * Get the version.
  * @return Version
  */
-string Sega8BitPrivate::getVersion(void) const
+string Sega8Bit::Private::getVersion(void) const
 {
 	const Sega8_RomHeader *const tmr = &romHeader.tmr;
 
@@ -218,7 +218,7 @@ string Sega8BitPrivate::getVersion(void) const
  * Get the system ID from the TMR header.
  * @return System ID, or nullptr if not available.
  */
-const char *Sega8BitPrivate::getSystemID(void) const
+const char *Sega8Bit::Private::getSystemID(void) const
 {
 	switch ((romHeader.tmr.region_and_size >> 4) & 0xF) {
 		case Sega8_SMS_Japan:
@@ -239,7 +239,7 @@ const char *Sega8BitPrivate::getSystemID(void) const
  * Get the region code from the TMR header.
  * @return Region code, or nullptr if not available.
  */
-const char *Sega8BitPrivate::getRegionCode(void) const
+const char *Sega8Bit::Private::getRegionCode(void) const
 {
 	switch ((romHeader.tmr.region_and_size >> 4) & 0xF) {
 		case Sega8_SMS_Japan:
@@ -263,7 +263,7 @@ const char *Sega8BitPrivate::getRegionCode(void) const
  * Get the SDSC version.
  * @return SDSC version, or empty if no SDSC header is present.
  */
-string Sega8BitPrivate::getSdscVersion(void) const
+string Sega8Bit::Private::getSdscVersion(void) const
 {
 	if (!isSdscHeaderPresent()) {
 		// Not SDSC.
@@ -296,7 +296,7 @@ string Sega8BitPrivate::getSdscVersion(void) const
  * @param ptr SDSC string pointer.
  * @return SDSC string on success; empty string on error.
  */
-string Sega8BitPrivate::getSdscString(uint16_t ptr)
+string Sega8Bit::Private::getSdscString(uint16_t ptr)
 {
 	assert(file != nullptr);
 	assert(file->isOpen());
@@ -329,7 +329,7 @@ string Sega8BitPrivate::getSdscString(uint16_t ptr)
  * @param timestamp Codemasters timestamp.
  * @return Unix timestamp, or -1 on error.
  */
-rp_time_t Sega8BitPrivate::codemasters_timestamp_to_unix_time(const Sega8_Codemasters_Timestamp *timestamp)
+rp_time_t Sega8Bit::Private::codemasters_timestamp_to_unix_time(const Sega8_Codemasters_Timestamp *timestamp)
 {
 	// Convert date/time from BCD.
 	// NOTE: struct tm has some oddities:
@@ -368,7 +368,7 @@ rp_time_t Sega8BitPrivate::codemasters_timestamp_to_unix_time(const Sega8_Codema
  * @param date SDSC build date.
  * @return Unix timestamp, or -1 on error.
  */
-rp_time_t Sega8BitPrivate::sdsc_date_to_unix_time(const Sega8_SDSC_Date *date)
+rp_time_t Sega8Bit::Private::sdsc_date_to_unix_time(const Sega8_SDSC_Date *date)
 {
 	// Convert date/time from BCD.
 	// NOTE: struct tm has some oddities:
@@ -413,7 +413,7 @@ rp_time_t Sega8BitPrivate::sdsc_date_to_unix_time(const Sega8_SDSC_Date *date)
  *
  * @return True if this is a Game Gear ROM; false if not.
  */
-bool Sega8BitPrivate::isGameGearROM(void) const
+bool Sega8Bit::Private::isGameGearROM(void) const
 {
 	switch ((romHeader.tmr.region_and_size >> 4) & 0xF) {
 		case Sega8_SMS_Japan:
@@ -444,7 +444,7 @@ bool Sega8BitPrivate::isGameGearROM(void) const
  * @param file Open ROM image.
  */
 Sega8Bit::Sega8Bit(const IRpFilePtr &file)
-	: super(new Sega8BitPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(Sega8Bit);
 

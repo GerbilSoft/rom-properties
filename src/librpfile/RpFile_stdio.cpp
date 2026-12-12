@@ -32,9 +32,9 @@ using std::string_view;
 
 namespace LibRpFile {
 
-/** RpFilePrivate **/
+/** RpFile::Private **/
 
-RpFilePrivate::RpFilePrivate(RpFile *q, string_view filename, IRpFile::FileMode mode)
+RpFile::Private::Private(RpFile *q, string_view filename, IRpFile::FileMode mode)
 	: q_ptr(q)
 	, file(nullptr)
 	, mode(mode)
@@ -44,7 +44,7 @@ RpFilePrivate::RpFilePrivate(RpFile *q, string_view filename, IRpFile::FileMode 
 	STRING_ASSIGN_SV(this->filename, filename);
 }
 
-RpFilePrivate::~RpFilePrivate()
+RpFile::Private::~Private()
 {
 	if (file) {
 		fclose(file);
@@ -57,7 +57,7 @@ RpFilePrivate::~RpFilePrivate()
  * @param mode		[in] FileMode
  * @return FILE*, or nullptr on error.
  */
-FILE *RpFilePrivate::fopen_cloexec(const char *pathname, IRpFile::FileMode mode)
+FILE *RpFile::Private::fopen_cloexec(const char *pathname, IRpFile::FileMode mode)
 {
 	const char *mode_str;
 	switch (mode & RpFile::FM_MODE_MASK) {
@@ -108,7 +108,7 @@ FILE *RpFilePrivate::fopen_cloexec(const char *pathname, IRpFile::FileMode mode)
  * @param p_err		[out] 0 on success; positive POSIX error code on error
  * @return File handle, or NULL on error.
  */
-FILE *RpFilePrivate::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
+FILE *RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int *p_err)
 {
 	assert(p_isWritable != nullptr);
 	assert(p_err != nullptr);
@@ -154,7 +154,7 @@ FILE *RpFilePrivate::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, int 
  * @param mode File mode
  */
 RpFile::RpFile(std::string_view filename, FileMode mode)
-	: d_ptr(new RpFilePrivate(this, filename, mode))
+	: d_ptr(new Private(this, filename, mode))
 {
 	RP_D(RpFile);
 
@@ -264,7 +264,7 @@ RpFile::RpFile(std::string_view filename, FileMode mode)
 		// Allocate devInfo.
 		// NOTE: This is kept around until RpFile is deleted,
 		// even if the device can't be opeend for some reason.
-		d->devInfo.reset(new RpFilePrivate::DeviceInfo());
+		d->devInfo.reset(new Private::DeviceInfo());
 
 		// Get the device size from the OS.
 		rereadDeviceSizeOS();

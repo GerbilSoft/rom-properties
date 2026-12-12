@@ -23,14 +23,14 @@ using std::unique_ptr;
 #include <shellapi.h>	// for SHSTOCKICONINFO and related
 #include <shlobj.h>	// for SHGetFolderPath()
 
-class PropSheetIconPrivate
+class PropSheetIcon::Private
 {
 public:
-	PropSheetIconPrivate();
-	~PropSheetIconPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(PropSheetIconPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Static PropSheetIcon instance.
@@ -48,14 +48,14 @@ public:
 	HICON hIcon96;
 };
 
-/** PropSheetIconPrivate **/
+/** PropSheetIcon::Private **/
 
 // Singleton instance.
 // Using a static non-pointer variable in order to
 // handle proper destruction when the DLL is unloaded.
-PropSheetIcon PropSheetIconPrivate::instance;
+PropSheetIcon PropSheetIcon::Private::instance;
 
-PropSheetIconPrivate::PropSheetIconPrivate()
+PropSheetIcon::Private::Private()
 	: hIcon(nullptr)
 	, hIconSmall(nullptr)
 	, hIcon96(nullptr)
@@ -137,7 +137,7 @@ PropSheetIconPrivate::PropSheetIconPrivate()
 	}
 }
 
-PropSheetIconPrivate::~PropSheetIconPrivate()
+PropSheetIcon::Private::~Private()
 {
 	if (hIcon) {
 		DestroyIcon(hIcon);
@@ -153,7 +153,7 @@ PropSheetIconPrivate::~PropSheetIconPrivate()
 /** PropSheetIcon **/
 
 PropSheetIcon::PropSheetIcon()
-	: d_ptr(new PropSheetIconPrivate())
+	: d_ptr(new Private())
 {}
 
 PropSheetIcon::~PropSheetIcon()
@@ -167,7 +167,7 @@ PropSheetIcon::~PropSheetIcon()
  */
 PropSheetIcon *PropSheetIcon::instance(void)
 {
-	return &PropSheetIconPrivate::instance;
+	return &Private::instance;
 }
 
 /**

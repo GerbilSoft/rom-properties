@@ -11,16 +11,13 @@
 #include "RP_ExtractIcon.hpp"
 #include "CreateThumbnail.hpp"
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ExtractIconPrivate RP_ExtractIcon_Private
-
-class RP_ExtractIcon_Private
+class RP_ExtractIcon::Private
 {
 public:
-	RP_ExtractIcon_Private();
+	explicit Private();
 
 public:
-	RP_DISABLE_COPY(RP_ExtractIcon_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// ROM filename from IPersistFile::Load()

@@ -36,15 +36,15 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class Nintendo3DSFirmPrivate final : public RomDataPrivate
+class Nintendo3DSFirm::Private final : public RomData::Private
 {
 public:
-	explicit Nintendo3DSFirmPrivate(const IRpFilePtr &file, Nintendo3DSFirm::StorageType storageType);
+	explicit Private(const IRpFilePtr &file, Nintendo3DSFirm::StorageType storageType);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Nintendo3DSFirmPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -86,27 +86,27 @@ public:
 
 ROMDATA_IMPL(Nintendo3DSFirm)
 
-/** Nintendo3DSFirmPrivate **/
+/** Nintendo3DSFirm::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> Nintendo3DSFirmPrivate::exts = {{
+const array<const char*, 2+1> Nintendo3DSFirm::Private::exts = {{
 	".firm",	// boot9strap
 	".bin",		// older
 
 	nullptr
 }};
-const array<const char*, 1+1> Nintendo3DSFirmPrivate::mimeTypes = {{
+const array<const char*, 1+1> Nintendo3DSFirm::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-3ds-firm",
 
 	nullptr
 }};
-const RomDataInfo Nintendo3DSFirmPrivate::romDataInfo = {
+const RomDataInfo Nintendo3DSFirm::Private::romDataInfo = {
 	"Nintendo3DSFirm", exts.data(), mimeTypes.data()
 };
 
-Nintendo3DSFirmPrivate::Nintendo3DSFirmPrivate(const IRpFilePtr &file, Nintendo3DSFirm::StorageType storageType)
+Nintendo3DSFirm::Private::Private(const IRpFilePtr &file, Nintendo3DSFirm::StorageType storageType)
 	: super(file, &romDataInfo)
 	, storageType(storageType)
 	, cryptoType(CryptoType::Unknown)
@@ -124,7 +124,7 @@ Nintendo3DSFirmPrivate::Nintendo3DSFirmPrivate(const IRpFilePtr &file, Nintendo3
  * @param firmBuf Buffer for the firmware binary
  * @return 0 on success; negative POSIX error code on error.
  */
-int Nintendo3DSFirmPrivate::loadFirmBin(rp::uvector<uint8_t> &firmBuf)
+int Nintendo3DSFirm::Private::loadFirmBin(rp::uvector<uint8_t> &firmBuf)
 {
 	firmBuf.clear();
 
@@ -272,7 +272,7 @@ int Nintendo3DSFirmPrivate::loadFirmBin(rp::uvector<uint8_t> &firmBuf)
  * @param type Storage type; used to determine if decryption is needed.
  */
 Nintendo3DSFirm::Nintendo3DSFirm(const IRpFilePtr &file, StorageType type)
-	: super(new Nintendo3DSFirmPrivate(file, type))
+	: super(new Private(file, type))
 {
 	RP_D(Nintendo3DSFirm);
 	d->mimeType = "application/x-nintendo-3ds-firm";	// unofficial, not on fd.o
@@ -313,12 +313,12 @@ Nintendo3DSFirm::Nintendo3DSFirm(const IRpFilePtr &file, StorageType type)
 		case 0x37E96B10:
 			// NTR/SPI retail
 			// FIXME: Distinguish between NTR and SPI?
-			d->cryptoType = Nintendo3DSFirmPrivate::CryptoType::Retail;
+			d->cryptoType = Private::CryptoType::Retail;
 			break;
 		case 0x18722BC7:
 			// NTR/SPI debug
 			// FIXME: Distinguish between NTR and SPI?
-			d->cryptoType = Nintendo3DSFirmPrivate::CryptoType::Debug;
+			d->cryptoType = Private::CryptoType::Debug;
 			break;
 		default:
 			// Unknown...

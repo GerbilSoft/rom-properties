@@ -32,14 +32,14 @@ using LibWin32UI::LoadDialog_i18n;
 #include "libwin32darkmode/DarkMode.hpp"
 #include "libwin32darkmode/DarkModeCtrl.hpp"
 
-class SystemsTabPrivate
+class SystemsTab::Private
 {
 public:
-	SystemsTabPrivate();
-	~SystemsTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(SystemsTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -97,9 +97,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** SystemsTabPrivate **/
+/** SystemsTab::Private **/
 
-SystemsTabPrivate::SystemsTabPrivate()
+SystemsTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, changed(false)
@@ -107,7 +107,7 @@ SystemsTabPrivate::SystemsTabPrivate()
 	, lastDarkModeEnabled(false)
 {}
 
-SystemsTabPrivate::~SystemsTabPrivate()
+SystemsTab::Private::~Private()
 {
 	// Dark mode background brush
 	if (hbrBkgnd) {
@@ -119,7 +119,7 @@ SystemsTabPrivate::~SystemsTabPrivate()
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void SystemsTabPrivate::initDialog(void)
+void SystemsTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -173,7 +173,7 @@ void SystemsTabPrivate::initDialog(void)
 /**
  * Reset the configuration.
  */
-void SystemsTabPrivate::reset(void)
+void SystemsTab::Private::reset(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -209,7 +209,7 @@ void SystemsTabPrivate::reset(void)
 	changed = false;
 }
 
-void SystemsTabPrivate::loadDefaults(void)
+void SystemsTab::Private::loadDefaults(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -246,7 +246,7 @@ void SystemsTabPrivate::loadDefaults(void)
 /**
  * Save the configuration.
  */
-void SystemsTabPrivate::save(void)
+void SystemsTab::Private::save(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -306,7 +306,7 @@ void SystemsTabPrivate::save(void)
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK SystemsTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_INITDIALOG: {
@@ -317,8 +317,8 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 				return TRUE;
 			}
 
-			// Get the pointer to the SystemsTabPrivate object.
-			SystemsTabPrivate *const d = reinterpret_cast<SystemsTabPrivate*>(pPage->lParam);
+			// Get the pointer to the SystemsTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
 			if (!d) {
 				return TRUE;
 			}
@@ -338,9 +338,9 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No SystemsTabPrivate. Can't do anything...
+				// No SystemsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -365,14 +365,15 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No SystemsTabPrivate. Can't do anything...
+				// No SystemsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
-			if (HIWORD(wParam) != CBN_SELCHANGE)
+			if (HIWORD(wParam) != CBN_SELCHANGE) {
 				break;
+			}
 
 			// A combobox's selection has been changed.
 			// Page has been modified.
@@ -382,9 +383,9 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_RP_PROP_SHEET_RESET: {
-			auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No SystemsTabPrivate. Can't do anything...
+				// No SystemsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -394,9 +395,9 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		}
 
 		case WM_RP_PROP_SHEET_DEFAULTS: {
-			auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No SystemsTabPrivate. Can't do anything...
+				// No SystemsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -410,9 +411,9 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No SystemsTabPrivate. Can't do anything...
+					// No SystemsTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -434,9 +435,9 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 
 		case WM_THEMECHANGED:
 			if (g_darkModeSupported) {
-				auto *const d = reinterpret_cast<SystemsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No SystemsTabPrivate. Can't do anything...
+					// No SystemsTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -468,7 +469,7 @@ INT_PTR CALLBACK SystemsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam,
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK SystemsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK SystemsTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -494,7 +495,7 @@ UINT CALLBACK SystemsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETP
 /** SystemsTab **/
 
 SystemsTab::SystemsTab(void)
-	: d_ptr(new SystemsTabPrivate())
+	: d_ptr(new Private())
 {}
 
 SystemsTab::~SystemsTab()
@@ -529,10 +530,10 @@ HPROPSHEETPAGE SystemsTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_SYSTEMS);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = SystemsTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = SystemsTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

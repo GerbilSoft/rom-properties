@@ -41,14 +41,14 @@ using LibWin32UI::LoadDialog_i18n;
 #include "libwin32darkmode/DarkModeCtrl.hpp"
 #include "libwin32darkmode/ListViewUtil.hpp"
 
-class AchievementsTabPrivate
+class AchievementsTab::Private
 {
 public:
-	AchievementsTabPrivate();
-	~AchievementsTabPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(AchievementsTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/**
@@ -106,9 +106,9 @@ public:
 	bool lastDarkModeEnabled;
 };
 
-/** AchievementsTabPrivate **/
+/** AchievementsTab::Private **/
 
-AchievementsTabPrivate::AchievementsTabPrivate()
+AchievementsTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, colorAltRow(0)
@@ -118,7 +118,7 @@ AchievementsTabPrivate::AchievementsTabPrivate()
 {
 }
 
-AchievementsTabPrivate::~AchievementsTabPrivate()
+AchievementsTab::Private::~Private()
 {
 	if (hbrAltRow) {
 		DeleteBrush(hbrAltRow);
@@ -137,7 +137,7 @@ AchievementsTabPrivate::~AchievementsTabPrivate()
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK AchievementsTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	RP_UNUSED(wParam);
 
@@ -146,13 +146,15 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return TRUE;
+			}
 
-			// Get the pointer to the AchievementsTabPrivate object.
-			AchievementsTabPrivate *const d = reinterpret_cast<AchievementsTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the AchievementsTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return TRUE;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -178,9 +180,9 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<AchievementsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AchievementsTabPrivate. Can't do anything...
+				// No AchievementsTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -200,9 +202,9 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
 		}
 
 		case WM_SYSCOLORCHANGE: {
-			auto *const d = reinterpret_cast<AchievementsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AchievementsTabPrivate. Can't do anything...
+				// No AchievementsTab::Private. Can't do anything...
 				return false;
 			}
 
@@ -216,9 +218,9 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<AchievementsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No AchievementsTabPrivate. Can't do anything...
+					// No AchievementsTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -239,9 +241,9 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
 			break;
 
 		case WM_THEMECHANGED: {
-			auto *const d = reinterpret_cast<AchievementsTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No AchievementsTabPrivate. Can't do anything...
+				// No AchievementsTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -276,7 +278,7 @@ INT_PTR CALLBACK AchievementsTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wP
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK AchievementsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK AchievementsTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -302,7 +304,7 @@ UINT CALLBACK AchievementsTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPS
 /**
  * Update the ListView style.
  */
-void AchievementsTabPrivate::updateListViewStyle(void)
+void AchievementsTab::Private::updateListViewStyle(void)
 {
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_ACHIEVEMENTS_LIST);
 	assert(hListView != nullptr);
@@ -331,7 +333,7 @@ void AchievementsTabPrivate::updateListViewStyle(void)
 /**
  * Update the ListView ImageList.
  */
-void AchievementsTabPrivate::updateImageList(void)
+void AchievementsTab::Private::updateImageList(void)
 {
 	// Remove the current ImageList from the ListView.
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_ACHIEVEMENTS_LIST);
@@ -409,7 +411,7 @@ void AchievementsTabPrivate::updateImageList(void)
  * @param plvcd	[in/out] NMLVCUSTOMDRAW
  * @return Return value.
  */
-inline int AchievementsTabPrivate::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
+inline int AchievementsTab::Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
 {
 	int result = CDRF_DODEFAULT;
 	switch (plvcd->nmcd.dwDrawStage) {
@@ -521,7 +523,7 @@ inline int AchievementsTabPrivate::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd)
 /**
  * Reset the configuration.
  */
-void AchievementsTabPrivate::reset(void)
+void AchievementsTab::Private::reset(void)
 {
 	// Load achievements.
 	HWND hListView = GetDlgItem(hWndPropSheet, IDC_ACHIEVEMENTS_LIST);
@@ -637,7 +639,7 @@ void AchievementsTabPrivate::reset(void)
 /** AchievementsTab **/
 
 AchievementsTab::AchievementsTab(void)
-	: d_ptr(new AchievementsTabPrivate())
+	: d_ptr(new Private())
 {}
 
 AchievementsTab::~AchievementsTab()
@@ -672,10 +674,10 @@ HPROPSHEETPAGE AchievementsTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_ACHIEVEMENTS);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = AchievementsTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = AchievementsTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

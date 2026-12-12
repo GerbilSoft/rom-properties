@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "GcnPartition.hpp"
+
 #include <cstdint>
 #include "../Console/gcn_structs.h"
 
@@ -21,20 +23,18 @@ namespace LibRpBase {
 
 namespace LibRomData {
 
-class GcnPartition;
-
-class GcnPartitionPrivate
+class GcnPartition::Private
 {
 public:
-	GcnPartitionPrivate(GcnPartition *q,
+	Private(GcnPartition *q,
 		off64_t partition_offset, off64_t data_size,
 		uint8_t offsetShift = 0);
-	virtual ~GcnPartitionPrivate() = default;
+	virtual ~Private() = default;
 
 protected:
 	GcnPartition *const q_ptr;
 public:
-	RP_DISABLE_COPY(GcnPartitionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Offsets (-1 == error)

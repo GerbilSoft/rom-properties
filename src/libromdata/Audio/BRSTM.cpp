@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class BRSTMPrivate final : public RomDataPrivate
+class BRSTM::Private final : public RomData::Private
 {
 public:
-	explicit BRSTMPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(BRSTMPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -71,26 +71,26 @@ public:
 ROMDATA_IMPL(BRSTM)
 ROMDATA_IMPL_systemName(BRSTM, "Nintendo Wii", "Wii", "Wii")
 
-/** BRSTMPrivate **/
+/** BRSTM::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> BRSTMPrivate::exts = {{
+const array<const char*, 1+1> BRSTM::Private::exts = {{
 	".brstm",
 
 	nullptr
 }};
-const array<const char*, 1+1> BRSTMPrivate::mimeTypes = {{
+const array<const char*, 1+1> BRSTM::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-brstm",
 
 	nullptr
 }};
-const RomDataInfo BRSTMPrivate::romDataInfo = {
+const RomDataInfo BRSTM::Private::romDataInfo = {
 	"BRSTM", exts.data(), mimeTypes.data()
 };
 
-BRSTMPrivate::BRSTMPrivate(const IRpFilePtr &file)
+BRSTM::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, needsByteswap(false)
 {
@@ -115,7 +115,7 @@ BRSTMPrivate::BRSTMPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 BRSTM::BRSTM(const IRpFilePtr &file)
-	: super(new BRSTMPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(BRSTM);
 	d->mimeType = "audio/x-brstm";	// unofficial, not on fd.o

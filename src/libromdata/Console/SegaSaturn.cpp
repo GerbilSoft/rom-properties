@@ -33,15 +33,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class SegaSaturnPrivate final : public RomDataPrivate
+class SegaSaturn::Private final : public RomData::Private
 {
 public:
-	explicit SegaSaturnPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(SegaSaturnPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -151,13 +151,13 @@ public:
 	void parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) const;
 };
 
-/** SegaSaturnPrivate **/
+/** SegaSaturn::Private **/
 
 ROMDATA_IMPL(SegaSaturn)
 ROMDATA_IMPL_systemName(SegaSaturn, "Sega Saturn", "Saturn", "Sat")
 
 /* RomDataInfo */
-const array<const char*, 2+1> SegaSaturnPrivate::exts = {{
+const array<const char*, 2+1> SegaSaturn::Private::exts = {{
 	".iso",	// ISO-9660 (2048-byte)
 	".bin",	// Raw (2352-byte)
 
@@ -167,25 +167,25 @@ const array<const char*, 2+1> SegaSaturnPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> SegaSaturnPrivate::mimeTypes = {{
+const array<const char*, 1+1> SegaSaturn::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-saturn-rom",
 
 	nullptr
 }};
-const RomDataInfo SegaSaturnPrivate::romDataInfo = {
+const RomDataInfo SegaSaturn::Private::romDataInfo = {
 	"SegaSaturn", exts.data(), mimeTypes.data()
 };
 
 // Region code bitfield names
-const array<const char*, 4> SegaSaturnPrivate::region_code_bitfield_names = {{
+const array<const char*, 4> SegaSaturn::Private::region_code_bitfield_names = {{
 	NOP_C_("Region", "Japan"),
 	NOP_C_("Region", "Taiwan"),
 	NOP_C_("Region", "USA"),
 	NOP_C_("Region", "Europe"),
 }};
 
-SegaSaturnPrivate::SegaSaturnPrivate(const IRpFilePtr &file)
+SegaSaturn::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, discType(DiscType::Unknown)
 	, saturn_region(0)
@@ -200,7 +200,7 @@ SegaSaturnPrivate::SegaSaturnPrivate(const IRpFilePtr &file)
  * @param size Size of peripherals.
  * @return peripherals bitfield.
  */
-uint32_t SegaSaturnPrivate::parsePeripherals(const char *peripherals, int size)
+uint32_t SegaSaturn::Private::parsePeripherals(const char *peripherals, int size)
 {
 	assert(peripherals != nullptr);
 	assert(size > 0);
@@ -248,7 +248,7 @@ uint32_t SegaSaturnPrivate::parsePeripherals(const char *peripherals, int size)
  * @param size Size of region_codes.
  * @return SaturnRegion bitfield.
  */
-unsigned int SegaSaturnPrivate::parseRegionCodes(const char *region_codes, int size)
+unsigned int SegaSaturn::Private::parseRegionCodes(const char *region_codes, int size)
 {
 	assert(region_codes != nullptr);
 	assert(size > 0);
@@ -290,7 +290,7 @@ unsigned int SegaSaturnPrivate::parseRegionCodes(const char *region_codes, int s
  * Get the disc publisher.
  * @return Disc publisher.
  */
-string SegaSaturnPrivate::getPublisher(void) const
+string SegaSaturn::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -333,7 +333,7 @@ string SegaSaturnPrivate::getPublisher(void) const
  * @param disc_num	[out] Disc number.
  * @param disc_total	[out] Total number of discs.
  */
-void SegaSaturnPrivate::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) const
+void SegaSaturn::Private::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) const
 {
 	disc_num = 0;
 	disc_total = 0;
@@ -368,7 +368,7 @@ void SegaSaturnPrivate::parseDiscNumber(uint8_t &disc_num, uint8_t &disc_total) 
  * @param file Open ROM image.
  */
 SegaSaturn::SegaSaturn(const IRpFilePtr &file)
-	: super(new SegaSaturnPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disc images.
 	RP_D(SegaSaturn);
@@ -396,10 +396,10 @@ SegaSaturn::SegaSaturn(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for SegaSaturn)
 		0		// szFile (not needed for SegaSaturn)
 	};
-	d->discType = static_cast<SegaSaturnPrivate::DiscType>(isRomSupported_static(&info));
+	d->discType = static_cast<Private::DiscType>(isRomSupported_static(&info));
 
 	switch (d->discType) {
-		case SegaSaturnPrivate::DiscType::Iso2048:
+		case Private::DiscType::Iso2048:
 			// 2048-byte sectors.
 			// TODO: Determine session start address.
 			memcpy(&d->discHeader, &sector, sizeof(d->discHeader));
@@ -409,7 +409,7 @@ SegaSaturn::SegaSaturn(const IRpFilePtr &file)
 				d->fileType = FileType::BootSector;
 			}
 			break;
-		case SegaSaturnPrivate::DiscType::Iso2352:
+		case Private::DiscType::Iso2352:
 			// 2352-byte sectors.
 			// Assuming Mode 1. (TODO: Check for Mode 2.)
 			memcpy(&d->discHeader, &sector.m1.data, sizeof(d->discHeader));
@@ -426,7 +426,7 @@ SegaSaturn::SegaSaturn(const IRpFilePtr &file)
 		d->discHeader.area_symbols, sizeof(d->discHeader.area_symbols));
 
 	// Is PAL? (TODO: Multi-region?)
-	d->isPAL = (d->saturn_region == SegaSaturnPrivate::SATURN_REGION_EUROPE);
+	d->isPAL = (d->saturn_region == Private::SATURN_REGION_EUROPE);
 }
 
 /**
@@ -445,7 +445,7 @@ int SegaSaturn::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(SegaSaturnPrivate::DiscType::Unknown);
+		return static_cast<int>(Private::DiscType::Unknown);
 	}
 
 	// Check for Sega Saturn HW and Maker ID.
@@ -455,7 +455,7 @@ int SegaSaturn::isRomSupported_static(const DetectInfo *info)
 	if (!memcmp(ip0000_bin->hw_id, SATURN_IP0000_BIN_HW_ID, sizeof(ip0000_bin->hw_id))) {
 		// Found HW ID at 0x0000.
 		// This is a 2048-byte sector image.
-		return static_cast<int>(SegaSaturnPrivate::DiscType::Iso2048);
+		return static_cast<int>(Private::DiscType::Iso2048);
 	}
 
 	// 0x0010: 2352-byte sectors;
@@ -466,14 +466,14 @@ int SegaSaturn::isRomSupported_static(const DetectInfo *info)
 		if (Cdrom2352Reader::isDiscSupported_static(info->header.pData, info->header.size) >= 0) {
 			// Found CD-ROM sync bytes.
 			// This is a 2352-byte sector image.
-			return static_cast<int>(SegaSaturnPrivate::DiscType::Iso2352);
+			return static_cast<int>(Private::DiscType::Iso2352);
 		}
 	}
 
 	// TODO: Check for other formats, including CDI and NRG?
 
 	// Not supported.
-	return static_cast<int>(SegaSaturnPrivate::DiscType::Unknown);
+	return static_cast<int>(Private::DiscType::Unknown);
 }
 
 /**

@@ -44,15 +44,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class PalmOSPrivate final : public RomDataPrivate
+class PalmOS::Private final : public RomData::Private
 {
 public:
-	explicit PalmOSPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PalmOSPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -97,15 +97,15 @@ public:
 ROMDATA_IMPL(PalmOS)
 ROMDATA_IMPL_systemName(PalmOS, "Palm OS", "Palm OS", "Palm")
 
-/** PalmOSPrivate **/
+/** PalmOS::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> PalmOSPrivate::exts = {{
+const array<const char*, 1+1> PalmOS::Private::exts = {{
 	".prc",
 
 	nullptr
 }};
-const array<const char*, 3+1> PalmOSPrivate::mimeTypes = {{
+const array<const char*, 3+1> PalmOS::Private::mimeTypes = {{
 	// Vendor-specific MIME types from FreeDesktop.org.
 	"application/vnd.palm",
 
@@ -116,11 +116,11 @@ const array<const char*, 3+1> PalmOSPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo PalmOSPrivate::romDataInfo = {
+const RomDataInfo PalmOS::Private::romDataInfo = {
 	"PalmOS", exts.data(), mimeTypes.data()
 };
 
-PalmOSPrivate::PalmOSPrivate(const IRpFilePtr &file)
+PalmOS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the PRC header struct.
@@ -133,7 +133,7 @@ PalmOSPrivate::PalmOSPrivate(const IRpFilePtr &file)
  * @param id ID, or 0 for "first available"
  * @return Pointer to resource header, or nullptr if not found.
  */
-const PalmOS_PRC_ResHeader_t *PalmOSPrivate::findResHeader(uint32_t type, uint16_t id) const
+const PalmOS_PRC_ResHeader_t *PalmOS::Private::findResHeader(uint32_t type, uint16_t id) const
 {
 	if (resHeaders.empty()) {
 		// No resource headers...
@@ -164,7 +164,7 @@ const PalmOS_PRC_ResHeader_t *PalmOSPrivate::findResHeader(uint32_t type, uint16
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr PalmOSPrivate::loadIcon(void)
+rp_image_const_ptr PalmOS::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -335,7 +335,7 @@ rp_image_const_ptr PalmOSPrivate::loadIcon(void)
  * @param id		[in] Resource ID
  * @return String resource, or empty string if not found.
  */
-string PalmOSPrivate::load_string(uint32_t type, uint16_t id)
+string PalmOS::Private::load_string(uint32_t type, uint16_t id)
 {
 	string s_ret;
 
@@ -385,12 +385,12 @@ string PalmOSPrivate::load_string(uint32_t type, uint16_t id)
  * @param file Open ROM image.
  */
 PalmOS::PalmOS(const IRpFilePtr &file)
-	: super(new PalmOSPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles resource files.
 	// Defaulting to "ResourceLibrary". We'll check for other types later.
 	RP_D(PalmOS);
-	d->mimeType = PalmOSPrivate::mimeTypes[0];
+	d->mimeType = Private::mimeTypes[0];
 
 	if (!d->file) {
 		// Could not ref() the file handle.
@@ -475,7 +475,7 @@ int PalmOS::isRomSupported_static(const DetectInfo *info)
 
 	// NOTE: File extension must match, and the type field must be non-zero.
 	bool ok = false;
-	for (const char *const *ext = PalmOSPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {

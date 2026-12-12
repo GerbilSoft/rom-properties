@@ -50,7 +50,6 @@ namespace LibRpTexture {
 
 class rp_image_backend;
 
-class rp_image_private;
 class rp_image
 {
 public:
@@ -88,8 +87,8 @@ public:
 	~rp_image();
 
 private:
-	friend class rp_image_private;
-	rp_image_private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(rp_image)
 

@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class PEResourceReaderPrivate;
 class PEResourceReader final : public LibRpBase::IResourceReader
 {
 public:
@@ -33,8 +32,8 @@ public:
 private:
 	typedef LibRpBase::IResourceReader super;
 protected:
-	friend class PEResourceReaderPrivate;
-	PEResourceReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(PEResourceReader)
 

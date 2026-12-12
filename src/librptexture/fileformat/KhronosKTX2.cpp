@@ -53,15 +53,15 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class KhronosKTX2Private final : public FileFormatPrivate
+class KhronosKTX2::Private final : public FileFormat::Private
 {
 public:
-	KhronosKTX2Private(KhronosKTX2 *q, const IRpFilePtr &file);
+	explicit Private(KhronosKTX2 *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(KhronosKTX2Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -135,26 +135,26 @@ public:
 
 FILEFORMAT_IMPL(KhronosKTX2)
 
-/** KhronosKTX2Private **/
+/** KhronosKTX2::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> KhronosKTX2Private::exts = {{
+const array<const char*, 1+1> KhronosKTX2::Private::exts = {{
 	// TODO: Include ".ktx" too?
 	".ktx2",
 
 	nullptr
 }};
-const array<const char*, 1+1> KhronosKTX2Private::mimeTypes = {{
+const array<const char*, 1+1> KhronosKTX2::Private::mimeTypes = {{
 	// Official MIME types.
 	"image/ktx2",
 
 	nullptr
 }};
-const TextureInfo KhronosKTX2Private::textureInfo = {
+const TextureInfo KhronosKTX2::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-KhronosKTX2Private::KhronosKTX2Private(KhronosKTX2 *q, const IRpFilePtr &file)
+KhronosKTX2::Private::Private(KhronosKTX2 *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, flipOp(rp_image::FLIP_V)
 {
@@ -168,7 +168,7 @@ KhronosKTX2Private::KhronosKTX2Private(KhronosKTX2 *q, const IRpFilePtr &file)
  * @param mip Mipmap number (0 == full image)
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr KhronosKTX2Private::loadImage(int mip)
+rp_image_const_ptr KhronosKTX2::Private::loadImage(int mip)
 {
 	rp_image_ptr img;
 
@@ -653,7 +653,7 @@ rp_image_const_ptr KhronosKTX2Private::loadImage(int mip)
 /**
  * Load key/value data.
  */
-void KhronosKTX2Private::loadKeyValueData(void)
+void KhronosKTX2::Private::loadKeyValueData(void)
 {
 	if (!kv_data.empty()) {
 		// Key/value data is already loaded.
@@ -806,7 +806,7 @@ void KhronosKTX2Private::loadKeyValueData(void)
  * @param file Open ROM image.
  */
 KhronosKTX2::KhronosKTX2(const IRpFilePtr &file)
-	: super(new KhronosKTX2Private(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(KhronosKTX2);
 	d->mimeType = "image/ktx2";	// official
@@ -1071,7 +1071,7 @@ rp_image_const_ptr KhronosKTX2::mipmap(int mip) const
 	}
 
 	// Load the image at the specified mipmap level.
-	return const_cast<KhronosKTX2Private*>(d)->loadImage(mip);
+	return const_cast<Private*>(d)->loadImage(mip);
 }
 
 } // namespace LibRpTexture

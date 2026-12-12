@@ -43,16 +43,16 @@ using std::vector;
 
 namespace LibRpTexture {
 
-class ICOPrivate final : public FileFormatPrivate
+class ICO::Private final : public FileFormat::Private
 {
 public:
-	ICOPrivate(ICO *q, const IRpFilePtr &file);
-	ICOPrivate(ICO *q, const IResourceReaderPtr &resReader, uint16_t type, int id, int lang);
+	explicit Private(ICO *q, const IRpFilePtr &file);
+	explicit Private(ICO *q, const IResourceReaderPtr &resReader, uint16_t type, int id, int lang);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(ICOPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -251,10 +251,10 @@ public:
 
 FILEFORMAT_IMPL(ICO)
 
-/** ICOPrivate **/
+/** ICO::Private **/
 
 /* TextureInfo */
-const array<const char*, 3+1> ICOPrivate::exts = {{
+const array<const char*, 3+1> ICO::Private::exts = {{
 	".ico",
 	".cur",
 
@@ -264,7 +264,7 @@ const array<const char*, 3+1> ICOPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 9+1> ICOPrivate::mimeTypes = {{
+const array<const char*, 9+1> ICO::Private::mimeTypes = {{
 	// Official MIME types.
 	"image/vnd.microsoft.icon",
 
@@ -283,11 +283,11 @@ const array<const char*, 9+1> ICOPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo ICOPrivate::textureInfo = {
+const TextureInfo ICO::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-ICOPrivate::ICOPrivate(ICO *q, const IRpFilePtr &file)
+ICO::Private::Private(ICO *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 	, iconType(IconType::Unknown)
 {
@@ -299,7 +299,7 @@ ICOPrivate::ICOPrivate(ICO *q, const IRpFilePtr &file)
 	dir.data = icodir_ico();
 }
 
-ICOPrivate::ICOPrivate(ICO *q, const IResourceReaderPtr &resReader, uint16_t type, int id, int lang)
+ICO::Private::Private(ICO *q, const IResourceReaderPtr &resReader, uint16_t type, int id, int lang)
 	: super(q, resReader, &textureInfo)
 	, iconType(IconType::Unknown)
 {
@@ -343,7 +343,7 @@ ICOPrivate::ICOPrivate(ICO *q, const IResourceReaderPtr &resReader, uint16_t typ
  * @param pHeader	[in] IconBitmapHeader_t
  * @return Useful data (on error, all values will be 0)
  */
-ICOPrivate::IconBitmapHeader_data ICOPrivate::getIconBitmapHeaderData(const IconBitmapHeader_t *pHeader)
+ICO::Private::IconBitmapHeader_data ICO::Private::getIconBitmapHeaderData(const IconBitmapHeader_t *pHeader)
 {
 	IconBitmapHeader_data data = {0, 0, 0, false};
 
@@ -413,7 +413,7 @@ ICOPrivate::IconBitmapHeader_data ICOPrivate::getIconBitmapHeaderData(const Icon
  * @param data	[in] IconBitmapHeader_data
  * @return Pixel format name, or empty string on error
  */
-string ICOPrivate::getIconPixelFormat(const IconBitmapHeader_data &data)
+string ICO::Private::getIconPixelFormat(const IconBitmapHeader_data &data)
 {
 	// Determine pixel format based on bitcount.
 	// TODO: Other bitcounts?
@@ -452,7 +452,7 @@ string ICOPrivate::getIconPixelFormat(const IconBitmapHeader_data &data)
  * This function will also select the "best" icon to use.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ICOPrivate::loadIconDirectory_Win3(void)
+int ICO::Private::loadIconDirectory_Win3(void)
 {
 	// TODO: Windows Vista uses BITMAPINFOHEADER to select an icon.
 	// Don't remember the reference for this, probably The Old New Thing...
@@ -611,7 +611,7 @@ int ICOPrivate::loadIconDirectory_Win3(void)
  * @param idx Icon's bitmap index (-1 for "best")
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ICOPrivate::loadImage_Win1(int idx)
+rp_image_const_ptr ICO::Private::loadImage_Win1(int idx)
 {
 	// Icon data is located immediately after the header.
 	// Each icon is actually two icons: a 1bpp mask, then a 1bpp icon.
@@ -705,7 +705,7 @@ rp_image_const_ptr ICOPrivate::loadImage_Win1(int idx)
  * @param idx Icon's bitmap index (-1 for "best")
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ICOPrivate::loadImage_Win3(int idx)
+rp_image_const_ptr ICO::Private::loadImage_Win3(int idx)
 {
 	// Icon image header was already loaded by loadIconDirectory_Win3().
 	// TODO: Verify dwBytesInRes.
@@ -1081,7 +1081,7 @@ rp_image_const_ptr ICOPrivate::loadImage_Win3(int idx)
  * @param idx Icon's bitmap index (-1 for "best")
  * @return Image, or nullptr on error.
  */
-rp_image_ptr ICOPrivate::loadImage_WinVista_PNG(int idx)
+rp_image_ptr ICO::Private::loadImage_WinVista_PNG(int idx)
 {
 	rp_image_ptr img;
 
@@ -1156,7 +1156,7 @@ rp_image_ptr ICOPrivate::loadImage_WinVista_PNG(int idx)
  * @param idx Icon's bitmap index (-1 for "best")
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr ICOPrivate::loadImage(int idx)
+rp_image_const_ptr ICO::Private::loadImage(int idx)
 {
 	// NOTE: d->img_icon caching is handled by ICO::loadInternalImage().
 
@@ -1198,7 +1198,7 @@ rp_image_const_ptr ICOPrivate::loadImage(int idx)
  * @param file Open ROM image.
  */
 ICO::ICO(const IRpFilePtr &file)
-	: super(new ICOPrivate(this, file))
+	: super(new Private(this, file))
 {
 	init(false);
 }
@@ -1220,7 +1220,7 @@ ICO::ICO(const IRpFilePtr &file)
  * @param lang		[in] Language ID (-1 for "first entry")
  */
 ICO::ICO(const LibRpBase::IResourceReaderPtr &resReader, uint16_t type, int id, int lang)
-	: super(new ICOPrivate(this, resReader, type, id, lang))
+	: super(new Private(this, resReader, type, id, lang))
 {
 	init(true);
 }
@@ -1240,7 +1240,7 @@ void ICO::init(bool res)
 
 	// Read the ICONDIR.
 	IRpFilePtr f_icondir;
-	using icodir_res = ICOPrivate::icodir_res;
+	using icodir_res = Private::icodir_res;
 	if (res && std::holds_alternative<icodir_res>(d->dir.data)) {
 		const auto &res = std::get<icodir_res>(d->dir.data);
 		f_icondir = res.resReader->open(res.type, res.id, res.lang);
@@ -1269,7 +1269,7 @@ void ICO::init(bool res)
 
 	// Determine the icon type.
 	// NOTE: d->iconType is already set if loading from a Windows resource.
-	// Only set it if it's still ICOPrivate::IconType::Unknown.
+	// Only set it if it's still Private::IconType::Unknown.
 	bool isWin1_Both = false;
 	switch (le16_to_cpu(d->icoHeader.win1[0].format)) {
 		default:
@@ -1286,16 +1286,16 @@ void ICO::init(bool res)
 					d->dir.data = std::monostate();
 					return;
 				case ICO_WIN3_TYPE_ICON:
-					if (d->iconType == ICOPrivate::IconType::Unknown) {
-						d->iconType = ICOPrivate::IconType::Icon_Win3;
+					if (d->iconType == Private::IconType::Unknown) {
+						d->iconType = Private::IconType::Icon_Win3;
 						d->dir.rt = RT_ICON;
 					}
 					d->mimeType = "image/vnd.microsoft.icon";
 					d->textureFormatName = "Windows 3.x Icon";
 					break;
 				case ICO_WIN3_TYPE_CURSOR:
-					if (d->iconType == ICOPrivate::IconType::Unknown) {
-						d->iconType = ICOPrivate::IconType::Cursor_Win3;
+					if (d->iconType == Private::IconType::Unknown) {
+						d->iconType = Private::IconType::Cursor_Win3;
 						d->dir.rt = RT_CURSOR;
 					}
 					d->mimeType = "image/vnd.microsoft.cursor";
@@ -1319,8 +1319,8 @@ void ICO::init(bool res)
 			// fall-through
 		case ICO_WIN1_FORMAT_ICON_DIB:
 		case ICO_WIN1_FORMAT_ICON_DDB:
-			if (d->iconType == ICOPrivate::IconType::Unknown) {
-				d->iconType = ICOPrivate::IconType::Icon_Win1;
+			if (d->iconType == Private::IconType::Unknown) {
+				d->iconType = Private::IconType::Icon_Win1;
 				d->dir.rt = RT_ICON;
 			}
 			// TODO: Different MIME type for Windows 1.x?
@@ -1333,8 +1333,8 @@ void ICO::init(bool res)
 			// fall-through
 		case ICO_WIN1_FORMAT_CURSOR_DIB:
 		case ICO_WIN1_FORMAT_CURSOR_DDB:
-			if (d->iconType == ICOPrivate::IconType::Unknown) {
-				d->iconType = ICOPrivate::IconType::Cursor_Win1;
+			if (d->iconType == Private::IconType::Unknown) {
+				d->iconType = Private::IconType::Cursor_Win1;
 				d->dir.rt = RT_CURSOR;
 			}
 			// TODO: Different MIME type for Windows 1.x?
@@ -1371,18 +1371,18 @@ void ICO::init(bool res)
 			d->dir.data = std::monostate();
 			return;
 
-		case ICOPrivate::IconType::Icon_Win1:
-		case ICOPrivate::IconType::Cursor_Win1:
-		case ICOPrivate::IconType::IconRes_Win1:
-		case ICOPrivate::IconType::CursorRes_Win1:
+		case Private::IconType::Icon_Win1:
+		case Private::IconType::Cursor_Win1:
+		case Private::IconType::IconRes_Win1:
+		case Private::IconType::CursorRes_Win1:
 			d->dimensions[0] = le16_to_cpu(d->icoHeader.win1[0].width);
 			d->dimensions[1] = le16_to_cpu(d->icoHeader.win1[0].height);
 			break;
 
-		case ICOPrivate::IconType::Icon_Win3:
-		case ICOPrivate::IconType::Cursor_Win3:
-		case ICOPrivate::IconType::IconRes_Win3:
-		case ICOPrivate::IconType::CursorRes_Win3: {
+		case Private::IconType::Icon_Win3:
+		case Private::IconType::Cursor_Win3:
+		case Private::IconType::IconRes_Win3:
+		case Private::IconType::CursorRes_Win3: {
 			if (d->dir.bestIcon_idx < 0 || d->dir.bestIcon_idx >= static_cast<int>(d->iconBitmapHeaders.size())) {
 				// No "best" icon...
 				d->file.reset();
@@ -1390,8 +1390,8 @@ void ICO::init(bool res)
 				return;
 			}
 
-			const ICOPrivate::IconBitmapHeader_t *const pIconHeader = &d->iconBitmapHeaders[d->dir.bestIcon_idx];
-			ICOPrivate::IconBitmapHeader_data data = d->getIconBitmapHeaderData(pIconHeader);
+			const Private::IconBitmapHeader_t *const pIconHeader = &d->iconBitmapHeaders[d->dir.bestIcon_idx];
+			Private::IconBitmapHeader_data data = d->getIconBitmapHeaderData(pIconHeader);
 			if (data.bitcount == 0) {
 				// Not supported...
 				d->file.reset();
@@ -1427,13 +1427,13 @@ const char *ICO::pixelFormat(void) const
 			assert(!"Invalid icon type?");
 			return nullptr;
 
-		case ICOPrivate::IconType::Icon_Win1:
-		case ICOPrivate::IconType::Cursor_Win1:
+		case Private::IconType::Icon_Win1:
+		case Private::IconType::Cursor_Win1:
 			// Windows 1.x only supports monochrome.
 			return "1bpp";
 
-		case ICOPrivate::IconType::Icon_Win3:
-		case ICOPrivate::IconType::Cursor_Win3: {
+		case Private::IconType::Icon_Win3:
+		case Private::IconType::Cursor_Win3: {
 			if (d->pixel_format[0] != '\0') {
 				return d->pixel_format;
 			}
@@ -1451,13 +1451,13 @@ const char *ICO::pixelFormat(void) const
 				idx = 0;
 			}
 
-			ICOPrivate::IconBitmapHeader_data data = d->getIconBitmapHeaderData(&d->iconBitmapHeaders[idx]);
+			Private::IconBitmapHeader_data data = d->getIconBitmapHeaderData(&d->iconBitmapHeaders[idx]);
 			string s_pixel_format = d->getIconPixelFormat(data);
 			if (s_pixel_format.empty()) {
 				return C_("RomData", "Unknown");
 			}
 
-			snprintf(const_cast<ICOPrivate*>(d)->pixel_format, sizeof(d->pixel_format), "%s", s_pixel_format.c_str());
+			snprintf(const_cast<Private*>(d)->pixel_format, sizeof(d->pixel_format), "%s", s_pixel_format.c_str());
 			return d->pixel_format;
 		}
 	}
@@ -1482,7 +1482,7 @@ int ICO::getFields(RomFields *fields) const
 		return -EIO;
 	}
 
-	using icodir_ico = ICOPrivate::icodir_ico;
+	using icodir_ico = Private::icodir_ico;
 	if (!std::holds_alternative<icodir_ico>(d->dir.data)) {
 		// Only adding fields for standalone .ico files right now,
 		// not for .exe/.dll resources.
@@ -1517,7 +1517,7 @@ int ICO::getFields(RomFields *fields) const
 
 		for (int i = 0; i < icon_count; i++) {
 			// Get the icon.
-			v_icons->at(i) = const_cast<ICOPrivate*>(d)->loadImage(i);
+			v_icons->at(i) = const_cast<Private*>(d)->loadImage(i);
 
 			// Add text fields.
 			auto &data_row = vv_text->at(i);
@@ -1535,7 +1535,7 @@ int ICO::getFields(RomFields *fields) const
 
 		for (int i = 0; i < icon_count; i++) {
 			// Get the icon dimensions and color depth.
-			ICOPrivate::IconBitmapHeader_data data = d->getIconBitmapHeaderData(&d->iconBitmapHeaders[i]);
+			Private::IconBitmapHeader_data data = d->getIconBitmapHeaderData(&d->iconBitmapHeaders[i]);
 			auto &data_row = vv_text->at(i);
 
 			if (data.bitcount == 0) {
@@ -1546,7 +1546,7 @@ int ICO::getFields(RomFields *fields) const
 			}
 
 			// Get the icon.
-			v_icons->at(i) = const_cast<ICOPrivate*>(d)->loadImage(i);
+			v_icons->at(i) = const_cast<Private*>(d)->loadImage(i);
 
 			// Add text fields.
 			data_row.push_back(fmt::format(FSTR("{:d}x{:d}"), data.width, data.height));
@@ -1604,7 +1604,7 @@ rp_image_const_ptr ICO::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<ICOPrivate*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

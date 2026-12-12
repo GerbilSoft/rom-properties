@@ -28,8 +28,6 @@ namespace LibWin32UI {
 // C++ includes.
 #include <string>
 
-class RP_ThumbnailProvider_Private;
-
 class UUID_ATTR("{4723DF58-463E-4590-8F4A-8D9DD4F4355A}")
 RP_ThumbnailProvider final : public LibWin32Common::ComBase<IInitializeWithStream, IThumbnailProvider>
 {
@@ -40,8 +38,8 @@ protected:
 
 private:
 	typedef LibWin32Common::ComBase<IInitializeWithStream, IThumbnailProvider> super;
-	friend class RP_ThumbnailProvider_Private;
-	RP_ThumbnailProvider_Private *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RP_ThumbnailProvider)
 

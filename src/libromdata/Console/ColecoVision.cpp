@@ -24,15 +24,15 @@ using std::string;
 
 namespace LibRomData {
 
-class ColecoVisionPrivate final : public RomDataPrivate
+class ColecoVision::Private final : public RomData::Private
 {
 public:
-	explicit ColecoVisionPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ColecoVisionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -65,26 +65,26 @@ public:
 ROMDATA_IMPL(ColecoVision)
 ROMDATA_IMPL_systemName(ColecoVision, "ColecoVision", "ColecoVision", "CV")
 
-/** ColecoVisionPrivate **/
+/** ColecoVision::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> ColecoVisionPrivate::exts = {{
+const array<const char*, 1+1> ColecoVision::Private::exts = {{
 	".col",
 
 	nullptr
 }};
-const array<const char*, 1+1> ColecoVisionPrivate::mimeTypes = {{
+const array<const char*, 1+1> ColecoVision::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-colecovision-rom",
 
 	nullptr
 }};
-const RomDataInfo ColecoVisionPrivate::romDataInfo = {
+const RomDataInfo ColecoVision::Private::romDataInfo = {
 	"ColecoVision", exts.data(), mimeTypes.data()
 };
 
-ColecoVisionPrivate::ColecoVisionPrivate(const IRpFilePtr &file)
+ColecoVision::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -96,7 +96,7 @@ ColecoVisionPrivate::ColecoVisionPrivate(const IRpFilePtr &file)
  * @param pOutYear	[out,opt] Release year, if set; otherwise, -1.
  * @return Title screen lines, or empty string on error.
  */
-string ColecoVisionPrivate::getTitle(int *pOutYear) const
+string ColecoVision::Private::getTitle(int *pOutYear) const
 {
 	// ROM header needs to have the "Show Logo" magic in order for
 	// the Title field to be valid.
@@ -208,7 +208,7 @@ string ColecoVisionPrivate::getTitle(int *pOutYear) const
  * @param pc		[in] PC where this vector is located
  * @param p_ivec	[in] Pointer to the interrupt vector field (must be 3 bytes)
  */
-void ColecoVisionPrivate::addField_z80vec(const char *title, uint16_t pc, const uint8_t *p_ivec)
+void ColecoVision::Private::addField_z80vec(const char *title, uint16_t pc, const uint8_t *p_ivec)
 {
 	// Quick and dirty Z80 disassembly suitable for the
 	// interrupt vector fields.
@@ -303,7 +303,7 @@ void ColecoVisionPrivate::addField_z80vec(const char *title, uint16_t pc, const 
  * @param file Open ROM image.
  */
 ColecoVision::ColecoVision(const IRpFilePtr &file)
-	: super(new ColecoVisionPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(ColecoVision);
 
@@ -363,7 +363,7 @@ int ColecoVision::isRomSupported_static(const DetectInfo *info)
 	// The ColecoVision ROM header doesn't have enough magic
 	// to conclusively determine if it's a ColecoVision ROM,
 	// so check the file extension.
-	for (const char *const *ext = ColecoVisionPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {

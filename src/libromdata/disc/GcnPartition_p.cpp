@@ -7,8 +7,8 @@
  ***************************************************************************/
 
 #include "GcnPartition_p.hpp"
-
 #include "GcnFst.hpp"
+
 #include "GcnPartition.hpp"
 
 // Other rom-properties libraries
@@ -23,7 +23,7 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-GcnPartitionPrivate::GcnPartitionPrivate(GcnPartition *q,
+GcnPartition::Private::Private(GcnPartition *q,
 	off64_t partition_offset, off64_t data_size, uint8_t offsetShift)
 	: q_ptr(q)
 	, partition_offset(partition_offset)
@@ -34,7 +34,7 @@ GcnPartitionPrivate::GcnPartitionPrivate(GcnPartition *q,
 	, offsetShift(offsetShift)
 {
 	// NOTE: The discReader parameter is needed because
-	// WiiPartitionPrivate is created *before* the
+	// WiiPartition::Private is created *before* the
 	// WiiPartition superclass's discReader field is set.
 
 	// Clear the various structs.
@@ -51,7 +51,7 @@ GcnPartitionPrivate::GcnPartitionPrivate(GcnPartition *q,
  * Load the boot block and boot info.
  * @return 0 on success; negative POSIX error code on error.
  */
-int GcnPartitionPrivate::loadBootBlockAndInfo(void)
+int GcnPartition::Private::loadBootBlockAndInfo(void)
 {
 	if (bootLoaded) {
 		// Already loaded.
@@ -96,7 +96,7 @@ int GcnPartitionPrivate::loadBootBlockAndInfo(void)
  * Load the FST.
  * @return 0 on success; negative POSIX error code on error.
  */
-int GcnPartitionPrivate::loadFst(void)
+int GcnPartition::Private::loadFst(void)
 {
 	RP_Q(GcnPartition);
 	if (fst) {

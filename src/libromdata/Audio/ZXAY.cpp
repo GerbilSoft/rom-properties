@@ -28,15 +28,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class ZXAYPrivate final : public RomDataPrivate
+class ZXAY::Private final : public RomData::Private
 {
 public:
-	explicit ZXAYPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ZXAYPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -72,26 +72,26 @@ public:
 ROMDATA_IMPL(ZXAY)
 ROMDATA_IMPL_systemName(ZXAY, "ZX Spectrum AY-file Format", "ZXAY", "ZXAY")
 
-/** ZXAYPrivate **/
+/** ZXAY::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> ZXAYPrivate::exts = {{
+const array<const char*, 1+1> ZXAY::Private::exts = {{
 	".ay",
 
 	nullptr
 }};
-const array<const char*, 1+1> ZXAYPrivate::mimeTypes = {{
+const array<const char*, 1+1> ZXAY::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-ay",
 
 	nullptr
 }};
-const RomDataInfo ZXAYPrivate::romDataInfo = {
+const RomDataInfo ZXAY::Private::romDataInfo = {
 	"ZXAY", exts.data(), mimeTypes.data()
 };
 
-ZXAYPrivate::ZXAYPrivate(const IRpFilePtr &file)
+ZXAY::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {}
 
@@ -101,7 +101,7 @@ ZXAYPrivate::ZXAYPrivate(const IRpFilePtr &file)
  * @param req_size Requested size
  * @return Actual size
  */
-size_t ZXAYPrivate::expand_zxay_buf(size_t req_size)
+size_t ZXAY::Private::expand_zxay_buf(size_t req_size)
 {
 	if (!file || !file->isOpen()) {
 		// File isn't open...
@@ -136,7 +136,7 @@ size_t ZXAYPrivate::expand_zxay_buf(size_t req_size)
  * @param p_address Offset in the file that contains the 16-bit pointer
  * @return C string (as std::string), or empty string on error.
  */
-string ZXAYPrivate::readCString(uint32_t p_address)
+string ZXAY::Private::readCString(uint32_t p_address)
 {
 	string s_ret;
 
@@ -201,7 +201,7 @@ string ZXAYPrivate::readCString(uint32_t p_address)
  * @param file Open ROM image.
  */
 ZXAY::ZXAY(const IRpFilePtr &file)
-	: super(new ZXAYPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(ZXAY);
 	d->fileType = FileType::AudioFile;

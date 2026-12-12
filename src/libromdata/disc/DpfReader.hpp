@@ -15,7 +15,6 @@
 
 namespace LibRomData {
 
-class DpfReaderPrivate;
 class DpfReader final : public LibRpBase::IDiscReader
 {
 public:
@@ -31,8 +30,8 @@ public:
 
 private:
 	typedef IDiscReader super;
-	friend class DpfReaderPrivate;
-	DpfReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(DpfReader)
 

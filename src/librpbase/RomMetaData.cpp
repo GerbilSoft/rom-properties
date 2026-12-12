@@ -32,13 +32,13 @@ using std::vector;
 
 namespace LibRpBase {
 
-class RomMetaDataPrivate
+class RomMetaData::Private
 {
 public:
-	RomMetaDataPrivate();
+	Private();
 
 public:
-	RP_DISABLE_COPY(RomMetaDataPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// ROM field structs
@@ -60,10 +60,10 @@ public:
 	RomMetaData::MetaData *addProperty(Property name);
 };
 
-/** RomMetaDataPrivate **/
+/** RomMetaData::Private **/
 
 // Property type mapping
-const array<PropertyType, static_cast<size_t>(Property::PropertyCount)> RomMetaDataPrivate::PropertyTypeMap = {
+const array<PropertyType, static_cast<size_t>(Property::PropertyCount)> RomMetaData::Private::PropertyTypeMap = {
 	PropertyType::FirstPropertyType,	// first type is invalid
 
 	// Audio
@@ -154,9 +154,9 @@ const array<PropertyType, static_cast<size_t>(Property::PropertyCount)> RomMetaD
 	PropertyType::String,	// Version
 };
 
-RomMetaDataPrivate::RomMetaDataPrivate()
+RomMetaData::Private::Private()
 {
-	assert(RomMetaDataPrivate::PropertyTypeMap[RomMetaDataPrivate::PropertyTypeMap.size()-1] != PropertyType::Invalid);
+	assert(PropertyTypeMap[PropertyTypeMap.size()-1] != PropertyType::Invalid);
 	map_metaData.fill(-1);
 }
 
@@ -165,7 +165,7 @@ RomMetaDataPrivate::RomMetaDataPrivate()
  * @param name Property name
  * @return Metadata property
  */
-RomMetaData::MetaData *RomMetaDataPrivate::addProperty(Property name)
+RomMetaData::MetaData *RomMetaData::Private::addProperty(Property name)
 {
 	assert(name > Property::FirstProperty);
 	assert(name < Property::PropertyCount);
@@ -364,7 +364,7 @@ RomMetaData::MetaData& RomMetaData::MetaData::operator=(MetaData &&other) noexce
  * @param count Number of metaData.
  */
 RomMetaData::RomMetaData()
-	: d_ptr(new RomMetaDataPrivate())
+	: d_ptr(new Private())
 { }
 
 RomMetaData::~RomMetaData()

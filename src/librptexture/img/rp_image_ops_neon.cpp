@@ -54,9 +54,6 @@ typedef uint32x2_t uint32xVTBL_t;
 #  error Unsupported CPU?
 #endif
 
-// Workaround for RP_D() expecting the no-underscore, UpperCamelCase naming convention.
-#define rp_imagePrivate rp_image_private
-
 namespace LibRpTexture {
 
 /** Image operations **/

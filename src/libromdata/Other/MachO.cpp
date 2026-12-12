@@ -27,15 +27,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class MachOPrivate final : public RomDataPrivate
+class MachO::Private final : public RomData::Private
 {
 public:
-	explicit MachOPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(MachOPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -95,10 +95,10 @@ public:
 
 ROMDATA_IMPL(MachO)
 
-/** MachOPrivate **/
+/** MachO::Private **/
 
 /* RomDataInfo */
-const array<const char*, 4+1> MachOPrivate::exts = {{
+const array<const char*, 4+1> MachO::Private::exts = {{
 	//".",		// FIXME: Does this work for files with no extension?
 	".bin",
 	".so",		// Shared libraries. (TODO: Versioned .so files.)
@@ -108,7 +108,7 @@ const array<const char*, 4+1> MachOPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 6+1> MachOPrivate::mimeTypes = {{
+const array<const char*, 6+1> MachO::Private::mimeTypes = {{
 	// Unofficial MIME types.
 
 	// FIXME: Defining the magic numbers for Mach-O executables in
@@ -124,11 +124,11 @@ const array<const char*, 6+1> MachOPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo MachOPrivate::romDataInfo = {
+const RomDataInfo MachO::Private::romDataInfo = {
 	"MachO", exts.data(), mimeTypes.data()
 };
 
-MachOPrivate::MachOPrivate(const IRpFilePtr &file)
+MachO::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, execFormat(Exec_Format::Unknown)
 { }
@@ -138,7 +138,7 @@ MachOPrivate::MachOPrivate(const IRpFilePtr &file)
  * @param magic Magic number as read directly from disk.
  * @return Mach_Format value.
  */
-MachOPrivate::Mach_Format MachOPrivate::checkMachMagicNumber(uint32_t magic)
+MachO::Private::Mach_Format MachO::Private::checkMachMagicNumber(uint32_t magic)
 {
 	// NOTE: Checking in order of Mac OS X usage as of 2019.
 	Mach_Format machFormat = Mach_Format::Unknown;
@@ -174,7 +174,7 @@ MachOPrivate::Mach_Format MachOPrivate::checkMachMagicNumber(uint32_t magic)
  * @param file Open ROM image.
  */
 MachO::MachO(const IRpFilePtr &file)
-	: super(new MachOPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles different types of files.
 	// d->fileType will be set later.
@@ -207,11 +207,11 @@ MachO::MachO(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for MachO)
 		0		// szFile (not needed for MachO)
 	};
-	d->execFormat = static_cast<MachOPrivate::Exec_Format>(isRomSupported_static(&info));
+	d->execFormat = static_cast<Private::Exec_Format>(isRomSupported_static(&info));
 
 	// Load the Mach header.
 	switch (d->execFormat) {
-		case MachOPrivate::Exec_Format::Mach:
+		case Private::Exec_Format::Mach:
 			// Standard Mach executable.
 			d->machFormats.resize(1);
 			d->machHeaders.resize(1);
@@ -220,7 +220,7 @@ MachO::MachO(const IRpFilePtr &file)
 			d->isValid = (static_cast<int>(d->machFormats[0]) >= 0);
 			break;
 
-		case MachOPrivate::Exec_Format::Fat: {
+		case Private::Exec_Format::Fat: {
 			// Read up to 16 architectures.
 			const fat_header *const fatHeader =
 				reinterpret_cast<const fat_header*>(info.header.pData);
@@ -267,7 +267,7 @@ MachO::MachO(const IRpFilePtr &file)
 	}
 
 	if (!d->isValid) {
-		d->execFormat = MachOPrivate::Exec_Format::Unknown;
+		d->execFormat = Private::Exec_Format::Unknown;
 		d->machFormats.clear();
 		d->machHeaders.clear();
 		d->file.reset();
@@ -286,13 +286,13 @@ MachO::MachO(const IRpFilePtr &file)
 				// Invalid format. Continue anyway...
 				break;
 
-			case MachOPrivate::Mach_Format::_32HOST:
-			case MachOPrivate::Mach_Format::_64HOST:
+			case Private::Mach_Format::_32HOST:
+			case Private::Mach_Format::_64HOST:
 				// Host-endian. Nothing to do.
 				break;
 
-			case MachOPrivate::Mach_Format::_32SWAP:
-			case MachOPrivate::Mach_Format::_64SWAP: {
+			case Private::Mach_Format::_32SWAP:
+			case Private::Mach_Format::_64SWAP: {
 				// Swapped endian.
 				// NOTE: Not swapping the magic number.
 				mach_header *const machHeader = &(*hdrIter);
@@ -341,7 +341,7 @@ MachO::MachO(const IRpFilePtr &file)
 
 	// d->fileType is set to FileType::Unknown above, so only set it
 	// if the filetype is known.
-	if (d->execFormat == MachOPrivate::Exec_Format::Fat) {
+	if (d->execFormat == Private::Exec_Format::Fat) {
 		// Fat binary
 		d->mimeType = "application/x-mach-fat-binary";
 	}
@@ -376,7 +376,7 @@ int MachO::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(MachOPrivate::Exec_Format::Unknown);
+		return static_cast<int>(Private::Exec_Format::Unknown);
 	}
 
 	const uint32_t *const pu32 =
@@ -384,7 +384,7 @@ int MachO::isRomSupported_static(const DetectInfo *info)
 
 	// Check the magic number.
 	// NOTE: Checking in order of Mac OS X usage as of 2019.
-	MachOPrivate::Exec_Format execFormat;
+	Private::Exec_Format execFormat;
 	if (pu32[0] == cpu_to_be32(FAT_MAGIC)) {
 		// Universal binary.
 		// Note that this is the same magic number as Java classes,
@@ -393,19 +393,19 @@ int MachO::isRomSupported_static(const DetectInfo *info)
 		// per executable.
 		if (be32_to_cpu(pu32[1]) <= 16) {
 			// Mach-O universal binary.
-			execFormat = MachOPrivate::Exec_Format::Fat;
+			execFormat = Private::Exec_Format::Fat;
 		} else {
 			// Not supported.
-			execFormat = MachOPrivate::Exec_Format::Unknown;
+			execFormat = Private::Exec_Format::Unknown;
 		}
-	} else if (MachOPrivate::checkMachMagicNumber(pu32[0]) !=
-		   MachOPrivate::Mach_Format::Unknown)
+	} else if (Private::checkMachMagicNumber(pu32[0]) !=
+		   Private::Mach_Format::Unknown)
 	{
 		// Mach-O executable.
-		execFormat = MachOPrivate::Exec_Format::Mach;
+		execFormat = Private::Exec_Format::Mach;
 	} else {
 		// Not supported.
-		execFormat = MachOPrivate::Exec_Format::Unknown;
+		execFormat = Private::Exec_Format::Unknown;
 	}
 
 	return static_cast<int>(execFormat);
@@ -474,7 +474,7 @@ int MachO::loadFieldData(void)
 	     hdrIter != machHeaders_cend; ++hdrIter, ++fmtIter, i++)
 	{
 		const mach_header *const machHeader = &(*hdrIter);
-		const MachOPrivate::Mach_Format machFormat = *fmtIter;
+		const Private::Mach_Format machFormat = *fmtIter;
 
 		// Use the CPU name for the tab title.
 		const char *const s_cpu = MachOData::lookup_cpu_type(machHeader->cputype);
@@ -496,7 +496,7 @@ int MachO::loadFieldData(void)
 			NOP_C_("RomData|ExecType", "64-bit Big-Endian"),
 		}};
 		const char *const format_title = C_("MachO", "Format");
-		if (machFormat > MachOPrivate::Mach_Format::Unknown &&
+		if (machFormat > Private::Mach_Format::Unknown &&
 		    static_cast<size_t>(machFormat) < exec_type_tbl.size())
 		{
 			d->fields.addField_string(format_title,

@@ -10,24 +10,26 @@
 #pragma once
 
 #include "config.librpbase.h"
+#include "RomData_p.hpp"
+
+#include "Wim.hpp"
+
 #include "wim_structs.h"
 
 // librpfile
 #include "librpfile/IRpFile.hpp"
 
-#include "RomData_p.hpp"
-
 namespace LibRomData {
 
-class WimPrivate final : public LibRpBase::RomDataPrivate
+class Wim::Private final : public LibRpBase::RomData::Private
 {
 public:
-	explicit WimPrivate(const LibRpFile::IRpFilePtr &file);
+	explicit Private(const LibRpFile::IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(WimPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/

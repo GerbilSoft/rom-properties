@@ -27,14 +27,14 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-/** EXEPrivate **/
+/** EXE::Private **/
 
 /**
  * Load a specific icon by index.
  * @param iconindex Icon index (positive for zero-based index; negative for resource ID)
  * @return Icon, or nullptr if not found.
  */
-rp_image_const_ptr EXEPrivate::loadSpecificIcon(int iconindex)
+rp_image_const_ptr EXE::Private::loadSpecificIcon(int iconindex)
 {
 	rp_image_const_ptr icon;
 	if (!this->isValid || static_cast<int>(this->exeType) < 0) {
@@ -108,7 +108,7 @@ rp_image_const_ptr EXEPrivate::loadSpecificIcon(int iconindex)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr EXEPrivate::loadIcon(void)
+rp_image_const_ptr EXE::Private::loadIcon(void)
 {
 	rp_image_const_ptr icon;
 
@@ -133,7 +133,7 @@ rp_image_const_ptr EXEPrivate::loadIcon(void)
  * @param pIconResID	[out,opt] Resource ID of the RT_ICON that was loaded
  * @return Raw resource data, or nullptr if not found.
  */
-rp::uvector<uint8_t> EXEPrivate::loadIconResourceData(int iconindex, int width, int height, uint32_t *pIconResID)
+rp::uvector<uint8_t> EXE::Private::loadIconResourceData(int iconindex, int width, int height, uint32_t *pIconResID)
 {
 	rp::uvector<uint8_t> iconData;
 

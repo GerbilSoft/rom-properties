@@ -30,7 +30,7 @@ protected:
 
 private:
 	typedef ConfReader super;
-	friend class KeyManagerPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(KeyManager)
 

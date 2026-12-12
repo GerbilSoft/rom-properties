@@ -26,10 +26,10 @@ using std::string;
 #include "libwin32common/RpWin32_sdk.h"
 #include "libwin32common/rp_versionhelpers.h"
 
-/** RP_ExtractIcon_Private **/
+/** RP_ExtractIcon::Private **/
 #include "RP_ExtractIcon_p.hpp"
 
-RP_ExtractIcon_Private::RP_ExtractIcon_Private()
+RP_ExtractIcon::Private::Private()
 {
 	// Enable icon squaring only on Windows XP.
 	// On Windows 7 and 11, it causes the icon to look "squished"
@@ -45,7 +45,7 @@ RP_ExtractIcon_Private::RP_ExtractIcon_Private()
 /** RP_ExtractIcon **/
 
 RP_ExtractIcon::RP_ExtractIcon()
-	: d_ptr(new RP_ExtractIcon_Private())
+	: d_ptr(new Private())
 {}
 
 RP_ExtractIcon::~RP_ExtractIcon()

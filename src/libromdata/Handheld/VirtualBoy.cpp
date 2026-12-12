@@ -25,15 +25,15 @@ using std::string;
 
 namespace LibRomData {
 
-class VirtualBoyPrivate final : public RomDataPrivate
+class VirtualBoy::Private final : public RomData::Private
 {
 public:
-	explicit VirtualBoyPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(VirtualBoyPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -115,10 +115,10 @@ public:
 ROMDATA_IMPL(VirtualBoy)
 ROMDATA_IMPL_systemName(VirtualBoy, "Nintendo Virtual Boy", "Virtual Boy", "VB")
 
-/** VirtualBoyPrivate **/
+/** VirtualBoy::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> VirtualBoyPrivate::exts = {{
+const array<const char*, 1+1> VirtualBoy::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 
@@ -126,17 +126,17 @@ const array<const char*, 1+1> VirtualBoyPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> VirtualBoyPrivate::mimeTypes = {{
+const array<const char*, 1+1> VirtualBoy::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-virtual-boy-rom",
 
 	nullptr
 }};
-const RomDataInfo VirtualBoyPrivate::romDataInfo = {
+const RomDataInfo VirtualBoy::Private::romDataInfo = {
 	"VirtualBoy", exts.data(), mimeTypes.data()
 };
 
-VirtualBoyPrivate::VirtualBoyPrivate(const IRpFilePtr &file)
+VirtualBoy::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM footer struct.
@@ -147,7 +147,7 @@ VirtualBoyPrivate::VirtualBoyPrivate(const IRpFilePtr &file)
  * Get the title, with trailing NULLs and spaces trimmed.
  * @return Title
  */
-string VirtualBoyPrivate::getTitle(void) const
+string VirtualBoy::Private::getTitle(void) const
 {
 	// Last character in the title field is always NULL, so skip it.
 	string title = cp1252_sjis_to_utf8(romFooter.title, sizeof(romFooter.title) - 1);
@@ -173,7 +173,7 @@ string VirtualBoyPrivate::getTitle(void) const
  * Get the publisher.
  * @return Publisher, or "Unknown (xxx)" if unknown.
  */
-string VirtualBoyPrivate::getPublisher(void) const
+string VirtualBoy::Private::getPublisher(void) const
 {
 	string s_ret;
 
@@ -219,7 +219,7 @@ string VirtualBoyPrivate::getPublisher(void) const
  * @param file Open ROM file.
  */
 VirtualBoy::VirtualBoy(const IRpFilePtr &file)
-	: super(new VirtualBoyPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(VirtualBoy);
 	d->mimeType = "application/x-virtual-boy-rom";	// unofficial
@@ -335,7 +335,7 @@ int VirtualBoy::isRomSupported_static(const DetectInfo *info)
 			break;
 		}
 
-		if (!VirtualBoyPrivate::isJISX0201(romFooter->title[i])) {
+		if (!Private::isJISX0201(romFooter->title[i])) {
 			// Invalid title character.
 			return -1;
 		}
@@ -348,15 +348,15 @@ int VirtualBoy::isRomSupported_static(const DetectInfo *info)
 	// - Digits
 	// - Space (' ') [not for publisher]
 	// - Hyphen ('-') [not for publisher]
-	if (!VirtualBoyPrivate::isPublisherID(romFooter->publisher[0]) ||
-	    !VirtualBoyPrivate::isPublisherID(romFooter->publisher[1]))
+	if (!Private::isPublisherID(romFooter->publisher[0]) ||
+	    !Private::isPublisherID(romFooter->publisher[1]))
 	{
 		// Invalid publisher ID.
 		return -1;
 	}
 
 	for (int i = ARRAY_SIZE(romFooter->gameid)-1; i >= 0; i--) {
-		if (!VirtualBoyPrivate::isGameID(romFooter->gameid[i])) {
+		if (!Private::isGameID(romFooter->gameid[i])) {
 			// Invalid game ID.
 			return -1;
 		}

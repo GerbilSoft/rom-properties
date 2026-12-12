@@ -62,16 +62,16 @@ DELAYLOAD_TEST_FUNCTION_IMPL1(mz_zip_delete, nullptr);
 #  endif /* MINIZIP_IS_DLL */
 #endif /* _MSC_VER */
 
-class J2MEPrivate final : public RomDataPrivate
+class J2ME::Private final : public RomData::Private
 {
 public:
-	explicit J2MEPrivate(const IRpFilePtr &file, mzStream jarStream, mzReader jarReader);
-	~J2MEPrivate() override;
+	explicit Private(const IRpFilePtr &file, mzStream jarStream, mzReader jarReader);
+	~Private() override;
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(J2MEPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -183,16 +183,16 @@ public:
 ROMDATA_IMPL(J2ME)
 ROMDATA_IMPL_systemName(J2ME, "Java 2 Micro Edition", "J2ME", "J2ME")
 
-/** J2MEPrivate **/
+/** J2ME::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> J2MEPrivate::exts = {{
+const array<const char*, 2+1> J2ME::Private::exts = {{
 	".jar",
 	".jad",
 
 	nullptr
 }};
-const array<const char*, 2+1> J2MEPrivate::mimeTypes = {{
+const array<const char*, 2+1> J2ME::Private::mimeTypes = {{
 	// Official MIME types from FreeDesktop.org.
 	"application/java-archive",		// .jar
 
@@ -201,12 +201,12 @@ const array<const char*, 2+1> J2MEPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo J2MEPrivate::romDataInfo = {
+const RomDataInfo J2ME::Private::romDataInfo = {
 	"J2ME", exts.data(), mimeTypes.data()
 };
 
 // Manifest tag names: string table
-const char J2MEPrivate::manifest_tag_names_strtbl[] = {
+const char J2ME::Private::manifest_tag_names_strtbl[] = {
 	"\0"				// 0
 
 	"Manifest-Version\0"		// 1
@@ -239,20 +239,20 @@ const char J2MEPrivate::manifest_tag_names_strtbl[] = {
 };
 
 // Manifest tag names: offset table
-const array<uint16_t, static_cast<size_t>(J2MEPrivate::manifest_tag_t::Manifest_Tag_Max)> J2MEPrivate::manifest_tag_names_offtbl = {{
+const array<uint16_t, static_cast<size_t>(J2ME::Private::manifest_tag_t::Manifest_Tag_Max)> J2ME::Private::manifest_tag_names_offtbl = {{
 	  0,   1,  18,  29,  56,  77,  89, 108,
 	123, 137, 149, 165, 182, 191, 206, 222,
 	244, 266, 271, 282, 293, 305, 318, 333
 }};
 
-J2MEPrivate::J2MEPrivate(const IRpFilePtr &file, mzStream jarStream, mzReader jarReader)
+J2ME::Private::Private(const IRpFilePtr &file, mzStream jarStream, mzReader jarReader)
 	: super(file, &romDataInfo)
 	, jfileType(JFileType::Unknown)
 	, jarStream(jarStream)
 	, jarReader(jarReader)
 {}
 
-J2MEPrivate::~J2MEPrivate()
+J2ME::Private::~Private()
 {
 	if (jarReader) {
 		mz_zip_reader_close(jarReader);
@@ -270,7 +270,7 @@ J2MEPrivate::~J2MEPrivate()
  * @param max_size Maximum size
  * @return rp::uvector with the file data, or empty vector on error
  */
-rp::uvector<uint8_t> J2MEPrivate::loadFileFromZip(const char *filename, off64_t max_size)
+rp::uvector<uint8_t> J2ME::Private::loadFileFromZip(const char *filename, off64_t max_size)
 {
 	// TODO: This is also used by AndroidAPK. Move to a common utility file?
 	// (GcnFstTest also uses a similar function...)
@@ -340,7 +340,7 @@ rp::uvector<uint8_t> J2MEPrivate::loadFileFromZip(const char *filename, off64_t 
  * On success, the MANIFEST.MF tags will be loaded into this->m_map.
  * @return 0 on success; negative POSIX error code on error.
  */
-int J2MEPrivate::loadManifestMF(void)
+int J2ME::Private::loadManifestMF(void)
 {
 	rp::uvector<uint8_t> manifest_buf;
 
@@ -367,7 +367,7 @@ int J2MEPrivate::loadManifestMF(void)
 		case JFileType::JAD: {
 			// Sanity check: Verify the JAD file size.
 			const off64_t filesize = file->size();
-			if (filesize <= 0 || filesize > static_cast<off64_t>(J2MEPrivate::MANIFEST_MF_FILE_SIZE_MAX)) {
+			if (filesize <= 0 || filesize > static_cast<off64_t>(MANIFEST_MF_FILE_SIZE_MAX)) {
 				// File is too big. (...or too small?)
 				return -ENOMEM;
 			}
@@ -527,7 +527,7 @@ int J2MEPrivate::loadManifestMF(void)
  * - Additional strings: Permissions?
  * @return Parsed "MIDlet-1" tag, or empty vector if the tag was not found or malformed.
  */
-vector<string> J2MEPrivate::parseMIDlet1tag(void)
+vector<string> J2ME::Private::parseMIDlet1tag(void)
 {
 	vector<string> vec;
 
@@ -597,7 +597,7 @@ vector<string> J2MEPrivate::parseMIDlet1tag(void)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr J2MEPrivate::loadIcon(void)
+rp_image_const_ptr J2ME::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -685,7 +685,7 @@ rp_image_const_ptr J2MEPrivate::loadIcon(void)
  * @param reader MiniZip-NG mz_zip_reader (this object takes ownership)
  */
 J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
-	: super(new J2MEPrivate(file, stream, reader))
+	: super(new Private(file, stream, reader))
 {
 	RP_D(J2ME);
 
@@ -724,7 +724,7 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 		FileSystem::file_ext(filename),	// ext
 		0				// szFile (not needed for J2ME)
 	};
-	d->jfileType = static_cast<J2MEPrivate::JFileType>(isRomSupported_static(&info));
+	d->jfileType = static_cast<Private::JFileType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->jfileType) >= 0);
 
 	if (!d->isValid) {
@@ -760,7 +760,7 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 			d->file.reset();
 			return;
 
-		case J2MEPrivate::JFileType::JAR:
+		case Private::JFileType::JAR:
 #ifdef _MSC_VER
 			// Delay load verification.
 			// TODO: zlib/minizip checks are only needed if jarStream/jarReader == nullptr?
@@ -851,7 +851,7 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 			d->fileType = FileType::ApplicationPackage;	// for .jar
 			break;
 
-		case J2MEPrivate::JFileType::JAD:
+		case Private::JFileType::JAD:
 			// No jarReader here...
 			if (d->jarReader) {
 				mz_zip_reader_close(d->jarReader);
@@ -865,7 +865,7 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 			}
 
 			// Sanity check: Verify the JAD file size.
-			if (file->size() > static_cast<off64_t>(J2MEPrivate::MANIFEST_MF_FILE_SIZE_MAX)) {
+			if (file->size() > static_cast<off64_t>(Private::MANIFEST_MF_FILE_SIZE_MAX)) {
 				// File is too big.
 				d->isValid = false;
 				d->file.reset();
@@ -888,8 +888,8 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 
 	// Check if MANIFEST.MF has the required J2ME tags.
 	// Should have either ManifestVersion or MIDlet-1.
-	if (d->m_map.find(J2MEPrivate::manifest_tag_t::ManifestVersion) == d->m_map.end() &&
-	    d->m_map.find(J2MEPrivate::manifest_tag_t::MIDlet_1) == d->m_map.end())
+	if (d->m_map.find(Private::manifest_tag_t::ManifestVersion) == d->m_map.end() &&
+	    d->m_map.find(Private::manifest_tag_t::MIDlet_1) == d->m_map.end())
 	{
 		// Neither tag was found.
 		if (d->jarReader) {
@@ -908,7 +908,7 @@ J2ME::J2ME(const IRpFilePtr &file, mzStream stream, mzReader reader)
 	}
 
 	// All required tags were found.
-	d->jfileType = J2MEPrivate::JFileType::JAR;
+	d->jfileType = Private::JFileType::JAR;
 	d->isValid = ((int)d->jfileType >= 0);
 
 	if (!d->isValid) {
@@ -963,7 +963,7 @@ int J2ME::isRomSupported_static(const DetectInfo *info)
 	assert(info != nullptr);
 	assert(info->header.pData != nullptr);
 	if (!info || !info->header.pData) {
-		return static_cast<int>(J2MEPrivate::JFileType::Unknown);
+		return static_cast<int>(Private::JFileType::Unknown);
 	}
 
 	// .jar check: If this is a .zip file, we can try to open it.
@@ -975,18 +975,18 @@ int J2ME::isRomSupported_static(const DetectInfo *info)
 			// TODO: Also check for these?:
 			// - PK\005\006 (empty)
 			// - PK\007\008 (spanned)
-			return static_cast<int>(J2MEPrivate::JFileType::JAR);
+			return static_cast<int>(Private::JFileType::JAR);
 		}
 	}
 
 	// .jad check: It's a text file, so we have to rely on the file extension.
 	if (info->ext && !rp_ascii_strcasecmp(info->ext, ".jad")) {
 		// File has a ".jad" extension.
-		return static_cast<int>(J2MEPrivate::JFileType::JAD);
+		return static_cast<int>(Private::JFileType::JAD);
 	}
 
 	// Not supported.
-	return static_cast<int>(J2MEPrivate::JFileType::Unknown);
+	return static_cast<int>(Private::JFileType::Unknown);
 }
 
 /**
@@ -1033,7 +1033,7 @@ vector<RomData::ImageSizeDef> J2ME::supportedImageSizes(ImageType imageType) con
 		case IMG_INT_ICON:
 			// TODO: Get the actual image size.
 			// NOTE: Only .jar files have icons.
-			if (d->jfileType == J2MEPrivate::JFileType::JAR) {
+			if (d->jfileType == Private::JFileType::JAR) {
 				return {{nullptr, 15, 15, 0}};
 			}
 			break;
@@ -1065,7 +1065,7 @@ uint32_t J2ME::imgpf(ImageType imageType) const
 			// Use nearest-neighbor scaling when resizing.
 			// Image is internally stored in PNG format.
 			// NOTE: Only .jar files have icons.
-			if (d->jfileType == J2MEPrivate::JFileType::JAR) {
+			if (d->jfileType == Private::JFileType::JAR) {
 				ret = IMGPF_RESCALE_NEAREST | IMGPF_INTERNAL_PNG_FORMAT;
 			}
 			break;
@@ -1099,11 +1099,11 @@ int J2ME::loadFieldData(void)
 	// TODO: Fancier names and/or leave some out?
 	const auto iter_end = d->m_map.end();
 	for (auto iter = d->m_map.cbegin(); iter != iter_end; ++iter) {
-		assert(static_cast<uint8_t>(iter->first) < J2MEPrivate::manifest_tag_names_offtbl.size());
+		assert(static_cast<uint8_t>(iter->first) < Private::manifest_tag_names_offtbl.size());
 
 		d->fields.addField_string(
-			&J2MEPrivate::manifest_tag_names_strtbl[
-				J2MEPrivate::manifest_tag_names_offtbl[
+			&Private::manifest_tag_names_strtbl[
+				Private::manifest_tag_names_offtbl[
 					static_cast<uint8_t>(iter->first)]], iter->second);
 	}
 
@@ -1133,7 +1133,7 @@ int J2ME::loadMetaData(void)
 	d->metaData.reserve(4);	// Maximum of 4 metadata properties.
 
 	// Name (using this tag for Title)
-	auto iter = d->m_map.find(J2MEPrivate::manifest_tag_t::MIDlet_Name);
+	auto iter = d->m_map.find(Private::manifest_tag_t::MIDlet_Name);
 	if (iter != d->m_map.end()) {
 		d->metaData.addMetaData_string(Property::Title, iter->second);
 	} else {
@@ -1145,20 +1145,20 @@ int J2ME::loadMetaData(void)
 	}
 
 	// Description
-	iter = d->m_map.find(J2MEPrivate::manifest_tag_t::MIDlet_Description);
+	iter = d->m_map.find(Private::manifest_tag_t::MIDlet_Description);
 	if (iter != d->m_map.end()) {
 		d->metaData.addMetaData_string(Property::Description, iter->second);
 	}
 
 	// Vendor (using this tag for Publisher)
-	iter = d->m_map.find(J2MEPrivate::manifest_tag_t::MIDlet_Vendor);
+	iter = d->m_map.find(Private::manifest_tag_t::MIDlet_Vendor);
 	if (iter != d->m_map.end()) {
 		d->metaData.addMetaData_string(Property::Publisher, iter->second);
 	}
 
 	// TODO: do version *after* string table
 	// Version
-	iter = d->m_map.find(J2MEPrivate::manifest_tag_t::MIDlet_Version);
+	iter = d->m_map.find(Private::manifest_tag_t::MIDlet_Version);
 	if (iter != d->m_map.end()) {
 		d->metaData.addMetaData_string(Property::Version, iter->second);
 	}
@@ -1180,7 +1180,7 @@ int J2ME::loadInternalImage(ImageType imageType, rp_image_const_ptr &pImage)
 	RP_D(J2ME);
 
 	// Only .jar files have icons.
-	if (d->jfileType != J2MEPrivate::JFileType::JAR) {
+	if (d->jfileType != Private::JFileType::JAR) {
 		return -ENOENT;
 	}
 

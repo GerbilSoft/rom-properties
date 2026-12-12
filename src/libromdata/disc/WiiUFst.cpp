@@ -31,14 +31,14 @@ using std::unordered_set;
 
 namespace LibRomData {
 
-class WiiUFstPrivate
+class WiiUFst::Private
 {
 public:
-	WiiUFstPrivate(const uint8_t *fstData, uint32_t len);
-	~WiiUFstPrivate();
+	explicit Private(const uint8_t *fstData, uint32_t len);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(WiiUFstPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	bool hasErrors;
@@ -102,9 +102,9 @@ public:
 	const WUP_FST_Entry *find_path(const char *path) const;
 };
 
-/** WiiUFstPrivate **/
+/** WiiUFst::Private **/
 
-WiiUFstPrivate::WiiUFstPrivate(const uint8_t *fstData, uint32_t len)
+WiiUFst::Private::Private(const uint8_t *fstData, uint32_t len)
 	: hasErrors(false)
 	, fstDirCount(0)
 	, fstData(nullptr)
@@ -203,7 +203,7 @@ WiiUFstPrivate::WiiUFstPrivate(const uint8_t *fstData, uint32_t len)
 #endif /* HAVE_STD_UNORDERED_MAP_RESERVE */
 }
 
-WiiUFstPrivate::~WiiUFstPrivate()
+WiiUFst::Private::~Private()
 {
 	assert(fstDirCount == 0);
 	delete[] fstData;
@@ -214,7 +214,7 @@ WiiUFstPrivate::~WiiUFstPrivate()
  * @param fst_entry FST entry.
  * @return Name, or nullptr if an error occurred.
  */
-inline const char *WiiUFstPrivate::entry_name(const WUP_FST_Entry *fst_entry) const
+inline const char *WiiUFst::Private::entry_name(const WUP_FST_Entry *fst_entry) const
 {
 	// Get the name entry from the string table.
 	const uint32_t offset = be32_to_cpu(fst_entry->file_type_name_offset) & 0xFFFFFF;
@@ -249,7 +249,7 @@ inline const char *WiiUFstPrivate::entry_name(const WUP_FST_Entry *fst_entry) co
  * @param ppszName	[out, opt] Entry name. (Do not free this!)
  * @return FST entry, or nullptr on error.
  */
-const WUP_FST_Entry *WiiUFstPrivate::entry(int idx, const char **ppszName) const
+const WUP_FST_Entry *WiiUFst::Private::entry(int idx, const char **ppszName) const
 {
 	if (!fstData || idx < 0) {
 		// No FST, or idx is invalid.
@@ -280,7 +280,7 @@ const WUP_FST_Entry *WiiUFstPrivate::entry(int idx, const char **ppszName) const
  * @param path Path. (Absolute paths only!)
  * @return fst_entry if found, or nullptr if not.
  */
-const WUP_FST_Entry *WiiUFstPrivate::find_path(const char *path) const
+const WUP_FST_Entry *WiiUFst::Private::find_path(const char *path) const
 {
 	if (!path) {
 		// Invalid path.
@@ -419,7 +419,7 @@ const WUP_FST_Entry *WiiUFstPrivate::find_path(const char *path) const
  * @param len Length of fstData, in bytes
  */
 WiiUFst::WiiUFst(const uint8_t *fstData, uint32_t len)
-	: d_ptr(new WiiUFstPrivate(fstData, len))
+	: d_ptr(new Private(fstData, len))
 { }
 
 WiiUFst::~WiiUFst()

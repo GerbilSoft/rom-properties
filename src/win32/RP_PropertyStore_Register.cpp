@@ -30,7 +30,7 @@ using std::unique_ptr;
  * Get the PreviewDetails string.
  * @return PreviewDetails string.
  */
-tstring RP_PropertyStore_Private::GetPreviewDetailsString(void)
+tstring RP_PropertyStore::Private::GetPreviewDetailsString(void)
 {
 	// PreviewDetails.
 	// NOTE: Default properties should go *after* these.
@@ -73,7 +73,7 @@ tstring RP_PropertyStore_Private::GetPreviewDetailsString(void)
  * Get the InfoTip string.
  * @return InfoTip string.
  */
-std::tstring RP_PropertyStore_Private::GetInfoTipString(void)
+std::tstring RP_PropertyStore::Private::GetInfoTipString(void)
 {
 	tstring ts_infoTip;
 
@@ -126,7 +126,7 @@ std::tstring RP_PropertyStore_Private::GetInfoTipString(void)
  * Get the FullDetails string.
  * @return FullDetails string.
  */
-std::tstring RP_PropertyStore_Private::GetFullDetailsString(void)
+std::tstring RP_PropertyStore::Private::GetFullDetailsString(void)
 {
 	// FIXME: FullDetails will show empty properties if
 	// they're listed here but aren't set by RP_PropertyStore.
@@ -164,8 +164,8 @@ LONG RP_PropertyStore::RegisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pHkl
 	// Set the properties to display in the various fields.
 	// FIXME: FullDetails will show empty properties...
 	// TODO: PreviewTitle.
-	const tstring s_previewDetails = RP_PropertyStore_Private::GetPreviewDetailsString();
-	const tstring s_infoTip = RP_PropertyStore_Private::GetInfoTipString();
+	const tstring s_previewDetails = Private::GetPreviewDetailsString();
+	const tstring s_infoTip = Private::GetInfoTipString();
 
 	// Write the registry keys.
 	// TODO: Determine which fields are actually supported by the specific extension.
@@ -238,12 +238,12 @@ LONG RP_PropertyStore::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pH
 	if (!pHkey->isOpen())
 		return pHkey->lOpenRes();
 	tstring s_value = pHkey->read(_T("PreviewDetails"));
-	if (s_value == RP_PropertyStore_Private::GetPreviewDetailsString()) {
+	if (s_value == Private::GetPreviewDetailsString()) {
 		LONG lResult = pHkey->deleteValue(_T("PreviewDetails"));
 		if (lResult != ERROR_SUCCESS) return lResult;
 	}
 	s_value = pHkey->read(_T("InfoTip"));
-	if (s_value == RP_PropertyStore_Private::GetInfoTipString()) {
+	if (s_value == Private::GetInfoTipString()) {
 		LONG lResult = pHkey->deleteValue(_T("InfoTip"));
 		if (lResult != ERROR_SUCCESS) return lResult;
 	}
@@ -293,7 +293,7 @@ LONG RP_PropertyStore::UnregisterFileType(_In_ RegKey &hkcr, _In_opt_ RegKey *pH
  * Get the Property Description Schema filename.
  * @return Property Description Schema filename
  */
-tstring RP_PropertyStore_Private::GetPropertyDescriptionSchemaFilename(void)
+tstring RP_PropertyStore::Private::GetPropertyDescriptionSchemaFilename(void)
 {
 	tstring tfilename;
 
@@ -374,7 +374,7 @@ LONG RP_PropertyStore::RegisterPropertyDescriptionSchema(void)
 	}
 
 	// Get the property schema filename.
-	const tstring tfilename = RP_PropertyStore_Private::GetPropertyDescriptionSchemaFilename();
+	const tstring tfilename = Private::GetPropertyDescriptionSchemaFilename();
 	if (tfilename.empty()) {
 		// Property schema file was not found?
 		return ERROR_FILE_NOT_FOUND;
@@ -410,7 +410,7 @@ LONG RP_PropertyStore::UnregisterPropertyDescriptionSchema(void)
 	}
 
 	// Get the property schema filename.
-	const tstring tfilename = RP_PropertyStore_Private::GetPropertyDescriptionSchemaFilename();
+	const tstring tfilename = Private::GetPropertyDescriptionSchemaFilename();
 	if (tfilename.empty()) {
 		// Property schema file was not found?
 		return ERROR_FILE_NOT_FOUND;

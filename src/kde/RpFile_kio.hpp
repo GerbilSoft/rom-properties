@@ -36,7 +36,6 @@
 #include <KIO/Global>
 #include <KIO/Job>
 
-class RpFileKioPrivate;
 class RpFileKio : public QObject, public LibRpFile::IRpFile
 {
 Q_OBJECT
@@ -60,8 +59,8 @@ public:
 private:
 	typedef LibRpFile::IRpFile super;
 protected:
-	friend class RpFileKioPrivate;
-	RpFileKioPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(RpFileKio)
 

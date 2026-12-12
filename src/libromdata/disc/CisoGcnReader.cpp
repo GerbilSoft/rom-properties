@@ -23,15 +23,15 @@ using std::array;
 
 namespace LibRomData {
 
-class CisoGcnReaderPrivate : public SparseDiscReaderPrivate
+class CisoGcnReader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit CisoGcnReaderPrivate(CisoGcnReader *q);
+	explicit Private(CisoGcnReader *q);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(CisoGcnReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// CISO header
@@ -46,9 +46,9 @@ public:
 	int maxLogicalBlockUsed;
 };
 
-/** CisoGcnReaderPrivate **/
+/** CisoGcnReader::Private **/
 
-CisoGcnReaderPrivate::CisoGcnReaderPrivate(CisoGcnReader *q)
+CisoGcnReader::Private::Private(CisoGcnReader *q)
 	: super(q)
 	, maxLogicalBlockUsed(-1)
 {
@@ -61,7 +61,7 @@ CisoGcnReaderPrivate::CisoGcnReaderPrivate(CisoGcnReader *q)
 /** CisoGcnReader **/
 
 CisoGcnReader::CisoGcnReader(const IRpFilePtr &file)
-	: super(new CisoGcnReaderPrivate(this), file)
+	: super(new Private(this), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.

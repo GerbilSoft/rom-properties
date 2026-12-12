@@ -25,15 +25,15 @@ using std::array;
 
 namespace LibRomData {
 
-class Cdrom2352ReaderPrivate : public SparseDiscReaderPrivate
+class Cdrom2352Reader::Private : public SparseDiscReader::Private
 {
 public:
-	explicit Cdrom2352ReaderPrivate(Cdrom2352Reader *q, unsigned int physBlockSize = 2352);
+	explicit Private(Cdrom2352Reader *q, unsigned int physBlockSize = 2352);
 
 private:
-	typedef SparseDiscReaderPrivate super;
+	typedef SparseDiscReader::Private super;
 public:
-	RP_DISABLE_COPY(Cdrom2352ReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// CD-ROM sync magic magic
@@ -48,13 +48,13 @@ public:
 	unsigned int blockCount;
 };
 
-/** Cdrom2352ReaderPrivate **/
+/** Cdrom2352Reader::Private **/
 
 // CD-ROM sync magic magic
-const array<uint8_t, 12> Cdrom2352ReaderPrivate::CDROM_2352_MAGIC =
+const array<uint8_t, 12> Cdrom2352Reader::Private::CDROM_2352_MAGIC =
 	{{0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00}};
 
-Cdrom2352ReaderPrivate::Cdrom2352ReaderPrivate(Cdrom2352Reader *q, unsigned int physBlockSize)
+Cdrom2352Reader::Private::Private(Cdrom2352Reader *q, unsigned int physBlockSize)
 	: super(q)
 	, physBlockSize(physBlockSize)
 	, blockCount(0)
@@ -71,7 +71,7 @@ Cdrom2352ReaderPrivate::Cdrom2352ReaderPrivate(Cdrom2352Reader *q, unsigned int 
  * @param physBlockSize Sector size (2352, 2446)
  */
 Cdrom2352Reader::Cdrom2352Reader(const IRpFilePtr &file, unsigned int physBlockSize)
-	: super(new Cdrom2352ReaderPrivate(this, physBlockSize), file)
+	: super(new Private(this, physBlockSize), file)
 {
 	if (!m_file) {
 		// File could not be ref()'d.
@@ -101,7 +101,7 @@ Cdrom2352Reader::Cdrom2352Reader(const IRpFilePtr &file, unsigned int physBlockS
 	}
 
 	// Check the CD-ROM sync magic.
-	if (memcmp(sector.sync, Cdrom2352ReaderPrivate::CDROM_2352_MAGIC.data(), Cdrom2352ReaderPrivate::CDROM_2352_MAGIC.size()) != 0) {
+	if (memcmp(sector.sync, Private::CDROM_2352_MAGIC.data(), Private::CDROM_2352_MAGIC.size()) != 0) {
 		// Sync magic is incorrect.
 		m_lastError = EIO;
 		m_file.reset();
@@ -138,7 +138,7 @@ int Cdrom2352Reader::isDiscSupported_static(const uint8_t *pHeader, size_t szHea
 	}
 
 	// Check the CD-ROM sync magic.
-	if (!memcmp(pHeader, Cdrom2352ReaderPrivate::CDROM_2352_MAGIC.data(), Cdrom2352ReaderPrivate::CDROM_2352_MAGIC.size())) {
+	if (!memcmp(pHeader, Private::CDROM_2352_MAGIC.data(), Private::CDROM_2352_MAGIC.size())) {
 		// Valid CD-ROM sync magic.
 		return 0;
 	}

@@ -15,7 +15,6 @@
 
 namespace LibRomData {
 
-class CIAReaderPrivate;
 class CIAReader final : public LibRpBase::IDiscReader
 {
 public:
@@ -44,8 +43,8 @@ public:
 	RP_DISABLE_COPY(CIAReader)
 
 protected:
-	friend class CIAReaderPrivate;
-	CIAReaderPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 
 public:
 	/** IDiscReader **/

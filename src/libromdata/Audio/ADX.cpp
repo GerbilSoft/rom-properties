@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class ADXPrivate final : public RomDataPrivate
+class ADX::Private final : public RomData::Private
 {
 public:
-	explicit ADXPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(ADXPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -51,7 +51,7 @@ ROMDATA_IMPL_systemName(ADX, "CRI ADX", "ADX", "ADX")
 /** ADXPrivate **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> ADXPrivate::exts = {{
+const array<const char*, 2+1> ADX::Private::exts = {{
 	".adx",
 	".ahx",	// TODO: Is this used for AHX format?
 
@@ -60,18 +60,18 @@ const array<const char*, 2+1> ADXPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 1+1> ADXPrivate::mimeTypes = {{
+const array<const char*, 1+1> ADX::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"audio/x-adx",
 
 	nullptr
 }};
-const RomDataInfo ADXPrivate::romDataInfo = {
+const RomDataInfo ADX::Private::romDataInfo = {
 	"ADX", exts.data(), mimeTypes.data()
 };
 
-ADXPrivate::ADXPrivate(const IRpFilePtr &file)
+ADX::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, pLoopData(nullptr)
 {
@@ -95,7 +95,7 @@ ADXPrivate::ADXPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 ADX::ADX(const IRpFilePtr &file)
-	: super(new ADXPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(ADX);
 	d->mimeType = "audio/x-adx";	// unofficial, not on fd.o

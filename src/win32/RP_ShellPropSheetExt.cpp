@@ -66,17 +66,17 @@ using LibWin32UI::WTSSessionNotification;
 // libfmt
 #include "rp-libfmt.h"
 
-/** RP_ShellPropSheetExt_Private **/
+/** RP_ShellPropSheetExt::Private **/
 
 // Property for "tab pointer".
-// This points to the RP_ShellPropSheetExt_Private::tab object.
-const TCHAR RP_ShellPropSheetExt_Private::TAB_PTR_PROP[] = _T("RP_ShellPropSheetExt_Private::tab");
+// This points to the RP_ShellPropSheetExt::Private::tab object.
+const TCHAR RP_ShellPropSheetExt::Private::TAB_PTR_PROP[] = _T("RP_ShellPropSheetExt::Private::tab");
 
 /**
- * RP_ShellPropSheetExt_Private constructor
- * @param tfilename Filename (RP_ShellPropSheetExt_Private takes ownership)
+ * RP_ShellPropSheetExt::Private constructor
+ * @param tfilename Filename (RP_ShellPropSheetExt::Private takes ownership)
  */
-RP_ShellPropSheetExt_Private::RP_ShellPropSheetExt_Private(LPTSTR tfilename)
+RP_ShellPropSheetExt::Private::Private(LPTSTR tfilename)
 	: hDlgSheet(nullptr)
 	, tfilename(tfilename)
 	, fontHandler(nullptr)
@@ -99,7 +99,7 @@ RP_ShellPropSheetExt_Private::RP_ShellPropSheetExt_Private(LPTSTR tfilename)
 	dlgSize.cy = 0;
 }
 
-RP_ShellPropSheetExt_Private::~RP_ShellPropSheetExt_Private()
+RP_ShellPropSheetExt::Private::~Private()
 {
 	free(tfilename);
 }
@@ -113,7 +113,7 @@ RP_ShellPropSheetExt_Private::~RP_ShellPropSheetExt_Private()
  * NOTE: The HWND isn't needed here, since this function
  * doesn't touch the dialog at all.
  */
-void RP_ShellPropSheetExt_Private::loadImages(void)
+void RP_ShellPropSheetExt::Private::loadImages(void)
 {
 	// Supported image types
 	const uint32_t imgbf = romData->supportedImageTypes();
@@ -265,7 +265,7 @@ void RP_ShellPropSheetExt_Private::loadImages(void)
  * @param size		[in] Width and height for a full-width single line label
  * @return Row height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::createHeaderRow(_In_ POINT pt_start, _In_ SIZE size)
+int RP_ShellPropSheetExt::Private::createHeaderRow(_In_ POINT pt_start, _In_ SIZE size)
 {
 	if (!hDlgSheet || !romData)
 		return 0;
@@ -392,7 +392,7 @@ int RP_ShellPropSheetExt_Private::createHeaderRow(_In_ POINT pt_start, _In_ SIZE
  * Standard HTML entity rules apply, e.g. `&lt;`, `&gt`;, and `&amp;`.
  * NOTE: `&lt;a` will be converted to `< a` to prevent confusion with links.
  */
-tstring RP_ShellPropSheetExt_Private::parseHtmlEntities(LPCTSTR in_str)
+tstring RP_ShellPropSheetExt::Private::parseHtmlEntities(LPCTSTR in_str)
 {
 	const size_t in_str_size = _tcslen(in_str);
 	tstring str;
@@ -445,7 +445,7 @@ tstring RP_ShellPropSheetExt_Private::parseHtmlEntities(LPCTSTR in_str)
  * @param cId Control ID
  * @return HWND
  */
-HWND RP_ShellPropSheetExt_Private::createStringControl(
+HWND RP_ShellPropSheetExt::Private::createStringControl(
 	_In_ bool isLink, _In_ bool isMultiline,
 	_In_ LPCTSTR str, _In_ POINT pt, _In_ SIZE size,
 	_In_ HWND hwndParent, _In_ uint16_t cId)
@@ -535,7 +535,7 @@ HWND RP_ShellPropSheetExt_Private::createStringControl(
  * @param pOutHWND	[out,opt] Retrieves the control's HWND
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initString(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initString(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx,
 	_In_ LPCTSTR str, _Outptr_opt_ HWND *pOutHWND)
@@ -721,7 +721,7 @@ int RP_ShellPropSheetExt_Private::initString(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initBitfield(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initBitfield(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
 	// Checkbox size.
@@ -900,7 +900,7 @@ int RP_ShellPropSheetExt_Private::initBitfield(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initListData(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initListData(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size, _In_ bool doResize,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
@@ -1402,7 +1402,7 @@ int RP_ShellPropSheetExt_Private::initListData(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initDateTime(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initDateTime(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
@@ -1430,7 +1430,7 @@ int RP_ShellPropSheetExt_Private::initDateTime(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initAgeRatings(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initAgeRatings(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
@@ -1457,7 +1457,7 @@ int RP_ShellPropSheetExt_Private::initAgeRatings(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initDimensions(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initDimensions(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
@@ -1476,7 +1476,7 @@ int RP_ShellPropSheetExt_Private::initDimensions(_In_ HWND hWndTab,
  * @param fieldIdx	[in] Field index
  * @return Field height, in pixels.
  */
-int RP_ShellPropSheetExt_Private::initStringMulti(_In_ HWND hWndTab,
+int RP_ShellPropSheetExt::Private::initStringMulti(_In_ HWND hWndTab,
 	_In_ POINT pt_start, _In_ SIZE size,
 	_In_ const RomFields::Field &field, _In_ int fieldIdx)
 {
@@ -1497,7 +1497,7 @@ int RP_ShellPropSheetExt_Private::initStringMulti(_In_ HWND hWndTab,
  * Update all multi-language fields.
  * @param user_lc User-specified language code.
  */
-void RP_ShellPropSheetExt_Private::updateMulti(uint32_t user_lc)
+void RP_ShellPropSheetExt::Private::updateMulti(uint32_t user_lc)
 {
 	set<uint32_t> set_lc;
 
@@ -1794,7 +1794,7 @@ void RP_ShellPropSheetExt_Private::updateMulti(uint32_t user_lc)
  * Initialize the dialog. (hDlgSheet)
  * Called by WM_INITDIALOG.
  */
-void RP_ShellPropSheetExt_Private::initDialog(void)
+void RP_ShellPropSheetExt::Private::initDialog(void)
 {
 	assert(hDlgSheet != nullptr);
 	assert(romData != nullptr);
@@ -2387,7 +2387,7 @@ IFACEMETHODIMP RP_ShellPropSheetExt::Initialize(
 
 	// Save the filename in the private class for later.
 	if (!d_ptr) {
-		d_ptr = new RP_ShellPropSheetExt_Private(tfilename);
+		d_ptr = new Private(tfilename);
 		tfilename = nullptr;
 	}
 
@@ -2430,9 +2430,9 @@ IFACEMETHODIMP RP_ShellPropSheetExt::AddPages(_In_ LPFNADDPROPSHEETPAGE pfnAddPa
 	psp.pszTemplate = MAKEINTRESOURCE(IDD_PROPERTY_SHEET);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = RP_ShellPropSheetExt_Private::DlgProc;
+	psp.pfnDlgProc = Private::DlgProc;
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = RP_ShellPropSheetExt_Private::CallbackProc;
+	psp.pfnCallback = Private::CallbackProc;
 	psp.lParam = reinterpret_cast<LPARAM>(this);
 
 	HPROPSHEETPAGE hPage = CreatePropertySheetPage(&psp);
@@ -2479,7 +2479,7 @@ IFACEMETHODIMP RP_ShellPropSheetExt::ReplacePage(UINT uPageID,
  * @param plvdi	[in/out] NMLVDISPINFO
  * @return TRUE if handled; FALSE if not.
  */
-inline BOOL RP_ShellPropSheetExtPrivate::ListView_GetDispInfo(NMLVDISPINFO *plvdi)
+inline BOOL RP_ShellPropSheetExt::Private::ListView_GetDispInfo(NMLVDISPINFO *plvdi)
 {
 	// TODO: Assertions for row/column indexes.
 	LVITEM *const plvItem = &plvdi->item;
@@ -2565,7 +2565,7 @@ inline BOOL RP_ShellPropSheetExtPrivate::ListView_GetDispInfo(NMLVDISPINFO *plvd
  * @param plv	[in] NMLISTVIEW (only iSubItem is significant)
  * @return TRUE if handled; FALSE if not.
  */
-inline BOOL RP_ShellPropSheetExt_Private::ListView_ColumnClick(const NMLISTVIEW *plv)
+inline BOOL RP_ShellPropSheetExt::Private::ListView_ColumnClick(const NMLISTVIEW *plv)
 {
 	// NOTE: GTK+ and Qt use "down" to indicate "ascending".
 	// Windows uses "up" to indicate "ascending".
@@ -2588,7 +2588,7 @@ inline BOOL RP_ShellPropSheetExt_Private::ListView_ColumnClick(const NMLISTVIEW 
  * @param phd	[in] NMHEADER
  * @return TRUE if handled; FALSE if not.
  */
-inline BOOL RP_ShellPropSheetExt_Private::Header_DividerDblClick(const NMHEADER *phd)
+inline BOOL RP_ShellPropSheetExt::Private::Header_DividerDblClick(const NMHEADER *phd)
 {
 	// Button should always be 0. (left button)
 	if (phd->iButton != 0) {
@@ -2628,7 +2628,7 @@ inline BOOL RP_ShellPropSheetExt_Private::Header_DividerDblClick(const NMHEADER 
  * @param plvcd	[in/out] NMLVCUSTOMDRAW
  * @return Return value.
  */
-inline int RP_ShellPropSheetExt_Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd) const
+inline int RP_ShellPropSheetExt::Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plvcd) const
 {
 	int result = CDRF_DODEFAULT;
 	switch (plvcd->nmcd.dwDrawStage) {
@@ -2664,7 +2664,7 @@ inline int RP_ShellPropSheetExt_Private::ListView_CustomDraw(NMLVCUSTOMDRAW *plv
  * @param pHdr NMHDR
  * @return Return value.
  */
-INT_PTR RP_ShellPropSheetExt_Private::DlgProc_WM_NOTIFY(HWND hDlg, NMHDR *pHdr)
+INT_PTR RP_ShellPropSheetExt::Private::DlgProc_WM_NOTIFY(HWND hDlg, NMHDR *pHdr)
 {
 	INT_PTR ret = FALSE;
 
@@ -2827,7 +2827,7 @@ INT_PTR RP_ShellPropSheetExt_Private::DlgProc_WM_NOTIFY(HWND hDlg, NMHDR *pHdr)
  * @param lParam
  * @return Return value.
  */
-INT_PTR RP_ShellPropSheetExt_Private::DlgProc_WM_COMMAND(HWND hDlg, WPARAM wParam, LPARAM lParam)
+INT_PTR RP_ShellPropSheetExt::Private::DlgProc_WM_COMMAND(HWND hDlg, WPARAM wParam, LPARAM lParam)
 {
 	((void)hDlg);
 	((void)lParam);
@@ -2861,7 +2861,7 @@ INT_PTR RP_ShellPropSheetExt_Private::DlgProc_WM_COMMAND(HWND hDlg, WPARAM wPara
 //
 //   PURPOSE: Processes messages for the property page.
 //
-INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK RP_ShellPropSheetExt::Private::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	// Based on CppShellExtPropSheetHandler.
 	// https://code.msdn.microsoft.com/windowsapps/CppShellExtPropSheetHandler-d93b49b7
@@ -2870,14 +2870,16 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 			// Get the pointer to the property sheet page object. This is 
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return true;
+			}
 
 			// Access the property sheet extension from property page.
 			RP_ShellPropSheetExt *const pExt = reinterpret_cast<RP_ShellPropSheetExt*>(pPage->lParam);
-			if (!pExt)
+			if (!pExt) {
 				return true;
-			RP_ShellPropSheetExt_Private *const d = pExt->d_ptr;
+			}
+			Private *const d = pExt->d_ptr;
 
 			// Store the D object pointer with this particular page dialog.
 			SetWindowLongPtr(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(d));
@@ -2897,9 +2899,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		// FIXME: FBI's age rating is cut off on Windows
 		// if we don't adjust for WM_SHOWWINDOW.
 		case WM_SHOWWINDOW: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 
@@ -2935,7 +2937,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		}
 
 		case WM_DESTROY: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d && d->lblIcon) {
 				// Stop the animation timer.
 				DragImageLabel_AnimTimerCtrl(d->lblIcon, false);
@@ -2944,9 +2946,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 
@@ -2954,9 +2956,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 
@@ -2965,9 +2967,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 
 #if 0
 		case WM_PAINT: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 			return d->DlgProc_WM_PAINT(hDlg);
@@ -2976,9 +2978,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 
 		case WM_SYSCOLORCHANGE:
 		case WM_THEMECHANGED: {
-			auto* const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 
@@ -3018,7 +3020,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 			// SPI_GETFONTSMOOTHING or SPI_GETFONTSMOOTHINGTYPE,
 			// but that message isn't sent when previewing changes
 			// for ClearType. (It's sent when applying the changes.)
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<RP_ShellPropSheetExt::Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d) {
 				// Update the fonts.
 				d->fontHandler.updateFonts();
@@ -3027,9 +3029,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		}
 
 		case WM_WTSSESSION_CHANGE: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<RP_ShellPropSheetExt::Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return false;
 			}
 
@@ -3057,9 +3059,9 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 		}
 
 		case WM_MOUSEWHEEL: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<RP_ShellPropSheetExt::Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No RP_ShellPropSheetExt_Private. Can't do anything...
+				// No RP_ShellPropSheetExt::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -3084,7 +3086,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 			// This fixes issues when using StartAllBack on Windows 11
 			// to enforce Dark Mode schemes in Windows Explorer.
 			// TODO: Handle color scheme changes?
-			auto* const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<RP_ShellPropSheetExt::Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d && d->isDarkModeEnabled) {
 				return SendMessage(GetParent(hDlg), uMsg, wParam, lParam);
 			}
@@ -3113,7 +3115,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::DlgProc(HWND hDlg, UINT uMsg, WPA
 //            destroyed. An application can use this function to perform 
 //            initialization and cleanup operations for the page.
 //
-UINT CALLBACK RP_ShellPropSheetExt_Private::CallbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK RP_ShellPropSheetExt::Private::CallbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	((void)hWnd);	// TODO: Validate this?
 
@@ -3153,14 +3155,14 @@ UINT CALLBACK RP_ShellPropSheetExt_Private::CallbackProc(HWND hWnd, UINT uMsg, L
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK RP_ShellPropSheetExt_Private::SubtabDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK RP_ShellPropSheetExt::Private::SubtabDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_DESTROY: {
 			// Remove the TAB_PTR_PROP property from the page.
 			// The TAB_PTR_PROP property stored the pointer to the
-			// RP_ShellPropSheetExt_Private::tab object.
-			RemoveProp(hDlg, RP_ShellPropSheetExtPrivate::TAB_PTR_PROP);
+			// RP_ShellPropSheetExt::Private::tab object.
+			RemoveProp(hDlg, Private::TAB_PTR_PROP);
 			break;
 		}
 
@@ -3202,7 +3204,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::SubtabDlgProc(HWND hDlg, UINT uMs
 			// This fixes issues when using StartAllBack on Windows 11
 			// to enforce Dark Mode schemes in Windows Explorer.
 			// TODO: Handle color scheme changes?
-			auto* const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (d && d->isDarkModeEnabled) {
 				return SendMessage(GetParent(hDlg), uMsg, wParam, lParam);
 			}
@@ -3221,7 +3223,7 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::SubtabDlgProc(HWND hDlg, UINT uMs
 				// This fixes issues when using StartAllBack on Windows 11
 				// to enforce Dark Mode schemes in Windows Explorer.
 				// TODO: Handle color scheme changes?
-				auto* const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (d && d->isDarkModeEnabled) {
 					return SendMessage(GetParent(hDlg), uMsg, wParam, lParam);
 				}
@@ -3230,10 +3232,10 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::SubtabDlgProc(HWND hDlg, UINT uMs
 		}
 
 		case WM_VSCROLL: {
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
-			auto *const tab = static_cast<RP_ShellPropSheetExt_Private::tab*>(GetProp(hDlg, TAB_PTR_PROP));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			auto *const tab = static_cast<Private::tab*>(GetProp(hDlg, TAB_PTR_PROP));
 			if (!d || !tab) {
-				// No RP_ShellPropSheetExt_Private or tab. Can't do anything...
+				// No RP_ShellPropSheetExt::Private or tab. Can't do anything...
 				break;
 			}
 
@@ -3295,10 +3297,10 @@ INT_PTR CALLBACK RP_ShellPropSheetExt_Private::SubtabDlgProc(HWND hDlg, UINT uMs
 				return TRUE;
 			}
 
-			auto *const d = reinterpret_cast<RP_ShellPropSheetExt_Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
-			auto *const tab = static_cast<RP_ShellPropSheetExt_Private::tab*>(GetProp(hDlg, TAB_PTR_PROP));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			auto *const tab = static_cast<Private::tab*>(GetProp(hDlg, TAB_PTR_PROP));
 			if (!d || !tab) {
-				// No RP_ShellPropSheetExt_Private or tab. Can't do anything...
+				// No RP_ShellPropSheetExt::Private or tab. Can't do anything...
 				return TRUE;
 			}
 

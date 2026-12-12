@@ -23,27 +23,25 @@ namespace LibRpFile {
 // libwin32ui
 #include "libwin32ui/WTSSessionNotification.hpp"
 
-/** RP_XAttrView_Private **/
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_XAttrViewPrivate RP_XAttrView_Private
+/** RP_XAttrView::Private **/
 
-class RP_XAttrView_Private
+class RP_XAttrView::Private
 {
 public:
 	/**
-	 * RP_XAttrView_Private constructor
-	 * @param tfilename Filename (RP_XAttrView_Private takes ownership)
+	 * RP_XAttrView::Private constructor
+	 * @param tfilename Filename (RP_XAttrView::Private takes ownership)
 	 */
-	explicit RP_XAttrView_Private(LPTSTR tfilename);
+	explicit Private(LPTSTR tfilename);
 
-	~RP_XAttrView_Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RP_XAttrView_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Property for "tab pointer".
-	// This points to the RP_XAttrView_Private::tab object.
+	// This points to the RP_XAttrView::Private::tab object.
 	static const TCHAR TAB_PTR_PROP[];
 
 public:

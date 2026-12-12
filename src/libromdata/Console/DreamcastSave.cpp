@@ -29,15 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class DreamcastSavePrivate final : public RomDataPrivate
+class DreamcastSave::Private final : public RomData::Private
 {
 public:
-	explicit DreamcastSavePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(DreamcastSavePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -198,15 +198,15 @@ public:
 ROMDATA_IMPL(DreamcastSave)
 ROMDATA_IMPL_systemName(DreamcastSave, "Sega Dreamcast", "Dreamcast", "DC")
 
-/** DreamcastSavePrivate **/
+/** DreamcastSave::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> DreamcastSavePrivate::exts = {{
+const array<const char*, 3+1> DreamcastSave::Private::exts = {{
 	".vms", ".vmi", ".dci",
 
 	nullptr
 }};
-const array<const char*, 3+1> DreamcastSavePrivate::mimeTypes = {{
+const array<const char*, 3+1> DreamcastSave::Private::mimeTypes = {{
 	// NOTE: Ordering matches SaveType.
 
 	// Unofficial MIME types used by Sega.
@@ -220,19 +220,19 @@ const array<const char*, 3+1> DreamcastSavePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo DreamcastSavePrivate::romDataInfo = {
+const RomDataInfo DreamcastSave::Private::romDataInfo = {
 	"DreamcastSave", exts.data(), mimeTypes.data()
 };
 
 // Graphic eyecatch sizes (in bytes)
-const array<uint16_t, 4> DreamcastSavePrivate::eyecatch_sizes = {{
+const array<uint16_t, 4> DreamcastSave::Private::eyecatch_sizes = {{
 	0,	// DC_VMS_EYECATCH_NONE
 	DC_VMS_EYECATCH_ARGB4444_DATA_SIZE,
 	DC_VMS_EYECATCH_CI8_PALETTE_SIZE + DC_VMS_EYECATCH_CI8_DATA_SIZE,
 	DC_VMS_EYECATCH_CI4_PALETTE_SIZE + DC_VMS_EYECATCH_CI4_DATA_SIZE
 }};
 
-DreamcastSavePrivate::DreamcastSavePrivate(const IRpFilePtr &file)
+DreamcastSave::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, saveType(SaveType::Unknown)
 	, loaded_headers(0)
@@ -260,7 +260,7 @@ DreamcastSavePrivate::DreamcastSavePrivate(const IRpFilePtr &file)
  * NOTE: vmi_tm->year must have been byteswapped prior to
  * calling this function.
  */
-rp_time_t DreamcastSavePrivate::vmi_to_unix_time(const DC_VMI_Timestamp *vmi_tm)
+rp_time_t DreamcastSave::Private::vmi_to_unix_time(const DC_VMI_Timestamp *vmi_tm)
 {
 	// Convert the VMI time to Unix time.
 	// NOTE: struct tm has some oddities:
@@ -290,7 +290,7 @@ rp_time_t DreamcastSavePrivate::vmi_to_unix_time(const DC_VMI_Timestamp *vmi_tm)
  * @param size Size of field, in bytes
  * @return True if OK; false if any invalid characters were found.
  */
-bool DreamcastSavePrivate::checkField(const void *field, size_t size)
+bool DreamcastSave::Private::checkField(const void *field, size_t size)
 {
 	// Validate the description fields.
 	// The description fields cannot contain any control characters
@@ -329,7 +329,7 @@ bool DreamcastSavePrivate::checkField(const void *field, size_t size)
  * @param address Address to check.
  * @return DC_LoadedHeaders flag if read and verified; 0 if not.
  */
-unsigned int DreamcastSavePrivate::readAndVerifyVmsHeader(uint32_t address)
+unsigned int DreamcastSave::Private::readAndVerifyVmsHeader(uint32_t address)
 {
 	size_t size = file->seekAndRead(address, &vms_header, sizeof(vms_header));
 	if (size != sizeof(vms_header)) {
@@ -399,7 +399,7 @@ unsigned int DreamcastSavePrivate::readAndVerifyVmsHeader(uint32_t address)
  * @param vmi_file VMI file.
  * @return 0 on success; negative POSIX error code on error.
  */
-int DreamcastSavePrivate::readVmiHeader(const IRpFilePtr &vmi_file)
+int DreamcastSave::Private::readVmiHeader(const IRpFilePtr &vmi_file)
 {
 	// NOTE: vmi_file shadows this->vmi_file.
 
@@ -422,7 +422,7 @@ int DreamcastSavePrivate::readVmiHeader(const IRpFilePtr &vmi_file)
 #endif /* SYS_BYTEORDER == SYS_BIG_ENDIAN */
 
 	// VMI header is loaded.
-	loaded_headers |= DreamcastSavePrivate::DC_HAVE_VMI;
+	loaded_headers |= DC_HAVE_VMI;
 
 	// Convert the VMI time to Unix time.
 	this->ctime = vmi_to_unix_time(&vmi_header.ctime);
@@ -450,7 +450,7 @@ int DreamcastSavePrivate::readVmiHeader(const IRpFilePtr &vmi_file)
 	memset(vms_dirent.reserved, 0, sizeof(vms_dirent.reserved));
 
 	// VMI header loaded.
-	loaded_headers |= DreamcastSavePrivate::DC_HAVE_DIR_ENTRY;
+	loaded_headers |= DC_HAVE_DIR_ENTRY;
 	return 0;
 }
 
@@ -462,7 +462,7 @@ int DreamcastSavePrivate::readVmiHeader(const IRpFilePtr &vmi_file)
  *
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr DreamcastSavePrivate::loadIcon(void)
+rp_image_const_ptr DreamcastSave::Private::loadIcon(void)
 {
 	rp_image_ptr icon;
 
@@ -591,7 +591,7 @@ rp_image_const_ptr DreamcastSavePrivate::loadIcon(void)
  *
  * @return Icon, or nullptr on error.
  */
-rp_image_ptr DreamcastSavePrivate::loadIcon_ICONDATA_VMS(void)
+rp_image_ptr DreamcastSave::Private::loadIcon_ICONDATA_VMS(void)
 {
 	rp_image_ptr icon;
 
@@ -711,7 +711,7 @@ rp_image_ptr DreamcastSavePrivate::loadIcon_ICONDATA_VMS(void)
  * Load the save file's banner.
  * @return Banner, or nullptr on error.
  */
-rp_image_const_ptr DreamcastSavePrivate::loadBanner(void)
+rp_image_const_ptr DreamcastSave::Private::loadBanner(void)
 {
 	rp_image_ptr banner;
 
@@ -826,7 +826,7 @@ rp_image_const_ptr DreamcastSavePrivate::loadBanner(void)
  * @param file Open disc image.
  */
 DreamcastSave::DreamcastSave(const IRpFilePtr &file)
-	: super(new DreamcastSavePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles save files.
 	RP_D(DreamcastSave);
@@ -858,14 +858,14 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
 	    fileSize == DC_VMS_ICONDATA_MONO_MINSIZE)
 	{
 		// VMS file.
-		d->saveType = DreamcastSavePrivate::SaveType::VMS;
-		d->data_area_offset = DreamcastSavePrivate::DATA_AREA_OFFSET_VMS;
+		d->saveType = Private::SaveType::VMS;
+		d->data_area_offset = Private::DATA_AREA_OFFSET_VMS;
 	}
 	else if ((fileSize - 32) % DC_VMS_BLOCK_SIZE == 0 ||
 		 (fileSize - 32) == DC_VMS_ICONDATA_MONO_MINSIZE)
 	{
-		d->saveType = DreamcastSavePrivate::SaveType::DCI;
-		d->data_area_offset = DreamcastSavePrivate::DATA_AREA_OFFSET_DCI;
+		d->saveType = Private::SaveType::DCI;
+		d->data_area_offset = Private::DATA_AREA_OFFSET_DCI;
 
 		// Load the directory entry.
 		d->file->rewind();
@@ -884,19 +884,19 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
 #endif /* SYS_BYTEORDER == SYS_BIG_ENDIAN */
 
 		d->isGameFile = !!(d->vms_dirent.filetype == DC_VMS_DIRENT_FTYPE_GAME);
-		d->loaded_headers |= DreamcastSavePrivate::DC_HAVE_DIR_ENTRY;
+		d->loaded_headers |= Private::DC_HAVE_DIR_ENTRY;
 
 		// Is this ICONDATA_VMS?
 		// TODO: Also check the file size and description field?
 		static_assert(sizeof("ICONDATA_VMS") == sizeof(d->vms_dirent.filename) + 1, "ICONDATA_VMS size error");
 		if (!memcmp(d->vms_dirent.filename, "ICONDATA_VMS", sizeof(d->vms_dirent.filename))) {
 			// This is ICONDATA_VMS.
-			d->loaded_headers |= DreamcastSavePrivate::DC_IS_ICONDATA_VMS;
+			d->loaded_headers |= Private::DC_IS_ICONDATA_VMS;
 		}
 	} else if (fileSize == sizeof(DC_VMI_Header)) {
 		// Standalone VMI file.
-		d->saveType = DreamcastSavePrivate::SaveType::VMI;
-		d->data_area_offset = DreamcastSavePrivate::DATA_AREA_OFFSET_VMS;
+		d->saveType = Private::SaveType::VMI;
+		d->data_area_offset = Private::DATA_AREA_OFFSET_VMS;
 
 		// Load the VMI header.
 		int ret = d->readVmiHeader(d->file);
@@ -912,7 +912,7 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
 		return;
 	} else {
 		// Not valid.
-		d->saveType = DreamcastSavePrivate::SaveType::Unknown;
+		d->saveType = Private::SaveType::Unknown;
 		d->file.reset();
 		return;
 	}
@@ -926,11 +926,11 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
 	// Read the save file header.
 	// Regular save files have the header in block 0.
 	// Game files have the header in block 1.
-	if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_DIR_ENTRY) {
+	if (d->loaded_headers & Private::DC_HAVE_DIR_ENTRY) {
 		// Use the header address specified in the directory entry.
 		const unsigned int headerLoaded = d->readAndVerifyVmsHeader(
 			d->data_area_offset + (d->vms_dirent.header_addr * DC_VMS_BLOCK_SIZE));
-		if (headerLoaded != DreamcastSavePrivate::DC_HAVE_UNKNOWN) {
+		if (headerLoaded != Private::DC_HAVE_UNKNOWN) {
 			// Valid VMS header.
 			d->loaded_headers |= headerLoaded;
 		} else {
@@ -948,13 +948,13 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
 		// The description fields cannot contain any control
 		// characters other than 0x00 (NULL).
 		unsigned int headerLoaded = d->readAndVerifyVmsHeader(d->data_area_offset);
-		if (headerLoaded != DreamcastSavePrivate::DC_HAVE_UNKNOWN) {
+		if (headerLoaded != Private::DC_HAVE_UNKNOWN) {
 			// Valid in block 0: This is a standard save file.
 			d->isGameFile = false;
 			d->loaded_headers |= headerLoaded;
 		} else {
 			headerLoaded = d->readAndVerifyVmsHeader(d->data_area_offset + DC_VMS_BLOCK_SIZE);
-			if (headerLoaded != DreamcastSavePrivate::DC_HAVE_UNKNOWN) {
+			if (headerLoaded != Private::DC_HAVE_UNKNOWN) {
 				// Valid in block 1: This is a game file.
 				d->isGameFile = true;
 				d->loaded_headers |= headerLoaded;
@@ -987,7 +987,7 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &file)
  * @param vmi_file Open .VMI save file.
  */
 DreamcastSave::DreamcastSave(const IRpFilePtr &vms_file, const IRpFilePtr &vmi_file)
-	: super(new DreamcastSavePrivate(vms_file))
+	: super(new Private(vms_file))
 {
 	// This class handles save files.
 	RP_D(DreamcastSave);
@@ -1017,8 +1017,8 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &vms_file, const IRpFilePtr &vmi_f
 	}
 
 	// Initialize the save type and data area offset.
-	d->saveType = DreamcastSavePrivate::SaveType::VMS;
-	d->data_area_offset = DreamcastSavePrivate::DATA_AREA_OFFSET_VMS;
+	d->saveType = Private::SaveType::VMS;
+	d->data_area_offset = Private::DATA_AREA_OFFSET_VMS;
 
 	// Read the VMI header and copy it to the directory entry.
 	// TODO: Verify that the file size from vmi_header matches
@@ -1036,13 +1036,13 @@ DreamcastSave::DreamcastSave(const IRpFilePtr &vms_file, const IRpFilePtr &vmi_f
 	static_assert(sizeof("ICONDATA_VMS") == sizeof(d->vms_dirent.filename) + 1, "ICONDATA_VMS size error");
 	if (!memcmp(d->vms_dirent.filename, "ICONDATA_VMS", sizeof(d->vms_dirent.filename))) {
 		// This is ICONDATA_VMS.
-		d->loaded_headers |= DreamcastSavePrivate::DC_IS_ICONDATA_VMS;
+		d->loaded_headers |= Private::DC_IS_ICONDATA_VMS;
 	} else {
 		// Load the VMS header.
 		// Use the header address specified in the directory entry.
 		const unsigned int headerLoaded = d->readAndVerifyVmsHeader(
 			d->data_area_offset + (d->vms_dirent.header_addr * DC_VMS_BLOCK_SIZE));
-		if (headerLoaded != DreamcastSavePrivate::DC_HAVE_UNKNOWN) {
+		if (headerLoaded != Private::DC_HAVE_UNKNOWN) {
 			// Valid VMS header.
 			d->loaded_headers |= headerLoaded;
 		} else {
@@ -1082,7 +1082,7 @@ int DreamcastSave::isRomSupported_static(const DetectInfo *info)
 	if (!info || !info->ext) {
 		// Either no detection information was specified,
 		// or the file extension is missing.
-		return static_cast<int>(DreamcastSavePrivate::SaveType::Unknown);
+		return static_cast<int>(Private::SaveType::Unknown);
 	}
 
 	if (info->szFile == 108) {
@@ -1090,7 +1090,7 @@ int DreamcastSave::isRomSupported_static(const DetectInfo *info)
 		// Check the file extension.
 		if (!rp_ascii_strcasecmp(info->ext, ".vmi")) {
 			// It's a match!
-			return static_cast<int>(DreamcastSavePrivate::SaveType::VMI);
+			return static_cast<int>(Private::SaveType::VMI);
 		}
 	}
 
@@ -1101,7 +1101,7 @@ int DreamcastSave::isRomSupported_static(const DetectInfo *info)
 		// Check the file extension.
 		if (!rp_ascii_strcasecmp(info->ext, ".vms")) {
 			// It's a match!
-			return static_cast<int>(DreamcastSavePrivate::SaveType::VMS);
+			return static_cast<int>(Private::SaveType::VMS);
 		}
 	}
 
@@ -1119,14 +1119,14 @@ int DreamcastSave::isRomSupported_static(const DetectInfo *info)
 				// Check the file extension.
 				if (!rp_ascii_strcasecmp(info->ext, ".dci")) {
 					// It's a match!
-					return static_cast<int>(DreamcastSavePrivate::SaveType::DCI);
+					return static_cast<int>(Private::SaveType::DCI);
 				}
 			}
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(DreamcastSavePrivate::SaveType::Unknown);
+	return static_cast<int>(Private::SaveType::Unknown);
 }
 
 /**
@@ -1147,7 +1147,7 @@ uint32_t DreamcastSave::supportedImageTypes(void) const
 	RP_D(const DreamcastSave);
 	uint32_t ret = 0;
 
-	if (d->vms_header.icon_count > 0 || (d->loaded_headers & DreamcastSavePrivate::DC_IS_ICONDATA_VMS)) {
+	if (d->vms_header.icon_count > 0 || (d->loaded_headers & Private::DC_IS_ICONDATA_VMS)) {
 		ret = IMGBF_INT_ICON;
 	}
 	if (d->vms_header.eyecatch_type >  DC_VMS_EYECATCH_NONE &&
@@ -1201,7 +1201,7 @@ vector<RomData::ImageSizeDef> DreamcastSave::supportedImageSizes(ImageType image
 
 	switch (imageType) {
 		case IMG_INT_ICON: {
-			if (d->vms_header.icon_count > 0 || (d->loaded_headers & DreamcastSavePrivate::DC_IS_ICONDATA_VMS)) {
+			if (d->vms_header.icon_count > 0 || (d->loaded_headers & Private::DC_IS_ICONDATA_VMS)) {
 				// Icon is present.
 				return {{nullptr, DC_VMS_ICON_W, DC_VMS_ICON_H, 0}};
 			}
@@ -1243,7 +1243,7 @@ uint32_t DreamcastSave::imgpf(ImageType imageType) const
 			RP_D(const DreamcastSave);
 			// Use nearest-neighbor scaling when resizing.
 			// Also, need to check if this is an animated icon.
-			const_cast<DreamcastSavePrivate*>(d)->loadIcon();
+			const_cast<Private*>(d)->loadIcon();
 			if (d->iconAnimData && d->iconAnimData->count > 1) {
 				// Animated icon.
 				ret = IMGPF_RESCALE_NEAREST | IMGPF_ICON_ANIMATED;
@@ -1289,36 +1289,36 @@ int DreamcastSave::loadFieldData(void)
 	// NOTE: DCI files have a directory entry, but not the
 	// extra VMI information.
 	switch (d->loaded_headers) {
-		case DreamcastSavePrivate::DC_HAVE_VMS |
-		     DreamcastSavePrivate::DC_HAVE_VMI:
-		case DreamcastSavePrivate::DC_HAVE_VMS |
-		     DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
-		case DreamcastSavePrivate::DC_HAVE_VMS |
-		     DreamcastSavePrivate::DC_HAVE_VMI |
-		     DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
-		case DreamcastSavePrivate::DC_IS_ICONDATA_VMS |
-		     DreamcastSavePrivate::DC_HAVE_VMI:
-		case DreamcastSavePrivate::DC_IS_ICONDATA_VMS |
-		     DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
-		case DreamcastSavePrivate::DC_IS_ICONDATA_VMS |
-		     DreamcastSavePrivate::DC_HAVE_VMI |
-		     DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
+		case Private::DC_HAVE_VMS |
+		     Private::DC_HAVE_VMI:
+		case Private::DC_HAVE_VMS |
+		     Private::DC_HAVE_DIR_ENTRY:
+		case Private::DC_HAVE_VMS |
+		     Private::DC_HAVE_VMI |
+		     Private::DC_HAVE_DIR_ENTRY:
+		case Private::DC_IS_ICONDATA_VMS |
+		     Private::DC_HAVE_VMI:
+		case Private::DC_IS_ICONDATA_VMS |
+		     Private::DC_HAVE_DIR_ENTRY:
+		case Private::DC_IS_ICONDATA_VMS |
+		     Private::DC_HAVE_VMI |
+		     Private::DC_HAVE_DIR_ENTRY:
 			// VMS and the directory entry are present.
 			// Don't show the "warning" field.
 			break;
 
-		case DreamcastSavePrivate::DC_HAVE_VMI:
-		case DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
-		case DreamcastSavePrivate::DC_HAVE_VMI |
-		     DreamcastSavePrivate::DC_HAVE_DIR_ENTRY:
+		case Private::DC_HAVE_VMI:
+		case Private::DC_HAVE_DIR_ENTRY:
+		case Private::DC_HAVE_VMI |
+		     Private::DC_HAVE_DIR_ENTRY:
 			d->fields.addField_string(C_("RomData", "Warning"),
 				// tr: VMS file is missing.
 				C_("DreamcastSave", "The VMS file was not found."),
 				RomFields::STRF_WARNING);
 			break;
 
-		case DreamcastSavePrivate::DC_HAVE_VMS:
-		case DreamcastSavePrivate::DC_IS_ICONDATA_VMS:
+		case Private::DC_HAVE_VMS:
+		case Private::DC_IS_ICONDATA_VMS:
 			d->fields.addField_string(C_("RomData", "Warning"),
 				// tr: VMI file is missing.
 				C_("DreamcastSave", "The VMI file was not found."),
@@ -1335,7 +1335,7 @@ int DreamcastSave::loadFieldData(void)
 	}
 
 	// DC VMI header.
-	if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_VMI) {
+	if (d->loaded_headers & Private::DC_HAVE_VMI) {
 		d->fields.addField_string(C_("DreamcastSave", "VMI Description"),
 			cp1252_sjis_to_utf8(
 				d->vmi_header.description, sizeof(d->vmi_header.description)),
@@ -1348,10 +1348,10 @@ int DreamcastSave::loadFieldData(void)
 
 	// File type.
 	const char *filetype;
-	if (d->loaded_headers & DreamcastSavePrivate::DC_IS_ICONDATA_VMS) {
+	if (d->loaded_headers & Private::DC_IS_ICONDATA_VMS) {
 		// tr: ICONDATA_VMS
 		filetype = C_("DreamcastSave", "Icon Data");
-	} else if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_DIR_ENTRY) {
+	} else if (d->loaded_headers & Private::DC_HAVE_DIR_ENTRY) {
 		// Use the type from the directory entry.
 		switch (d->vms_dirent.filetype) {
 			case DC_VMS_DIRENT_FTYPE_NONE:
@@ -1397,7 +1397,7 @@ int DreamcastSave::loadFieldData(void)
 	}
 
 	// DC VMS directory entry
-	if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_DIR_ENTRY) {
+	if (d->loaded_headers & Private::DC_HAVE_DIR_ENTRY) {
 		// Copy protection
 		const char *protect;
 		switch (d->vms_dirent.protect) {
@@ -1434,7 +1434,7 @@ int DreamcastSave::loadFieldData(void)
 	}
 
 	const char *const vms_description_title = C_("DreamcastSave", "VMS Description");
-	if (d->loaded_headers & DreamcastSavePrivate::DC_IS_ICONDATA_VMS) {
+	if (d->loaded_headers & Private::DC_IS_ICONDATA_VMS) {
 		// DC ICONDATA_VMS header.
 		const DC_VMS_ICONDATA_Header *const icondata_vms = &d->vms_header.icondata_vms;
 
@@ -1446,7 +1446,7 @@ int DreamcastSave::loadFieldData(void)
 
 		// Other VMS fields aren't used here.
 		// TODO: Indicate if both a mono and color icon are present?
-	} else if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_VMS) {
+	} else if (d->loaded_headers & Private::DC_HAVE_VMS) {
 		// DC VMS header.
 		const DC_VMS_Header *const vms_header = &d->vms_header;
 
@@ -1506,12 +1506,12 @@ int DreamcastSave::loadMetaData(void)
 	// TODO: More metadata properties?
 
 	// Title
-	if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_VMS) {
+	if (d->loaded_headers & Private::DC_HAVE_VMS) {
 		d->metaData.addMetaData_string(Property::Title,
 				cp1252_sjis_to_utf8(
 					d->vms_header.dc_description, sizeof(d->vms_header.dc_description)),
 					RomFields::STRF_TRIM_END);
-	} else if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_VMI) {
+	} else if (d->loaded_headers & Private::DC_HAVE_VMI) {
 		d->metaData.addMetaData_string(Property::Title,
 			cp1252_sjis_to_utf8(
 				d->vmi_header.description, sizeof(d->vmi_header.description)),
@@ -1519,7 +1519,7 @@ int DreamcastSave::loadMetaData(void)
 	}
 
 	// Creation time
-	if (d->loaded_headers & DreamcastSavePrivate::DC_HAVE_DIR_ENTRY) {
+	if (d->loaded_headers & Private::DC_HAVE_DIR_ENTRY) {
 		// TODO: Dreamcast doesn't support timezones.
 		d->metaData.addMetaData_timestamp(Property::CreationDate, d->ctime);
 	}
@@ -1602,7 +1602,7 @@ IconAnimDataConstPtr DreamcastSave::iconAnimData(void) const
 	RP_D(const DreamcastSave);
 	if (!d->iconAnimData) {
 		// Load the icon.
-		if (!const_cast<DreamcastSavePrivate*>(d)->loadIcon()) {
+		if (!const_cast<Private*>(d)->loadIcon()) {
 			// Error loading the icon.
 			return {};
 		}

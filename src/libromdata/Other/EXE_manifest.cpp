@@ -99,10 +99,10 @@ do { } while (0)
  * @param ppResName	[out,opt] Pointer to receive the loaded resource name. (statically-allocated string)
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::loadWin32ManifestResource(xml_document &doc, const char **ppResName) const
+int EXE::Private::loadWin32ManifestResource(xml_document &doc, const char **ppResName) const
 {
 	// Make sure the resource directory is loaded.
-	int ret = const_cast<EXEPrivate*>(this)->loadPEResourceTypes();
+	int ret = const_cast<EXE::Private*>(this)->loadPEResourceTypes();
 	if (ret != 0) {
 		// Unable to load the resource directory.
 		return ret;
@@ -212,7 +212,7 @@ int EXEPrivate::loadWin32ManifestResource(xml_document &doc, const char **ppResN
  * Add fields from the Win32 manifest resource.
  * @return 0 on success; negative POSIX error code on error.
  */
-int EXEPrivate::addFields_PE_Manifest(void)
+int EXE::Private::addFields_PE_Manifest(void)
 {
 #if defined(_MSC_VER) && defined(XML_IS_DLL)
 	// Delay load verification.
@@ -436,7 +436,7 @@ int EXEPrivate::addFields_PE_Manifest(void)
  * Is the requestedExecutionLevel set to requireAdministrator?
  * @return True if set; false if not or unable to determine.
  */
-bool EXEPrivate::doesExeRequireAdministrator(void) const
+bool EXE::Private::doesExeRequireAdministrator(void) const
 {
 #if defined(_MSC_VER) && defined(XML_IS_DLL)
 	// Delay load verification.

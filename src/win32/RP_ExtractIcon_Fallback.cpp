@@ -79,7 +79,7 @@ template<> struct CharTrait<IExtractIconA> { using CharType = char; };
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
 template<typename IExtractIcon_t>
-LONG RP_ExtractIcon_Private::T_DoExtractIcon(_In_ IExtractIcon_t *pExtractIcon,
+LONG RP_ExtractIcon::Private::T_DoExtractIcon(_In_ IExtractIcon_t *pExtractIcon,
 	_Outptr_opt_ HICON *phiconLarge, _Outptr_opt_ HICON *phiconSmall, _In_ UINT nIconSize)
 {
 	using CharType = typename CharTrait<IExtractIcon_t>::CharType;
@@ -168,7 +168,7 @@ LONG RP_ExtractIcon_Private::T_DoExtractIcon(_In_ IExtractIcon_t *pExtractIcon,
  * @param nIconSize	[in] Icon sizes (LOWORD == large icon size; HIWORD == small icon size)
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ExtractIcon_Private::Fallback_int(RegKey &hkey_Assoc,
+LONG RP_ExtractIcon::Private::Fallback_int(RegKey &hkey_Assoc,
 	_Outptr_opt_ HICON *phiconLarge, _Outptr_opt_ HICON *phiconSmall, UINT nIconSize)
 {
 	// Is RP_Fallback present?
@@ -247,7 +247,7 @@ LONG RP_ExtractIcon_Private::Fallback_int(RegKey &hkey_Assoc,
  * @param nIconSize Icon sizes (LOWORD == large icon size; HIWORD == small icon size)
  * @return ERROR_SUCCESS on success; Win32 error code on error.
  */
-LONG RP_ExtractIcon_Private::Fallback(HICON *phiconLarge, HICON *phiconSmall, UINT nIconSize)
+LONG RP_ExtractIcon::Private::Fallback(HICON *phiconLarge, HICON *phiconSmall, UINT nIconSize)
 {
 	// TODO: Check HKCU first.
 

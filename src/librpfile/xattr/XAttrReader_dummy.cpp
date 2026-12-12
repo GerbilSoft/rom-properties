@@ -18,9 +18,9 @@ extern "C" {
 
 namespace LibRpFile {
 
-/** XAttrReaderPrivate **/
+/** XAttrReader::Private **/
 
-XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
+XAttrReader::Private::Private(const char *filename)
 	: fd(-1)
 	, lastError(0)
 	, hasExt2Attributes(false)
@@ -35,7 +35,7 @@ XAttrReaderPrivate::XAttrReaderPrivate(const char *filename)
 	RP_UNUSED(filename);
 }
 
-XAttrReaderPrivate::~XAttrReaderPrivate()
+XAttrReader::Private::~Private()
 {
 }
 

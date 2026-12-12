@@ -70,18 +70,18 @@ DELAYLOAD_TEST_FUNCTION_IMPL1(libintl_textdomain, nullptr);
 #include "libwin32darkmode/DarkModeCtrl.hpp"
 
 // Dark Mode background brush
-// FIXME: Cannot access ConfigDialogPrivate member variants from subclassProc().
+// FIXME: Cannot access ConfigDialog::Private member variants from subclassProc().
 static HBRUSH hbrBkgnd = nullptr;
 static bool lastDarkModeEnabled = false;
 
-class ConfigDialogPrivate
+class ConfigDialog::Private
 {
 public:
-	ConfigDialogPrivate();
-	~ConfigDialogPrivate();
+	explicit Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(ConfigDialogPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Property sheet variables.
@@ -101,9 +101,9 @@ public:
 	static LRESULT CALLBACK subclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
 };
 
-/** ConfigDialogPrivate **/
+/** ConfigDialog::Private **/
 
-ConfigDialogPrivate::ConfigDialogPrivate()
+ConfigDialog::Private::Private()
 {
 	// Make sure we have all required window classes available.
 	// Reference: https://docs.microsoft.com/en-us/windows/win32/api/commctrl/ns-commctrl-initcommoncontrolsex
@@ -159,7 +159,7 @@ ConfigDialogPrivate::ConfigDialogPrivate()
 	// Property sheet will be displayed when ConfigDialog::exec() is called.
 }
 
-ConfigDialogPrivate::~ConfigDialogPrivate()
+ConfigDialog::Private::~Private()
 {
 	// Delete the tabs
 	for (ITab *pTab : tabs) {
@@ -174,7 +174,7 @@ ConfigDialogPrivate::~ConfigDialogPrivate()
  * @param lParam
  * @return 0
  */
-int CALLBACK ConfigDialogPrivate::callbackProc(HWND hDlg, UINT uMsg, LPARAM lParam)
+int CALLBACK ConfigDialog::Private::callbackProc(HWND hDlg, UINT uMsg, LPARAM lParam)
 {
 	RP_UNUSED(lParam);
 
@@ -234,7 +234,7 @@ int CALLBACK ConfigDialogPrivate::callbackProc(HWND hDlg, UINT uMsg, LPARAM lPar
  * @param uIdSubclass	Subclass ID. (usually the control ID)
  * @param dwRefData
  */
-LRESULT CALLBACK ConfigDialogPrivate::subclassProc(
+LRESULT CALLBACK ConfigDialog::Private::subclassProc(
 	HWND hWnd, UINT uMsg,
 	WPARAM wParam, LPARAM lParam,
 	UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
@@ -484,7 +484,7 @@ LRESULT CALLBACK ConfigDialogPrivate::subclassProc(
 /** ConfigDialog **/
 
 ConfigDialog::ConfigDialog()
-	: d_ptr(new ConfigDialogPrivate())
+	: d_ptr(new Private())
 {}
 
 ConfigDialog::~ConfigDialog()

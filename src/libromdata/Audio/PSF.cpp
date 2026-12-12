@@ -28,15 +28,15 @@ using std::unordered_map;
 
 namespace LibRomData {
 
-class PSFPrivate final : public RomDataPrivate
+class PSF::Private final : public RomData::Private
 {
 public:
-	explicit PSFPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PSFPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -75,10 +75,10 @@ public:
 ROMDATA_IMPL(PSF)
 ROMDATA_IMPL_systemName(PSF, "Portable Sound Format", "PSF", "PSF")
 
-/** PSFPrivate **/
+/** PSF::Private **/
 
 /* RomDataInfo */
-const array<const char*, (9*2)+1> PSFPrivate::exts = {{
+const array<const char*, (9*2)+1> PSF::Private::exts = {{
 	// NOTE: The .*lib files are not listed, since they
 	// contain samples, not songs.
 
@@ -97,19 +97,19 @@ const array<const char*, (9*2)+1> PSFPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 2+1> PSFPrivate::mimeTypes = {{
+const array<const char*, 2+1> PSF::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"audio/x-psf",
 	"audio/x-minipsf",
 
 	nullptr
 }};
-const RomDataInfo PSFPrivate::romDataInfo = {
+const RomDataInfo PSF::Private::romDataInfo = {
 	"PSF", exts.data(), mimeTypes.data()
 };
 
 // PSF types (sorted by `version`)
-const array<PSFPrivate::psf_type_tbl_t, 9> PSFPrivate::psf_type_tbl = {{
+const array<PSF::Private::psf_type_tbl_t, 9> PSF::Private::psf_type_tbl = {{
 	{PSF_VERSION_PLAYSTATION,	"psfby",	NOP_C_("PSF|System", "Sony PlayStation")},
 	{PSF_VERSION_PLAYSTATION_2,	"psfby",	NOP_C_("PSF|System", "Sony PlayStation 2")},
 	{PSF_VERSION_SATURN,		"ssfby",	NOP_C_("PSF|System", "Sega Saturn")},
@@ -121,7 +121,7 @@ const array<PSFPrivate::psf_type_tbl_t, 9> PSFPrivate::psf_type_tbl = {{
 	{PSF_VERSION_QSOUND,		"qsfby",	NOP_C_("PSF|System", "Capcom QSound")},
 }};
 
-PSFPrivate::PSFPrivate(const IRpFilePtr &file)
+PSF::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the PSF header struct.
@@ -133,7 +133,7 @@ PSFPrivate::PSFPrivate(const IRpFilePtr &file)
  * @param tag_addr Tag section starting address.
  * @return Map containing key/value entries.
  */
-unordered_map<string, string> PSFPrivate::parseTags(off64_t tag_addr)
+unordered_map<string, string> PSF::Private::parseTags(off64_t tag_addr)
 {
 	// Load the tag section.
 	// NOTE: Maximum of 16 KB.
@@ -161,7 +161,7 @@ unordered_map<string, string> PSFPrivate::parseTags(off64_t tag_addr)
  * @param version PSF version.
  * @return "Ripped by" tag name.
  */
-const char *PSFPrivate::getRippedByTagName(uint8_t version)
+const char *PSF::Private::getRippedByTagName(uint8_t version)
 {
 	auto iter = std::lower_bound(psf_type_tbl.cbegin(), psf_type_tbl.cend(), version,
 		[](const psf_type_tbl_t &p, uint8_t version) noexcept -> bool {
@@ -192,7 +192,7 @@ const char *PSFPrivate::getRippedByTagName(uint8_t version)
  * @param file Open ROM image.
  */
 PSF::PSF(const IRpFilePtr &file)
-	: super(new PSFPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(PSF);
 	d->mimeType = "audio/x-psf";	// unofficial (TODO: x-minipsf?)
@@ -286,11 +286,11 @@ int PSF::loadFieldData(void)
 	// System
 	const char *sys_name = nullptr;
 	const uint8_t psf_version = psfHeader->version;
-	auto iter = std::lower_bound(PSFPrivate::psf_type_tbl.cbegin(), PSFPrivate::psf_type_tbl.cend(), psf_version,
-		[](const PSFPrivate::psf_type_tbl_t &p, uint8_t version) noexcept -> bool {
+	auto iter = std::lower_bound(Private::psf_type_tbl.cbegin(), Private::psf_type_tbl.cend(), psf_version,
+		[](const Private::psf_type_tbl_t &p, uint8_t version) noexcept -> bool {
 			return (p.version < version);
 		});
-	if (iter != PSFPrivate::psf_type_tbl.cend() && iter->version == psf_version) {
+	if (iter != Private::psf_type_tbl.cend() && iter->version == psf_version) {
 		// Found a matching PSF version.
 		sys_name = iter->sys_name;
 	}

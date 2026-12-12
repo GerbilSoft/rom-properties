@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class Atari7800Private final : public RomDataPrivate
+class Atari7800::Private final : public RomData::Private
 {
 public:
-	explicit Atari7800Private(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(Atari7800Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -46,25 +46,25 @@ public:
 ROMDATA_IMPL(Atari7800)
 ROMDATA_IMPL_systemName(Atari7800, "Atari 7800", "Atari 7800", "7800")
 
-/** Atari7800Private **/
+/** Atari7800::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> Atari7800Private::exts = {{
+const array<const char*, 1+1> Atari7800::Private::exts = {{
 	".a78",
 
 	nullptr
 }};
-const array<const char*, 1+1> Atari7800Private::mimeTypes = {{
+const array<const char*, 1+1> Atari7800::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-atari-7800-rom",
 
 	nullptr
 }};
-const RomDataInfo Atari7800Private::romDataInfo = {
+const RomDataInfo Atari7800::Private::romDataInfo = {
 	"Atari7800", exts.data(), mimeTypes.data()
 };
 
-Atari7800Private::Atari7800Private(const IRpFilePtr &file)
+Atari7800::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -87,7 +87,7 @@ Atari7800Private::Atari7800Private(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 Atari7800::Atari7800(const IRpFilePtr &file)
-	: super(new Atari7800Private(file))
+	: super(new Private(file))
 {
 	RP_D(Atari7800);
 

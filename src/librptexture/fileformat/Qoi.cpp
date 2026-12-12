@@ -34,15 +34,15 @@ struct QoiHeader {
 };
 ASSERT_STRUCT(QoiHeader, 16);
 
-class QoiPrivate final : public FileFormatPrivate
+class Qoi::Private final : public FileFormat::Private
 {
 public:
-	QoiPrivate(Qoi *q, const IRpFilePtr &file);
+	explicit Private(Qoi *q, const IRpFilePtr &file);
 
 private:
-	typedef FileFormatPrivate super;
+	typedef FileFormat::Private super;
 public:
-	RP_DISABLE_COPY(QoiPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** TextureInfo **/
@@ -66,15 +66,15 @@ public:
 
 FILEFORMAT_IMPL(Qoi)
 
-/** QoiPrivate **/
+/** Qoi::Private **/
 
 /* TextureInfo */
-const array<const char*, 1+1> QoiPrivate::exts = {{
+const array<const char*, 1+1> Qoi::Private::exts = {{
 	".qoi",
 
 	nullptr
 }};
-const array<const char*, 2+1> QoiPrivate::mimeTypes = {{
+const array<const char*, 2+1> Qoi::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"image/x-qoi",
@@ -84,11 +84,11 @@ const array<const char*, 2+1> QoiPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const TextureInfo QoiPrivate::textureInfo = {
+const TextureInfo Qoi::Private::textureInfo = {
 	exts.data(), mimeTypes.data()
 };
 
-QoiPrivate::QoiPrivate(Qoi *q, const IRpFilePtr &file)
+Qoi::Private::Private(Qoi *q, const IRpFilePtr &file)
 	: super(q, file, &textureInfo)
 {
 	// Clear the Qoi header struct.
@@ -99,7 +99,7 @@ QoiPrivate::QoiPrivate(Qoi *q, const IRpFilePtr &file)
  * Load the image.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr QoiPrivate::loadImage(void)
+rp_image_const_ptr Qoi::Private::loadImage(void)
 {
 	rp_image_ptr img;
 
@@ -186,7 +186,7 @@ rp_image_const_ptr QoiPrivate::loadImage(void)
  * @param file Open ROM image.
  */
 Qoi::Qoi(const IRpFilePtr &file)
-	: super(new QoiPrivate(this, file))
+	: super(new Private(this, file))
 {
 	RP_D(Qoi);
 	d->mimeType = "image/x-qoi";	// unofficial, not on fd.o
@@ -307,7 +307,7 @@ rp_image_const_ptr Qoi::image(void) const
 	}
 
 	// Load the image.
-	return const_cast<QoiPrivate*>(d)->loadImage();
+	return const_cast<Private*>(d)->loadImage();
 }
 
 } // namespace LibRpTexture

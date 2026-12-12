@@ -28,7 +28,7 @@ protected:
 
 private:
 	typedef ConfReader super;
-	friend class ConfigPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(Config)
 

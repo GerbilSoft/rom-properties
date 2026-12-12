@@ -10,7 +10,6 @@
 
 #include "ITab.hpp"
 
-class AboutTabPrivate;
 class AboutTab final : public ITab
 {
 public:
@@ -19,8 +18,8 @@ public:
 
 private:
 	typedef ITab super;
-	friend class AboutTabPrivate;
-	AboutTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(AboutTab)
 

@@ -43,15 +43,15 @@ namespace LibRomData {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER */
 
-class iQuePlayerPrivate final : public RomDataPrivate
+class iQuePlayer::Private final : public RomData::Private
 {
 public:
-	explicit iQuePlayerPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(iQuePlayerPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -124,10 +124,10 @@ ROMDATA_IMPL_IMG(iQuePlayer)
 // Ignore region selection; iQue Player was only released in China.
 ROMDATA_IMPL_systemName(iQuePlayer, "iQue Player", "iQue Player", "iQue")
 
-/** iQuePlayerPrivate **/
+/** iQuePlayer::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> iQuePlayerPrivate::exts = {{
+const array<const char*, 2+1> iQuePlayer::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 
@@ -136,7 +136,7 @@ const array<const char*, 2+1> iQuePlayerPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 2+1> iQuePlayerPrivate::mimeTypes = {{
+const array<const char*, 2+1> iQuePlayer::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-ique-cmd",
@@ -144,11 +144,11 @@ const array<const char*, 2+1> iQuePlayerPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo iQuePlayerPrivate::romDataInfo = {
+const RomDataInfo iQuePlayer::Private::romDataInfo = {
 	"iQuePlayer", exts.data(), mimeTypes.data()
 };
 
-iQuePlayerPrivate::iQuePlayerPrivate(const IRpFilePtr &file)
+iQuePlayer::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, iQueFileType(IQueFileType::Unknown)
 	, img_thumbnail(nullptr)
@@ -166,7 +166,7 @@ iQuePlayerPrivate::iQuePlayerPrivate(const IRpFilePtr &file)
  * @param isbn Output string for ISBN.
  * @return 0 on success; non-zero on error.
  */
-int iQuePlayerPrivate::getTitleAndISBN(string &title, string &isbn)
+int iQuePlayer::Private::getTitleAndISBN(string &title, string &isbn)
 {
 	// Stored immediately after the thumbnail and title images,
 	// and NULL-terminated.
@@ -250,7 +250,7 @@ int iQuePlayerPrivate::getTitleAndISBN(string &title, string &isbn)
  * @param byteswap	[in] If true, byteswap before decoding if needed.
  * @return Image, or nullptr on error.
  */
-rp_image_ptr iQuePlayerPrivate::loadImage(off64_t address, size_t z_size, size_t unz_size,
+rp_image_ptr iQuePlayer::Private::loadImage(off64_t address, size_t z_size, size_t unz_size,
 	ImageDecoder::PixelFormat px_format, int w, int h, bool byteswap)
 {
 	rp_image_ptr img;
@@ -328,7 +328,7 @@ rp_image_ptr iQuePlayerPrivate::loadImage(off64_t address, size_t z_size, size_t
  * Load the thumbnail image.
  * @return Thumbnail image, or nullptr on error.
  */
-rp_image_const_ptr iQuePlayerPrivate::loadThumbnailImage(void)
+rp_image_const_ptr iQuePlayer::Private::loadThumbnailImage(void)
 {
 	rp_image_ptr img;
 
@@ -363,7 +363,7 @@ rp_image_const_ptr iQuePlayerPrivate::loadThumbnailImage(void)
  * This is the game title in Chinese.
  * @return Title image, or nullptr on error.
  */
-rp_image_const_ptr iQuePlayerPrivate::loadTitleImage(void)
+rp_image_const_ptr iQuePlayer::Private::loadTitleImage(void)
 {
 	rp_image_ptr img;
 
@@ -417,7 +417,7 @@ rp_image_const_ptr iQuePlayerPrivate::loadTitleImage(void)
  * @param file Open ROM image.
  */
 iQuePlayer::iQuePlayer(const IRpFilePtr &file)
-	: super(new iQuePlayerPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(iQuePlayer);
 	d->fileType = FileType::MetadataFile;
@@ -452,7 +452,7 @@ iQuePlayer::iQuePlayer(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for iQuePlayer)
 		fileSize	// szFile
 	};
-	d->iQueFileType = static_cast<iQuePlayerPrivate::IQueFileType>(isRomSupported_static(&info));
+	d->iQueFileType = static_cast<Private::IQueFileType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->iQueFileType) >= 0);
 
 	if (!d->isValid) {
@@ -464,21 +464,21 @@ iQuePlayer::iQuePlayer(const IRpFilePtr &file)
 	size = d->file->seekAndRead(IQUE_PLAYER_BBCONTENTMETADATAHEAD_ADDRESS,
 		&d->bbContentMetaDataHead, sizeof(d->bbContentMetaDataHead));
 	if (size != sizeof(d->bbContentMetaDataHead)) {
-		d->iQueFileType = iQuePlayerPrivate::IQueFileType::Unknown;
+		d->iQueFileType = Private::IQueFileType::Unknown;
 		d->isValid = false;
 		d->file.reset();
 		return;
 	}
 
 	// If this is a ticket, read the BBTicketHead.
-	if (d->iQueFileType == iQuePlayerPrivate::IQueFileType::DAT) {
+	if (d->iQueFileType == Private::IQueFileType::DAT) {
 		d->mimeType = "application/x-ique-dat";		// unofficial, not on fd.o
 		size = d->file->seekAndRead(IQUE_PLAYER_BBTICKETHEAD_ADDRESS,
 			&d->bbTicketHead, sizeof(d->bbTicketHead));
 		if (size != sizeof(d->bbTicketHead)) {
 			// Unable to read the ticket header.
 			// Handle it as a content metadata file.
-			d->iQueFileType = iQuePlayerPrivate::IQueFileType::CMD;
+			d->iQueFileType = Private::IQueFileType::CMD;
 		}
 	} else {
 		d->mimeType = "application/x-ique-cmd";		// unofficial, not on fd.o
@@ -503,14 +503,14 @@ int iQuePlayer::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(iQuePlayerPrivate::IQueFileType::Unknown);
+		return static_cast<int>(Private::IQueFileType::Unknown);
 	}
 
 	if (info->szFile != IQUE_PLAYER_CMD_FILESIZE &&
 	    info->szFile != IQUE_PLAYER_DAT_FILESIZE)
 	{
 		// Incorrect filesize.
-		return static_cast<int>(iQuePlayerPrivate::IQueFileType::Unknown);
+		return static_cast<int>(Private::IQueFileType::Unknown);
 	}
 
 	const iQuePlayer_contentDesc *const contentDesc =
@@ -519,13 +519,13 @@ int iQuePlayer::isRomSupported_static(const DetectInfo *info)
 	// Check the magic number.
 	// NOTE: This technically isn't a "magic number",
 	// but it appears to be the same for all iQue .cmd files.
-	iQuePlayerPrivate::IQueFileType iQueFileType = iQuePlayerPrivate::IQueFileType::Unknown;
+	Private::IQueFileType iQueFileType = Private::IQueFileType::Unknown;
 	if (!memcmp(contentDesc->magic, IQUE_PLAYER_MAGIC, sizeof(contentDesc->magic))) {
 		// Magic number matches.
 		if (info->szFile == IQUE_PLAYER_DAT_FILESIZE) {
-			iQueFileType = iQuePlayerPrivate::IQueFileType::DAT;
+			iQueFileType = Private::IQueFileType::DAT;
 		} else /*if (info->szFile == IQUE_PLAYER_CMD_FILESIZE)*/ {
-			iQueFileType = iQuePlayerPrivate::IQueFileType::CMD;
+			iQueFileType = Private::IQueFileType::CMD;
 		}
 	}
 
@@ -644,7 +644,7 @@ int iQuePlayer::loadFieldData(void)
 		fmt::format(FSTR("{:0>8X}"), be32_to_cpu(bbContentMetaDataHead->content_id)),
 		RomFields::STRF_MONOSPACE);
 
-	if (d->iQueFileType == iQuePlayerPrivate::IQueFileType::DAT) {
+	if (d->iQueFileType == Private::IQueFileType::DAT) {
 		// Ticket-specific fields
 		const iQuePlayer_BbTicketHead *const bbTicketHead = &d->bbTicketHead;
 

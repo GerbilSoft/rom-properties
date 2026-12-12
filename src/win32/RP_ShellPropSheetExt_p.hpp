@@ -64,27 +64,25 @@ static inline constexpr uint16_t IDC_RFT_BITFIELD(uint16_t idx, int bit)
 // ListView Data
 #include "LvData.hpp"
 
-/** RP_ShellPropSheetExt_Private **/
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ShellPropSheetExtPrivate RP_ShellPropSheetExt_Private
+/** RP_ShellPropSheetExt::Private **/
 
-class RP_ShellPropSheetExt_Private
+class RP_ShellPropSheetExt::Private
 {
 public:
 	/**
-	 * RP_ShellPropSheetExt_Private constructor
-	 * @param tfilename Filename (RP_ShellPropSheetExt_Private takes ownership)
+	 * RP_ShellPropSheetExt::Private constructor
+	 * @param tfilename Filename (RP_ShellPropSheetExt::Private takes ownership)
 	 */
-	explicit RP_ShellPropSheetExt_Private(LPTSTR tfilename);
+	explicit Private(LPTSTR tfilename);
 
-	~RP_ShellPropSheetExt_Private();
+	~Private();
 
 public:
-	RP_DISABLE_COPY(RP_ShellPropSheetExt_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Property for "tab pointer".
-	// This points to the RP_ShellPropSheetExt_Private::tab object.
+	// This points to the RP_ShellPropSheetExt::Private::tab object.
 	static const TCHAR TAB_PTR_PROP[];
 
 public:
@@ -397,7 +395,7 @@ public:
 	 * @param wParam	WPARAM
 	 * @param lParam	LPARAM
 	 * @param uIdSubclass	Subclass ID (usually the control ID)
-	 * @param dwRefData	RP_ShellPropSheetExt_Private*
+	 * @param dwRefData	RP_ShellPropSheetExt::Private*
 	 * @return
 	 */
 	static LRESULT CALLBACK MainDialogSubclassProc(

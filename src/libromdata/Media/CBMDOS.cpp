@@ -41,15 +41,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class CBMDOSPrivate final : public RomDataPrivate
+class CBMDOS::Private final : public RomData::Private
 {
 public:
-	explicit CBMDOSPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(CBMDOSPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -212,10 +212,10 @@ public:
 
 ROMDATA_IMPL(CBMDOS)
 
-/** CBMDOSPrivate **/
+/** CBMDOS::Private **/
 
 /* RomDataInfo */
-const array<const char*, 10+1> CBMDOSPrivate::exts = {{
+const array<const char*, 10+1> CBMDOS::Private::exts = {{
 	".d64",	".d41",	// Standard C1541 disk image
 	".d71",		// Standard C1571 disk image
 	".d80",		// Standard C8050 disk image
@@ -230,7 +230,7 @@ const array<const char*, 10+1> CBMDOSPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 18+1> CBMDOSPrivate::mimeTypes = {{
+const array<const char*, 18+1> CBMDOS::Private::mimeTypes = {{
 	// NOTE: Ordering matches the DiskType enum.
 
 	// Unofficial MIME types.
@@ -261,15 +261,15 @@ const array<const char*, 18+1> CBMDOSPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo CBMDOSPrivate::romDataInfo = {
+const RomDataInfo CBMDOS::Private::romDataInfo = {
 	"CBMDOS", exts.data(), mimeTypes.data()
 };
 
 // U+FFFD: Unicode replacement character
 // Used by various conversion functions if a character could not be converted.
-const char CBMDOSPrivate::uFFFD[4] = "\xEF\xBF\xBD";
+const char CBMDOS::Private::uFFFD[4] = "\xEF\xBF\xBD";
 
-CBMDOSPrivate::CBMDOSPrivate(const IRpFilePtr &file)
+CBMDOS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, diskType(DiskType::Unknown)
 	, dir_track(0)
@@ -287,7 +287,7 @@ CBMDOSPrivate::CBMDOSPrivate(const IRpFilePtr &file)
  * Initialize track offsets for C1541. (35/40 tracks)
  * @param isDos1 If true, use 20 sectors instead of 19 in speed zone 2. (DOS 1.x, e.g. C2040)
  */
-void CBMDOSPrivate::init_track_offsets_C1541(bool isDos1)
+void CBMDOS::Private::init_track_offsets_C1541(bool isDos1)
 {
 	// C1541 zones:
 	// - Tracks  1-17: 21 sectors
@@ -331,7 +331,7 @@ void CBMDOSPrivate::init_track_offsets_C1541(bool isDos1)
 /**
  * Initialize track offsets for C1571. (70 tracks)
  */
-void CBMDOSPrivate::init_track_offsets_C1571(void)
+void CBMDOS::Private::init_track_offsets_C1571(void)
 {
 	// C1571 zones:
 
@@ -385,7 +385,7 @@ void CBMDOSPrivate::init_track_offsets_C1571(void)
  * Initialize track offsets for C8050. (77 tracks)
  * @param isC8250 If true, initialize for C8250. (154 tracks)
  */
-void CBMDOSPrivate::init_track_offsets_C8050(bool isC8250)
+void CBMDOS::Private::init_track_offsets_C8050(bool isC8250)
 {
 	// C8050/C8250 zones:
 
@@ -439,7 +439,7 @@ void CBMDOSPrivate::init_track_offsets_C8050(bool isC8250)
 /**
  * Initialize track offsets for C1581. (80 tracks)
  */
-void CBMDOSPrivate::init_track_offsets_C1581(void)
+void CBMDOS::Private::init_track_offsets_C1581(void)
 {
 	// C1581 has 80 tracks, with 40 sectors per track.
 	unsigned int offset = 0;
@@ -456,7 +456,7 @@ void CBMDOSPrivate::init_track_offsets_C1581(void)
  * Initialize tracks for a G64/G71 (GCR-1541/GCR-1571) image. (up to 42 or 84 tracks)
  * @param header G64/G71 header
  */
-void CBMDOSPrivate::init_track_offsets_G64(const cbmdos_G64_header_t *header)
+void CBMDOS::Private::init_track_offsets_G64(const cbmdos_G64_header_t *header)
 {
 	// G64: Up to 42 tracks. (84 half-tracks)
 	// G71: Up to 84 tracks. (168 half-tracks)
@@ -534,7 +534,7 @@ void CBMDOSPrivate::init_track_offsets_G64(const cbmdos_G64_header_t *header)
  * @param gcr	[in] Input buffer with 5 GCR bytes
  * @return 0 on success; non-zero on error.
  */
-int CBMDOSPrivate::decode_GCR_bytes(uint8_t *data, const uint8_t *gcr)
+int CBMDOS::Private::decode_GCR_bytes(uint8_t *data, const uint8_t *gcr)
 {
 	// Decode five bytes into four.
 	// 11111222 22333334 44445555 56666677 77788888
@@ -595,7 +595,7 @@ int CBMDOSPrivate::decode_GCR_bytes(uint8_t *data, const uint8_t *gcr)
  * @param track	[in] Track# (starts at 1)
  * @return 0 on success; negative POSIX error code on error.
  */
-int CBMDOSPrivate::read_GCR_track(uint8_t track)
+int CBMDOS::Private::read_GCR_track(uint8_t track)
 {
 	assert(diskType == DiskType::G64 || diskType == DiskType::G71);
 	if (diskType != DiskType::G64 && diskType != DiskType::G71)
@@ -611,8 +611,8 @@ int CBMDOSPrivate::read_GCR_track(uint8_t track)
 
 	// Read the GCR track. (usually 7,928; we'll allow up to 8,192)
 	assert(GCR_track_size > 0);
-	assert(GCR_track_size <= CBMDOSPrivate::GCR_MAX_TRACK_SIZE);
-	array<uint8_t, CBMDOSPrivate::GCR_MAX_TRACK_SIZE> gcr_buf;
+	assert(GCR_track_size <= GCR_MAX_TRACK_SIZE);
+	array<uint8_t, GCR_MAX_TRACK_SIZE> gcr_buf;
 	size_t gcr_len = file->seekAndRead(this_track.start_offset, gcr_buf.data(), std::min(static_cast<size_t>(GCR_track_size), gcr_buf.size()));
 	if (gcr_len == 0) {
 		// Unable to read any GCR data...
@@ -733,7 +733,7 @@ int CBMDOSPrivate::read_GCR_track(uint8_t track)
  * @param sector	[in] Sector# (starts at 0)
  * @return Number of bytes read on success, or zero on error.
  */
-size_t CBMDOSPrivate::read_sector(void *buf, size_t siz, uint8_t track, uint8_t sector)
+size_t CBMDOS::Private::read_sector(void *buf, size_t siz, uint8_t track, uint8_t sector)
 {
 	// Buffer must be exactly CBMDOS_SECTOR_SIZE bytes.
 	assert(siz == CBMDOS_SECTOR_SIZE);
@@ -790,7 +790,7 @@ size_t CBMDOSPrivate::read_sector(void *buf, size_t siz, uint8_t track, uint8_t 
  * @param siz	[in] Size of buf
  * @return String length with $A0 padding removed.
  */
-size_t CBMDOSPrivate::remove_A0_padding(const char *buf, size_t siz)
+size_t CBMDOS::Private::remove_A0_padding(const char *buf, size_t siz)
 {
 	assert(siz != 0);
 	if (siz == 0)
@@ -812,7 +812,7 @@ size_t CBMDOSPrivate::remove_A0_padding(const char *buf, size_t siz)
  * @return Disk name, or empty string on error.
  */
 ATTR_ACCESS(write_only, 2)
-string CBMDOSPrivate::getDiskName(CpRp *pCpRp) const
+string CBMDOS::Private::getDiskName(CpRp *pCpRp) const
 {
 	string s_disk_name;
 
@@ -824,24 +824,24 @@ string CBMDOSPrivate::getDiskName(CpRp *pCpRp) const
 	CpRp cpRp = CpRp::PETSCII_Unshifted;
 
 	switch (diskType) {
-		case CBMDOSPrivate::DiskType::D64:
-		case CBMDOSPrivate::DiskType::D71:
-		case CBMDOSPrivate::DiskType::D67:
-		case CBMDOSPrivate::DiskType::G64:
-		case CBMDOSPrivate::DiskType::G71:
+		case DiskType::D64:
+		case DiskType::D71:
+		case DiskType::D67:
+		case DiskType::G64:
+		case DiskType::G71:
 			// C1541, C1571, C2040
 			disk_name = diskHeader.c1541.disk_name;
 			disk_name_len = sizeof(diskHeader.c1541.disk_name);
 			break;
 
-		case CBMDOSPrivate::DiskType::D80:
-		case CBMDOSPrivate::DiskType::D82:
+		case DiskType::D80:
+		case DiskType::D82:
 			// C8050/C8250
 			disk_name = diskHeader.c8050.disk_name;
 			disk_name_len = sizeof(diskHeader.c8050.disk_name);
 			break;
 
-		case CBMDOSPrivate::DiskType::D81:
+		case DiskType::D81:
 			// C1581
 			disk_name = diskHeader.c1581.disk_name;
 			disk_name_len = sizeof(diskHeader.c1581.disk_name);
@@ -887,30 +887,30 @@ string CBMDOSPrivate::getDiskName(CpRp *pCpRp) const
  * Get the disk ID and DOS type.
  * @return Disk ID and DOS type
  */
-CBMDOSPrivate::DiskIDandDOSType_t CBMDOSPrivate::getDiskIDandDOSType(void) const
+CBMDOS::Private::DiskIDandDOSType_t CBMDOS::Private::getDiskIDandDOSType(void) const
 {
 	// TODO: Copy four bytes at a time? (May need some struct reworking.)
 	DiskIDandDOSType_t ret;
 
 	switch (diskType) {
-		case CBMDOSPrivate::DiskType::D64:
-		case CBMDOSPrivate::DiskType::D71:
-		case CBMDOSPrivate::DiskType::D67:
-		case CBMDOSPrivate::DiskType::G64:
-		case CBMDOSPrivate::DiskType::G71:
+		case DiskType::D64:
+		case DiskType::D71:
+		case DiskType::D67:
+		case DiskType::G64:
+		case DiskType::G71:
 			// C1541, C1571, C2040
 			memcpy(ret.disk_id, diskHeader.c1541.disk_id, sizeof(ret.disk_id));
 			memcpy(ret.dos_type, diskHeader.c1541.dos_type, sizeof(ret.dos_type));
 			break;
 
-		case CBMDOSPrivate::DiskType::D80:
-		case CBMDOSPrivate::DiskType::D82:
+		case DiskType::D80:
+		case DiskType::D82:
 			// C8050/C8250
 			memcpy(ret.disk_id, diskHeader.c8050.disk_id, sizeof(ret.disk_id));
 			memcpy(ret.dos_type, diskHeader.c8050.dos_type, sizeof(ret.dos_type));
 			break;
 
-		case CBMDOSPrivate::DiskType::D81:
+		case DiskType::D81:
 			// C1581
 			memcpy(ret.disk_id, diskHeader.c1581.disk_id, sizeof(ret.disk_id));
 			memcpy(ret.dos_type, diskHeader.c1581.dos_type, sizeof(ret.dos_type));
@@ -941,7 +941,7 @@ CBMDOSPrivate::DiskIDandDOSType_t CBMDOSPrivate::getDiskIDandDOSType(void) const
  * @param file Open ROM image.
  */
 CBMDOS::CBMDOS(const IRpFilePtr &file)
-	: super(new CBMDOSPrivate(file))
+	: super(new Private(file))
 {
 	// This class handles disk images.
 	RP_D(CBMDOS);
@@ -970,8 +970,8 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 		nullptr,	// ext (TODO: May be needed?)
 		filesize	// szFile
 	};
-	d->diskType = static_cast<CBMDOSPrivate::DiskType>(isRomSupported_static(&info));
-	if (d->diskType <= CBMDOSPrivate::DiskType::Unknown) {
+	d->diskType = static_cast<Private::DiskType>(isRomSupported_static(&info));
+	if (d->diskType <= Private::DiskType::Unknown) {
 		d->file.reset();
 		return;
 	}
@@ -983,7 +983,7 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 			d->file.reset();
 			return;
 
-		case CBMDOSPrivate::DiskType::D64:
+		case Private::DiskType::D64:
 			// C1541 image (35 or 40 tracks, single-sided)
 			d->dir_track = 18;
 			d->dir_first_sector = 1;
@@ -1001,7 +1001,7 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 			}
 			break;
 
-		case CBMDOSPrivate::DiskType::D71:
+		case Private::DiskType::D71:
 			// C1571 image (35 tracks, double-sided; 70 tracks total)
 			d->dir_track = 18;
 			d->dir_first_sector = 1;
@@ -1015,20 +1015,20 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 			}
 			break;
 
-		case CBMDOSPrivate::DiskType::D80:
+		case Private::DiskType::D80:
 			// C8050 image (77 tracks, single-sided)
 			d->dir_track = 39;
 			d->dir_first_sector = 1;
 			d->init_track_offsets_C8050(false);
 			break;
-		case CBMDOSPrivate::DiskType::D82:
+		case Private::DiskType::D82:
 			// C8250 image (77 tracks, double-sided; 154 tracks total)
 			d->dir_track = 39;
 			d->dir_first_sector = 1;
 			d->init_track_offsets_C8050(true);
 			break;
 
-		case CBMDOSPrivate::DiskType::D81:
+		case Private::DiskType::D81:
 			// C1581 image (80 tracks, double-sided)
 			d->dir_track = 40;
 			d->dir_first_sector = 3;
@@ -1042,7 +1042,7 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 			}
 			break;
 
-		case CBMDOSPrivate::DiskType::D67:
+		case Private::DiskType::D67:
 			// C2040 image (35 or 40 tracks, single-sided)
 			// NOTE: DOS 1.x; similar to C1541, except speed zone 2 has 20 sectors instead of 19.
 			d->dir_track = 18;
@@ -1061,13 +1061,13 @@ CBMDOS::CBMDOS(const IRpFilePtr &file)
 			}
 			break;
 
-		case CBMDOSPrivate::DiskType::G64:
-		case CBMDOSPrivate::DiskType::G71:
+		case Private::DiskType::G64:
+		case Private::DiskType::G71:
 			// C1541/C1571 image, GCR-encoded.
 			// TODO: Save g64_header?
 
 			d->GCR_track_size = le16_to_cpu(g64_header.track_size);
-			if (d->GCR_track_size == 0 || d->GCR_track_size > CBMDOSPrivate::GCR_MAX_TRACK_SIZE) {
+			if (d->GCR_track_size == 0 || d->GCR_track_size > Private::GCR_MAX_TRACK_SIZE) {
 				// Track size is out of range.
 				d->file.reset();
 				return;
@@ -1106,19 +1106,19 @@ int CBMDOS::isRomSupported_static(const DetectInfo *info)
 	// for one of the supported disk image formats.
 	struct DiskImageSizeMap_t {
 		uint16_t blockCount;
-		CBMDOSPrivate::DiskType diskType;
+		Private::DiskType diskType;
 	};
 
 	static const array<DiskImageSizeMap_t, 8> diskImageSizeMap = {{
 		// Disk images without error bytes
-		{ 683, CBMDOSPrivate::DiskType::D64},
-		{ 768, CBMDOSPrivate::DiskType::D64},
-		{1366, CBMDOSPrivate::DiskType::D71},
-		{2083, CBMDOSPrivate::DiskType::D80},
-		{4166, CBMDOSPrivate::DiskType::D82},
-		{3200, CBMDOSPrivate::DiskType::D81},
-		{ 690, CBMDOSPrivate::DiskType::D67},
-		{ 775, CBMDOSPrivate::DiskType::D67},
+		{ 683, Private::DiskType::D64},
+		{ 768, Private::DiskType::D64},
+		{1366, Private::DiskType::D71},
+		{2083, Private::DiskType::D80},
+		{4166, Private::DiskType::D82},
+		{3200, Private::DiskType::D81},
+		{ 690, Private::DiskType::D67},
+		{ 775, Private::DiskType::D67},
 	}};
 
 	// TODO: Test this!
@@ -1140,8 +1140,8 @@ int CBMDOS::isRomSupported_static(const DetectInfo *info)
 			for (const auto &p : diskImageSizeMap) {
 				// NOTE: Only D64, D71, D81, and D64 were listed as supporting error bytes.
 				// Skip D80/D82.
-				if (p.diskType == CBMDOSPrivate::DiskType::D80 ||
-				    p.diskType == CBMDOSPrivate::DiskType::D82)
+				if (p.diskType == Private::DiskType::D80 ||
+				    p.diskType == Private::DiskType::D82)
 				{
 					continue;
 				}
@@ -1160,10 +1160,10 @@ int CBMDOS::isRomSupported_static(const DetectInfo *info)
 		const cbmdos_G64_header_t *pHeader = reinterpret_cast<const cbmdos_G64_header_t*>(info->header.pData);
 		if (!memcmp(pHeader->magic, CBMDOS_G64_MAGIC, sizeof(pHeader->magic))) {
 			// This is a G64 image.
-			return static_cast<int>(CBMDOSPrivate::DiskType::G64);
+			return static_cast<int>(Private::DiskType::G64);
 		} else if (!memcmp(pHeader->magic, CBMDOS_G71_MAGIC, sizeof(pHeader->magic))) {
 			// This is a G71 image.
-			return static_cast<int>(CBMDOSPrivate::DiskType::G71);
+			return static_cast<int>(Private::DiskType::G71);
 		}
 	}
 
@@ -1203,7 +1203,7 @@ const char *CBMDOS::systemName(unsigned int type) const
 	}};
 
 	unsigned int sysID = 0;
-	if (static_cast<int>(d->diskType) >= 0 && d->diskType < CBMDOSPrivate::DiskType::Max) {
+	if (static_cast<int>(d->diskType) >= 0 && d->diskType < Private::DiskType::Max) {
 		sysID = static_cast<unsigned int>(d->diskType);
 	}
 	return sysNames[sysID][type & SYSNAME_TYPE_MASK];
@@ -1237,7 +1237,7 @@ int CBMDOS::loadFieldData(void)
 	d->fields.reserve(4);	// Maximum of 4 fields.
 
 	// Get the disk ID and DOS type.
-	CBMDOSPrivate::DiskIDandDOSType_t diskIDandDOSType = d->getDiskIDandDOSType();
+	Private::DiskIDandDOSType_t diskIDandDOSType = d->getDiskIDandDOSType();
 
 	// Disk name
 	// This also sets codepage to the guessed codepage used by the disk name.
@@ -1252,7 +1252,7 @@ int CBMDOS::loadFieldData(void)
 		cpRP_to_utf8(CpRp::PETSCII_Unshifted, diskIDandDOSType.dos_type, sizeof(diskIDandDOSType.dos_type)));
 
 	// C1581 has an additional file type, "CBM".
-	const uint8_t max_file_type = (d->diskType == CBMDOSPrivate::DiskType::D81) ? 6 : 5;
+	const uint8_t max_file_type = (d->diskType == Private::DiskType::D81) ? 6 : 5;
 
 	// Make sure the directory track number is valid.
 	assert(static_cast<size_t>(d->dir_track) - 1 < d->track_offsets.size());
@@ -1413,9 +1413,9 @@ int CBMDOS::loadFieldData(void)
 	d->fields.addField_listData(C_("RomData", "Directory"), &params);
 
 	// Check for a C128 autoboot sector.
-	if (d->diskType == CBMDOSPrivate::DiskType::D64 ||
-	    d->diskType == CBMDOSPrivate::DiskType::D71 ||
-	    d->diskType == CBMDOSPrivate::DiskType::D81)
+	if (d->diskType == Private::DiskType::D64 ||
+	    d->diskType == Private::DiskType::D71 ||
+	    d->diskType == Private::DiskType::D81)
 	{
 		cbmdos_C128_autoboot_sector_t autoboot;
 		size_t size = d->read_sector(&autoboot, sizeof(autoboot), 1, 0);
@@ -1507,7 +1507,7 @@ int CBMDOS::loadMetaData(void)
 
 	// Get the disk ID and DOS type.
 	// TODO: Custom property for disk ID?
-	CBMDOSPrivate::DiskIDandDOSType_t diskIDandDOSType = d->getDiskIDandDOSType();
+	Private::DiskIDandDOSType_t diskIDandDOSType = d->getDiskIDandDOSType();
 
 	// DOS Type (as OS Version) [NOTE: Always unshifted]
 	d->metaData.addMetaData_string(Property::OSVersion,

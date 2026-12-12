@@ -37,16 +37,16 @@ namespace LibRpBase {
 
 namespace LibRomData {
 
-class NCCHReaderPrivate
+class NCCHReader::Private
 {
 public:
-	NCCHReaderPrivate(NCCHReader *q, uint8_t media_unit_shift,
+	explicit Private(NCCHReader *q, uint8_t media_unit_shift,
 		off64_t ncch_offset, uint32_t ncch_length);
 
 protected:
 	NCCHReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(NCCHReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// NCCH offsets

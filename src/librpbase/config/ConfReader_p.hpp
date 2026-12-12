@@ -9,6 +9,9 @@
 #pragma once
 
 #include "librpbase/config.librpbase.h"
+
+#include "ConfReader.hpp"
+
 #include "common.h"
 #include "time_r.h"	// for rp_time_t
 
@@ -21,19 +24,18 @@
 
 namespace LibRpBase {
 
-class ConfReader;
-class NOVTABLE ConfReaderPrivate
+class NOVTABLE ConfReader::Private
 {
 public:
 	/**
 	 * Configuration reader.
 	 * @param filename Configuration filename. Relative to ~/.config/rom-properties
 	 */
-	explicit ConfReaderPrivate(const char *filename);
-	virtual ~ConfReaderPrivate() = default;
+	explicit Private(const char *filename);
+	virtual ~Private() = default;
 
 public:
-	RP_DISABLE_COPY(ConfReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// load() mutex
@@ -58,10 +60,10 @@ public:
 	 * Process a configuration line.
 	 * Static function; used by inih as a C-style callback function.
 	 *
-	 * @param user ConfReaderPrivate object.
-	 * @param section Section.
-	 * @param name Key.
-	 * @param value Value.
+	 * @param user ConfReaderPrivate object
+	 * @param section Section
+	 * @param name Key
+	 * @param value Value
 	 * @return 1 on success; 0 on error.
 	 */
 	static int processConfigLine_static(void *user,

@@ -29,15 +29,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class NintendoBadgePrivate final : public RomDataPrivate
+class NintendoBadge::Private final : public RomData::Private
 {
 public:
-	explicit NintendoBadgePrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(NintendoBadgePrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -110,10 +110,10 @@ ROMDATA_IMPL(NintendoBadge)
 ROMDATA_IMPL_IMG_TYPES(NintendoBadge)
 ROMDATA_IMPL_systemName(NintendoBadge, "Nintendo Badge Arcade", "Badge Arcade", "Badge")
 
-/** NintendoBadgePrivate **/
+/** NintendoBadge::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> NintendoBadgePrivate::exts = {{
+const array<const char*, 2+1> NintendoBadge::Private::exts = {{
 	// NOTE: These extensions may cause conflicts on
 	// Windows if fallback handling isn't working.
 
@@ -122,7 +122,7 @@ const array<const char*, 2+1> NintendoBadgePrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 2+1> NintendoBadgePrivate::mimeTypes = {{
+const array<const char*, 2+1> NintendoBadge::Private::mimeTypes = {{
 	// NOTE: Ordering matches BadgeType.
 
 	// Unofficial MIME types.
@@ -132,11 +132,11 @@ const array<const char*, 2+1> NintendoBadgePrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo NintendoBadgePrivate::romDataInfo = {
+const RomDataInfo NintendoBadge::Private::romDataInfo = {
 	"NintendoBadge", exts.data(), mimeTypes.data()
 };
 
-NintendoBadgePrivate::NintendoBadgePrivate(const IRpFilePtr &file)
+NintendoBadge::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, badgeType(BadgeType::Unknown)
 	, megaBadge(false)
@@ -158,7 +158,7 @@ NintendoBadgePrivate::NintendoBadgePrivate(const IRpFilePtr &file)
  * @param idx Image index.
  * @return Image, or nullptr on error.
  */
-rp_image_const_ptr NintendoBadgePrivate::loadImage(int idx)
+rp_image_const_ptr NintendoBadge::Private::loadImage(int idx)
 {
 	rp_image_ptr img;
 
@@ -339,7 +339,7 @@ rp_image_const_ptr NintendoBadgePrivate::loadImage(int idx)
  * Get the language ID to use for the title fields.
  * @return N3DS language ID.
  */
-N3DS_Language_ID NintendoBadgePrivate::getLanguageID(void) const
+N3DS_Language_ID NintendoBadge::Private::getLanguageID(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -396,7 +396,7 @@ N3DS_Language_ID NintendoBadgePrivate::getLanguageID(void) const
  * Get the default language code for the multi-string fields.
  * @return Language code, e.g. 'en' or 'es'.
  */
-inline uint32_t NintendoBadgePrivate::getDefaultLC(void) const
+inline uint32_t NintendoBadge::Private::getDefaultLC(void) const
 {
 	// Get the system language.
 	// TODO: Verify against the game's region code?
@@ -414,7 +414,7 @@ inline uint32_t NintendoBadgePrivate::getDefaultLC(void) const
  * Add a "Name" field from either PRBS or CABS.
  * @param names Badge names
  */
-void NintendoBadgePrivate::addFields_name(const badge_names_t *names)
+void NintendoBadge::Private::addFields_name(const badge_names_t *names)
 {
 	// Name: Check if English is valid.
 	// If it is, we'll de-duplicate fields.
@@ -478,7 +478,7 @@ void NintendoBadgePrivate::addFields_name(const badge_names_t *names)
  * @param file Open ROM image.
  */
 NintendoBadge::NintendoBadge(const IRpFilePtr &file)
-	: super(new NintendoBadgePrivate(file))
+	: super(new Private(file))
 {
 	// This class handles texture files.
 	RP_D(NintendoBadge);
@@ -505,7 +505,7 @@ NintendoBadge::NintendoBadge(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for NintendoBadge)
 		0		// szFile (not needed for NintendoBadge)
 	};
-	d->badgeType = static_cast<NintendoBadgePrivate::BadgeType>(isRomSupported_static(&info));
+	d->badgeType = static_cast<Private::BadgeType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->badgeType) >= 0);
 	d->megaBadge = false;	// check later
 
@@ -515,7 +515,7 @@ NintendoBadge::NintendoBadge(const IRpFilePtr &file)
 	}
 
 	// Check for mega badge.
-	if (d->badgeType == NintendoBadgePrivate::BadgeType::PRBS) {
+	if (d->badgeType == Private::BadgeType::PRBS) {
 #if SYS_BYTEORDER == SYS_BIG_ENDIAN
 		d->badgeHeader.prbs.badge_id	= le32_to_cpu(d->badgeHeader.prbs.badge_id);
 		d->badgeHeader.prbs.mb_width	= le32_to_cpu(d->badgeHeader.prbs.mb_width);
@@ -555,23 +555,23 @@ int NintendoBadge::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(NintendoBadgePrivate::BadgeType::Unknown);
+		return static_cast<int>(Private::BadgeType::Unknown);
 	}
 
 	// Check for PRBS.
-	NintendoBadgePrivate::BadgeType badgeType;
+	Private::BadgeType badgeType;
 	const uint32_t magic = *((const uint32_t*)info->header.pData);
 	if (magic == cpu_to_be32(BADGE_PRBS_MAGIC)) {
 		// PRBS header is present.
 		// TODO: Other checks?
-		badgeType = NintendoBadgePrivate::BadgeType::PRBS;
+		badgeType = Private::BadgeType::PRBS;
 	} else if (magic == cpu_to_be32(BADGE_CABS_MAGIC)) {
 		// CABS header is present.
 		// TODO: Other checks?
-		badgeType = NintendoBadgePrivate::BadgeType::CABS;
+		badgeType = Private::BadgeType::CABS;
 	} else {
 		// Not supported.
-		badgeType = NintendoBadgePrivate::BadgeType::Unknown;
+		badgeType = Private::BadgeType::Unknown;
 	}
 
 	return static_cast<int>(badgeType);
@@ -601,15 +601,15 @@ vector<RomData::ImageSizeDef> NintendoBadge::supportedImageSizes(ImageType image
 	}
 
 	switch (d->badgeType) {
-		case NintendoBadgePrivate::BadgeType::PRBS: {
+		case Private::BadgeType::PRBS: {
 			// Badges have 32x32 and 64x64 variants.
 			// Mega Badges have multiples of those, but they also
 			// have 32x32 and 64x64 previews.
 			if (imageType == IMG_INT_ICON || !d->megaBadge) {
 				// Not a mega badge.
 				return {
-					{nullptr, BADGE_SIZE_SMALL_W, BADGE_SIZE_SMALL_H, static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::Small)},
-					{nullptr, BADGE_SIZE_LARGE_W, BADGE_SIZE_LARGE_H, static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::Large)},
+					{nullptr, BADGE_SIZE_SMALL_W, BADGE_SIZE_SMALL_H, static_cast<int>(Private::BadgeIndex_PRBS::Small)},
+					{nullptr, BADGE_SIZE_LARGE_W, BADGE_SIZE_LARGE_H, static_cast<int>(Private::BadgeIndex_PRBS::Large)},
 				};
 			}
 
@@ -619,14 +619,14 @@ vector<RomData::ImageSizeDef> NintendoBadge::supportedImageSizes(ImageType image
 			const unsigned int mb_height = d->badgeHeader.prbs.mb_height;
 
 			return {
-				{nullptr, BADGE_SIZE_SMALL_W, BADGE_SIZE_SMALL_H, static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::Small)},
-				{nullptr, BADGE_SIZE_LARGE_W, BADGE_SIZE_LARGE_H, static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::Large)},
-				{nullptr, static_cast<uint16_t>(BADGE_SIZE_SMALL_W * mb_width), static_cast<uint16_t>(BADGE_SIZE_SMALL_H * mb_height), static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::MegaSmall)},
-				{nullptr, static_cast<uint16_t>(BADGE_SIZE_LARGE_W * mb_width), static_cast<uint16_t>(BADGE_SIZE_LARGE_H * mb_height), static_cast<int>(NintendoBadgePrivate::BadgeIndex_PRBS::MegaLarge)},
+				{nullptr, BADGE_SIZE_SMALL_W, BADGE_SIZE_SMALL_H, static_cast<int>(Private::BadgeIndex_PRBS::Small)},
+				{nullptr, BADGE_SIZE_LARGE_W, BADGE_SIZE_LARGE_H, static_cast<int>(Private::BadgeIndex_PRBS::Large)},
+				{nullptr, static_cast<uint16_t>(BADGE_SIZE_SMALL_W * mb_width), static_cast<uint16_t>(BADGE_SIZE_SMALL_H * mb_height), static_cast<int>(Private::BadgeIndex_PRBS::MegaSmall)},
+				{nullptr, static_cast<uint16_t>(BADGE_SIZE_LARGE_W * mb_width), static_cast<uint16_t>(BADGE_SIZE_LARGE_H * mb_height), static_cast<int>(Private::BadgeIndex_PRBS::MegaLarge)},
 			};
 		}
 
-		case NintendoBadgePrivate::BadgeType::CABS:
+		case Private::BadgeType::CABS:
 			// Badge set icons are always 48x48.
 			return {{nullptr, 48, 48, 0}};
 
@@ -699,7 +699,7 @@ int NintendoBadge::loadFieldData(void)
 			d->fields.addField_string(s_type_title, C_("RomData", "Unknown"));
 			break;
 
-		case NintendoBadgePrivate::BadgeType::PRBS: {
+		case Private::BadgeType::PRBS: {
 			// Type
 			d->fields.addField_string(s_type_title,
 				d->megaBadge ? C_("NintendoBadge|Type", "Mega Badge")
@@ -772,7 +772,7 @@ int NintendoBadge::loadFieldData(void)
 			break;
 		}
 
-		case NintendoBadgePrivate::BadgeType::CABS: {
+		case Private::BadgeType::CABS: {
 			// Type
 			d->fields.addField_string(s_type_title, C_("NintendoBadge", "Badge Set"));
 
@@ -825,7 +825,7 @@ int NintendoBadge::loadMetaData(void)
 			assert(!"Unknown badge type. (Should not get here!)");
 			break;
 
-		case NintendoBadgePrivate::BadgeType::PRBS: {
+		case Private::BadgeType::PRBS: {
 			const Badge_PRBS_Header *const prbs = &d->badgeHeader.prbs;
 
 			// Title
@@ -842,7 +842,7 @@ int NintendoBadge::loadMetaData(void)
 			break;
 		}
 
-		case NintendoBadgePrivate::BadgeType::CABS: {
+		case Private::BadgeType::CABS: {
 			const Badge_CABS_Header *const cabs = &d->badgeHeader.cabs;
 
 			// Title
@@ -886,15 +886,15 @@ int NintendoBadge::loadInternalImage(ImageType imageType, rp_image_const_ptr &pI
 	}
 
 	// Check the image type.
-	NintendoBadgePrivate::BadgeIndex_PRBS idx;
+	Private::BadgeIndex_PRBS idx;
 	switch (imageType) {
 		case IMG_INT_ICON:
 			// CABS: Use index 0. (only one available)
 			// PRBS: Use index 1. (no mega badges)
 			// - TODO: Select 64x64 or 32x32 depending on requested size.
-			idx = (d->badgeType == NintendoBadgePrivate::BadgeType::PRBS
-				? NintendoBadgePrivate::BadgeIndex_PRBS::Large
-				: NintendoBadgePrivate::BadgeIndex_PRBS::Small);
+			idx = (d->badgeType == Private::BadgeType::PRBS
+				? Private::BadgeIndex_PRBS::Large
+				: Private::BadgeIndex_PRBS::Small);
 			break;
 
 		case IMG_INT_IMAGE:
@@ -903,13 +903,13 @@ int NintendoBadge::loadInternalImage(ImageType imageType, rp_image_const_ptr &pI
 			// in which case we're using index 3.
 			// - TODO: Select mega large or small depending on requested size.
 			switch (d->badgeType) {
-				case NintendoBadgePrivate::BadgeType::PRBS:
+				case Private::BadgeType::PRBS:
 					idx = (d->megaBadge
-						? NintendoBadgePrivate::BadgeIndex_PRBS::MegaLarge
-						: NintendoBadgePrivate::BadgeIndex_PRBS::Large);
+						? Private::BadgeIndex_PRBS::MegaLarge
+						: Private::BadgeIndex_PRBS::Large);
 					break;
-				case NintendoBadgePrivate::BadgeType::CABS:
-					idx = NintendoBadgePrivate::BadgeIndex_PRBS::Small;
+				case Private::BadgeType::CABS:
+					idx = Private::BadgeIndex_PRBS::Small;
 					break;
 				default:
 					// Badge isn't valid.

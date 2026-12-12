@@ -10,17 +10,16 @@
 
 #include "ITab.hpp"
 
-class SystemsTabPrivate;
 class SystemsTab final : public ITab
 {
 public:
-	SystemsTab();
+	explicit SystemsTab();
 	~SystemsTab() final;
 
 private:
 	typedef ITab super;
-	friend class SystemsTabPrivate;
-	SystemsTabPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(SystemsTab)
 

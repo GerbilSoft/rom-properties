@@ -13,21 +13,18 @@
 // librpbase
 #include "librpbase/RomData.hpp"
 
-// Workaround for RP_D() expecting the no-underscore naming convention.
-#define RP_ColumnProviderPrivate RP_ColumnProvider_Private
-
 // C++ includes
 #include <string>
 #include "tcharx.h"
 
-class RP_ColumnProvider_Private
+class RP_ColumnProvider::Private
 {
 public:
-	RP_ColumnProvider_Private() = default;
-	~RP_ColumnProvider_Private() = default;
+	explicit Private() = default;
+	~Private() = default;
 
 public:
-	RP_DISABLE_COPY(RP_ColumnProvider_Private)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// RomData object

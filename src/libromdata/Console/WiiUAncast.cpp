@@ -28,15 +28,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class WiiUAncastPrivate final : public RomDataPrivate
+class WiiUAncast::Private final : public RomData::Private
 {
 public:
-	explicit WiiUAncastPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiUAncastPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -89,17 +89,17 @@ ROMDATA_IMPL(WiiUAncast)
 ROMDATA_IMPL_IMG(WiiUAncast)
 ROMDATA_IMPL_systemName(WiiUAncast, "Nintendo Wii U", "Wii U", "Wii U")
 
-/** WiiUAncastPrivate **/
+/** WiiUAncast::Private **/
 
 /* RomDataInfo */
-const array<const char*, 3+1> WiiUAncastPrivate::exts = {{
+const array<const char*, 3+1> WiiUAncast::Private::exts = {{
 	".img",		// Wii U fw.img, kernel.img
 	".app",		// vWii titles
 	".ancast",	// custom
 
 	nullptr
 }};
-const array<const char*, 4+1> WiiUAncastPrivate::mimeTypes = {{
+const array<const char*, 4+1> WiiUAncast::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-wii-u-firmware-image",
@@ -111,11 +111,11 @@ const array<const char*, 4+1> WiiUAncastPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo WiiUAncastPrivate::romDataInfo = {
+const RomDataInfo WiiUAncast::Private::romDataInfo = {
 	"WiiUAncast", exts.data(), mimeTypes.data()
 };
 
-WiiUAncastPrivate::WiiUAncastPrivate(const IRpFilePtr &file)
+WiiUAncast::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, ancastType(AncastType::Unknown)
 	, container(Container::Unknown)
@@ -128,7 +128,7 @@ WiiUAncastPrivate::WiiUAncastPrivate(const IRpFilePtr &file)
  * Load the icon.
  * @return Icon, or nullptr on error.
  */
-rp_image_const_ptr WiiUAncastPrivate::loadIcon(void)
+rp_image_const_ptr WiiUAncast::Private::loadIcon(void)
 {
 	// TODO: Point to a preinstalled icon instead of generating a thumbnail.
 	// On Windows, point to an icon resource in the DLL?
@@ -224,7 +224,7 @@ rp_image_const_ptr WiiUAncastPrivate::loadIcon(void)
  * @param file Open ROM image.
  */
 WiiUAncast::WiiUAncast(const IRpFilePtr &file)
-	: super(new WiiUAncastPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(WiiUAncast);
 	d->mimeType = "application/x-wii-u-firmware-image";	// unofficial, not on fd.o
@@ -249,10 +249,10 @@ WiiUAncast::WiiUAncast(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for WiiUAncast)
 		0		// szFile (not needed for WiiUAncast)
 	};
-	d->ancastType = static_cast<WiiUAncastPrivate::AncastType>(isRomSupported_static(&info));
+	d->ancastType = static_cast<Private::AncastType>(isRomSupported_static(&info));
 	if (static_cast<int>(d->ancastType) >= 0 && d->ancastHeader.sigCommon.magic == cpu_to_be32(WIIU_ANCAST_HEADER_MAGIC)) {
 		// Found a valid "Ancast" image in a standard "Ancast" container.
-		d->container = WiiUAncastPrivate::Container::Ancast;
+		d->container = Private::Container::Ancast;
 	} else {
 		// The "Ancast" image may be embedded in some other container.
 		uint32_t start_addr = 0;
@@ -272,7 +272,7 @@ WiiUAncast::WiiUAncast(const IRpFilePtr &file)
 			// Section headers start at 0x20, and consist of a load address and a length.
 			// Add the section 0 and section 1 lengths to get the section 2 start address.
 			// NOTE: Requires 32-byte alignment.
-			d->container = WiiUAncastPrivate::Container::Toucan;
+			d->container = Private::Container::Toucan;
 			d->mimeType = "application/x-wii-u-toucan-image";	// unofficial, not on fd.o
 			start_addr = 0x20 + (8 * section_count);
 			start_addr += be32_to_cpu(pData32[0x0024/4]);
@@ -283,7 +283,7 @@ WiiUAncast::WiiUAncast(const IRpFilePtr &file)
 			// The "Ancast" image is located in Data0, while a load stub
 			// is located in Text0.
 			// Data0 start offset is the be32 at 0x1C.
-			d->container = WiiUAncastPrivate::Container::DOL;
+			d->container = Private::Container::DOL;
 			const uint32_t *pData32 = reinterpret_cast<const uint32_t*>(&d->ancastHeader);
 			start_addr = be32_to_cpu(pData32[0x1C/4]);	// Data0 offset
 		}
@@ -294,14 +294,14 @@ WiiUAncast::WiiUAncast(const IRpFilePtr &file)
 			d->file.reset();
 			return;
 		}
-		d->ancastType = static_cast<WiiUAncastPrivate::AncastType>(isRomSupported_static(&info));
+		d->ancastType = static_cast<Private::AncastType>(isRomSupported_static(&info));
 	}
 
 	d->isValid = (static_cast<int>(d->ancastType) >= 0);
 
 	if (!d->isValid) {
 		d->file.reset();
-		d->container = WiiUAncastPrivate::Container::Unknown;
+		d->container = Private::Container::Unknown;
 	}
 }
 
@@ -335,7 +335,7 @@ int WiiUAncast::isRomSupported_static(const DetectInfo *info)
 		const uint32_t section_count = be32_to_cpu(pData32[0x0004/4]);
 		if (section_count < 3) {
 			// Not enough sections...
-			return static_cast<int>(WiiUAncastPrivate::AncastType::Unknown);
+			return static_cast<int>(Private::AncastType::Unknown);
 		}
 
 		// Section headers start at 0x20, and consist of a load address and a length.
@@ -350,7 +350,7 @@ int WiiUAncast::isRomSupported_static(const DetectInfo *info)
 		sigCommon = reinterpret_cast<const WiiU_Ancast_Header_SigCommon_t*>(&info->header.pData[start_addr]);
 		if (sigCommon->magic != cpu_to_be32(WIIU_ANCAST_HEADER_MAGIC)) {
 			// Still no magic.
-			return static_cast<int>(WiiUAncastPrivate::AncastType::Unknown);
+			return static_cast<int>(Private::AncastType::Unknown);
 		}
 	} else if (sigCommon->magic != cpu_to_be32(WIIU_ANCAST_HEADER_MAGIC)) {
 		// vWii "Ancast" images may be embedded in a DOL executable.
@@ -364,7 +364,7 @@ int WiiUAncast::isRomSupported_static(const DetectInfo *info)
 			sigCommon = reinterpret_cast<const WiiU_Ancast_Header_SigCommon_t*>(&info->header.pData[data0_offset]);
 			if (sigCommon->magic != cpu_to_be32(WIIU_ANCAST_HEADER_MAGIC)) {
 				// Still no magic.
-				return static_cast<int>(WiiUAncastPrivate::AncastType::Unknown);
+				return static_cast<int>(Private::AncastType::Unknown);
 			}
 		}	
 	}
@@ -381,17 +381,17 @@ int WiiUAncast::isRomSupported_static(const DetectInfo *info)
 				break;
 			case WIIU_ANCAST_SIGTYPE_ECDSA:
 				// ECDSA: Used by PowerPC "Ancast" images.
-				return static_cast<int>(WiiUAncastPrivate::AncastType::PowerPC);
+				return static_cast<int>(Private::AncastType::PowerPC);
 			case WIIU_ANCAST_SIGTYPE_NONE:
 			case WIIU_ANCAST_SIGTYPE_RSA2048:
 				// RSA-2048: Used by ARM "Ancast" images.
 				// TODO: Additional verification if it's WIIU_ANCAST_SIGTYPE_NONE.
-				return static_cast<int>(WiiUAncastPrivate::AncastType::ARM);
+				return static_cast<int>(Private::AncastType::ARM);
 		}
 	}
 
 	// Not supported.
-	return static_cast<int>(WiiUAncastPrivate::AncastType::Unknown);
+	return static_cast<int>(Private::AncastType::Unknown);
 }
 
 /**
@@ -485,13 +485,13 @@ int WiiUAncast::loadFieldData(void)
 		default:
 			s_container = C_("RomData", "Unknown");
 			break;
-		case WiiUAncastPrivate::Container::Ancast:
+		case Private::Container::Ancast:
 			s_container = "Ancast image";
 			break;
-		case WiiUAncastPrivate::Container::DOL:
+		case Private::Container::DOL:
 			s_container = "DOL executable";
 			break;
-		case WiiUAncastPrivate::Container::Toucan:
+		case Private::Container::Toucan:
 			s_container = "Toucan image";
 			break;
 	}
@@ -503,10 +503,10 @@ int WiiUAncast::loadFieldData(void)
 		default:
 			s_cpu = C_("RomData", "Unknown");
 			break;
-		case WiiUAncastPrivate::AncastType::ARM:
+		case Private::AncastType::ARM:
 			s_cpu = "ARM";
 			break;
-		case WiiUAncastPrivate::AncastType::PowerPC:
+		case Private::AncastType::PowerPC:
 			s_cpu = "PowerPC";
 			break;
 	}

@@ -24,15 +24,15 @@ using std::vector;
 
 namespace LibRomData {
 
-class PokemonMiniPrivate final : public RomDataPrivate
+class PokemonMini::Private final : public RomData::Private
 {
 public:
-	explicit PokemonMiniPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(PokemonMiniPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -62,26 +62,26 @@ ROMDATA_IMPL(PokemonMini)
 // TODO: Switch to raw UTF-8 in the strings? (Don't remember why we're using hex escapes here...)
 ROMDATA_IMPL_systemName(PokemonMini, "Pok\xC3\xA9mon Mini", "Pok\xC3\xA9mon Mini", "Pkmn Mini")
 
-/** PokemonMiniPrivate **/
+/** PokemonMini::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> PokemonMiniPrivate::exts = {{
+const array<const char*, 1+1> PokemonMini::Private::exts = {{
 	".min",
 
 	nullptr
 }};
-const array<const char*, 1+1> PokemonMiniPrivate::mimeTypes = {{
+const array<const char*, 1+1> PokemonMini::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-pokemon-mini-rom",
 
 	nullptr
 }};
-const RomDataInfo PokemonMiniPrivate::romDataInfo = {
+const RomDataInfo PokemonMini::Private::romDataInfo = {
 	"PokemonMini", exts.data(), mimeTypes.data()
 };
 
-PokemonMiniPrivate::PokemonMiniPrivate(const IRpFilePtr &file)
+PokemonMini::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 {
 	// Clear the ROM header struct.
@@ -92,7 +92,7 @@ PokemonMiniPrivate::PokemonMiniPrivate(const IRpFilePtr &file)
  * Get the title.
  * @return Title
  */
-string PokemonMiniPrivate::getTitle(void) const
+string PokemonMini::Private::getTitle(void) const
 {
 	if (romHeader.game_id[3] == 'J') {
 		// Japanese title. Assume it's Shift-JIS.
@@ -108,7 +108,7 @@ string PokemonMiniPrivate::getTitle(void) const
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string PokemonMiniPrivate::getGameID(void) const
+inline string PokemonMini::Private::getGameID(void) const
 {
 	// Replace any non-printable characters with underscores.
 	string id4;
@@ -137,7 +137,7 @@ inline string PokemonMiniPrivate::getGameID(void) const
  * @param file Open ROM image.
  */
 PokemonMini::PokemonMini(const IRpFilePtr &file)
-	: super(new PokemonMiniPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(PokemonMini);
 	d->mimeType = "application/x-pokemon-mini-rom";	// unofficial, not on fd.o

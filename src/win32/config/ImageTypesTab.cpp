@@ -48,16 +48,16 @@ using LibWin32UI::LoadDialog_i18n;
 #include "libromdata/config/TImageTypesConfig.cpp"
 using namespace LibRomData;
 
-class ImageTypesTabPrivate final : public TImageTypesConfig<HWND>
+class ImageTypesTab::Private final : public TImageTypesConfig<HWND>
 {
 public:
-	ImageTypesTabPrivate();
-	~ImageTypesTabPrivate() final;
+	explicit Private();
+	~Private() final;
 
 private:
 	typedef TImageTypesConfig<HWND> super;
 public:
-	RP_DISABLE_COPY(ImageTypesTabPrivate)
+	RP_DISABLE_COPY(Private)
 
 protected:
 	/** TImageTypesConfig functions (protected) **/
@@ -121,7 +121,7 @@ protected:
 	void cboImageType_setPriorityValue(unsigned int cbid, unsigned int prio) final;
 
 public:
-	/** Other ImageTypesTabPrivate functions **/
+	/** Other ImageTypesTab::Private functions **/
 
 	/**
 	 * Initialize the dialog.
@@ -174,9 +174,9 @@ public:
 // Control base ID.
 #define IDC_IMAGETYPES_CBOIMAGETYPE_BASE 0x2000
 
-/** ImageTypesTabPrivate **/
+/** ImageTypesTab::Private **/
 
-ImageTypesTabPrivate::ImageTypesTabPrivate()
+ImageTypesTab::Private::Private()
 	: hPropSheetPage(nullptr)
 	, hWndPropSheet(nullptr)
 	, cboImageType_lastAdded(nullptr)
@@ -191,7 +191,7 @@ ImageTypesTabPrivate::ImageTypesTabPrivate()
 	cy_cboImageType_list = 0;
 }
 
-ImageTypesTabPrivate::~ImageTypesTabPrivate()
+ImageTypesTab::Private::~Private()
 {
 	// cboImageType_lastAdded should be nullptr.
 	// (Cleared by finishComboBoxes().)
@@ -212,7 +212,7 @@ ImageTypesTabPrivate::~ImageTypesTabPrivate()
 /**
  * Create the labels in the grid.
  */
-void ImageTypesTabPrivate::createGridLabels(void)
+void ImageTypesTab::Private::createGridLabels(void)
 {
 	assert(hWndPropSheet != nullptr);
 	assert(sz_cboImageType.cx == 0);
@@ -352,7 +352,7 @@ void ImageTypesTabPrivate::createGridLabels(void)
  * Create a ComboBox in the grid.
  * @param cbid ComboBox ID.
  */
-void ImageTypesTabPrivate::createComboBox(unsigned int cbid)
+void ImageTypesTab::Private::createComboBox(unsigned int cbid)
 {
 	assert(hWndPropSheet != nullptr);
 	assert(sz_cboImageType.cx != 0);
@@ -363,7 +363,7 @@ void ImageTypesTabPrivate::createComboBox(unsigned int cbid)
 	const unsigned int imageType = imageTypeFromCbid(cbid);
 	if (!validateSysImageType(sys, imageType))
 		return;
-	ImageTypesTabPrivate::SysData_t &sysData = v_sysData[sys];
+	SysData_t &sysData = v_sysData[sys];
 
 	// Get the parent dialog's font.
 	HFONT hFontDlg = GetWindowFont(GetParent(hWndPropSheet));
@@ -405,7 +405,7 @@ void ImageTypesTabPrivate::createComboBox(unsigned int cbid)
  * @param cbid ComboBox ID.
  * @param max_prio Maximum priority value. (minimum is 1)
  */
-void ImageTypesTabPrivate::addComboBoxStrings(unsigned int cbid, int max_prio)
+void ImageTypesTab::Private::addComboBoxStrings(unsigned int cbid, int max_prio)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -429,7 +429,7 @@ void ImageTypesTabPrivate::addComboBoxStrings(unsigned int cbid, int max_prio)
 /**
  * Finish adding the ComboBoxes.
  */
-void ImageTypesTabPrivate::finishComboBoxes(void)
+void ImageTypesTab::Private::finishComboBoxes(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -456,7 +456,7 @@ void ImageTypesTabPrivate::finishComboBoxes(void)
  * must be opened with an appropriate writer class.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ImageTypesTabPrivate::saveStart(void)
+int ImageTypesTab::Private::saveStart(void)
 {
 	// NOTE: This may re-check the configuration timestamp.
 	const Config *const config = Config::instance();
@@ -487,7 +487,7 @@ int ImageTypesTabPrivate::saveStart(void)
  * @param imageTypeList Image type list, comma-separated.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ImageTypesTabPrivate::saveWriteEntry(const char *sysName, const char *imageTypeList)
+int ImageTypesTab::Private::saveWriteEntry(const char *sysName, const char *imageTypeList)
 {
 	assert(!tmp_conf_filename.empty());
 	if (tmp_conf_filename.empty()) {
@@ -503,7 +503,7 @@ int ImageTypesTabPrivate::saveWriteEntry(const char *sysName, const char *imageT
  * must be opened with an appropriate writer class.
  * @return 0 on success; negative POSIX error code on error.
  */
-int ImageTypesTabPrivate::saveFinish(void)
+int ImageTypesTab::Private::saveFinish(void)
 {
 	// Clear the configuration filename.
 	assert(!tmp_conf_filename.empty());
@@ -522,7 +522,7 @@ int ImageTypesTabPrivate::saveFinish(void)
  * @param cbid ComboBox ID.
  * @param prio New priority value. (0xFF == no)
  */
-void ImageTypesTabPrivate::cboImageType_setPriorityValue(unsigned int cbid, unsigned int prio)
+void ImageTypesTab::Private::cboImageType_setPriorityValue(unsigned int cbid, unsigned int prio)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet)
@@ -534,13 +534,13 @@ void ImageTypesTabPrivate::cboImageType_setPriorityValue(unsigned int cbid, unsi
 	}
 }
 
-/** Other ImageTypesTabPrivate functions **/
+/** Other ImageTypesTab::Private functions **/
 
 /**
  * Initialize the dialog.
  * Call this function from WM_INITDIALOG.
  */
-void ImageTypesTabPrivate::initDialog(void)
+void ImageTypesTab::Private::initDialog(void)
 {
 	assert(hWndPropSheet != nullptr);
 	if (!hWndPropSheet) {
@@ -575,20 +575,22 @@ void ImageTypesTabPrivate::initDialog(void)
  * @param wParam
  * @param lParam
  */
-INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK ImageTypesTab::Private::dlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg) {
 		case WM_INITDIALOG: {
 			// Get the pointer to the property sheet page object. This is
 			// contained in the LPARAM of the PROPSHEETPAGE structure.
 			LPPROPSHEETPAGE pPage = reinterpret_cast<LPPROPSHEETPAGE>(lParam);
-			if (!pPage)
+			if (!pPage) {
 				return TRUE;
+			}
 
-			// Get the pointer to the ImageTypesTabPrivate object.
-			ImageTypesTabPrivate *const d = reinterpret_cast<ImageTypesTabPrivate*>(pPage->lParam);
-			if (!d)
+			// Get the pointer to the ImageTypesTab::Private object.
+			Private *const d = reinterpret_cast<Private*>(pPage->lParam);
+			if (!d) {
 				return TRUE;
+			}
 
 			assert(d->hWndPropSheet == nullptr);
 			d->hWndPropSheet = hDlg;
@@ -604,9 +606,9 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_NOTIFY: {
-			auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No ImageTypesTabPrivate. Can't do anything...
+				// No ImageTypesTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -643,22 +645,24 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_COMMAND: {
-			auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No ImageTypesTabPrivate. Can't do anything...
+				// No ImageTypesTab::Private. Can't do anything...
 				return FALSE;
 			}
 
-			if (HIWORD(wParam) != CBN_SELCHANGE)
+			if (HIWORD(wParam) != CBN_SELCHANGE) {
 				break;
+			}
 
 			// NOTE: CBN_SELCHANGE is NOT sent in response to
 			// CB_SETCURSEL, so we shouldn't need to "lock"
 			// this handler when reset() is called.
 			// Reference: https://docs.microsoft.com/en-us/windows/win32/controls/cbn-selchange
 			unsigned int cbid = LOWORD(wParam);
-			if (cbid < IDC_IMAGETYPES_CBOIMAGETYPE_BASE)
+			if (cbid < IDC_IMAGETYPES_CBOIMAGETYPE_BASE) {
 				break;
+			}
 			cbid -= IDC_IMAGETYPES_CBOIMAGETYPE_BASE;
 
 			const int idx = ComboBox_GetCurSel((HWND)lParam);
@@ -673,9 +677,9 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_RP_PROP_SHEET_RESET: {
-			auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No ImageTypesTabPrivate. Can't do anything...
+				// No ImageTypesTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -685,9 +689,9 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		}
 
 		case WM_RP_PROP_SHEET_DEFAULTS: {
-			auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+			Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 			if (!d) {
-				// No ImageTypesTabPrivate. Can't do anything...
+				// No ImageTypesTab::Private. Can't do anything...
 				return FALSE;
 			}
 
@@ -704,9 +708,9 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 		case WM_CTLCOLORDLG:
 		case WM_CTLCOLORSTATIC:
 			if (g_darkModeEnabled) {
-				auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No ImageTypesTabPrivate. Can't do anything...
+					// No ImageTypesTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -728,9 +732,9 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
 
 		case WM_THEMECHANGED:
 			if (g_darkModeSupported) {
-				auto *const d = reinterpret_cast<ImageTypesTabPrivate*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
+				Private *const d = reinterpret_cast<Private*>(GetWindowLongPtr(hDlg, GWLP_USERDATA));
 				if (!d) {
-					// No ImageTypesTabPrivate. Can't do anything...
+					// No ImageTypesTab::Private. Can't do anything...
 					return FALSE;
 				}
 
@@ -767,7 +771,7 @@ INT_PTR CALLBACK ImageTypesTabPrivate::dlgProc(HWND hDlg, UINT uMsg, WPARAM wPar
  * @param wParam
  * @param lParam
  */
-UINT CALLBACK ImageTypesTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
+UINT CALLBACK ImageTypesTab::Private::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHEETPAGE ppsp)
 {
 	RP_UNUSED(hWnd);
 	RP_UNUSED(ppsp);
@@ -793,7 +797,7 @@ UINT CALLBACK ImageTypesTabPrivate::callbackProc(HWND hWnd, UINT uMsg, LPPROPSHE
 /** ImageTypesTab **/
 
 ImageTypesTab::ImageTypesTab(void)
-	: d_ptr(new ImageTypesTabPrivate())
+	: d_ptr(new Private())
 {}
 
 ImageTypesTab::~ImageTypesTab()
@@ -830,10 +834,10 @@ HPROPSHEETPAGE ImageTypesTab::getHPropSheetPage(void)
 	psp.pResource = LoadDialog_i18n(HINST_THISCOMPONENT, IDD_CONFIG_IMAGETYPES);
 	psp.pszIcon = nullptr;
 	psp.pszTitle = tsTabTitle.c_str();
-	psp.pfnDlgProc = ImageTypesTabPrivate::dlgProc;
+	psp.pfnDlgProc = Private::dlgProc;
 	psp.lParam = reinterpret_cast<LPARAM>(d);
 	psp.pcRefParent = nullptr;
-	psp.pfnCallback = ImageTypesTabPrivate::callbackProc;
+	psp.pfnCallback = Private::callbackProc;
 
 	d->hPropSheetPage = CreatePropertySheetPage(&psp);
 	return d->hPropSheetPage;

@@ -23,13 +23,13 @@ using std::vector;
 
 namespace LibRpBase {
 
-class RomFieldsPrivate
+class RomFields::Private
 {
 public:
-	RomFieldsPrivate();
+	Private();
 
 public:
-	RP_DISABLE_COPY(RomFieldsPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// ROM field structs
@@ -47,9 +47,9 @@ public:
 	uint32_t def_lc;
 };
 
-/** RomFieldsPrivate **/
+/** RomFields::Private **/
 
-RomFieldsPrivate::RomFieldsPrivate()
+RomFields::Private::Private()
 	: tabIdx(0)
 	, def_lc(0)
 { }
@@ -279,7 +279,7 @@ RomFields::Field& RomFields::Field::operator=(Field &&other) noexcept
 /** RomFields **/
 
 RomFields::RomFields()
-	: d_ptr(new RomFieldsPrivate())
+	: d_ptr(new Private())
 { }
 
 RomFields::~RomFields()

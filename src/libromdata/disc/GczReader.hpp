@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class GczReaderPrivate;
 class GczReader : public LibRpBase::SparseDiscReader
 {
 public:
@@ -26,7 +25,7 @@ public:
 
 private:
 	typedef SparseDiscReader super;
-	friend class GczReaderPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(GczReader)
 

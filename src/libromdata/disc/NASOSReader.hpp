@@ -12,7 +12,6 @@
 
 namespace LibRomData {
 
-class NASOSReaderPrivate;
 class NASOSReader : public LibRpBase::SparseDiscReader
 {
 public:
@@ -26,7 +25,7 @@ public:
 
 private:
 	typedef SparseDiscReader super;
-	friend class NASOSReaderPrivate;
+	class Private;
 public:
 	RP_DISABLE_COPY(NASOSReader)
 

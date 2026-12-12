@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class WiiUFstPrivate;
 class WiiUFst final : public LibRpBase::IFst
 {
 public:
@@ -30,8 +29,8 @@ public:
 
 private:
 	typedef IFst super;
-	friend class WiiUFstPrivate;
-	WiiUFstPrivate *const d_ptr;
+	class Private;
+	Private *const d_ptr;
 public:
 	RP_DISABLE_COPY(WiiUFst)
 

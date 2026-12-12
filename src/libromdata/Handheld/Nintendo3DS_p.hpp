@@ -9,11 +9,11 @@
 
 #pragma once
 
+#include "librpbase/RomData_p.hpp"
+#include "Nintendo3DS.hpp"
+
 #include "common.h"
 #include "n3ds_structs.h"
-
-// librpbase
-#include "librpbase/RomData_p.hpp"
 
 // NCCHReader
 #include "../disc/NCCHReader.hpp"
@@ -35,15 +35,15 @@ namespace LibRomData {
 class Nintendo3DS_SMDH;
 class NintendoDS;
 
-class Nintendo3DSPrivate final : public LibRpBase::RomDataPrivate
+class Nintendo3DS::Private final : public LibRpBase::RomData::Private
 {
 public:
-	Nintendo3DSPrivate(const LibRpFile::IRpFilePtr &file);
+	explicit Private(const LibRpFile::IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef LibRpBase::RomData::Private super;
 public:
-	RP_DISABLE_COPY(Nintendo3DSPrivate)
+	RP_DISABLE_COPY(Private)
 
 private:
 #ifdef HAVE_ZSTD

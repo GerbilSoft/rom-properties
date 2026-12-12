@@ -40,11 +40,10 @@ namespace LibRomData {
 ROMDATA_IMPL(NintendoDS)
 ROMDATA_IMPL_IMG(NintendoDS)
 
-/** NintendoDSPrivate **/
+/** NintendoDS::Private **/
 
 /* RomDataInfo */
-// NOTE: Using the same image settings as Nintendo3DS.
-const array<const char*, 4+1> NintendoDSPrivate::exts = {{
+const array<const char*, 4+1> NintendoDS::Private::exts = {{
 	".nds",	// Nintendo DS
 	".dsi",	// Nintendo DSi (devkitARM r46)
 	".ids",	// iQue DS (no-intro)
@@ -52,7 +51,7 @@ const array<const char*, 4+1> NintendoDSPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 5+1> NintendoDSPrivate::mimeTypes = {{
+const array<const char*, 5+1> NintendoDS::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-nintendo-ds-rom",
 
@@ -67,11 +66,11 @@ const array<const char*, 5+1> NintendoDSPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo NintendoDSPrivate::romDataInfo = {
+const RomDataInfo NintendoDS::Private::romDataInfo = {
 	"NintendoDS", exts.data(), mimeTypes.data()
 };
 
-NintendoDSPrivate::NintendoDSPrivate(const IRpFilePtr &file, bool cia)
+NintendoDS::Private::Private(const IRpFilePtr &file, bool cia)
 	: super(file, &romDataInfo)
 	, romType(RomType::Unknown)
 	, romSize(0)
@@ -89,7 +88,7 @@ NintendoDSPrivate::NintendoDSPrivate(const IRpFilePtr &file, bool cia)
  * Get the game ID, with unprintable characters replaced with '_'.
  * @return Game ID
  */
-inline string NintendoDSPrivate::getGameID(void) const
+inline string NintendoDS::Private::getGameID(void) const
 {
 	// Replace any non-printable characters with underscores.
 	string id6;
@@ -106,7 +105,7 @@ inline string NintendoDSPrivate::getGameID(void) const
  * Get the title ID. (DSi only)
  * @return Title ID, or empty string on error.
  */
-std::string NintendoDSPrivate::dsi_getTitleID(void) const
+std::string NintendoDS::Private::dsi_getTitleID(void) const
 {
 	assert(isDSi());
 	if (!(isDSi())) {
@@ -122,7 +121,7 @@ std::string NintendoDSPrivate::dsi_getTitleID(void) const
  * Load the icon/title data.
  * @return 0 on success; negative POSIX error code on error.
  */
-int NintendoDSPrivate::loadIconTitleData(void)
+int NintendoDS::Private::loadIconTitleData(void)
 {
 	if ((bool)nds_icon_title) {
 		// Icon/title data is already loaded.
@@ -165,7 +164,7 @@ int NintendoDSPrivate::loadIconTitleData(void)
  * Get the publisher.
  * @return Publisher, or empty string on error.
  */
-string NintendoDSPrivate::getPublisher(void)
+string NintendoDS::Private::getPublisher(void)
 {
 	string s_ret;
 
@@ -208,7 +207,7 @@ string NintendoDSPrivate::getPublisher(void)
  * @return GameTDB language code(s), or empty vector if the region value is invalid.
  * NOTE: The language code may need to be converted to uppercase!
  */
-vector<uint16_t> NintendoDSPrivate::ndsRegionToGameTDB(
+vector<uint16_t> NintendoDS::Private::ndsRegionToGameTDB(
 	uint8_t ndsRegion, uint32_t dsiRegion, char idRegion)
 {
 	/**
@@ -383,7 +382,7 @@ vector<uint16_t> NintendoDSPrivate::ndsRegionToGameTDB(
  * Get the DSi flags string vector.
  * @return DSi flags string vector.
  */
-RomFields::ListData_t *NintendoDSPrivate::getDSiFlagsStringVector(void)
+RomFields::ListData_t *NintendoDS::Private::getDSiFlagsStringVector(void)
 {
 	static const array<const char*, 8> dsi_flags_bitfield_names = {{
 		// tr: Uses the DSi-specific touchscreen protocol.
@@ -427,7 +426,7 @@ RomFields::ListData_t *NintendoDSPrivate::getDSiFlagsStringVector(void)
  * @param cia If true, hide fields that aren't relevant to DSiWare in 3DS CIA packages.
  */
 NintendoDS::NintendoDS(const IRpFilePtr &file, bool cia)
-	: super(new NintendoDSPrivate(file, cia))
+	: super(new Private(file, cia))
 {
 	RP_D(NintendoDS);
 	if (!d->file) {
@@ -449,10 +448,10 @@ NintendoDS::NintendoDS(const IRpFilePtr &file, bool cia)
 	// Check if this ROM image is supported.
 	const DetectInfo info = {
 		{0, sizeof(d->romHeader), reinterpret_cast<const uint8_t*>(&d->romHeader)},
-		nullptr,	// ext (not needed for Nintendo3DS_SMDH)
+		nullptr,	// ext (not needed for NintendoDS)
 		d->romSize	// szFile
 	};
-	d->romType = static_cast<NintendoDSPrivate::RomType>(isRomSupported_static(&info));
+	d->romType = static_cast<Private::RomType>(isRomSupported_static(&info));
 	d->isValid = (static_cast<int>(d->romType) >= 0);
 
 	if (!d->isValid) {
@@ -471,17 +470,17 @@ NintendoDS::NintendoDS(const IRpFilePtr &file, bool cia)
 	// NOTE: RomData defaults to FileType::ROM_Image, so file type will
 	// only be set for NTRBOOT ROMs.
 	switch (d->romType) {
-		case NintendoDSPrivate::RomType::DSi_Exclusive:
+		case Private::RomType::DSi_Exclusive:
 			// NOTE: Not on FreeDesktop.org.
 			d->mimeType = "application/x-nintendo-dsi-rom";
 			break;
 
-		case NintendoDSPrivate::RomType::NTRBOOT_DSi:
+		case Private::RomType::NTRBOOT_DSi:
 			d->mimeType = "application/x-nintendo-dsi-rom";
 			d->fileType = FileType::FirmwareBinary;	// TODO: Better file type?
 			break;
 
-		case NintendoDSPrivate::RomType::NTRBOOT_3DS:
+		case Private::RomType::NTRBOOT_3DS:
 			d->mimeType = "application/x-nintendo-3ds-rom";
 			d->fileType = FileType::FirmwareBinary;	// TODO: Better file type?
 			break;
@@ -518,7 +517,7 @@ int NintendoDS::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(NintendoDSPrivate::RomType::Unknown);
+		return static_cast<int>(Private::RomType::Unknown);
 	}
 
 	// Check the first 16 bytes of the Nintendo logo.
@@ -537,17 +536,17 @@ int NintendoDS::isRomSupported_static(const DetectInfo *info)
 	    romHeader->nintendo_logo_checksum == cpu_to_le16(0xCF56)) {
 		// Nintendo logo is valid. (Slot-1)
 		static constexpr array<int8_t, 4> nds_romType = {{
-			static_cast<int8_t>(NintendoDSPrivate::RomType::NDS),		// 0x00 == Nintendo DS
-			static_cast<int8_t>(NintendoDSPrivate::RomType::NDS),		// 0x01 == invalid (assuming DS)
-			static_cast<int8_t>(NintendoDSPrivate::RomType::DSi_Enhanced),	// 0x02 == DSi-enhanced
-			static_cast<int8_t>(NintendoDSPrivate::RomType::DSi_Exclusive),	// 0x03 == DSi-only
+			static_cast<int8_t>(Private::RomType::NDS),		// 0x00 == Nintendo DS
+			static_cast<int8_t>(Private::RomType::NDS),		// 0x01 == invalid (assuming DS)
+			static_cast<int8_t>(Private::RomType::DSi_Enhanced),	// 0x02 == DSi-enhanced
+			static_cast<int8_t>(Private::RomType::DSi_Exclusive),	// 0x03 == DSi-only
 		}};
 		return nds_romType[romHeader->unitcode & 3];
 	} else if (!memcmp(romHeader->nintendo_logo, nintendo_ds_logo_slot2.data(), nintendo_ds_logo_slot2.size()) &&
 		   romHeader->nintendo_logo_checksum == cpu_to_le16(0x9E1A)) {
 		// Nintendo logo is valid. (Slot-2)
 		// NOTE: Slot-2 is NDS only.
-		return static_cast<int>(NintendoDSPrivate::RomType::NDS_Slot2);
+		return static_cast<int>(Private::RomType::NDS_Slot2);
 	}
 
 	// NTRBOOT ROMs don't have a valid logo, but *do* have port 0x40001A4 settings.
@@ -582,12 +581,12 @@ int NintendoDS::isRomSupported_static(const DetectInfo *info)
 			}
 		} while (0);
 
-		return (isZero) ? static_cast<int>(NintendoDSPrivate::RomType::NTRBOOT_3DS)
-		                : static_cast<int>(NintendoDSPrivate::RomType::NTRBOOT_DSi);
+		return (isZero) ? static_cast<int>(Private::RomType::NTRBOOT_3DS)
+		                : static_cast<int>(Private::RomType::NTRBOOT_DSi);
 	}
 
 	// Not supported.
-	return static_cast<int>(NintendoDSPrivate::RomType::Unknown);
+	return static_cast<int>(Private::RomType::Unknown);
 }
 
 /**
@@ -628,8 +627,8 @@ const char *NintendoDS::systemName(unsigned int type) const
 	// *and* the ROM's region code is China only.
 	unsigned int idx = (type & SYSNAME_TYPE_MASK);
 	switch (d->romType) {
-		case NintendoDSPrivate::RomType::DSi_Exclusive:
-		case NintendoDSPrivate::RomType::NTRBOOT_DSi:
+		case Private::RomType::DSi_Exclusive:
+		case Private::RomType::NTRBOOT_DSi:
 			// TODO: Is the region code relevant for NTRBOOT DSi?
 			if ((type & SYSNAME_REGION_MASK) == SYSNAME_REGION_ROM_LOCAL) {
 				if ((d->romHeader.dsi.region_code == cpu_to_le32(DSi_REGION_CHINA)) ||
@@ -641,7 +640,7 @@ const char *NintendoDS::systemName(unsigned int type) const
 			}
 			return sysNames_DSi[idx];
 
-		case NintendoDSPrivate::RomType::NTRBOOT_3DS:
+		case Private::RomType::NTRBOOT_3DS:
 			return sysNames_3DS[idx];
 
 		default:
@@ -730,7 +729,7 @@ uint32_t NintendoDS::imgpf(ImageType imageType) const
 		case IMG_INT_ICON:
 			// Wrapper function around NintendoDS_BNR.
 			if (!d->nds_icon_title) {
-				const_cast<NintendoDSPrivate*>(d)->loadIconTitleData();
+				const_cast<Private*>(d)->loadIconTitleData();
 			}
 			if (d->nds_icon_title) {
 				ret = d->nds_icon_title->imgpf(imageType);
@@ -794,7 +793,7 @@ int NintendoDS::loadFieldData(void)
 	const uint16_t dsi_filetype = le16_to_cpu(romHeader->dsi.title_id.catID);
 	if (d->isNTRBOOT()) {
 		nds_romType = "NTRBOOT";
-	} else if (d->cia || ((romHeader->unitcode & NintendoDSPrivate::DS_HW_DSi) &&
+	} else if (d->cia || ((romHeader->unitcode & Private::DS_HW_DSi) &&
 		dsi_filetype != DSi_FTYPE_CARTRIDGE))
 	{
 		// DSiWare
@@ -808,7 +807,7 @@ int NintendoDS::loadFieldData(void)
 	} else {
 		// TODO: Identify NDS Download Play titles.
 		switch (d->romType) {
-			case NintendoDSPrivate::RomType::NDS_Slot2:
+			case Private::RomType::NDS_Slot2:
 				nds_romType = "Slot-2 (PassMe)";
 				break;
 			default:
@@ -824,7 +823,7 @@ int NintendoDS::loadFieldData(void)
 		RomFields::STRF_TRIM_END);
 
 	if (!d->nds_icon_title) {
-		const_cast<NintendoDSPrivate*>(d)->loadIconTitleData();
+		const_cast<Private*>(d)->loadIconTitleData();
 	}
 	if (d->nds_icon_title) {
 		// Full title
@@ -867,10 +866,10 @@ int NintendoDS::loadFieldData(void)
 
 	// Hardware type
 	// NOTE: DS_HW_DS is inverted bit0; DS_HW_DSi is normal bit1.
-	uint32_t hw_type = (romHeader->unitcode & 3) ^ NintendoDSPrivate::DS_HW_DS;
+	uint32_t hw_type = (romHeader->unitcode & 3) ^ Private::DS_HW_DS;
 	if (hw_type == 0) {
 		// 0x01 is invalid. Assume DS.
-		hw_type = NintendoDSPrivate::DS_HW_DS;
+		hw_type = Private::DS_HW_DS;
 	}
 
 	static const array<const char*, 2> hw_bitfield_names = {{
@@ -885,15 +884,15 @@ int NintendoDS::loadFieldData(void)
 	// Not displayed for DSiWare wrapped in 3DS CIA packages.
 	uint32_t nds_region = 0;
 	if (romHeader->nds_region & NDS_REGION_CHINA) {
-		nds_region |= NintendoDSPrivate::NDS_REGION_CHINA;
+		nds_region |= Private::NDS_REGION_CHINA;
 	}
 	if (romHeader->nds_region & NDS_REGION_SKOREA) {
-		nds_region |= NintendoDSPrivate::NDS_REGION_SKOREA;
+		nds_region |= Private::NDS_REGION_SKOREA;
 	}
 	if (nds_region == 0) {
 		// No known region flags.
 		// Note that the Sonic Colors demo has 0x02 here.
-		nds_region = NintendoDSPrivate::NDS_REGION_FREE;
+		nds_region = Private::NDS_REGION_FREE;
 	}
 
 	static const array<const char*, 3> nds_region_bitfield_names = {{
@@ -921,7 +920,7 @@ int NintendoDS::loadFieldData(void)
 
 	if (d->isNTRBOOT()) do {
 		// NTRBOOT
-		if (d->romType == NintendoDSPrivate::RomType::NTRBOOT_3DS) {
+		if (d->romType == Private::RomType::NTRBOOT_3DS) {
 			// Add a FIRM tab.
 
 			// Read the FIRM header and determine the total amount of data.
@@ -1170,7 +1169,7 @@ int NintendoDS::loadMetaData(void)
 	// Title
 	bool has_full_title = false;
 	if (!d->nds_icon_title) {
-		const_cast<NintendoDSPrivate*>(d)->loadIconTitleData();
+		const_cast<Private*>(d)->loadIconTitleData();
 	}
 	if (d->nds_icon_title) {
 		// Full title
@@ -1284,7 +1283,7 @@ IconAnimDataConstPtr NintendoDS::iconAnimData(void) const
 	// Wrapper function around NintendoDS_BNR.
 	RP_D(const NintendoDS);
 	if (!d->nds_icon_title) {
-		if (const_cast<NintendoDSPrivate*>(d)->loadIconTitleData() != 0) {
+		if (const_cast<Private*>(d)->loadIconTitleData() != 0) {
 			// Error loading the icon/title data.
 			return {};
 		}

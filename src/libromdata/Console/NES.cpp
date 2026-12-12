@@ -46,15 +46,15 @@ namespace LibRomData {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* _MSC_VER */
 
-class NESPrivate final : public RomDataPrivate
+class NES::Private final : public RomData::Private
 {
 public:
-	explicit NESPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(NESPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -208,10 +208,10 @@ public:
 ROMDATA_IMPL(NES)
 ROMDATA_IMPL_IMG(NES)
 
-/** NESPrivate **/
+/** NES::Private **/
 
 /* RomDataInfo */
-const array<const char*, 5+1> NESPrivate::exts = {{
+const array<const char*, 5+1> NES::Private::exts = {{
 	// NOTE: .fds is missing block checksums.
 	// .qd has block checksums, as does .tds (which is basically
 	// a 16-byte header, FDS BIOS, and a .qd file).
@@ -228,19 +228,19 @@ const array<const char*, 5+1> NESPrivate::exts = {{
 
 	nullptr
 }};
-const array<const char*, 2+1> NESPrivate::mimeTypes = {{
+const array<const char*, 2+1> NES::Private::mimeTypes = {{
 	// Unofficial MIME types from FreeDesktop.org.
 	"application/x-nes-rom",
 	"application/x-fds-disk",
 
 	nullptr
 }};
-const RomDataInfo NESPrivate::romDataInfo = {
+const RomDataInfo NES::Private::romDataInfo = {
 	"NES", exts.data(), mimeTypes.data()
 };
 
 // Internal footer: PRG ROM sizes (as powers of two)
-const array<uint8_t, 6> NESPrivate::footer_prg_rom_size_shift_lkup = {{
+const array<uint8_t, 6> NES::Private::footer_prg_rom_size_shift_lkup = {{
 	16,	// 0 (64 KB)
 	14,	// 1 (16 KB)
 	15,	// 2 (32 KB)
@@ -250,7 +250,7 @@ const array<uint8_t, 6> NESPrivate::footer_prg_rom_size_shift_lkup = {{
 }};
 
 // Internal footer: CHR ROM sizes (as powers of two)
-const array<uint8_t, 6> NESPrivate::footer_chr_rom_size_shift_lkup = {{
+const array<uint8_t, 6> NES::Private::footer_chr_rom_size_shift_lkup = {{
 	13,	// 0 (8 KB)
 	14,	// 1 (16 KB)
 	15,	// 2 (32 KB)
@@ -259,7 +259,7 @@ const array<uint8_t, 6> NESPrivate::footer_chr_rom_size_shift_lkup = {{
 	19,	// 5 (512 KB)
 }};
 
-NESPrivate::NESPrivate(const IRpFilePtr &file)
+NES::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, romType(ROM_UNKNOWN)
 	, hasCheckedIntFooter(false)
@@ -282,7 +282,7 @@ NESPrivate::NESPrivate(const IRpFilePtr &file)
  * not likely to be valid for NES/Famicom, since the Famicom
  * was released in 1983.
  */
-rp_time_t NESPrivate::fds_bcd_datestamp_to_unix_time(const FDS_BCD_DateStamp *fds_bcd_ds)
+rp_time_t NES::Private::fds_bcd_datestamp_to_unix_time(const FDS_BCD_DateStamp *fds_bcd_ds)
 {
 	// Convert the FDS time to Unix time.
 	// NOTE: struct tm has some oddities:
@@ -340,7 +340,7 @@ rp_time_t NESPrivate::fds_bcd_datestamp_to_unix_time(const FDS_BCD_DateStamp *fd
  * @param header NES 2.0 header
  * @return PRG ROM size
  */
-unsigned int NESPrivate::calc_NES2_prg_rom_size(const INES_RomHeader *header)
+unsigned int NES::Private::calc_NES2_prg_rom_size(const INES_RomHeader *header)
 {
 	unsigned int prg_rom_size;
 
@@ -370,13 +370,13 @@ unsigned int NESPrivate::calc_NES2_prg_rom_size(const INES_RomHeader *header)
  * Get the PRG ROM size.
  * @return PRG ROM size
  */
-unsigned int NESPrivate::get_prg_rom_size(void) const
+unsigned int NES::Private::get_prg_rom_size(void) const
 {
 	unsigned int prg_rom_size;
 
-	switch (romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
-		case NESPrivate::ROM_FORMAT_INES:
+	switch (romType & ROM_FORMAT_MASK) {
+		case ROM_FORMAT_OLD_INES:
+		case ROM_FORMAT_INES:
 			// Special case: If a single PRG bank is present, CHR ROM is
 			// present, and the total file size matches a PRG bank,
 			// this is likely Galaxian with 8 KB PRG ROM.
@@ -390,11 +390,11 @@ unsigned int NESPrivate::get_prg_rom_size(void) const
 			prg_rom_size = header.ines.prg_banks * INES_PRG_BANK_SIZE;
 			break;
 
-		case NESPrivate::ROM_FORMAT_NES2:
+		case ROM_FORMAT_NES2:
 			prg_rom_size = calc_NES2_prg_rom_size(&header.ines);
 			break;
 
-		case NESPrivate::ROM_FORMAT_TNES:
+		case ROM_FORMAT_TNES:
 			prg_rom_size = header.tnes.prg_banks * TNES_PRG_BANK_SIZE;
 			break;
 
@@ -417,7 +417,7 @@ unsigned int NESPrivate::get_prg_rom_size(void) const
  * @param header NES 2.0 header
  * @return CHR ROM size
  */
-unsigned int NESPrivate::calc_NES2_chr_rom_size(const INES_RomHeader *header)
+unsigned int NES::Private::calc_NES2_chr_rom_size(const INES_RomHeader *header)
 {
 	unsigned int chr_rom_size;
 
@@ -447,21 +447,21 @@ unsigned int NESPrivate::calc_NES2_chr_rom_size(const INES_RomHeader *header)
  * Get the CHR ROM size.
  * @return CHR ROM size
  */
-unsigned int NESPrivate::get_chr_rom_size(void) const
+unsigned int NES::Private::get_chr_rom_size(void) const
 {
 	unsigned int chr_rom_size;
 
-	switch (romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
-		case NESPrivate::ROM_FORMAT_INES:
+	switch (romType & ROM_FORMAT_MASK) {
+		case ROM_FORMAT_OLD_INES:
+		case ROM_FORMAT_INES:
 			chr_rom_size = header.ines.chr_banks * INES_CHR_BANK_SIZE;
 			break;
 
-		case NESPrivate::ROM_FORMAT_NES2:
+		case ROM_FORMAT_NES2:
 			chr_rom_size = calc_NES2_chr_rom_size(&header.ines);
 			break;
 
-		case NESPrivate::ROM_FORMAT_TNES:
+		case ROM_FORMAT_TNES:
 			chr_rom_size = header.tnes.chr_banks * TNES_CHR_BANK_SIZE;
 			break;
 
@@ -478,27 +478,27 @@ unsigned int NESPrivate::get_chr_rom_size(void) const
  * Get the iNES mapper number.
  * @return iNES mapper number
  */
-int NESPrivate::get_iNES_mapper_number(void) const
+int NES::Private::get_iNES_mapper_number(void) const
 {
 	int mapper;
 
-	switch (romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
+	switch (romType & ROM_FORMAT_MASK) {
+		case ROM_FORMAT_OLD_INES:
 			mapper = (header.ines.mapper_lo >> 4);
 			break;
 
-		case NESPrivate::ROM_FORMAT_INES:
+		case ROM_FORMAT_INES:
 			mapper = (header.ines.mapper_lo >> 4) |
 				 (header.ines.mapper_hi & 0xF0);
 			break;
 
-		case NESPrivate::ROM_FORMAT_NES2:
+		case ROM_FORMAT_NES2:
 			mapper = (header.ines.mapper_lo >> 4) |
 				 (header.ines.mapper_hi & 0xF0) |
 				 ((header.ines.nes2.mapper_hi2 & 0x0F) << 8);
 			break;
 
-		case NESPrivate::ROM_FORMAT_TNES:
+		case ROM_FORMAT_TNES:
 			mapper = NESMappers::tnesMapperToInesMapper(header.tnes.mapper);
 			break;
 
@@ -520,7 +520,7 @@ int NESPrivate::get_iNES_mapper_number(void) const
  *
  * @return 0 if found; negative POSIX error code on error.
  */
-int NESPrivate::loadInternalFooter(void)
+int NES::Private::loadInternalFooter(void)
 {
 	if (hasCheckedIntFooter) {
 		return intFooterErrno;
@@ -743,7 +743,7 @@ int NESPrivate::loadInternalFooter(void)
  * Initialize zlib.
  * @return 0 on success; non-zero on error.
  */
-int NESPrivate::zlibInit(void)
+int NES::Private::zlibInit(void)
 {
 #if defined(_MSC_VER) && defined(ZLIB_IS_DLL)
 	// Delay load verification.
@@ -763,7 +763,7 @@ int NESPrivate::zlibInit(void)
 	return 0;
 }
 
-int NESPrivate::calcRomCRC32s(void)
+int NES::Private::calcRomCRC32s(void)
 {
 	if (rom_8k_crc32[0] != 0) {
 		// We already have the CRC32s.
@@ -783,11 +783,11 @@ int NESPrivate::calcRomCRC32s(void)
 
 	// Determine the starting addresses of PRG and CHR.
 	uint32_t prg_addr, chr_addr;
-	switch (romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
-		case NESPrivate::ROM_FORMAT_INES:
-		case NESPrivate::ROM_FORMAT_NES2:
-		case NESPrivate::ROM_FORMAT_TNES: {
+	switch (romType & ROM_FORMAT_MASK) {
+		case ROM_FORMAT_OLD_INES:
+		case ROM_FORMAT_INES:
+		case ROM_FORMAT_NES2:
+		case ROM_FORMAT_TNES: {
 			prg_addr = static_cast<uint32_t>(sizeof(header.ines));
 
 			// If a trainer is present, add 512.
@@ -806,9 +806,9 @@ int NESPrivate::calcRomCRC32s(void)
 			break;
 		}
 
-		case NESPrivate::ROM_FORMAT_FDS:
-		case NESPrivate::ROM_FORMAT_FDS_FWNES:
-		case NESPrivate::ROM_FORMAT_FDS_TNES:
+		case ROM_FORMAT_FDS:
+		case ROM_FORMAT_FDS_FWNES:
+		case ROM_FORMAT_FDS_TNES:
 			// TODO
 			return -ENOENT;
 
@@ -868,7 +868,7 @@ int NESPrivate::calcRomCRC32s(void)
  * @param file Open ROM file.
  */
 NES::NES(const IRpFilePtr &file)
-	: super(new NESPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(NES);
 
@@ -897,24 +897,24 @@ NES::NES(const IRpFilePtr &file)
 	};
 	d->romType = isRomSupported_static(&info);
 
-	switch (d->romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
-		case NESPrivate::ROM_FORMAT_INES:
-		case NESPrivate::ROM_FORMAT_NES2:
+	switch (d->romType & Private::ROM_FORMAT_MASK) {
+		case Private::ROM_FORMAT_OLD_INES:
+		case Private::ROM_FORMAT_INES:
+		case Private::ROM_FORMAT_NES2:
 			// iNES-style ROM header.
 			d->fileType = FileType::ROM_Image;
 			d->mimeType = "application/x-nes-rom";	// unofficial
 			memcpy(&d->header.ines, header, sizeof(d->header.ines));
 			break;
 
-		case NESPrivate::ROM_FORMAT_TNES:
+		case Private::ROM_FORMAT_TNES:
 			// TNES ROM header.
 			d->fileType = FileType::ROM_Image;
 			d->mimeType = "application/x-nes-rom";	// unofficial
 			memcpy(&d->header.tnes, header, sizeof(d->header.tnes));
 			break;
 
-		case NESPrivate::ROM_FORMAT_FDS:
+		case Private::ROM_FORMAT_FDS:
 			// FDS disk image.
 			if (size < sizeof(FDS_DiskHeader)) {
 				// Not enough data for an FDS image.
@@ -926,7 +926,7 @@ NES::NES(const IRpFilePtr &file)
 			memcpy(&d->header.fds, header, sizeof(d->header.fds));
 			break;
 
-		case NESPrivate::ROM_FORMAT_FDS_FWNES:
+		case Private::ROM_FORMAT_FDS_FWNES:
 			// FDS disk image, with fwNES header.
 			if (size < (sizeof(FDS_DiskHeader) + sizeof(FDS_DiskHeader_fwNES))) {
 				// Not enough data for an FDS image with fwNES header.
@@ -939,14 +939,14 @@ NES::NES(const IRpFilePtr &file)
 			memcpy(&d->header.fds, &header[16], sizeof(d->header.fds));
 			break;
 
-		case NESPrivate::ROM_FORMAT_FDS_TNES: {
+		case Private::ROM_FORMAT_FDS_TNES: {
 			// FDS disk image. (TNES/TDS format)
 			size_t szret = d->file->seekAndRead(0x2010, &d->header.fds, sizeof(d->header.fds));
 			if (szret != sizeof(d->header.fds)) {
 				// Seek and/or read error.
 				d->file.reset();
 				d->fileType = FileType::Unknown;
-				d->romType = NESPrivate::ROM_FORMAT_UNKNOWN;
+				d->romType = Private::ROM_FORMAT_UNKNOWN;
 				return;
 			}
 			d->fileType = FileType::DiskImage;
@@ -958,14 +958,14 @@ NES::NES(const IRpFilePtr &file)
 			// Unknown ROM type.
 			d->file.reset();
 			d->fileType = FileType::Unknown;
-			d->romType = NESPrivate::ROM_FORMAT_UNKNOWN;
+			d->romType = Private::ROM_FORMAT_UNKNOWN;
 			return;
 	}
 
 	d->isValid = true;
 
 	// Is PAL?
-	if (d->romType == NESPrivate::ROM_FORMAT_NES2 &&
+	if (d->romType == Private::ROM_FORMAT_NES2 &&
 	    (d->header.ines.nes2.tv_mode & 3) == NES2_F12_PAL)
 	{
 		d->isPAL = true;
@@ -1002,7 +1002,7 @@ int NES::isRomSupported_static(const DetectInfo *info)
 		// Found an iNES ROM header.
 		// If the fourth byte is 0x00, it's Wii U VC.
 		int romType = (inesHeader->magic == cpu_to_be32(INES_MAGIC_WIIU_VC))
-				? NESPrivate::ROM_SPECIAL_WIIU_VC
+				? Private::ROM_SPECIAL_WIIU_VC
 				: 0;
 
 		// Check for NES 2.0.
@@ -1018,8 +1018,8 @@ int NES::isRomSupported_static(const DetectInfo *info)
 			} else {
 				// NES 2.0 has an alternate method for indicating PRG and CHR ROM sizes,
 				// so we need to check for that.
-				const unsigned int prg_rom_size = NESPrivate::calc_NES2_prg_rom_size(inesHeader);
-				const unsigned int chr_rom_size = NESPrivate::calc_NES2_chr_rom_size(inesHeader);
+				const unsigned int prg_rom_size = Private::calc_NES2_prg_rom_size(inesHeader);
+				const unsigned int chr_rom_size = Private::calc_NES2_chr_rom_size(inesHeader);
 
 				const off64_t size = sizeof(INES_RomHeader) +
 					prg_rom_size + chr_rom_size;
@@ -1030,12 +1030,12 @@ int NES::isRomSupported_static(const DetectInfo *info)
 				// This is an NES 2.0 header.
 				switch (inesHeader->mapper_hi & INES_F7_SYSTEM_MASK) {
 					case INES_F7_SYSTEM_VS:
-						romType |= NESPrivate::ROM_FORMAT_NES2 |
-							   NESPrivate::ROM_SYSTEM_VS;
+						romType |= Private::ROM_FORMAT_NES2 |
+							   Private::ROM_SYSTEM_VS;
 						break;
 					case INES_F7_SYSTEM_PC10:
-						romType |= NESPrivate::ROM_FORMAT_NES2 |
-							   NESPrivate::ROM_SYSTEM_PC10;
+						romType |= Private::ROM_FORMAT_NES2 |
+							   Private::ROM_SYSTEM_PC10;
 						break;
 					default: {
 						// Check for mappers 99 or 151. (Vs. System)
@@ -1044,12 +1044,12 @@ int NES::isRomSupported_static(const DetectInfo *info)
 						                  ((inesHeader->nes2.mapper_hi2 & 0x0F) << 8);
 						if (unlikely(mapper == 99 || mapper == 151)) {
 							// This is a Vs. System mapper.
-							romType |= NESPrivate::ROM_FORMAT_NES2 |
-							           NESPrivate::ROM_SYSTEM_VS;
+							romType |= Private::ROM_FORMAT_NES2 |
+							           Private::ROM_SYSTEM_VS;
 						} else {
 							// Not a Vs. System mapper.
-							romType |= NESPrivate::ROM_FORMAT_NES2 |
-							           NESPrivate::ROM_SYSTEM_NES;
+							romType |= Private::ROM_FORMAT_NES2 |
+							           Private::ROM_SYSTEM_NES;
 						}
 						break;
 					}
@@ -1071,12 +1071,12 @@ int NES::isRomSupported_static(const DetectInfo *info)
 				// TODO: What if both VS and PC10 bits are set?
 				switch (inesHeader->mapper_hi & INES_F7_SYSTEM_MASK) {
 					case INES_F7_SYSTEM_VS:
-						romType |= NESPrivate::ROM_FORMAT_INES |
-							   NESPrivate::ROM_SYSTEM_VS;
+						romType |= Private::ROM_FORMAT_INES |
+							   Private::ROM_SYSTEM_VS;
 						break;
 					case INES_F7_SYSTEM_PC10:
-						romType |= NESPrivate::ROM_FORMAT_INES |
-							   NESPrivate::ROM_SYSTEM_PC10;
+						romType |= Private::ROM_FORMAT_INES |
+							   Private::ROM_SYSTEM_PC10;
 						break;
 					default: {
 						// Check for mappers 99 or 151. (Vs. System)
@@ -1084,12 +1084,12 @@ int NES::isRomSupported_static(const DetectInfo *info)
 						                   (inesHeader->mapper_hi & 0xF0);
 						if (unlikely(mapper == 99 || mapper == 151)) {
 							// This is a Vs. System mapper.
-							romType |= NESPrivate::ROM_FORMAT_INES |
-							           NESPrivate::ROM_SYSTEM_VS;
+							romType |= Private::ROM_FORMAT_INES |
+							           Private::ROM_SYSTEM_VS;
 						} else {
 							// Not a Vs. System mapper.
-							romType |= NESPrivate::ROM_FORMAT_INES |
-							           NESPrivate::ROM_SYSTEM_NES;
+							romType |= Private::ROM_FORMAT_INES |
+							           Private::ROM_SYSTEM_NES;
 						}
 						break;
 					}
@@ -1099,8 +1099,8 @@ int NES::isRomSupported_static(const DetectInfo *info)
 		}
 
 		// Archaic iNES format.
-		romType |= NESPrivate::ROM_FORMAT_OLD_INES |
-			   NESPrivate::ROM_SYSTEM_NES;
+		romType |= Private::ROM_FORMAT_OLD_INES |
+			   Private::ROM_SYSTEM_NES;
 		return romType;
 	}
 
@@ -1112,13 +1112,13 @@ int NES::isRomSupported_static(const DetectInfo *info)
 		if (tnesHeader->mapper == TNES_MAPPER_FDS) {
 			// This is an FDS game.
 			// TODO: Validate the FDS header?
-			return NESPrivate::ROM_FORMAT_FDS_TNES |
-			       NESPrivate::ROM_SYSTEM_FDS;
+			return Private::ROM_FORMAT_FDS_TNES |
+			       Private::ROM_SYSTEM_FDS;
 		}
 
 		// TODO: Verify ROM size?
-		return NESPrivate::ROM_FORMAT_TNES |
-		       NESPrivate::ROM_SYSTEM_NES;
+		return Private::ROM_FORMAT_TNES |
+		       Private::ROM_SYSTEM_NES;
 	}
 
 	// Check for FDS.
@@ -1138,8 +1138,8 @@ int NES::isRomSupported_static(const DetectInfo *info)
 		    !memcmp(fdsHeader->magic, fds_magic, sizeof(fdsHeader->magic)-1))
 		{
 			// This is an FDS disk image.
-			return NESPrivate::ROM_FORMAT_FDS_FWNES |
-			       NESPrivate::ROM_SYSTEM_FDS;
+			return Private::ROM_FORMAT_FDS_FWNES |
+			       Private::ROM_SYSTEM_FDS;
 		}
 	} else {
 		// fwNES header is not present.
@@ -1149,8 +1149,8 @@ int NES::isRomSupported_static(const DetectInfo *info)
 		    !memcmp(fdsHeader->magic, fds_magic, sizeof(fdsHeader->magic)-1))
 		{
 			// This is an FDS disk image.
-			return NESPrivate::ROM_FORMAT_FDS |
-			       NESPrivate::ROM_SYSTEM_FDS;
+			return Private::ROM_FORMAT_FDS |
+			       Private::ROM_SYSTEM_FDS;
 		}
 	}
 
@@ -1175,8 +1175,8 @@ const char *NES::systemName(unsigned int type) const
 		"NES::systemName() array index optimization needs to be updated.");
 
 	const unsigned int idx = (type & SYSNAME_TYPE_MASK);
-	switch (d->romType & NESPrivate::ROM_SYSTEM_MASK) {
-		case NESPrivate::ROM_SYSTEM_NES:
+	switch (d->romType & Private::ROM_SYSTEM_MASK) {
+		case Private::ROM_SYSTEM_NES:
 		default: {
 			static const array<array<const char*, 4>, 3> sysNames_NES = {{
 				// NES (International)
@@ -1205,21 +1205,21 @@ const char *NES::systemName(unsigned int type) const
 			}
 		}
 
-		case NESPrivate::ROM_SYSTEM_FDS: {
+		case Private::ROM_SYSTEM_FDS: {
 			static const array<const char*, 4> sysNames_FDS = {{
 				"Nintendo Famicom Disk System", "Famicom Disk System", "FDS", nullptr
 			}};
 			return sysNames_FDS[idx];
 		}
 
-		case NESPrivate::ROM_SYSTEM_VS: {
+		case Private::ROM_SYSTEM_VS: {
 			static const array<const char*, 4> sysNames_Vs = {{
 				"Nintendo Vs. System", "Vs. System", "VS", nullptr
 			}};
 			return sysNames_Vs[idx];
 		}
 
-		case NESPrivate::ROM_SYSTEM_PC10: {
+		case Private::ROM_SYSTEM_PC10: {
 			static const array<const char*, 4> sysNames_PC10 = {{
 				"Nintendo PlayChoice-10", "PlayChoice-10", "PC10", nullptr
 			}};
@@ -1344,8 +1344,8 @@ int NES::loadFieldData(void)
 	const unsigned int prg_rom_size = d->get_prg_rom_size();
 	const unsigned int chr_rom_size = d->get_chr_rom_size();
 
-	switch (d->romType & NESPrivate::ROM_FORMAT_MASK) {
-		case NESPrivate::ROM_FORMAT_OLD_INES:
+	switch (d->romType & Private::ROM_FORMAT_MASK) {
+		case Private::ROM_FORMAT_OLD_INES:
 			rom_format = C_("NES|Format", "Archaic iNES");
 			has_trainer = !!(header->ines.mapper_lo & INES_F6_TRAINER);
 			if (chr_rom_size == 0) {
@@ -1356,7 +1356,7 @@ int NES::loadFieldData(void)
 			}
 			break;
 
-		case NESPrivate::ROM_FORMAT_INES:
+		case Private::ROM_FORMAT_INES:
 			has_trainer = !!(header->ines.mapper_lo & INES_F6_TRAINER);
 			// NOTE: Very few iNES ROMs have this set correctly,
 			// so we're ignoring it for now.
@@ -1378,7 +1378,7 @@ int NES::loadFieldData(void)
 			}
 			break;
 
-		case NESPrivate::ROM_FORMAT_NES2:
+		case Private::ROM_FORMAT_NES2:
 			tabName = "NES 2.0";	// NOT translatable!
 			rom_format = "NES 2.0";	// NOT translatable!
 			submapper = (header->ines.nes2.mapper_hi2 >> 4);
@@ -1403,7 +1403,7 @@ int NES::loadFieldData(void)
 			}
 			break;
 
-		case NESPrivate::ROM_FORMAT_TNES:
+		case Private::ROM_FORMAT_TNES:
 			tabName = "TNES";	// NOT translatable!
 			rom_format = C_("NES|Format", "TNES (Nintendo 3DS Virtual Console)");
 			tnes_mapper = header->tnes.mapper;
@@ -1412,15 +1412,15 @@ int NES::loadFieldData(void)
 
 		// NOTE: FDS fields are handled later.
 		// We're just obtaining the ROM format name here.
-		case NESPrivate::ROM_FORMAT_FDS:
+		case Private::ROM_FORMAT_FDS:
 			tabName = "FDS";	// NOT translatable!
 			rom_format = C_("NES|Format", "FDS disk image");
 			break;
-		case NESPrivate::ROM_FORMAT_FDS_FWNES:
+		case Private::ROM_FORMAT_FDS_FWNES:
 			tabName = "FDS";	// NOT translatable!
 			rom_format = C_("NES|Format", "FDS disk image (with fwNES header)");
 			break;
-		case NESPrivate::ROM_FORMAT_FDS_TNES:
+		case Private::ROM_FORMAT_FDS_TNES:
 			tabName = "FDS";	// NOT translatable!
 			rom_format = C_("NES|Format", "TDS (Nintendo 3DS Virtual Console)");
 			break;
@@ -1434,13 +1434,13 @@ int NES::loadFieldData(void)
 	d->fields.setTabName(0, tabName);
 
 	const char *const format_title = C_("NES", "Format");
-	if (d->romType & NESPrivate::ROM_SPECIAL_WIIU_VC) {
+	if (d->romType & Private::ROM_SPECIAL_WIIU_VC) {
 		// Wii U Virtual Console.
-		const int romFormat = (d->romType & NESPrivate::ROM_FORMAT_MASK);
-		assert(romFormat >= NESPrivate::ROM_FORMAT_OLD_INES);
-		assert(romFormat <= NESPrivate::ROM_FORMAT_NES2);
-		if (romFormat >= NESPrivate::ROM_FORMAT_OLD_INES &&
-		    romFormat <= NESPrivate::ROM_FORMAT_NES2)
+		const int romFormat = (d->romType & Private::ROM_FORMAT_MASK);
+		assert(romFormat >= Private::ROM_FORMAT_OLD_INES);
+		assert(romFormat <= Private::ROM_FORMAT_NES2);
+		if (romFormat >= Private::ROM_FORMAT_OLD_INES &&
+		    romFormat <= Private::ROM_FORMAT_NES2)
 		{
 			d->fields.addField_string(format_title,
 				// tr: ROM format, e.g. iNES or FDS disk image.
@@ -1565,7 +1565,7 @@ int NES::loadFieldData(void)
 	}
 
 	// Check for FDS fields.
-	if ((d->romType & NESPrivate::ROM_SYSTEM_MASK) == NESPrivate::ROM_SYSTEM_FDS) {
+	if ((d->romType & Private::ROM_SYSTEM_MASK) == Private::ROM_SYSTEM_FDS) {
 		// Game ID
 		// TODO: Check for invalid characters?
 		char game_id[4];
@@ -1608,10 +1608,10 @@ int NES::loadFieldData(void)
 		const char *s_extd_ct = nullptr;
 		const char *s_exp_hw = nullptr;
 		unsigned int misc_roms = 0;
-		switch (d->romType & NESPrivate::ROM_FORMAT_MASK) {
-			case NESPrivate::ROM_FORMAT_OLD_INES:
-			case NESPrivate::ROM_FORMAT_INES:
-			case NESPrivate::ROM_FORMAT_NES2:
+		switch (d->romType & Private::ROM_FORMAT_MASK) {
+			case Private::ROM_FORMAT_OLD_INES:
+			case Private::ROM_FORMAT_INES:
+			case Private::ROM_FORMAT_NES2:
 				// Mirroring
 				stds_mirroring = NESMappers::lookup_ines_mirroring(mapper, submapper == -1 ? 0 : submapper,
 					header->ines.mapper_lo & INES_F6_MIRROR_VERT,
@@ -1621,8 +1621,8 @@ int NES::loadFieldData(void)
 				}
 
 				// Check for NES 2.0 extended console types, including VS hardware.
-				if ((d->romType & (NESPrivate::ROM_SYSTEM_MASK | NESPrivate::ROM_FORMAT_MASK)) ==
-				    (NESPrivate::ROM_FORMAT_NES2 | NESPrivate::ROM_SYSTEM_VS))
+				if ((d->romType & (Private::ROM_SYSTEM_MASK | Private::ROM_FORMAT_MASK)) ==
+				    (Private::ROM_FORMAT_NES2 | Private::ROM_SYSTEM_VS))
 				{
 					// Check the Vs. PPU type.
 					// NOTE: Not translatable!
@@ -1658,7 +1658,7 @@ int NES::loadFieldData(void)
 				}
 
 				// Other NES 2.0 fields.
-				if ((d->romType & NESPrivate::ROM_FORMAT_MASK) == NESPrivate::ROM_FORMAT_NES2) {
+				if ((d->romType & Private::ROM_FORMAT_MASK) == Private::ROM_FORMAT_NES2) {
 					if ((header->ines.mapper_hi & INES_F7_SYSTEM_MASK) == INES_F7_SYSTEM_EXTD) {
 						// NES 2.0 Extended Console Type
 						// NOTE: Not translating these strings for now.
@@ -1692,7 +1692,7 @@ int NES::loadFieldData(void)
 				}
 				break;
 
-			case NESPrivate::ROM_FORMAT_TNES:
+			case Private::ROM_FORMAT_TNES:
 				// Mirroring
 				switch (header->tnes.mirroring) {
 					case TNES_MIRRORING_PROGRAMMABLE:
@@ -1879,7 +1879,7 @@ int NES::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) const
 	// NOTE: If the title uses CHR RAM, then the second CRC32 is omitted.
 	// NOTE 2: For FDS ROMs, the game ID from the disk header is used instead.
 	string s_filename;
-	bool isFDS = ((d->romType & NESPrivate::ROM_SYSTEM_MASK) == NESPrivate::ROM_SYSTEM_FDS);
+	bool isFDS = ((d->romType & Private::ROM_SYSTEM_MASK) == Private::ROM_SYSTEM_FDS);
 	if (likely(!isFDS)) {
 		if (unlikely(RomDataFactory::TestMode)) {
 			// Cannot thumbnail NES ROM images in Test Mode.
@@ -1951,17 +1951,17 @@ int NES::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) const
 
 	// TODO: Table lookup?
 	string_view sv_sys;
-	switch (d->romType & NESPrivate::ROM_SYSTEM_MASK) {
-		case NESPrivate::ROM_SYSTEM_NES:
+	switch (d->romType & Private::ROM_SYSTEM_MASK) {
+		case Private::ROM_SYSTEM_NES:
 			sv_sys = string_view("nes");
 			break;
-		case NESPrivate::ROM_SYSTEM_FDS:
+		case Private::ROM_SYSTEM_FDS:
 			sv_sys = string_view("fds");
 			break;
-		case NESPrivate::ROM_SYSTEM_VS:
+		case Private::ROM_SYSTEM_VS:
 			sv_sys = string_view("vs");
 			break;
-		case NESPrivate::ROM_SYSTEM_PC10:
+		case Private::ROM_SYSTEM_PC10:
 			sv_sys = string_view("pc10");
 			break;
 		default:

@@ -31,16 +31,16 @@ using std::unique_ptr;
 #include "GcnPartition_p.hpp"
 namespace LibRomData {
 
-class WiiPartitionPrivate final : public GcnPartitionPrivate
+class WiiPartition::Private final : public GcnPartition::Private
 {
 public:
-	WiiPartitionPrivate(WiiPartition *q, off64_t data_size,
+	Private(WiiPartition *q, off64_t data_size,
 		off64_t partition_offset, WiiPartition::CryptoMethod cryptoMethod);
 
 private:
-	typedef GcnPartitionPrivate super;
+	typedef GcnPartition::Private super;
 public:
-	RP_DISABLE_COPY(WiiPartitionPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Partition header
@@ -121,18 +121,18 @@ public:
 #endif
 };
 
-/** WiiPartitionPrivate **/
+/** WiiPartition::Private **/
 
 // Incrementing values. Occasionally found in the
 // update partition of debug-signed discs.
-const array<uint8_t, 32> WiiPartitionPrivate::incr_vals = {{
+const array<uint8_t, 32> WiiPartition::Private::incr_vals = {{
 	0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x04,
 	0x00,0x00,0x00,0x08, 0x00,0x00,0x00,0x0C,
 	0x00,0x00,0x00,0x10, 0x00,0x00,0x00,0x14,
 	0x00,0x00,0x00,0x18, 0x00,0x00,0x00,0x1C,
 }};
 
-WiiPartitionPrivate::WiiPartitionPrivate(WiiPartition *q,
+WiiPartition::Private::Private(WiiPartition *q,
 		off64_t data_size, off64_t partition_offset,
 		WiiPartition::CryptoMethod cryptoMethod)
 	: super(q, partition_offset, data_size, 2)
@@ -163,7 +163,7 @@ WiiPartitionPrivate::WiiPartitionPrivate(WiiPartition *q,
  * Initialize decryption.
  * @return VerifyResult.
  */
-KeyManager::VerifyResult WiiPartitionPrivate::initDecryption(void)
+KeyManager::VerifyResult WiiPartition::Private::initDecryption(void)
 {
 	if (verifyResult != KeyManager::VerifyResult::Unknown) {
 		// Decryption has already been initialized.
@@ -291,7 +291,7 @@ KeyManager::VerifyResult WiiPartitionPrivate::initDecryption(void)
  * @param sector_num Sector number. (address / 0x7C00)
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiPartitionPrivate::readSector(uint32_t sector_num)
+int WiiPartition::Private::readSector(uint32_t sector_num)
 {
 	if (this->sector_num == sector_num) {
 		// Sector is already in memory.
@@ -362,7 +362,7 @@ int WiiPartitionPrivate::readSector(uint32_t sector_num)
  */
 WiiPartition::WiiPartition(const IDiscReaderPtr &discReader, off64_t partition_offset,
 		off64_t partition_size, CryptoMethod cryptoMethod)
-	: super(new WiiPartitionPrivate(this, discReader->size(),
+	: super(new Private(this, discReader->size(),
 		partition_offset, cryptoMethod), discReader)
 {
 	// q->m_lastError is handled by GcnPartitionPrivate's constructor.
@@ -468,17 +468,17 @@ size_t WiiPartition::read(void *ptr, size_t size)
 		// Full 32K sectors. (implies no encryption)
 
 		// Check if we're not starting on a block boundary.
-		const uint32_t blockStartOffset = d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED;
+		const uint32_t blockStartOffset = d->pos_7C00 % Private::SECTOR_SIZE_ENCRYPTED;
 		if (blockStartOffset != 0) {
 			// Not a block boundary.
 			// Read the end of the block.
-			uint32_t read_sz = WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED - blockStartOffset;
+			uint32_t read_sz = Private::SECTOR_SIZE_ENCRYPTED - blockStartOffset;
 			if (size < static_cast<size_t>(read_sz)) {
 				read_sz = static_cast<uint32_t>(size);
 			}
 
 			// Read and decrypt the sector.
-			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED);
+			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_ENCRYPTED);
 			d->readSector(blockStart);
 
 			// Copy data from the sector.
@@ -492,18 +492,18 @@ size_t WiiPartition::read(void *ptr, size_t size)
 		}
 
 		// Read entire blocks.
-		for (; size >= WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED;
-		     size -= WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED, ptr8 += WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED,
-		     ret += WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED, d->pos_7C00 += WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED)
+		for (; size >= Private::SECTOR_SIZE_ENCRYPTED;
+		     size -= Private::SECTOR_SIZE_ENCRYPTED, ptr8 += Private::SECTOR_SIZE_ENCRYPTED,
+		     ret += Private::SECTOR_SIZE_ENCRYPTED, d->pos_7C00 += Private::SECTOR_SIZE_ENCRYPTED)
 		{
-			assert(d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED == 0);
+			assert(d->pos_7C00 % Private::SECTOR_SIZE_ENCRYPTED == 0);
 
 			// Read the sector.
-			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED);
+			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_ENCRYPTED);
 			d->readSector(blockStart);
 
 			// Copy data from the sector.
-			memcpy(ptr8, d->sector_buf.fulldata, WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED);
+			memcpy(ptr8, d->sector_buf.fulldata, Private::SECTOR_SIZE_ENCRYPTED);
 		}
 
 		// Check if we still have data left. (not a full block)
@@ -511,8 +511,8 @@ size_t WiiPartition::read(void *ptr, size_t size)
 			// Not a full block.
 
 			// Read the sector.
-			assert(d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED == 0);
-			const uint32_t blockEnd = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_ENCRYPTED);
+			assert(d->pos_7C00 % Private::SECTOR_SIZE_ENCRYPTED == 0);
+			const uint32_t blockEnd = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_ENCRYPTED);
 			d->readSector(blockEnd);
 
 			// Copy data from the sector.
@@ -554,17 +554,17 @@ size_t WiiPartition::read(void *ptr, size_t size)
 		}
 
 		// Check if we're not starting on a block boundary.
-		const uint32_t blockStartOffset = d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED;
+		const uint32_t blockStartOffset = d->pos_7C00 % Private::SECTOR_SIZE_DECRYPTED;
 		if (blockStartOffset != 0) {
 			// Not a block boundary.
 			// Read the end of the block.
-			uint32_t read_sz = WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED - blockStartOffset;
+			uint32_t read_sz = Private::SECTOR_SIZE_DECRYPTED - blockStartOffset;
 			if (size < static_cast<size_t>(read_sz)) {
 				read_sz = static_cast<uint32_t>(size);
 			}
 
 			// Read and decrypt the sector.
-			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED);
+			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_DECRYPTED);
 			d->readSector(blockStart);
 
 			// Copy data from the sector.
@@ -578,18 +578,18 @@ size_t WiiPartition::read(void *ptr, size_t size)
 		}
 
 		// Read entire blocks.
-		for (; size >= WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED;
-		    size -= WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED, ptr8 += WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED,
-		    ret += WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED, d->pos_7C00 += WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED)
+		for (; size >= Private::SECTOR_SIZE_DECRYPTED;
+		    size -= Private::SECTOR_SIZE_DECRYPTED, ptr8 += Private::SECTOR_SIZE_DECRYPTED,
+		    ret += Private::SECTOR_SIZE_DECRYPTED, d->pos_7C00 += Private::SECTOR_SIZE_DECRYPTED)
 		{
-			assert(d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED == 0);
+			assert(d->pos_7C00 % Private::SECTOR_SIZE_DECRYPTED == 0);
 
 			// Read and decrypt the sector.
-			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED);
+			const uint32_t blockStart = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_DECRYPTED);
 			d->readSector(blockStart);
 
 			// Copy data from the sector.
-			memcpy(ptr8, d->sector_buf.data, WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED);
+			memcpy(ptr8, d->sector_buf.data, Private::SECTOR_SIZE_DECRYPTED);
 		}
 
 		// Check if we still have data left. (not a full block)
@@ -597,8 +597,8 @@ size_t WiiPartition::read(void *ptr, size_t size)
 			// Not a full block.
 
 			// Read and decrypt the sector.
-			assert(d->pos_7C00 % WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED == 0);
-			const uint32_t blockEnd = static_cast<uint32_t>(d->pos_7C00 / WiiPartitionPrivate::SECTOR_SIZE_DECRYPTED);
+			assert(d->pos_7C00 % Private::SECTOR_SIZE_DECRYPTED == 0);
+			const uint32_t blockEnd = static_cast<uint32_t>(d->pos_7C00 / Private::SECTOR_SIZE_DECRYPTED);
 			d->readSector(blockEnd);
 
 			// Copy data from the sector.

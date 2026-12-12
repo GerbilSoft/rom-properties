@@ -31,14 +31,14 @@ using std::unordered_set;
 
 namespace LibRomData {
 
-class GcnFstPrivate
+class GcnFst::Private
 {
 public:
-	GcnFstPrivate(const uint8_t *fstData, uint32_t len, uint8_t offsetShift);
-	~GcnFstPrivate();
+	explicit Private(const uint8_t *fstData, uint32_t len, uint8_t offsetShift);
+	~Private();
 
 public:
-	RP_DISABLE_COPY(GcnFstPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	bool hasErrors;
@@ -94,9 +94,9 @@ public:
 	const GCN_FST_Entry *find_path(const char *path) const;
 };
 
-/** GcnFstPrivate **/
+/** GcnFst::Private **/
 
-GcnFstPrivate::GcnFstPrivate(const uint8_t *fstData, uint32_t len, uint8_t offsetShift)
+GcnFst::Private::Private(const uint8_t *fstData, uint32_t len, uint8_t offsetShift)
 	: hasErrors(false)
 	, offsetShift(offsetShift)
 	, fstDirCount(0)
@@ -158,7 +158,7 @@ GcnFstPrivate::GcnFstPrivate(const uint8_t *fstData, uint32_t len, uint8_t offse
 #endif /* HAVE_STD_UNORDERED_MAP_RESERVE */
 }
 
-GcnFstPrivate::~GcnFstPrivate()
+GcnFst::Private::~Private()
 {
 	assert(fstDirCount == 0);
 	delete[] fstData;
@@ -169,7 +169,7 @@ GcnFstPrivate::~GcnFstPrivate()
  * @param fst_entry FST entry.
  * @return Name, or nullptr if an error occurred.
  */
-inline const char *GcnFstPrivate::entry_name(const GCN_FST_Entry *fst_entry) const
+inline const char *GcnFst::Private::entry_name(const GCN_FST_Entry *fst_entry) const
 {
 	// Get the name entry from the string table.
 	const uint32_t offset = be32_to_cpu(fst_entry->file_type_name_offset) & 0xFFFFFF;
@@ -204,7 +204,7 @@ inline const char *GcnFstPrivate::entry_name(const GCN_FST_Entry *fst_entry) con
  * @param ppszName	[out, opt] Entry name. (Do not free this!)
  * @return FST entry, or nullptr on error.
  */
-const GCN_FST_Entry *GcnFstPrivate::entry(int idx, const char **ppszName) const
+const GCN_FST_Entry *GcnFst::Private::entry(int idx, const char **ppszName) const
 {
 	if (!fstData || idx < 0) {
 		// No FST, or idx is invalid.
@@ -235,7 +235,7 @@ const GCN_FST_Entry *GcnFstPrivate::entry(int idx, const char **ppszName) const
  * @param path Path. (Absolute paths only!)
  * @return fst_entry if found, or nullptr if not.
  */
-const GCN_FST_Entry *GcnFstPrivate::find_path(const char *path) const
+const GCN_FST_Entry *GcnFst::Private::find_path(const char *path) const
 {
 	if (!path) {
 		// Invalid path.
@@ -375,7 +375,7 @@ const GCN_FST_Entry *GcnFstPrivate::find_path(const char *path) const
  * @param offsetShift File offset shift. (0 = GCN, 2 = Wii)
  */
 GcnFst::GcnFst(const uint8_t *fstData, uint32_t len, uint8_t offsetShift)
-	: d_ptr(new GcnFstPrivate(fstData, len, offsetShift))
+	: d_ptr(new Private(fstData, len, offsetShift))
 { }
 
 GcnFst::~GcnFst()

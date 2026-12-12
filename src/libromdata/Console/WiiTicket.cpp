@@ -31,15 +31,15 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class WiiTicketPrivate final : public RomDataPrivate
+class WiiTicket::Private final : public RomData::Private
 {
 public:
-	explicit WiiTicketPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(WiiTicketPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	/** RomDataInfo **/
@@ -88,29 +88,29 @@ public:
 
 ROMDATA_IMPL(WiiTicket)
 
-/** WiiTicketPrivate **/
+/** WiiTicket::Private **/
 
 /* RomDataInfo */
-const array<const char*, 1+1> WiiTicketPrivate::exts = {{
+const array<const char*, 1+1> WiiTicket::Private::exts = {{
 	".tik",
 
 	nullptr
 }};
-const array<const char*, 1+1> WiiTicketPrivate::mimeTypes = {{
+const array<const char*, 1+1> WiiTicket::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
 	"application/x-nintendo-ticket",
 
 	nullptr
 }};
-const RomDataInfo WiiTicketPrivate::romDataInfo = {
+const RomDataInfo WiiTicket::Private::romDataInfo = {
 	"WiiTicket", exts.data(), mimeTypes.data()
 };
 
 #ifdef ENABLE_DECRYPTION
 
 // Verification key names.
-const std::array<const char*, static_cast<size_t>(WiiTicket::EncryptionKeys::Max)> WiiTicketPrivate::EncryptionKeyNames = {{
+const std::array<const char*, static_cast<size_t>(WiiTicket::EncryptionKeys::Max)> WiiTicket::Private::EncryptionKeyNames = {{
 	// Retail
 	"rvl-common",
 	"rvl-korean",
@@ -135,7 +135,7 @@ const std::array<const char*, static_cast<size_t>(WiiTicket::EncryptionKeys::Max
 	"ique-nc-devel",	// NOTE: Same as rvt-korean.
 }};
 
-const uint8_t WiiTicketPrivate::EncryptionKeyVerifyData[static_cast<size_t>(WiiTicket::EncryptionKeys::Max)][16] = {
+const uint8_t WiiTicket::Private::EncryptionKeyVerifyData[static_cast<size_t>(WiiTicket::EncryptionKeys::Max)][16] = {
 	/** Retail **/
 
 	// rvl-common
@@ -194,7 +194,7 @@ const uint8_t WiiTicketPrivate::EncryptionKeyVerifyData[static_cast<size_t>(WiiT
 };
 #endif /* ENABLE_DECRYPTION */
 
-WiiTicketPrivate::WiiTicketPrivate(const IRpFilePtr &file)
+WiiTicket::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 #ifdef ENABLE_DECRYPTION
 	, verifyResult(KeyManager::VerifyResult::Unknown)
@@ -212,7 +212,7 @@ WiiTicketPrivate::WiiTicketPrivate(const IRpFilePtr &file)
  * Result is stored in this->encKey.
  * @return 0 on success; negative POSIX error code on error.
  */
-int WiiTicketPrivate::getEncKey(void)
+int WiiTicket::Private::getEncKey(void)
 {
 	if (encKey != WiiTicket::EncryptionKeys::Unknown) {
 		// Key was already determined.
@@ -360,10 +360,10 @@ int WiiTicketPrivate::getEncKey(void)
  * @param file Open ROM image.
  */
 WiiTicket::WiiTicket(const IRpFilePtr &file)
-	: super(new WiiTicketPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(WiiTicket);
-	d->mimeType = WiiTicketPrivate::mimeTypes[0];	// unofficial
+	d->mimeType = Private::mimeTypes[0];	// unofficial
 	d->fileType = FileType::Ticket;
 
 	if (!d->file) {
@@ -415,7 +415,7 @@ int WiiTicket::isRomSupported_static(const DetectInfo *info)
 
 	// NOTE: File extension must match.
 	bool ok = false;
-	for (const char *const *ext = WiiTicketPrivate::exts.data();
+	for (const char *const *ext = Private::exts.data();
 	     *ext != nullptr; ext++)
 	{
 		if (!rp_ascii_strcasecmp(info->ext, *ext)) {
@@ -763,7 +763,7 @@ WiiTicket::EncryptionKeys WiiTicket::encKey(void) const
 	RP_D(const WiiTicket);
 	if (d->encKey == WiiTicket::EncryptionKeys::Unknown) {
 		// Try to determine the encryption key.
-		const_cast<WiiTicketPrivate*>(d)->getEncKey();
+		const_cast<Private*>(d)->getEncKey();
 	}
 	return d->encKey;
 }
@@ -842,7 +842,7 @@ const char *WiiTicket::encKeyName(void) const
 	RP_D(const WiiTicket);
 	if (d->encKey == WiiTicket::EncryptionKeys::Unknown) {
 		// Try to determine the encryption key.
-		const_cast<WiiTicketPrivate*>(d)->getEncKey();
+		const_cast<Private*>(d)->getEncKey();
 	}
 	return encKeyName_static(d->encKey);
 }
@@ -870,7 +870,7 @@ const char *WiiTicket::encryptionKeyName_static(int keyIdx)
 	assert(keyIdx < static_cast<int>(EncryptionKeys::Max));
 	if (keyIdx < 0 || keyIdx >= static_cast<int>(EncryptionKeys::Max))
 		return nullptr;
-	return WiiTicketPrivate::EncryptionKeyNames[keyIdx];
+	return Private::EncryptionKeyNames[keyIdx];
 }
 
 /**
@@ -884,7 +884,7 @@ const uint8_t *WiiTicket::encryptionVerifyData_static(int keyIdx)
 	assert(keyIdx < static_cast<int>(EncryptionKeys::Max));
 	if (keyIdx < 0 || keyIdx >= static_cast<int>(EncryptionKeys::Max))
 		return nullptr;
-	return WiiTicketPrivate::EncryptionKeyVerifyData[keyIdx];
+	return Private::EncryptionKeyVerifyData[keyIdx];
 }
 #endif /* ENABLE_DECRYPTION */
 

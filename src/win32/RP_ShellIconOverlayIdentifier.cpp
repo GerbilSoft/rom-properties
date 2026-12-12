@@ -24,23 +24,23 @@ using std::string;
 using std::tstring;
 using std::unique_ptr;
 
-/** RP_ShellIconOverlayIdentifier_Private **/
+/** RP_ShellIconOverlayIdentifier::Private **/
 #include "RP_ShellIconOverlayIdentifier_p.hpp"
 
 // FIXME: Crashing when scrolling through %TEMP%...
 // FIXME: regsvr32 doesn't force Explorer to reload overlay handlers... (Explorer needs to be restarted!)
 
 // UAC shield icon variables
-std::once_flag RP_ShellIconOverlayIdentifier_Private::uac_once_flag;
-tstring RP_ShellIconOverlayIdentifier_Private::uac_shield_filename;
-int RP_ShellIconOverlayIdentifier_Private::uac_shield_index = 0;
+std::once_flag RP_ShellIconOverlayIdentifier::Private::uac_once_flag;
+tstring RP_ShellIconOverlayIdentifier::Private::uac_shield_filename;
+int RP_ShellIconOverlayIdentifier::Private::uac_shield_index = 0;
 
 /**
  * Initialize the UAC shield icon variables.
  *
  * Internal function; must be called using std::call_once().
  */
-void RP_ShellIconOverlayIdentifier_Private::initUacShieldIconVars(void)
+void RP_ShellIconOverlayIdentifier::Private::initUacShieldIconVars(void)
 {
 	// shell32.dll might be delay-loaded to avoid a gdi32.dll penalty.
 	// Call SHGetFolderPath() with invalid parameters to load it into
@@ -167,16 +167,15 @@ IFACEMETHODIMP RP_ShellIconOverlayIdentifier::GetOverlayInfo(_Out_writes_(cchMax
 	}
 
 	// Initialize the UAC shield icon variables.
-	using d = RP_ShellIconOverlayIdentifier_Private;
-	std::call_once(d::uac_once_flag, d::initUacShieldIconVars);
+	std::call_once(Private::uac_once_flag, Private::initUacShieldIconVars);
 
 	// Get the "dangerous" permissions overlay.
 	HRESULT hr;
 
-	if (!d::uac_shield_filename.empty()) {
+	if (!Private::uac_shield_filename.empty()) {
 		// We have a valid UAC shield icon.
-		wcscpy_s(pwszIconFile, cchMax, d::uac_shield_filename.c_str());
-		*pIndex = d::uac_shield_index;
+		wcscpy_s(pwszIconFile, cchMax, Private::uac_shield_filename.c_str());
+		*pIndex = Private::uac_shield_index;
 		*pdwFlags = ISIOI_ICONFILE | ISIOI_ICONINDEX;
 		hr = S_OK;
 	} else {

@@ -35,16 +35,16 @@ using std::unique_ptr;
 
 namespace LibRomData {
 
-class NEResourceReaderPrivate
+class NEResourceReader::Private
 {
 public:
-	explicit NEResourceReaderPrivate(NEResourceReader *q,
+	explicit Private(NEResourceReader *q,
 		uint32_t rsrc_tbl_addr, uint32_t rsrc_tbl_size);
 
 protected:
 	NEResourceReader *const q_ptr;
 public:
-	RP_DISABLE_COPY(NEResourceReaderPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Resource segment table
@@ -105,9 +105,9 @@ public:
 	static int load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID);
 };
 
-/** NEResourceReaderPrivate **/
+/** NEResourceReader::Private **/
 
-NEResourceReaderPrivate::NEResourceReaderPrivate(
+NEResourceReader::Private::Private(
 		NEResourceReader *q,
 		uint32_t rsrc_tbl_addr,
 		uint32_t rsrc_tbl_size)
@@ -172,7 +172,7 @@ NEResourceReaderPrivate::NEResourceReaderPrivate(
  * @param addr		[in] Starting address of the string (relative to the start of rsrc_tbl)
  * @return String, or empty string on error.
  */
-string NEResourceReaderPrivate::readCountedANSI(const uint8_t *rsrc_tbl, size_t rsrc_size, uint16_t addr)
+string NEResourceReader::Private::readCountedANSI(const uint8_t *rsrc_tbl, size_t rsrc_size, uint16_t addr)
 {
 	string s_ret;
 
@@ -213,7 +213,7 @@ string NEResourceReaderPrivate::readCountedANSI(const uint8_t *rsrc_tbl, size_t 
  * @param dir	[out] Resource directory.
  * @return Number of entries loaded, or negative POSIX error code on error.
  */
-int NEResourceReaderPrivate::loadResTbl(void)
+int NEResourceReader::Private::loadResTbl(void)
 {
 	RP_Q(NEResourceReader);
 	// Reference: https://www.x-ways.net/winhex/kb/ff/NE_EXE.txt
@@ -361,7 +361,7 @@ int NEResourceReaderPrivate::loadResTbl(void)
  * @param pValueLen	[out,opt] Value length.
  * @return 0 if the header matches; non-zero on error.
  */
-int NEResourceReaderPrivate::load_VS_VERSION_INFO_header(IRpFile *file, const char *key, uint16_t *pLen, uint16_t *pValueLen)
+int NEResourceReader::Private::load_VS_VERSION_INFO_header(IRpFile *file, const char *key, uint16_t *pLen, uint16_t *pValueLen)
 {
 	// Read fields.
 	array<uint16_t, 2> fields;	// wLength, wValueLength
@@ -409,7 +409,7 @@ int NEResourceReaderPrivate::load_VS_VERSION_INFO_header(IRpFile *file, const ch
  * @param langID	[out] Language ID.
  * @return 0 on success; non-zero on error.
  */
-int NEResourceReaderPrivate::load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID)
+int NEResourceReader::Private::load_StringTable(IRpFile *file, IResourceReader::StringTable &st, uint32_t *langID)
 {
 	// References:
 	// - String: https://docs.microsoft.com/en-us/windows/win32/menurc/string-str
@@ -594,7 +594,7 @@ int NEResourceReaderPrivate::load_StringTable(IRpFile *file, IResourceReader::St
  */
 NEResourceReader::NEResourceReader(const IRpFilePtr &file, uint32_t rsrc_tbl_addr, uint32_t rsrc_tbl_size)
 	: super(file)
-	, d_ptr(new NEResourceReaderPrivate(this, rsrc_tbl_addr, rsrc_tbl_size))
+	, d_ptr(new Private(this, rsrc_tbl_addr, rsrc_tbl_size))
 { }
 
 NEResourceReader::~NEResourceReader()
@@ -752,7 +752,7 @@ IRpFilePtr NEResourceReader::open(uint32_t type, int id, int lang)
 		return {};
 	}
 	
-	const NEResourceReaderPrivate::ResTblEntry *entry = nullptr;
+	const Private::ResTblEntry *entry = nullptr;
 	if (id == -1) {
 		// Get the first ID for this type.
 		entry = &dir[0];
@@ -760,7 +760,7 @@ IRpFilePtr NEResourceReader::open(uint32_t type, int id, int lang)
 		// Search for the ID.
 		// TODO: unordered_map?
 		auto iter = std::find_if(dir.cbegin(), dir.cend(),
-			[id](const NEResourceReaderPrivate::ResTblEntry &entry) noexcept -> bool {
+			[id](const Private::ResTblEntry &entry) noexcept -> bool {
 				return (entry.id == static_cast<uint16_t>(id));
 			}
 		);
@@ -833,7 +833,7 @@ int NEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 	// Read the version header.
 	static constexpr char vsvi[] = "VS_VERSION_INFO";
 	uint16_t len, valueLen;
-	int ret = NEResourceReaderPrivate::load_VS_VERSION_INFO_header(f_ver.get(), vsvi, &len, &valueLen);
+	int ret = Private::load_VS_VERSION_INFO_header(f_ver.get(), vsvi, &len, &valueLen);
 	if (ret != 0) {
 		// Header is incorrect.
 		return ret;
@@ -874,7 +874,7 @@ int NEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 
 	// Read the StringFileInfo section header.
 	static constexpr char vssfi[] = "StringFileInfo";
-	ret = NEResourceReaderPrivate::load_VS_VERSION_INFO_header(f_ver.get(), vssfi, &len, &valueLen);
+	ret = Private::load_VS_VERSION_INFO_header(f_ver.get(), vssfi, &len, &valueLen);
 	if (ret != 0) {
 		// No StringFileInfo section.
 		return 0;
@@ -886,7 +886,7 @@ int NEResourceReader::load_VS_VERSION_INFO(int id, int lang, VS_FIXEDFILEINFO *p
 	// in order to read VarFileInfo.
 	StringTable st;
 	uint32_t langID;
-	ret = NEResourceReaderPrivate::load_StringTable(f_ver.get(), st, &langID);
+	ret = Private::load_StringTable(f_ver.get(), st, &langID);
 	if (ret == 0) {
 		// String table read successfully.
 		pVsSfi->emplace(langID, std::move(st));
@@ -923,7 +923,7 @@ int NEResourceReader::lookup_resource_ID(int type, int index)
 		return -ENOENT;
 	}
 
-	const NEResourceReaderPrivate::rsrc_dir_t &type_dir = iter_find->second;
+	const Private::rsrc_dir_t &type_dir = iter_find->second;
 	if (index >= static_cast<int>(type_dir.size())) {
 		// Zero-based index is out of bounds.
 		return -ENOENT;

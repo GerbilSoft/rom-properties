@@ -22,15 +22,15 @@ using std::string;
 
 namespace LibRomData {
 
-class GBSPrivate : public RomDataPrivate
+class GBS::Private : public RomData::Private
 {
 public:
-	explicit GBSPrivate(const IRpFilePtr &file);
+	explicit Private(const IRpFilePtr &file);
 
 private:
-	typedef RomDataPrivate super;
+	typedef RomData::Private super;
 public:
-	RP_DISABLE_COPY(GBSPrivate)
+	RP_DISABLE_COPY(Private)
 
 public:
 	// Audio format
@@ -60,16 +60,16 @@ public:
 
 ROMDATA_IMPL(GBS)
 
-/** GBSPrivate **/
+/** GBS::Private **/
 
 /* RomDataInfo */
-const array<const char*, 2+1> GBSPrivate::exts = {{
+const array<const char*, 2+1> GBS::Private::exts = {{
 	".gbs",
 	".gbr",
 
 	nullptr
 }};
-const array<const char*, 2+1> GBSPrivate::mimeTypes = {{
+const array<const char*, 2+1> GBS::Private::mimeTypes = {{
 	// NOTE: Ordering matches AudioFormat.
 
 	// Unofficial MIME types.
@@ -79,11 +79,11 @@ const array<const char*, 2+1> GBSPrivate::mimeTypes = {{
 
 	nullptr
 }};
-const RomDataInfo GBSPrivate::romDataInfo = {
+const RomDataInfo GBS::Private::romDataInfo = {
 	"GBS", exts.data(), mimeTypes.data()
 };
 
-GBSPrivate::GBSPrivate(const IRpFilePtr &file)
+GBS::Private::Private(const IRpFilePtr &file)
 	: super(file, &romDataInfo)
 	, audioFormat(AudioFormat::Unknown)
 {
@@ -107,7 +107,7 @@ GBSPrivate::GBSPrivate(const IRpFilePtr &file)
  * @param file Open ROM image.
  */
 GBS::GBS(const IRpFilePtr &file)
-	: super(new GBSPrivate(file))
+	: super(new Private(file))
 {
 	RP_D(GBS);
 	d->fileType = FileType::AudioFile;
@@ -131,7 +131,7 @@ GBS::GBS(const IRpFilePtr &file)
 		nullptr,	// ext (not needed for GBS)
 		0		// szFile (not needed for GBS)
 	};
-	d->audioFormat = static_cast<GBSPrivate::AudioFormat>(isRomSupported_static(&info));
+	d->audioFormat = static_cast<Private::AudioFormat>(isRomSupported_static(&info));
 
 	if (static_cast<int>(d->audioFormat) < 0) {
 		d->file.reset();
@@ -158,7 +158,7 @@ int GBS::isRomSupported_static(const DetectInfo *info)
 	{
 		// Either no detection information was specified,
 		// or the header is too small.
-		return static_cast<int>(GBSPrivate::AudioFormat::Unknown);
+		return static_cast<int>(Private::AudioFormat::Unknown);
 	}
 
 	const GBS_Header *const gbsHeader =
@@ -167,14 +167,14 @@ int GBS::isRomSupported_static(const DetectInfo *info)
 	// Check the GBS magic number.
 	if (gbsHeader->magic == cpu_to_be32(GBS_MAGIC)) {
 		// Found the GBS magic number.
-		return static_cast<int>(GBSPrivate::AudioFormat::GBS);
+		return static_cast<int>(Private::AudioFormat::GBS);
 	} else if (gbsHeader->magic == cpu_to_be32(GBR_MAGIC)) {
 		// Found the GBR magic number.
-		return static_cast<int>(GBSPrivate::AudioFormat::GBR);
+		return static_cast<int>(Private::AudioFormat::GBR);
 	}
 
 	// Not suported.
-	return static_cast<int>(GBSPrivate::AudioFormat::Unknown);
+	return static_cast<int>(Private::AudioFormat::Unknown);
 }
 
 /**
@@ -229,7 +229,7 @@ int GBS::loadFieldData(void)
 			assert(!"GBS: Invalid audio format.");
 			break;
 
-		case GBSPrivate::AudioFormat::GBS: {
+		case Private::AudioFormat::GBS: {
 			// GBS header.
 			const GBS_Header *const gbs = &d->header.gbs;
 
@@ -287,7 +287,7 @@ int GBS::loadFieldData(void)
 			break;
 		}
 
-		case GBSPrivate::AudioFormat::GBR: {
+		case Private::AudioFormat::GBR: {
 			// GBR header.
 			// TODO: Does GBR support text fields?
 			const GBR_Header *const gbr = &d->header.gbr;
@@ -339,7 +339,7 @@ int GBS::loadMetaData(void)
 	}
 
 	// NOTE: Metadata isn't currently supported for GBR.
-	if (d->audioFormat != GBSPrivate::AudioFormat::GBS) {
+	if (d->audioFormat != Private::AudioFormat::GBS) {
 		return -ENOENT;
 	}
 
