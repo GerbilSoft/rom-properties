@@ -1313,6 +1313,13 @@ int WiiUPackage::loadFieldData(void)
 			RomFields::AFLD_PARAMS params(RomFields::RFT_LISTDATA_SEPARATE_ROW, 8);
 			params.headers = v_title_list_headers;
 			params.data.single = vv_title_list;
+			params.col_attrs.align_headers	= AFLD_ALIGN4(TXA_D, TXA_D, TXA_D, TXA_D);
+			params.col_attrs.align_data	= AFLD_ALIGN4(TXA_D, TXA_D, TXA_R, TXA_D);
+			params.col_attrs.sizing		= AFLD_ALIGN4(COLSZ_R, COLSZ_R, COLSZ_R, COLSZ_S);
+			// TODO: The "Version" column should be sorted numerically, but it has a "v" prefix...
+			params.col_attrs.sorting	= AFLD_ALIGN4(COLSORT_STD, COLSORT_STD, COLSORT_STD, COLSORT_STD);
+			params.col_attrs.sort_col	= 1;	// Title ID
+			params.col_attrs.sort_dir	= RomFields::COLSORTORDER_ASCENDING;
 			d->fields.addField_listData(C_("WiiU", "Title List"), &params);
 		}
 	}
