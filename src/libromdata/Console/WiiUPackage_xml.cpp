@@ -79,10 +79,11 @@ int WiiUPackage::Private::loadSystemXml(xml_document &doc, const char *filename,
 
 	// Read the entire resource into memory.
 	// Assuming a limit of 64 KB for Wii U system XML files.
-	// FIXME: Some broken .wua packages have 1 MB XML files???
-	// We'll allow up to 2 MB for now.
+	// FIXME: Some broken .wua packages have XML files with extra
+	// padding that pushes them to just slightly over 64 KB.
+	// We'll allow up to 1 MB for now.
 	//static const size_t XML_SIZE_MAX = 64U * 1024U;
-	static const size_t XML_SIZE_MAX = 2U * 1024U * 1024U;
+	static const size_t XML_SIZE_MAX = 1U * 1024U * 1024U;
 	const size_t xml_size = static_cast<size_t>(f_xml->size());
 	if (xml_size > XML_SIZE_MAX) {
 		// Manifest is too big.
