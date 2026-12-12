@@ -138,15 +138,15 @@ void SortFuncsTest_gtk4::TearDown()
 TEST_F(SortFuncsTest_gtk4, ascendingSort)
 {
 	static constexpr int columnCount = 4;
-	const int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
-	ASSERT_GT(rowCount, 0) << "No rows available???";
+	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
+	ASSERT_GT(rowCount, 0U) << "No rows available???";
 	ASSERT_EQ(rowCount, g_list_model_get_n_items(G_LIST_MODEL(sortProxy))) << "Sort proxy row count doesn't match the original model!";
 
 	for (int col = 0; col < columnCount; col++) {
 		GtkCustomSorter *const sorter = gtk_custom_sorter_new(sort_funcs_asc[col], GINT_TO_POINTER(col), nullptr);
 		gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), GTK_SORTER(sorter));
 
-		int row;
+		unsigned int row;
 		for (row = 0; row < rowCount; row++) {
 			RpListDataItem *const item = RP_LIST_DATA_ITEM(g_list_model_get_item(G_LIST_MODEL(sortProxy), row));
 			EXPECT_NE(item, nullptr) << "Unexpected NULL item received";
@@ -175,15 +175,15 @@ TEST_F(SortFuncsTest_gtk4, ascendingSort)
 TEST_F(SortFuncsTest_gtk4, descendingSort)
 {
 	static constexpr int columnCount = 4;
-	const int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
-	ASSERT_GT(rowCount, 0) << "No rows available???";
+	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
+	ASSERT_GT(rowCount, 0U) << "No rows available???";
 	ASSERT_EQ(rowCount, g_list_model_get_n_items(G_LIST_MODEL(sortProxy))) << "Sort proxy row count doesn't match the original model!";
 
 	for (int col = 0; col < columnCount; col++) {
 		GtkCustomSorter *const sorter = gtk_custom_sorter_new(sort_funcs_desc[col], GINT_TO_POINTER(col), nullptr);
 		gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), GTK_SORTER(sorter));
 
-		int row;
+		unsigned int row;
 		for (row = 0; row < rowCount; row++) {
 			RpListDataItem *const item = RP_LIST_DATA_ITEM(g_list_model_get_item(G_LIST_MODEL(sortProxy), row));
 			EXPECT_NE(item, nullptr) << "Unexpected NULL item received";
