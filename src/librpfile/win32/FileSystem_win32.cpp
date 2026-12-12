@@ -36,10 +36,22 @@ using std::wstring_view;
 #include "libwin32common/MiniU82T.hpp"
 #include "libwin32common/w32err.hpp"
 #include "libwin32common/w32time.h"
+#ifdef UNICODE
+#  include "libwin32common/NtDllDlopen.hpp"
+#endif
 using namespace LibWin32Common;
 
 // Windows includes
 #include <direct.h>
+#include <ntstatus.h>
+#include <winternl.h>	// for NT API
+#include "libwin32common/sdk/ntdll-not-in-sdk.h"
+
+// FILE_SHARE_VALID_FLAGS isn't defined in the Win32 SDK for some reason...
+// (MinGW-w64 has it in ntdef.h, winnt.h, and ddk/wdm.h.)
+#ifndef FILE_SHARE_VALID_FLAGS
+#  define FILE_SHARE_VALID_FLAGS (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+#endif /* !FILE_SHARE_VALID_FLAGS */
 
 #ifndef FILE_ATTRIBUTE_RECALL_ON_OPEN
 #  define FILE_ATTRIBUTE_RECALL_ON_OPEN 0x00040000
@@ -51,6 +63,11 @@ using namespace LibWin32Common;
 #include "IsDriveLetter.hpp"
 
 namespace LibRpFile { namespace FileSystem {
+
+#ifdef UNICODE
+// TODO: Share with RecursiveScan_win32.cpp?
+static LibWin32Common::NtDllDlopen ntDllDlopen;
+#endif /* UNICODE */
 
 template<typename CharType>
 static constexpr inline bool isBackslashOrSlash(CharType c)
@@ -179,6 +196,8 @@ int rmkdir(const string &path, int mode)
 /**
  * Recursively mkdir() subdirectories.
  *
+ * Win32 non-NT implementation: Uses CreateDirectoryW().
+ *
  * The last element in the path will be ignored, so if
  * the entire pathname is a directory, a trailing slash
  * must be included.
@@ -190,8 +209,7 @@ int rmkdir(const string &path, int mode)
  * @param mode File mode (defaults to 0777; ignored on Windows)
  * @return 0 on success; non-zero on error.
  */
-RP_LIBROMDATA_PUBLIC
-int rmkdir(const wstring &path, int mode)
+static int rmkdir_int_nonNT(const wstring &path, int mode)
 {
 	// Windows uses UTF-16 natively, so handle it as UTF-16.
 	static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t is not 16-bit!");
@@ -235,6 +253,191 @@ int rmkdir(const wstring &path, int mode)
 
 	// rmkdir() succeeded.
 	return 0;
+}
+
+#ifdef UNICODE
+/**
+ * Recursively mkdir() subdirectories.
+ *
+ * Win32 NT implementation: Uses NtCreateFile().
+ *
+ * The last element in the path will be ignored, so if
+ * the entire pathname is a directory, a trailing slash
+ * must be included.
+ *
+ * NOTE: Only native separators ('\\' on Windows, '/' on everything else)
+ * are supported by this function.
+ *
+ * @param path Path to recursively mkdir (last component is ignored)
+ * @param mode File mode (defaults to 0777; ignored on Windows)
+ * @return 0 on success; non-zero on error.
+ */
+static int rmkdir_int_NT(const wstring &path, int mode)
+{
+	// Windows uses UTF-16 natively, so handle it as UTF-16.
+	static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t is not 16-bit!");
+	RP_UNUSED(mode);
+
+	// NtOpenFile() requires "\\??\\", whereas
+	// Win32 extended paths use "\\\\?\\".
+	// We'll need to copy the path and adjust it.
+	wstring ws_path;
+	if (!wcsncmp(path.c_str(), L"\\\\?\\", 4)) {
+		// path starts with "\\\\?\\".
+		// Copy and adjust.
+		ws_path = path;
+		ws_path[1] = L'?';
+
+		// Path format should be: "\\??\\C:\\" (or other drive letter)
+		if (!IsDriveLetterW(ws_path[4]) || ws_path[5] != ':' || ws_path[6] != RP_DIR_SEPARATOR_W) {
+			// Not valid...
+			return -EINVAL;
+		}
+	} else {
+		// If it's an absolute path, prepend "\\??\\".
+		if (path.size() >= 3 &&
+		    IsDriveLetterW(path[0]) &&
+		    path[1] == L':' && path[2] == RP_DIR_SEPARATOR_W)
+		{
+			// Absolute path. Prepend "\\??\\" to the path.
+			ws_path.reserve(path.size() + 4);
+			ws_path = L"\\??\\";
+			ws_path += path;
+		} else {
+			// FIXME: Handle relative paths?
+			return -EINVAL;
+		}
+	}
+
+	// Open the root directory.
+	UNICODE_STRING us_path = {
+		static_cast<USHORT>(7 * sizeof(WCHAR)),	// Length
+		static_cast<USHORT>(7 * sizeof(WCHAR)),	// MaximumLength
+		const_cast<PWSTR>(ws_path.c_str())	// Buffer
+	};
+
+	OBJECT_ATTRIBUTES oa;
+	InitializeObjectAttributes(&oa, &us_path, OBJ_CASE_INSENSITIVE, nullptr, nullptr);
+
+	// NOTE: Allowing reparse points, though the root directory
+	// most likely isn't a reparse point...
+	IO_STATUS_BLOCK iosb;
+	HANDLE hDir = nullptr;
+	NTSTATUS status = ntDllDlopen.pfn_NtOpenFile(
+		&hDir,			// FileHandle
+		FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY | FILE_TRAVERSE, // DesiredAccess
+		&oa,			// ObjectAttributes
+		&iosb,			// IoStatusBlock
+		FILE_SHARE_VALID_FLAGS,	// ShareAccess [TODO]
+		FILE_DIRECTORY_FILE);	// OpenOptions
+	if (!NT_SUCCESS(status)) {
+		// Failed to open the root directory...
+		return -NTSTATUS_to_posix(status);
+	}
+
+	if (ws_path.size() <= 7) {
+		// Only has a root directory?
+		ntDllDlopen.pfn_NtClose(hDir);
+		return 0;
+	}
+
+	// Check if the last character is a trailing slash.
+	// strtok_r() ignores trailing delimiters.
+	const bool hasTrailingSlash = (ws_path.back() == RP_DIR_SEPARATOR_W);
+
+	// Find all backslashes and ensure the directory component exists.
+	// (Skip the drive letter and root backslash.)
+	wchar_t *saveptr = nullptr;
+	const wchar_t *token = wcstok_s(&ws_path[7], RP_DIR_SEPARATOR_WS, &saveptr);
+	while (token) {
+		// Get the next token in advance.
+		const wchar_t *next_token = wcstok_s(nullptr, RP_DIR_SEPARATOR_WS, &saveptr);
+		if (!next_token) {
+			// No more tokens. This is the last path component.
+			// NOTE: wcstok_s() ignores trailing delimiters, so if
+			// a trailing slash is present, we'll still process this
+			// path component.
+			if (!hasTrailingSlash) {
+				break;
+			}
+		}
+
+		// Empty components *should* be ignored, but we'll double-check anyway.
+		if (token[0] == L'\0') {
+			token = next_token;
+			continue;
+		}
+
+		// Attempt to create this subdirectory.
+		us_path.Length = wcslen(token) * sizeof(wchar_t);
+		us_path.MaximumLength = us_path.Length;
+		us_path.Buffer = const_cast<PWSTR>(token);
+		InitializeObjectAttributes(&oa, &us_path, OBJ_CASE_INSENSITIVE, hDir, nullptr);
+
+		// NOTE: Allowing reparse points in case the user has an
+		// unusual setup.
+		HANDLE hSubDir = nullptr;
+		status = ntDllDlopen.pfn_NtCreateFile(
+			&hSubDir,			// FileHandle
+			FILE_READ_ATTRIBUTES | FILE_LIST_DIRECTORY | FILE_TRAVERSE,	// DesiredAccess
+			&oa,				// ObjectAttributes
+			&iosb,				// IoStatusBlock
+			nullptr,			// AllocationSize
+			FILE_ATTRIBUTE_NORMAL,		// FileAttributes
+			FILE_SHARE_VALID_FLAGS,		// ShareAccess
+			FILE_OPEN_IF,			// CreateDisposition
+			FILE_DIRECTORY_FILE,		// CreateOptions
+			nullptr,			// EaBuffer
+			0);				// EaLength
+		if (!NT_SUCCESS(status)) {
+			// Failed to open the subdirectory.
+			ntDllDlopen.pfn_NtClose(hDir);
+			return -NTSTATUS_to_posix(status);
+		}
+
+		// Subdirectory created and opened.
+		ntDllDlopen.pfn_NtClose(hDir);
+		hDir = hSubDir;
+
+		// Next token.
+		token = next_token;
+	}
+
+	// rmkdir() succeeded.
+	ntDllDlopen.pfn_NtClose(hDir);
+	return 0;
+}
+#endif /* UNICODE */
+
+/**
+ * Recursively mkdir() subdirectories.
+ *
+ * The last element in the path will be ignored, so if
+ * the entire pathname is a directory, a trailing slash
+ * must be included.
+ *
+ * NOTE: Only native separators ('\\' on Windows, '/' on everything else)
+ * are supported by this function.
+ *
+ * @param path Path to recursively mkdir (last component is ignored)
+ * @param mode File mode (defaults to 0777; ignored on Windows)
+ * @return 0 on success; non-zero on error.
+ */
+int rmkdir(const wstring &path, int mode)
+{
+	// NOTE: This function is Unicode only...
+	assert(!path.empty());
+	if (path.empty()) {
+		return -EINVAL;
+	}
+
+	// TODO: init once?
+	if (ntDllDlopen.init() != 0) {
+		// NTDLL could not be initialized...
+		return -ENOTSUP;
+	}
+
+	return rmkdir_int_NT(path, mode);
 }
 
 /**
