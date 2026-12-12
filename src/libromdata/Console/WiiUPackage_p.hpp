@@ -130,6 +130,10 @@ public:
 		// streambuf_IRpFile wrapper
 		LibRpFile::streambuf_IRpFile *streambuf;
 
+		// Titles contained in the ZArchive
+		// (corresponds to directories in the root dir)
+		std::vector<std::string> title_list;
+
 		wua_t()
 			: streambuf(nullptr)
 		{}

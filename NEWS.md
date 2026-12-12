@@ -15,6 +15,8 @@
   * WiiUPackage: Support for Wii U Archive (.wua) format. This uses the ZArchive
     library, which requires a C++20 compiler in order to build. If an older
     compiler is used, .wua support will not be included.
+    * Since .wua files can contain multiple titles (e.g. Game, DLC, and Update),
+      an extra tab is displayed that shows all titles contained in the .wua file.
     * Implements #378: [Feature Request] Add support for WUA Wii U games
       * Requested by @dnmodder.
   * Amiibo: Add full support for NT3H2111 and NT3H2211 tag formats.

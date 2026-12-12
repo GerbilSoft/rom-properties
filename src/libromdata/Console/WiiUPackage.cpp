@@ -591,12 +591,15 @@ void WiiUPackage::init(void)
 		}
 
 		// Read the root directory.
+		// NOTE: Allowing up to 256 entries...
 		uint32_t root_count = wua.zarchive->GetDirEntryCount(handle_root);
-		assert(root_count < 65536);
-		if (root_count >= 65536) {
-			// Too many entries...
+		assert(root_count > 0);
+		assert(root_count <= 256);
+		if (root_count == 0 || root_count > 256) {
+			// No entry, or too many entries...
 			return;
 		}
+		wua.title_list.reserve(root_count);
 
 		ZArchiveReader::DirEntry dirEntry;
 		for (uint32_t i = 0; i < root_count; i++) {
@@ -604,23 +607,42 @@ void WiiUPackage::init(void)
 			if (!bRet) {
 				continue;
 			}
-			if (!dirEntry.isDirectory || dirEntry.name.size() < 8) {
+			if (!dirEntry.isDirectory || dirEntry.name.size() < 9) {
 				continue;
 			}
+
+			// TODO: Verify the format? "0123456789ABCDEF_v12345"
+			// - Title ID is fixed 16 chars
+			// - Version is decimal, up to 5 chars (16-bit unsigned)
+			wua.title_list.emplace_back(SV_EMPLACE(dirEntry.name));
 
 			// Check if it's a game entry.
 			if (strncmp(dirEntry.name.data(), "00050000", 8) == 0) {
 				// It's a game entry. We'll use it.
-				wua.package_name = "/";
-				wua.package_name += dirEntry.name;
-				break;
+				// NOTE: WUAs should not contain more than one game entry...
+				assert(wua.package_name.empty());
+				if (wua.package_name.empty()) {
+					wua.package_name.reserve(dirEntry.name.size() + 1);
+					wua.package_name = "/";
+					wua.package_name += dirEntry.name;
+				}
 			}
 		}
+
+		// Sort the title list.
+		std::sort(wua.title_list.begin(), wua.title_list.end());
+
 		if (wua.package_name.empty()) {
 			// No game packages...
-			// TODO: Use the first package name?
-			d->reset();
-			return;
+			// Use the first title.
+			assert(!wua.title_list.empty());
+			if (wua.title_list.empty()) {
+				// No titles?
+				d->reset();
+				return;
+			}
+
+			wua.package_name = wua.title_list[0];
 		}
 
 		d->packageType = Private::PackageType::WUA;
@@ -1113,7 +1135,11 @@ int WiiUPackage::loadFieldData(void)
 		return -EIO;
 	}
 
-	d->fields.reserve(10);	// Maximum of 10 fields.
+#ifdef HAVE_ZARCHIVE
+	d->fields.reserve(10+1);	// Maximum of 10 fields, plus WUA title list.
+#else /* !HAVE_ZARCHIVE */
+	d->fields.reserve(10);		// Maximum of 10 fields.
+#endif /* HAVE_ZARCHIVE */
 
 	// TODO: Show a decryption key warning and/or "no XMLs".
 	d->fields.setTabName(0, "Wii U");
@@ -1199,6 +1225,98 @@ int WiiUPackage::loadFieldData(void)
 			d->fields.addFields_romFields(tmd_fields, -1);
 		}
 	}
+
+#ifdef HAVE_ZARCHIVE
+	if (d->packageType == Private::PackageType::WUA) {
+		assert(std::holds_alternative<Private::wua_t>(d->data));
+		if (std::holds_alternative<Private::wua_t>(d->data)) {
+			// Add the title list.
+			const Private::wua_t &wua = std::get<Private::wua_t>(d->data);
+
+			if (d->fields.count() == 0) {
+				d->fields.setTabName(0, "WUA");
+			} else {
+				d->fields.addTab("WUA");
+			}
+
+			auto *const vv_title_list = new RomFields::ListData_t(wua.title_list.size());
+
+			auto iter_src = wua.title_list.cbegin();
+			const auto iter_src_end = wua.title_list.cend();
+			auto iter_dest = vv_title_list->begin();
+			const auto iter_dest_end = vv_title_list->end();
+
+			for (; iter_src != iter_src_end && iter_dest != iter_dest_end; ++iter_src, ++iter_dest) {
+				const string &title = *iter_src;
+				vector<string> &data_row = *iter_dest;
+
+				// Split the package name for the various fields.
+				// Should be at least 19 characters. (16 title ID, "_v", then the version number.)
+				assert(title.size() >= 19);
+				assert(title[16] == '_');
+				assert(title[17] == 'v');
+				if (title.size() < 19 || title[16] != '_' || title[17] != 'v') {
+					// Not a valid title ID?
+					// We'll at least set the "Directory" field.
+					data_row.push_back(string());
+					data_row.push_back(string());
+					data_row.push_back(string());
+					data_row.push_back(title);
+					continue;
+				}
+
+				// Type
+				// NOTE: Using title ID high instead of checking the XML.
+				// TODO: Maybe we *should* check the XML?
+				char s_tid_hi[9];
+				memcpy(s_tid_hi, title.c_str(), 8);
+				s_tid_hi[8] = '\0';
+
+				const char *s_type = nullptr;
+				char *endptr = nullptr;
+				uint32_t tid_hi = strtoul(s_tid_hi, &endptr, 16);
+				if (tid_hi != 0 && *endptr == '\0') {
+					s_type = WiiUData::lookup_tid_hi_type(tid_hi);
+				}
+				data_row.push_back(s_type ? s_type : C_("RomData", "Unknown"));
+
+				// First 16 chars: Title ID
+				string title_id;
+				title_id.reserve(17);
+				title_id.assign(title, 0, 8);
+				title_id += '-';
+				title_id.append(title, 8, 8);
+				// Convert to uppercase.
+				std::transform(title_id.begin(), title_id.end(), title_id.begin(), [](char c) noexcept -> char {
+					return rp_ascii_toupper(c);
+				});
+				data_row.push_back(std::move(title_id));
+
+				// Chars 17 to end of string: Version
+				// NOTE: Version is 16-bit, so maximum of 6 chars.
+				const size_t version_size = std::min<size_t>(title.size() - 17U, 6U);
+				data_row.emplace_back(title, 17, version_size);
+
+				// Directory (full title name)
+				data_row.push_back(title);
+			}
+
+			static const array<const char*, 4> title_list_headers = {{
+				NOP_C_("WiiU|WUATitleList", "Type"),
+				NOP_C_("WiiU|WUATitleList", "Title ID"),
+				NOP_C_("WiiU|WUATitleList", "Version"),
+				NOP_C_("WiiU|WUATitleList", "Directory"),
+			}};
+			vector<string> *const v_title_list_headers = RomFields::strArrayToVector_i18n(
+				"WiiU|WUATitleList", title_list_headers);
+
+			RomFields::AFLD_PARAMS params(RomFields::RFT_LISTDATA_SEPARATE_ROW, 8);
+			params.headers = v_title_list_headers;
+			params.data.single = vv_title_list;
+			d->fields.addField_listData(C_("WiiU", "Title List"), &params);
+		}
+	}
+#endif /* HAVE_ZARCHIVE */
 
 	// Finished reading the field data.
 	return d->fields.count();

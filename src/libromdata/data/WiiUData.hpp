@@ -37,4 +37,11 @@ uint32_t lookup_disc_publisher(const char *id4);
  */
 const char *lookup_application_type(uint32_t app_type);
 
+/**
+ * Look up a Wii U title ID high type.
+ * @param tid_hi Wii U title ID high
+ * @return Wii U title ID high type string, or nullptr if unknown.
+ */
+const char *lookup_tid_hi_type(uint32_t tid_hi);
+
 } } // namespace LibRomData::WiiUData

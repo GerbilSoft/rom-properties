@@ -7,7 +7,7 @@
  ***************************************************************************/
 
 #include "WiiUData.hpp"
-
+#include <stdio.h>
 // C includes (C++ namespace)
 #include <cstdlib>
 
@@ -410,6 +410,57 @@ const char *lookup_application_type(uint32_t app_type)
 	// Found a matching application type.
 	// TODO: Localize this?
 	return iter->desc;
+}
+
+struct WiiUTitleIDHighType {
+	uint32_t tid_hi;
+	const char *desc;
+};
+
+/**
+ * Wii U title ID high types.
+ * TODO: Convert into a string table?
+ *
+ * Reference: https://wiiubrew.org/wiki/Title_database
+ */
+static const array<WiiUTitleIDHighType, 9> wiiu_title_id_hi_types = {{
+	{0x00050000, "Game"},
+	{0x00050002, "Demo"},
+	{0x0005000B, "Shared User Data"},
+	{0x0005000C, "DLC"},
+	{0x0005000E, "Update"},
+	{0x00050010, "System Application"},
+	{0x0005001B, "Shared Data"},
+	{0x00050030, "Overlay Application"},
+	{0x0005004E, "Disc Update"},
+}};
+
+/**
+ * Look up a Wii U title ID high type.
+ * @param tid_hi Wii U title ID high
+ * @return Wii U title ID high type string, or nullptr if unknown.
+ */
+const char *lookup_tid_hi_type(uint32_t tid_hi)
+{
+	if ((tid_hi >> 16) != 0x0005) {
+		// Not a Wii U title ID high.
+		return nullptr;
+	}
+
+	// Do a binary search.
+	auto iter = std::lower_bound(wiiu_title_id_hi_types.cbegin(), wiiu_title_id_hi_types.cend(), tid_hi,
+		[](const WiiUTitleIDHighType &tid_hi_info, const uint32_t tid_hi) noexcept -> bool {
+			return (tid_hi_info.tid_hi < tid_hi);
+		});
+	if (iter == wiiu_title_id_hi_types.cend() || iter->tid_hi != tid_hi) {
+		// Not found.
+		return nullptr;
+	}
+;
+	// Found a matching application type.
+	// TODO: Localize this?
+	return iter->desc;
+	
 }
 
 } } // namespace LibRomData::WiiUData
