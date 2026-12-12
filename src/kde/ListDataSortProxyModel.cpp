@@ -15,19 +15,32 @@ using LibRpBase::RomFields;
 // for rp_qsizetype
 #include "RpQt.hpp"
 
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
 /**
  * Parse a QString as a number.
- * @param str		[in] QString
+ * @param str		[in] QStringView
  * @param pbAllNumeric	[out,opt] Set to true if the entire QString is numeric.
  * @return Number
  */
-qlonglong ListDataSortProxyModel::parseQString(const QString &str, bool *pbAllNumeric)
+qlonglong ListDataSortProxyModel::parseQString(QStringView str, bool *pbAllNumeric)
+#else /* QT_VERSION < QT_VERSION_CHECK(5, 10, 0) */
+/**
+ * Parse a QString as a number.
+ * @param str		[in] QStringRef
+ * @param pbAllNumeric	[out,opt] Set to true if the entire QString is numeric.
+ * @return Number
+ */
+qlonglong ListDataSortProxyModel::parseQString(const QStringRef &str, bool *pbAllNumeric)
+#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 10, 0) */
 {
 	rp_qsizetype pos = 0;
 	const rp_qsizetype str_size = str.size();
 	for (; pos < str_size; pos++) {
-		if (!str[pos].isDigit())
+		// NOTE: QStringRef::operator[] was added in Qt 5.7.
+		const QChar c = str.at(pos);
+		if (!c.isDigit()) {
 			break;
+		}
 	}
 
 	const bool isAllNumeric = (pos == str.size());
@@ -37,14 +50,23 @@ qlonglong ListDataSortProxyModel::parseQString(const QString &str, bool *pbAllNu
 
 	if (isAllNumeric) {
 		// Entire string is numeric.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 1, 0)
 		return str.toLongLong();
+#else /* QT_VERSION < QT_VERSION_CHECK(5, 1, 0) */
+		return str.toString().toLongLong();
+#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 1, 0) */
 	} else if (pos == 0) {
 		// None of the string is numeric.
 		return 0;
 	}
 
 	// Only part of the string is numeric.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
 	return str.mid(0, pos).toLongLong();
+#else /* QT_VERSION < QT_VERSION_CHECK(5, 2, 0) */
+	// TODO: Optimize this?
+	return str.toString().mid(0, pos).toLongLong();
+#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 2, 0) */
 }
 
 /**
@@ -104,8 +126,13 @@ bool ListDataSortProxyModel::doNumericCompare(const QString &strA, const QString
 
 	// TODO: Use QStringRef or QStringView (5.10) for parseQString()?
 	bool okA = false, okB = false;
-	const qlonglong valA = parseQString(strA.mid(posA), &okA);
-	const qlonglong valB = parseQString(strB.mid(posB), &okB);
+#ifdef HAVE_QSTRINGVIEW
+	const qlonglong valA = parseQString(QStringView(strA.data() + posA, strA.size() - posA), &okA);
+	const qlonglong valB = parseQString(QStringView(strB.data() + posB, strB.size() - posB), &okB);
+#else /* !HAVE_QSTRINGVIEW */
+	const qlonglong valA = parseQString(strA.midRef(posA), &okA);
+	const qlonglong valB = parseQString(strB.midRef(posB), &okB);
+#endif /* HAVE_QSTRINGVIEW */
 
 	if (valA == valB) {
 		// Values are identical.

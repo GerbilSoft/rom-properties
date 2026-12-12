@@ -14,6 +14,12 @@
 // Qt includes
 #include <QSortFilterProxyModel>
 
+// Use QStringView in Qt 5.10+.
+// For older versions, use QStringRef.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
+#  define HAVE_QSTRINGVIEW 1
+#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 10, 0) */
+
 class ListDataSortProxyModel : public QSortFilterProxyModel
 {
 	Q_OBJECT
@@ -32,13 +38,23 @@ public:
 	Q_DISABLE_COPY(ListDataSortProxyModel)
 
 private:
+#ifdef HAVE_QSTRINGVIEW
 	/**
 	 * Parse a QString as a number.
-	 * @param str		[in] QString
+	 * @param str		[in] QStringView
 	 * @param pbAllNumeric	[out,opt] Set to true if the entire QString is numeric.
 	 * @return Number
 	 */
-	static qlonglong parseQString(const QString &str, bool *pbAllNumeric);
+	static qlonglong parseQString(QStringView str, bool *pbAllNumeric);
+#else /* !HAVE_QSTRINGVIEW */
+	/**
+	 * Parse a QString as a number.
+	 * @param str		[in] QStringRef
+	 * @param pbAllNumeric	[out,opt] Set to true if the entire QString is numeric.
+	 * @return Number
+	 */
+	static qlonglong parseQString(const QStringRef &str, bool *pbAllNumeric);
+#endif /* HAVE_QSTRINGVIEW */
 
 	/**
 	 * Numeric comparison function.
