@@ -7,6 +7,7 @@
  ***************************************************************************/
 
 #include "sort_funcs_common.h"
+#include "stdboolx.h"
 
 /**
  * String sorting function for COLSORT_STANDARD (case-sensitive).
@@ -52,6 +53,7 @@ gint rp_sort_string_nocase(const char *strA, const char *strB)
 	return ret;
 }
 
+#include <stdio.h>
 /**
  * String sorting function for COLSORT_NUMERIC.
  * @param strA
@@ -61,6 +63,40 @@ gint rp_sort_string_nocase(const char *strA, const char *strB)
 gint rp_sort_string_numeric(const char *strA, const char *strB)
 {
 	gint ret = 0;
+
+	// Check for string prefixes.
+	if (strA && strB) {
+		char cA = *strA;
+		char cB = *strB;
+		if (cA == '\0' && cB == '\0') {
+			// Both are empty strings???
+			return 0;
+		}
+
+		bool strA_isdigit = g_ascii_isdigit(cA);
+		bool strB_isdigit = g_ascii_isdigit(cB);
+		while (!strA_isdigit || !strB_isdigit) {
+			// At least one character is not a digit.
+			// Do a standard string comparison until this is no longer the case.
+			int diff = (*strA - *strB);
+			if (diff != 0) {
+				return diff;
+			}
+
+			// Next character.
+			strA++;
+			strB++;
+			cA = *strA;
+			cB = *strB;
+			if (cA == '\0' && cB == '\0') {
+				// End of string???
+				return 0;
+			}
+
+			strA_isdigit = g_ascii_isdigit(cA);
+			strB_isdigit = g_ascii_isdigit(cB);
+		}
+	}
 
 	// Handle NULL strings as if they're 0.
 	// TODO: Allow arbitrary bases?

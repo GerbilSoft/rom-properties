@@ -50,7 +50,6 @@ protected:
 	}
 
 public:
-	void SetUp() override;
 	void TearDown() override;
 
 protected:
@@ -58,6 +57,16 @@ protected:
 	GtkSortListModel *sortProxy;	// Sort proxy
 
 public:
+	/**
+	 * Set up the listStore and sortProxy using list_data_randomized.
+	 */
+	void setUpListStore_list_data_randomized(void);
+
+	/**
+	 * Set up the listStore and sortProxy using a short list of numbers with string prefixes.
+	 */
+	void setUpListStore_prefixed_numbers(void);
+
 	// Sorting order (function pointers) [ascending order]
 	static constexpr array<GCompareDataFunc, 4> sort_funcs_asc = {{
 		// Column 0: Greek alphabet, standard sort
@@ -102,8 +111,21 @@ gint SortFuncsTest_gtk4::rp_sort_RFT_LISTDATA_numeric_DESC(gconstpointer a, gcon
 	return -rp_sort_RFT_LISTDATA_numeric(a, b, userdata);
 }
 
-void SortFuncsTest_gtk4::SetUp()
+void SortFuncsTest_gtk4::TearDown()
 {
+	// GtkSortListModel takes ownership of listStore,
+	// so listStore will get unref()'d when sortProxy does.
+	g_clear_object(&sortProxy);
+}
+
+/**
+ * Set up the listStore and sortProxy using list_data_randomized.
+ */
+void SortFuncsTest_gtk4::setUpListStore_list_data_randomized(void)
+{
+	assert(listStore == nullptr);
+	assert(sortProxy == nullptr);
+
 	// Create the GListStore and sort proxy tree models.
 	// ListDataItem will be used so we can effectively test sort_funcs.c.
 	// NOTE: GtkSortListModel takes ownership of listStore,
@@ -125,11 +147,30 @@ void SortFuncsTest_gtk4::SetUp()
 	}
 }
 
-void SortFuncsTest_gtk4::TearDown()
+/**
+ * Set up the listStore and sortProxy using a short list of numbers with string prefixes.
+ */
+void SortFuncsTest_gtk4::setUpListStore_prefixed_numbers(void)
 {
-	// GtkSortListModel takes ownership of listStore,
+	assert(listStore == nullptr);
+	assert(sortProxy == nullptr);
+
+	// Create the GListStore and sort proxy tree models.
+	// ListDataItem will be used so we can effectively test sort_funcs.c.
+	// NOTE: GtkSortListModel takes ownership of listStore,
 	// so listStore will get unref()'d when sortProxy does.
-	g_clear_object(&sortProxy);
+	listStore = g_list_store_new(RP_TYPE_LIST_DATA_ITEM);
+	sortProxy = gtk_sort_list_model_new(G_LIST_MODEL(listStore), nullptr);
+
+	// Add the "randomized" list data.
+	// NOTE: Outer vector is rows, not columns!
+	// TODO: Add from the sorted data, then do a random sort?
+	for (const auto *const p : numeric_data_with_string_prefixes_randomized) {
+		RpListDataItem *const item = rp_list_data_item_new(1, RP_LIST_DATA_ITEM_COL0_TYPE_TEXT);
+		rp_list_data_item_set_column_text(item, 0, p);
+		g_list_store_append(listStore, item);
+		g_object_unref(item);
+	}
 }
 
 /**
@@ -137,6 +178,8 @@ void SortFuncsTest_gtk4::TearDown()
  */
 TEST_F(SortFuncsTest_gtk4, ascendingSort)
 {
+	setUpListStore_list_data_randomized();
+
 	static constexpr int columnCount = 4;
 	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
 	ASSERT_GT(rowCount, 0U) << "No rows available???";
@@ -174,6 +217,8 @@ TEST_F(SortFuncsTest_gtk4, ascendingSort)
  */
 TEST_F(SortFuncsTest_gtk4, descendingSort)
 {
+	setUpListStore_list_data_randomized();
+
 	static constexpr int columnCount = 4;
 	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
 	ASSERT_GT(rowCount, 0U) << "No rows available???";
@@ -205,6 +250,83 @@ TEST_F(SortFuncsTest_gtk4, descendingSort)
 		g_object_unref(sorter);
 		ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
 	}
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in ascending order.
+ */
+TEST_F(SortFuncsTest_gtk4, ascendingSort_numericWithStringPrefix)
+{
+	setUpListStore_prefixed_numbers();
+
+	//static constexpr int columnCount = 1;
+	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
+	ASSERT_GT(rowCount, 0U) << "No rows available???";
+	ASSERT_EQ(rowCount, g_list_model_get_n_items(G_LIST_MODEL(sortProxy))) << "Sort proxy row count doesn't match the original model!";
+
+	// Only one column here.
+	GtkCustomSorter *const sorter = gtk_custom_sorter_new(rp_sort_RFT_LISTDATA_numeric, GINT_TO_POINTER(0), nullptr);
+	gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), GTK_SORTER(sorter));
+
+	unsigned int row;
+	for (row = 0; row < rowCount; row++) {
+		RpListDataItem *const item = RP_LIST_DATA_ITEM(g_list_model_get_item(G_LIST_MODEL(sortProxy), row));
+		EXPECT_NE(item, nullptr) << "Unexpected NULL item received";
+		if (!item) {
+			continue;
+		}
+
+		// Get the string from this column.
+		const char *str = rp_list_data_item_get_column_text(item, 0);
+		EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[row], str) << "checking row " << row;
+
+		// NOTE: g_list_model_get_item() takes a reference on the item object.
+		// Drop the reference here to prevent a memory leak.
+		g_object_unref(item);
+	};
+
+	gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), nullptr);
+	g_object_unref(sorter);
+	ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in descending order.
+ */
+TEST_F(SortFuncsTest_gtk4, descendingSort_numericWithStringPrefix)
+{
+	setUpListStore_prefixed_numbers();
+
+	//static constexpr int columnCount = 1;
+	const unsigned int rowCount = g_list_model_get_n_items(G_LIST_MODEL(listStore));
+	ASSERT_GT(rowCount, 0U) << "No rows available???";
+	ASSERT_EQ(rowCount, g_list_model_get_n_items(G_LIST_MODEL(sortProxy))) << "Sort proxy row count doesn't match the original model!";
+
+	// Only one column here.
+	GtkCustomSorter *const sorter = gtk_custom_sorter_new(rp_sort_RFT_LISTDATA_numeric_DESC, GINT_TO_POINTER(0), nullptr);
+	gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), GTK_SORTER(sorter));
+
+	unsigned int row;
+	for (row = 0; row < rowCount; row++) {
+		RpListDataItem *const item = RP_LIST_DATA_ITEM(g_list_model_get_item(G_LIST_MODEL(sortProxy), row));
+		EXPECT_NE(item, nullptr) << "Unexpected NULL item received";
+		if (!item) {
+			continue;
+		}
+
+		// Get the string from this column.
+		const char *str = rp_list_data_item_get_column_text(item, 0);
+		const int drow = ARRAY_SIZE(numeric_data_with_string_prefixes_sorted_asc) - row - 1;
+		EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[drow], str) << "checking row " << row;
+
+		// NOTE: g_list_model_get_item() takes a reference on the item object.
+		// Drop the reference here to prevent a memory leak.
+		g_object_unref(item);
+	};
+
+	gtk_sort_list_model_set_sorter(GTK_SORT_LIST_MODEL(sortProxy), nullptr);
+	g_object_unref(sorter);
+	ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
 }
 
 } }

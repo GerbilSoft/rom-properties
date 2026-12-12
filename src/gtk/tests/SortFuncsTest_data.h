@@ -78,6 +78,21 @@ static const char *const list_data_randomized[25][4] = {
 	{"dElta", "Lambda", "17", "2"}
 };
 
+// Numeric data with string prefixes (sorted)
+static const char *const numeric_data_with_string_prefixes_sorted_asc[3] = {
+	"v2",
+	"v30",
+	"v100",
+};
+
+// Numeric data with string prefixes (randomized)
+// (actually, sorted in string order)
+static const char *const numeric_data_with_string_prefixes_randomized[3] = {
+	"v100",
+	"v2",
+	"v30",
+};
+
 #ifdef __cplusplus
 }
 #endif
