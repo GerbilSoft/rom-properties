@@ -49,7 +49,6 @@ protected:
 	}
 
 public:
-	void SetUp() override;
 	void TearDown() override;
 
 protected:
@@ -59,6 +58,17 @@ protected:
 
 public:
 	static const char *const sorted_strings_asc[4][25];
+	static const char *const numeric_data_with_string_prefixes_sorted_asc[3];
+
+	/**
+	 * Set up the listDataModel and proxyModel using list_data_randomized.
+	 */
+	void setUpListDataModel_list_data_randomized(void);
+
+	/**
+	 * Set up the listDataModel and proxyModel using a short list of numbers with string prefixes.
+	 */
+	void setUpListDataModel_prefixed_numbers(void);
 };
 
 const char *const ListDataSortProxyModelTest::sorted_strings_asc[4][25] = {
@@ -96,8 +106,33 @@ const char *const ListDataSortProxyModelTest::sorted_strings_asc[4][25] = {
 	 "21", "22", "23", "24"}
 };
 
-void ListDataSortProxyModelTest::SetUp()
+const char *const ListDataSortProxyModelTest::numeric_data_with_string_prefixes_sorted_asc[3] = {
+	"v2",
+	"v30",
+	"v100",
+};
+
+void ListDataSortProxyModelTest::TearDown()
 {
+	delete proxyModel;
+	proxyModel = nullptr;
+
+	delete listDataModel;
+	listDataModel = nullptr;
+
+	delete field;
+	field = nullptr;
+}
+
+/**
+ * Set up the listDataModel and proxyModel using list_data_randomized.
+ */
+void ListDataSortProxyModelTest::setUpListDataModel_list_data_randomized(void)
+{
+	assert(field == nullptr);
+	assert(listDataModel == nullptr);
+	assert(proxyModel == nullptr);
+	
 	// Create a fake RFT_LISTDATA field.
 	field = new RomFields::Field("LDSPMT", RomFields::RomFieldType::RFT_LISTDATA, 0, 0);
 	auto &listDataDesc = field->desc.list_data;
@@ -158,16 +193,49 @@ void ListDataSortProxyModelTest::SetUp()
 	proxyModel->setSourceModel(listDataModel);
 }
 
-void ListDataSortProxyModelTest::TearDown()
+/**
+ * Set up the listDataModel and proxyModel using a short list of numbers with string prefixes.
+ */
+void ListDataSortProxyModelTest::setUpListDataModel_prefixed_numbers(void)
 {
-	delete proxyModel;
-	proxyModel = nullptr;
+	assert(field == nullptr);
+	assert(listDataModel == nullptr);
+	assert(proxyModel == nullptr);
+	
+	// Create a fake RFT_LISTDATA field.
+	field = new RomFields::Field("LDSPMT", RomFields::RomFieldType::RFT_LISTDATA, 0, 0);
+	auto &listDataDesc = field->desc.list_data;
+	listDataDesc.names = new vector<string>({"Col0"});
+	listDataDesc.rows_visible = 0;
+	listDataDesc.col_attrs.align_headers = 0;
+	listDataDesc.col_attrs.align_data = 0;
+	listDataDesc.col_attrs.sizing = 0;
+	listDataDesc.col_attrs.sorting = AFLD_ALIGN1(RomFields::COLSORT_NUMERIC);
+	listDataDesc.col_attrs.sort_col = -1;
+	listDataDesc.col_attrs.sort_dir = RomFields::COLSORTORDER_ASCENDING;
+	listDataDesc.col_attrs.is_timestamp = 0;
+	listDataDesc.col_attrs.dtflags = static_cast<RomFields::DateTimeFlags>(0);
 
-	delete listDataModel;
-	listDataModel = nullptr;
+	// Add the actual list_data data.
+	auto &listDataData = field->data.list_data;
+	memset(&listDataData.mxd, 0, sizeof(listDataData.mxd));
+	// NOTE: Outer vector is rows, not columns!
+	// TODO: Add from the sorted data, then do a random sort?
+	// NOTE: Using empty strings instead of nullptr due to std::string requirements.
+	listDataData.data.single = new RomFields::ListData_t({
+		{"v100"},
+		{"v2"},
+		{"v30"},
+	});
 
-	delete field;
-	field = nullptr;
+	// Create a ListDataModel.
+	listDataModel = new ListDataModel();
+	listDataModel->setField(field);
+
+	// Create a ListDataSortProxyModel.
+	proxyModel = new ListDataSortProxyModel();
+	proxyModel->setSortingMethods(listDataDesc.col_attrs.sorting);
+	proxyModel->setSourceModel(listDataModel);
 }
 
 /**
@@ -175,6 +243,8 @@ void ListDataSortProxyModelTest::TearDown()
  */
 TEST_F(ListDataSortProxyModelTest, ascendingSort)
 {
+	setUpListDataModel_list_data_randomized();
+
 	const int columnCount = proxyModel->columnCount();
 	const int rowCount = proxyModel->rowCount();
 	ASSERT_GT(columnCount, 0) << "No columns available???";
@@ -206,6 +276,8 @@ TEST_F(ListDataSortProxyModelTest, ascendingSort)
  */
 TEST_F(ListDataSortProxyModelTest, descendingSort)
 {
+	setUpListDataModel_list_data_randomized();
+
 	const int columnCount = proxyModel->columnCount();
 	const int rowCount = proxyModel->rowCount();
 	ASSERT_GT(columnCount, 0) << "No columns available???";
@@ -230,6 +302,74 @@ TEST_F(ListDataSortProxyModelTest, descendingSort)
 			}
 
 			EXPECT_STREQ(sorted_strings_asc[col][drow], Q2U8(str)) << "sorting column " << col << ", checking row " << row;
+		}
+	}
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in ascending order.
+ */
+TEST_F(ListDataSortProxyModelTest, ascendingSort_numericWithStringPrefix)
+{
+	setUpListDataModel_prefixed_numbers();
+
+	const int columnCount = proxyModel->columnCount();
+	const int rowCount = proxyModel->rowCount();
+	ASSERT_GT(columnCount, 0) << "No columns available???";
+	ASSERT_GT(rowCount, 0) << "No rows available???";
+
+	for (int col = 0; col < columnCount; col++) {
+		proxyModel->sort(col, Qt::AscendingOrder);
+
+		for (int row = 0; row < rowCount; row++) {
+			QModelIndex index = proxyModel->index(row, col);
+			EXPECT_TRUE(index.isValid());
+
+			QVariant data = proxyModel->data(index);
+			EXPECT_TRUE(data.canConvert<QString>());
+
+			QString str = data.toString();
+			// NOTE: Allowing an empty QString to match a NULL pointer in sorted_strings_asc[].
+			if (str.isEmpty() && !numeric_data_with_string_prefixes_sorted_asc[row]) {
+				continue;
+			}
+
+			EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[row], Q2U8(str)) << "sorting column " << col << ", checking row " << row;
+		}
+	}
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in ascending order.
+ */
+TEST_F(ListDataSortProxyModelTest, descendingSort_numericWithStringPrefix)
+{
+	setUpListDataModel_prefixed_numbers();
+
+	const int columnCount = proxyModel->columnCount();
+	const int rowCount = proxyModel->rowCount();
+	ASSERT_GT(columnCount, 0) << "No columns available???";
+	ASSERT_GT(rowCount, 0) << "No rows available???";
+
+	for (int col = 0; col < columnCount; col++) {
+		proxyModel->sort(col, Qt::DescendingOrder);
+
+		for (int row = 0; row < rowCount; row++) {
+			QModelIndex index = proxyModel->index(row, col);
+			EXPECT_TRUE(index.isValid());
+
+			QVariant data = proxyModel->data(index);
+			EXPECT_TRUE(data.canConvert<QString>());
+
+			QString str = data.toString();
+			const int drow = ARRAY_SIZE(numeric_data_with_string_prefixes_sorted_asc) - row - 1;
+
+			// NOTE: Allowing an empty QString to match a NULL pointer in sorted_strings_asc[].
+			if (str.isEmpty() && !numeric_data_with_string_prefixes_sorted_asc[drow]) {
+				continue;
+			}
+
+			EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[drow], Q2U8(str)) << "sorting column " << col << ", checking row " << row;
 		}
 	}
 }
