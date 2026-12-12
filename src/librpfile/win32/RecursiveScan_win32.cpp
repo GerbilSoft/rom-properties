@@ -42,6 +42,8 @@ using std::unique_ptr;
 // Uninitialized vector class
 #include "uvector.h"
 
+#include "IsDriveLetter.hpp"
+
 // RecursiveScan isn't used by libromdata directly,
 // so use some linker hax to force linkage.
 extern "C" {
@@ -610,6 +612,13 @@ static inline bool isWindowsNT(void)
 }
 #endif /* UNICODE */
 
+template<typename CharType>
+static constexpr inline bool isBackslashOrSlash(CharType c)
+{
+	return (c == static_cast<CharType>('\\') ||
+	        c == static_cast<CharType>('/'));
+}
+
 /**
  * Recursively scan a directory for cache files to delete.
  * This finds *.png, *.jpg, *.jxl, and "version.txt".
@@ -650,9 +659,17 @@ int recursiveScan(RecursiveScanState_t &state,
 		ws_path = path;
 		ws_path[1] = L'?';
 	} else {
-		// FIXME: If it's an absolute path, prepend "\\??\\".
-		// Otherwise, we need to adjust it...
-		return -EINVAL;
+		// If it's an absolute path, prepend "\\??\\".
+		if (IsDriveLetterW(path[0]) &&
+		    path[1] == L':' && isBackslashOrSlash(path[2]))
+		{
+			// Absolute path. Prepend "\\??\\" to the path.
+			ws_path = L"\\??\\";
+			ws_path += path;
+		} else {
+			// FIXME: Handle relative paths?
+			return -EINVAL;
+		}
 	}
 
 	// Open the directory using NT API.
