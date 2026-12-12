@@ -44,7 +44,7 @@ using std::vector;
 
 namespace LibRomData {
 
-class KeyStoreUI::Private
+class RP_LIBROMDATA_LOCAL KeyStoreUI::Private
 {
 public:
 	explicit Private(KeyStoreUI *q);

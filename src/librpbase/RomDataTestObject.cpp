@@ -27,7 +27,7 @@ using std::vector;
 
 namespace LibRpBase {
 
-class RomDataTestObject::Private final : public RomData::Private
+class RP_LIBROMDATA_LOCAL RomDataTestObject::Private final : public RomData::Private
 {
 public:
 	explicit Private(const IRpFilePtr &file);

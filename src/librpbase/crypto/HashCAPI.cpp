@@ -64,7 +64,7 @@ namespace LibRpBase {
 DELAYLOAD_TEST_FUNCTION_IMPL0(get_crc_table);
 #endif /* CHECK_DELAYLOAD */
 
-class Hash::Private
+class RP_LIBROMDATA_LOCAL Hash::Private
 {
 public:
 	explicit Private(Hash::Algorithm algorithm);

@@ -23,6 +23,7 @@ protected:
 	 * Configuration reader.
 	 * @param d ConfReaderPrivate subclass
 	 */
+	RP_LIBROMDATA_LOCAL
 	explicit ConfReader(Private *d);
 public:
 	virtual ~ConfReader();

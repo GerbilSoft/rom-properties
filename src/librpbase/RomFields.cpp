@@ -23,7 +23,7 @@ using std::vector;
 
 namespace LibRpBase {
 
-class RomFields::Private
+class RP_LIBROMDATA_LOCAL RomFields::Private
 {
 public:
 	Private();

@@ -109,7 +109,7 @@ static int DelayLoad_test_zlib_and_png(void)
 }
 #endif /* defined(_MSC_VER) && (defined(ZLIB_IS_DLL) || defined(PNG_IS_DLL)) */
 
-class RpPngWriter::Private
+class RP_LIBROMDATA_LOCAL RpPngWriter::Private
 {
 public:
 	Private(const IRpFilePtr &theFile, int width, int height, rp_image::Format format);

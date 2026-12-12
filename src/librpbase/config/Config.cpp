@@ -28,7 +28,7 @@ using std::unordered_map;
 
 namespace LibRpBase {
 
-class Config::Private : public ConfReader::Private
+class RP_LIBROMDATA_LOCAL Config::Private : public ConfReader::Private
 {
 public:
 	explicit Private();

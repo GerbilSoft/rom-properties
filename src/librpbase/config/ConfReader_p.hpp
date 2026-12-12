@@ -24,7 +24,7 @@
 
 namespace LibRpBase {
 
-class NOVTABLE ConfReader::Private
+class RP_LIBROMDATA_LOCAL NOVTABLE ConfReader::Private
 {
 public:
 	/**

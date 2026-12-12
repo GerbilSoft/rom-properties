@@ -25,7 +25,7 @@
 
 namespace LibRpFile {
 
-class XAttrReader::Private
+class RP_LIBROMDATA_LOCAL XAttrReader::Private
 {
 public:
 	explicit Private(const char *filename);

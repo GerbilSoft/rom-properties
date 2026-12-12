@@ -44,7 +44,7 @@ using std::array;
 
 namespace LibRpBase {
 
-class Hash::Private
+class RP_LIBROMDATA_LOCAL Hash::Private
 {
 public:
 	explicit Private(Hash::Algorithm algorithm);
