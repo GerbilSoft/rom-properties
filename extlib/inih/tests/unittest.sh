@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 CC="${CC:-gcc} -Wall"
 
 $CC ../ini.c unittest.c -o unittest_multi
@@ -21,6 +23,10 @@ rm -f unittest_disallow_inline_comments
 $CC ../ini.c -DINI_STOP_ON_FIRST_ERROR=1 unittest.c -o unittest_stop_on_first_error
 ./unittest_stop_on_first_error > baseline_stop_on_first_error.txt
 rm -f unittest_stop_on_first_error
+
+$CC ../ini.c -DINI_STOP_ON_FIRST_ERROR=1 -DINI_MAX_LINE=20 unittest.c -o unittest_stop_on_first_error_max_line
+./unittest_stop_on_first_error_max_line > baseline_stop_on_first_error_max_line.txt
+rm -f unittest_stop_on_first_error_max_line
 
 $CC ../ini.c -DINI_HANDLER_LINENO=1 unittest.c -o unittest_handler_lineno
 ./unittest_handler_lineno > baseline_handler_lineno.txt
@@ -61,3 +67,7 @@ rm -f unittest_allow_no_value
 $CC -DINI_CUSTOM_ALLOCATOR=1 -DINI_USE_STACK=0 -DINI_ALLOW_REALLOC=1 -DINI_INITIAL_ALLOC=12 ../ini.c unittest_alloc.c -o unittest_alloc
 ./unittest_alloc > baseline_alloc.txt
 rm -f unittest_alloc
+
+$CC ../ini.c unittest_file_error.c -o unittest_file_error
+./unittest_file_error > baseline_file_error.txt
+rm -f unittest_file_error

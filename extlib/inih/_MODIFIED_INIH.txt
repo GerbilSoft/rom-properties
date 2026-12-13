@@ -1,7 +1,7 @@
-This copy of inih-r62 is a modified version of the original.
+This copy of inih-r63 is a modified version of the original.
 
-commit 577ae2dee1f0d9c2d11c7f10375c1715f3d6940c
-Assert on NULL arguments (#210)
+commit 523093ea012a3591550a676f9d811557a1243ee0
+Add note that only collaborators can open PRs (at least for now)
 
 The following changes have been made to the original:
 
@@ -9,5 +9,5 @@ The following changes have been made to the original:
 
 - The Meson build scripts have been removed.
 
-To obtain the original inih-r62, visit:
+To obtain the original inih-r63, visit:
 https://github.com/benhoyt/inih

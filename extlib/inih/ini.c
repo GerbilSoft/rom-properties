@@ -2,7 +2,7 @@
 
 SPDX-License-Identifier: BSD-3-Clause
 
-Copyright (C) 2009-2020, Ben Hoyt
+Copyright (C) 2009-2025, Ben Hoyt
 
 inih is released under the New BSD license (see LICENSE.txt). Go to the project
 home page for more info:
@@ -35,9 +35,6 @@ void* ini_realloc(void* ptr, size_t size);
 #define ini_realloc realloc
 #endif
 #endif
-
-#define MAX_SECTION 50
-#define MAX_NAME 50
 
 /* Used by ini_parse_string() to keep track of string parsing state. */
 typedef struct {
@@ -109,9 +106,9 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
 #if INI_ALLOW_REALLOC && !INI_USE_STACK
     char* new_line;
 #endif
-    char section[MAX_SECTION] = "";
+    char section[INI_MAX_SECTION] = "";
 #if INI_ALLOW_MULTILINE
-    char prev_name[MAX_NAME] = "";
+    char prev_name[INI_MAX_NAME] = "";
 #endif
 
     size_t offset;
@@ -146,7 +143,8 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
         offset = strlen(line);
 
 #if INI_ALLOW_REALLOC && !INI_USE_STACK
-        while (offset == max_line - 1 && line[offset - 1] != '\n') {
+        while (max_line < INI_MAX_LINE &&
+               offset == max_line - 1 && line[offset - 1] != '\n') {
             max_line *= 2;
             if (max_line > INI_MAX_LINE)
                 max_line = INI_MAX_LINE;
@@ -159,8 +157,6 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
             if (reader(line + offset, (int)(max_line - offset), stream) == NULL)
                 break;
             offset += strlen(line + offset);
-            if (max_line >= INI_MAX_LINE)
-                break;
         }
 #endif
 
@@ -175,6 +171,11 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
                 if (abyss_len > 0 && abyss[abyss_len - 1] == '\n')
                     break;
             }
+#if INI_STOP_ON_FIRST_ERROR
+            /* Stop before passing the truncated line to the handler. */
+            if (error)
+                break;
+#endif
         }
 
         start = line;
@@ -237,7 +238,7 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
                 ini_rstrip(value, end);
 
 #if INI_ALLOW_MULTILINE
-                ini_strncpy0(prev_name, name, sizeof(prev_name));
+                name = ini_strncpy0(prev_name, name, sizeof(prev_name));
 #endif
                 /* Valid name[=:]value pair found, call handler */
                 if (!HANDLER(user, section, name, value) && !error)
@@ -248,6 +249,9 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
 #if INI_ALLOW_NO_VALUE
                 *end = '\0';
                 name = ini_rstrip(start, end);
+#if INI_ALLOW_MULTILINE
+                name = ini_strncpy0(prev_name, name, sizeof(prev_name));
+#endif
                 if (!HANDLER(user, section, name, NULL) && !error)
                     error = lineno;
 #else
@@ -273,7 +277,8 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
 /* See documentation in header file. */
 int ini_parse_file(FILE* file, ini_handler handler, void* user)
 {
-    return ini_parse_stream((ini_reader)fgets, file, handler, user);
+    int error = ini_parse_stream((ini_reader)fgets, file, handler, user);
+    return ferror(file) ? -3 : error;
 }
 
 /* See documentation in header file. */
