@@ -49,16 +49,37 @@ protected:
 	}
 
 public:
-	void SetUp() override;
 	void TearDown() override;
 
 protected:
 	GtkListStore *listStore;	// List data
 	GtkTreeModel *sortProxy;	// Sort proxy
+
+	/**
+	 * Set up the listStore and sortProxy using list_data_randomized.
+	 */
+	void setUpListStore_list_data_randomized(void);
+
+	/**
+	 * Set up the listStore and sortProxy using a short list of numbers with string prefixes.
+	 */
+	void setUpListStore_prefixed_numbers(void);
 };
 
-void SortFuncsTest_gtk3::SetUp()
+void SortFuncsTest_gtk3::TearDown()
 {
+	g_clear_object(&sortProxy);
+	g_clear_object(&listStore);
+}
+
+/**
+ * Set up the listStore and sortProxy using list_data_randomized.
+ */
+void SortFuncsTest_gtk3::setUpListStore_list_data_randomized(void)
+{
+	assert(listStore == nullptr);
+	assert(sortProxy == nullptr);
+
 	// Create the GtkListStore and sort proxy tree models.
 	listStore = gtk_list_store_new(4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
 	sortProxy = gtk_tree_model_sort_new_with_model(GTK_TREE_MODEL(listStore));
@@ -91,10 +112,37 @@ void SortFuncsTest_gtk3::SetUp()
 	}
 }
 
-void SortFuncsTest_gtk3::TearDown()
+/**
+ * Set up the listStore and sortProxy using a short list of numbers with string prefixes.
+ */
+void SortFuncsTest_gtk3::setUpListStore_prefixed_numbers(void)
 {
-	g_clear_object(&sortProxy);
-	g_clear_object(&listStore);
+	assert(listStore == nullptr);
+	assert(sortProxy == nullptr);
+
+	// Create the GtkListStore and sort proxy tree models.
+	listStore = gtk_list_store_new(1, G_TYPE_STRING);
+	sortProxy = gtk_tree_model_sort_new_with_model(GTK_TREE_MODEL(listStore));
+
+	// Add the "randomized" list data.
+	// TODO: Add from the sorted data, then do a random sort?
+	for (const auto *const p : numeric_data_with_string_prefixes_randomized) {
+		GtkTreeIter treeIter;
+		gtk_list_store_append(listStore, &treeIter);
+		gtk_list_store_set(listStore, &treeIter, 0, p, -1);
+	}
+
+	// Sorting order (function pointers)
+	static constexpr array<GtkTreeIterCompareFunc, 1> sort_funcs = {{
+		// Numbers, numeric sort
+		rp_sort_RFT_LISTDATA_numeric,
+	}};
+
+	// Set the column sort functions.
+	for (gint col = 0; col < 1; col++) {
+		gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(sortProxy),
+			col, sort_funcs[col], GINT_TO_POINTER(col), nullptr);
+	}
 }
 
 /**
@@ -102,6 +150,8 @@ void SortFuncsTest_gtk3::TearDown()
  */
 TEST_F(SortFuncsTest_gtk3, ascendingSort)
 {
+	setUpListStore_list_data_randomized();
+
 	static constexpr int columnCount = 4;
 	const int rowCount = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(listStore), nullptr);
 	ASSERT_GT(rowCount, 0) << "No rows available???";
@@ -133,6 +183,8 @@ TEST_F(SortFuncsTest_gtk3, ascendingSort)
  */
 TEST_F(SortFuncsTest_gtk3, descendingSort)
 {
+	setUpListStore_list_data_randomized();
+
 	static constexpr int columnCount = 4;
 	const int rowCount = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(listStore), nullptr);
 	ASSERT_GT(rowCount, 0) << "No rows available???";
@@ -158,6 +210,71 @@ TEST_F(SortFuncsTest_gtk3, descendingSort)
 
 		ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
 	}
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in ascending order.
+ */
+TEST_F(SortFuncsTest_gtk3, ascendingSort_numericWithStringPrefix)
+{
+	setUpListStore_prefixed_numbers();
+
+	//static constexpr int columnCount = 1;
+	const int rowCount = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(listStore), nullptr);
+	ASSERT_GT(rowCount, 0) << "No rows available???";
+
+	// Only one column here.
+	gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(sortProxy), 0, GTK_SORT_ASCENDING);
+	int row = 0;
+
+	GtkTreeIter iter;
+	gboolean ok = gtk_tree_model_get_iter_first(sortProxy, &iter);
+	ASSERT_TRUE(ok);
+	do {
+		gchar *str = nullptr;
+		gtk_tree_model_get(sortProxy, &iter, 0, &str, -1);
+		EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[row], str) << "checking row " << row;
+		g_free(str);
+
+		// Next row.
+		row++;
+		ok = gtk_tree_model_iter_next(sortProxy, &iter);
+	} while (ok);
+
+	ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
+}
+
+/**
+ * Test sorting numeric values with a string prefix, in descending order.
+ */
+TEST_F(SortFuncsTest_gtk3, descendingSort_numericWithStringPrefix)
+{
+	setUpListStore_prefixed_numbers();
+
+	//static constexpr int columnCount = 1;
+	const int rowCount = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(listStore), nullptr);
+	ASSERT_GT(rowCount, 0) << "No rows available???";
+
+	// Only one column here.
+	gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(sortProxy), 0, GTK_SORT_DESCENDING);
+	int row = 0;
+
+	GtkTreeIter iter;
+	gboolean ok = gtk_tree_model_get_iter_first(sortProxy, &iter);
+	ASSERT_TRUE(ok);
+	do {
+		gchar *str = nullptr;
+		gtk_tree_model_get(sortProxy, &iter, 0, &str, -1);
+		const int drow = ARRAY_SIZE(numeric_data_with_string_prefixes_sorted_asc) - row - 1;
+		EXPECT_STREQ(numeric_data_with_string_prefixes_sorted_asc[drow], str) << "checking row " << row;
+		g_free(str);
+
+		// Next row.
+		row++;
+		ok = gtk_tree_model_iter_next(sortProxy, &iter);
+	} while (ok);
+
+	ASSERT_EQ(rowCount, row) << "Row count does not match the number of rows received";
 }
 
 } }

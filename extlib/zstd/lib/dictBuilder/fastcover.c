@@ -581,7 +581,7 @@ ZDICT_trainFromBuffer_fastCover(void* dictBuffer, size_t dictBufferCapacity,
     }
     if (dictBufferCapacity < ZDICT_DICTSIZE_MIN) {
       DISPLAYLEVEL(1, "dictBufferCapacity must be at least %u\n",
-                   ZDICT_DICTSIZE_MIN);
+                   (unsigned int)ZDICT_DICTSIZE_MIN);
       return ERROR(dstSize_tooSmall);
     }
     /* Assign corresponding FASTCOVER_accel_t to accelParams*/
@@ -671,7 +671,7 @@ ZDICT_optimizeTrainFromBuffer_fastCover(
     }
     if (dictBufferCapacity < ZDICT_DICTSIZE_MIN) {
       DISPLAYLEVEL(1, "dictBufferCapacity must be at least %u\n",
-                   ZDICT_DICTSIZE_MIN);
+                   (unsigned int)ZDICT_DICTSIZE_MIN);
       return ERROR(dstSize_tooSmall);
     }
     if (nbThreads > 1) {
