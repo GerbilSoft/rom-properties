@@ -9,6 +9,7 @@
 #include "LvData.hpp"
 
 // Other rom-propeties libraries
+#include "librptext/strfuncs.h"
 using LibRpBase::RomFields;
 
 // libwin32common, libwin32ui
@@ -190,6 +191,40 @@ BOOL LvData::toggleSortColumn(int iSubItem)
 int LvData::doNumericCompare(LPCTSTR strA, LPCTSTR strB)
 {
 	int ret = 0;
+
+	// Check for string prefixes.
+	if (strA && strB) {
+		TCHAR cA = *strA;
+		TCHAR cB = *strB;
+		if (cA == _T('\0') && cB == _T('\0')) {
+			// Both are empty strings???
+			return 0;
+		}
+
+		bool strA_isdigit = rp_ascii_istdigit(cA);
+		bool strB_isdigit = rp_ascii_istdigit(cB);
+		while (!strA_isdigit || !strB_isdigit) {
+			// At least one character is not a digit.
+			// Do a standard string comparison until this is no longer the case.
+			int diff = (*strA - *strB);
+			if (diff != 0) {
+				return diff;
+			}
+
+			// Next character.
+			strA++;
+			strB++;
+			cA = *strA;
+			cB = *strB;
+			if (cA == _T('\0') && cB == _T('\0')) {
+				// End of string???
+				return 0;
+			}
+
+			strA_isdigit = rp_ascii_istdigit(cA);
+			strB_isdigit = rp_ascii_istdigit(cB);
+		}
+	}
 
 	// Handle NULL strings as if they're 0.
 	// TODO: Allow arbitrary bases?
