@@ -62,12 +62,14 @@ using namespace LibWin32Common;
 
 #include "IsDriveLetter.hpp"
 
-namespace LibRpFile { namespace FileSystem {
+namespace LibRpFile {
 
 #ifdef UNICODE
-// TODO: Share with RecursiveScan_win32.cpp?
-static LibWin32Common::NtDllDlopen ntDllDlopen;
+// Using the instance defined in RecursiveScan_win32.cpp.
+extern LibWin32Common::NtDllDlopen ntDllDlopen;
 #endif /* UNICODE */
+
+namespace FileSystem {
 
 template<typename CharType>
 static constexpr inline bool isBackslashOrSlash(CharType c)

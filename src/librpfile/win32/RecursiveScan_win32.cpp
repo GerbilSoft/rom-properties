@@ -54,7 +54,8 @@ extern "C" {
 namespace LibRpFile {
 
 #ifdef UNICODE
-static LibWin32Common::NtDllDlopen ntDllDlopen;
+// ***NOT*** static; shared with FileSystem_win32.cpp.
+LibWin32Common::NtDllDlopen ntDllDlopen;
 #endif /* UNICODE */
 
 /**
