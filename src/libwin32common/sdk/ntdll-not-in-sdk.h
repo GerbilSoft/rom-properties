@@ -11,6 +11,12 @@
 
 extern "C" {
 
+// FILE_SHARE_VALID_FLAGS isn't defined in the Win32 SDK for some reason...
+// (MinGW-w64 has it in ntdef.h, winnt.h, and ddk/wdm.h.)
+#ifndef FILE_SHARE_VALID_FLAGS
+#  define FILE_SHARE_VALID_FLAGS (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+#endif /* !FILE_SHARE_VALID_FLAGS */
+
 #ifndef _MSC_VER
 // MinGW might not have __kernel_entry defined.
 #  define __kernel_entry

@@ -47,12 +47,6 @@ using namespace LibWin32Common;
 #include <winternl.h>	// for NT API
 #include "libwin32common/sdk/ntdll-not-in-sdk.h"
 
-// FILE_SHARE_VALID_FLAGS isn't defined in the Win32 SDK for some reason...
-// (MinGW-w64 has it in ntdef.h, winnt.h, and ddk/wdm.h.)
-#ifndef FILE_SHARE_VALID_FLAGS
-#  define FILE_SHARE_VALID_FLAGS (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
-#endif /* !FILE_SHARE_VALID_FLAGS */
-
 #ifndef FILE_ATTRIBUTE_RECALL_ON_OPEN
 #  define FILE_ATTRIBUTE_RECALL_ON_OPEN 0x00040000
 #endif
