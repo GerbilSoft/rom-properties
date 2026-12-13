@@ -369,7 +369,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 		}
 
 		// Attempt to create this subdirectory.
-		us_path.Length = wcslen(token) * sizeof(wchar_t);
+		us_path.Length = static_cast<USHORT>(wcslen(token) * sizeof(wchar_t));
 		us_path.MaximumLength = us_path.Length;
 		us_path.Buffer = const_cast<PWSTR>(token);
 		InitializeObjectAttributes(&oa, &us_path, OBJ_CASE_INSENSITIVE, hDir, nullptr);
