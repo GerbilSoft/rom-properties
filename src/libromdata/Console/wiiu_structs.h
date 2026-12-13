@@ -155,10 +155,18 @@ typedef struct _WUP_FST_Entry {
 			uint32_t size;			// File size, in bytes
 		} file;
 	};
-	uint16_t flags;				// [0x00C] Flags (0x440 == data contains an SHA-1 hash)
+	uint16_t flags;				// [0x00C] Flags (see WUP_FST_Entry_Flags_e)
 	uint16_t storage_cluster_index;		// [0x00E] Storage cluster index
 } WUP_FST_Entry;
 ASSERT_STRUCT(WUP_FST_Entry, 16);
+
+/**
+ * Wii U FST Entry: Flags
+ */
+typedef enum {
+	WUP_FST_ENTRY_FLAG_OFFSET_IN_BYTES	= (1U << 2),	// Offset is in bytes; don't multiply by file_offset_factor.
+	WUP_FST_ENTRY_FLAG_HAS_SHA_1_HASH	= 0x440,	// Data contains an SHA-1 hash. (TODO: What do the individual flags mean?)
+} WUP_FST_Entry_Flags_e;
 
 /**
  * Wii U: H3 content blocks

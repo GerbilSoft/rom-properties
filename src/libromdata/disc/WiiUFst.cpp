@@ -576,7 +576,11 @@ const IFst::DirEnt *WiiUFst::readdir(IFst::Dir *dirp)
 		dirp->entry.size = 0;
 	} else {
 		// Save the offset and size.
-		dirp->entry.offset = static_cast<off64_t>(be32_to_cpu(fst_entry->file.offset)) * d->file_offset_factor;
+		const uint16_t flags = be16_to_cpu(fst_entry->flags);
+		dirp->entry.offset = static_cast<off64_t>(be32_to_cpu(fst_entry->file.offset));
+		if (!(flags & WUP_FST_ENTRY_FLAG_OFFSET_IN_BYTES)) {
+			dirp->entry.offset *= d->file_offset_factor;
+		}
 		dirp->entry.size = be32_to_cpu(fst_entry->file.size);
 	}
 
