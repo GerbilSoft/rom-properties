@@ -186,7 +186,7 @@ int rmkdir(const string &path, int mode)
 	// infinite recursion in ANSI builds.
 	// NOTE 2: This probably won't work in ANSI builds anyway...
 	// TODO: makeWinPath()?
-	return rmkdir(U82W(path));
+	return rmkdir(U82W_str(path));
 }
 
 /**
