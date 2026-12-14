@@ -2,7 +2,7 @@
 name: Bug report
 about: Report a bug you found in rom-properties
 title: "[BUG] ..."
-labels: bug
+type: bug
 assignees: ''
 
 ---

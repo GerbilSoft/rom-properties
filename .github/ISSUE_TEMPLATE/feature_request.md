@@ -2,7 +2,7 @@
 name: Feature request
 about: Suggest an idea for rom-properties
 title: "[FEATURE REQUEST] ..."
-labels: enhancement
+type: feature
 assignees: ''
 
 ---
