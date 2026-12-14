@@ -135,7 +135,9 @@ ASSERT_STRUCT(WUP_FST_SecondaryHeader, 32);
 
 /**
  * Wii U FST: File/directory entry
- * Reference: https://wiiubrew.org/wiki/FST
+ * References:
+ * - https://wiiubrew.org/wiki/FST
+ * - https://github.com/ihaveamac/wiiu-things/wiki/FST
  *
  * All fields are big-endian.
  */
@@ -161,11 +163,24 @@ typedef struct _WUP_FST_Entry {
 ASSERT_STRUCT(WUP_FST_Entry, 16);
 
 /**
+ * Wii U FST Entry: Type (high byte of file_type_name_offset)
+ */
+typedef enum {
+	WUP_FST_ENTRY_TYPE_FILE		= 0x00,
+	WUP_FST_ENTRY_TYPE_DIRECTORY	= 0x01,
+	WUP_FST_ENTRY_TYPE_WII_VC	= 0x02,	// .nfs file
+	WUP_FST_ENTRY_TYPE_DELETED	= 0x80,	// for title updates that remove files
+} WUP_FST_Entry_Type_e;
+
+/**
  * Wii U FST Entry: Flags
  */
 typedef enum {
-	WUP_FST_ENTRY_FLAG_OFFSET_IN_BYTES	= (1U << 2),	// Offset is in bytes; don't multiply by file_offset_factor.
-	WUP_FST_ENTRY_FLAG_HAS_SHA_1_HASH	= 0x440,	// Data contains an SHA-1 hash. (TODO: What do the individual flags mean?)
+	// NOTE: Some documents refer to these as "permission" values,
+	// using Unix-style permissions (but with hex instead of octal).
+	WUP_FST_ENTRY_FLAG_OFFSET_IN_BYTES	= 0x004,	// Offset is in bytes; don't multiply by file_offset_factor.
+	WUP_FST_ENTRY_FLAG_HASH_TREE_META	= 0x040,	// Content has hash tree (used for items in /meta)
+	WUP_FST_ENTRY_FLAG_HASH_TREE_CONTENT	= 0x400,	// Content has hash tree (used for items in /content)
 } WUP_FST_Entry_Flags_e;
 
 /**

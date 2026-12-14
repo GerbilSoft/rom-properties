@@ -72,7 +72,7 @@ public:
 	 */
 	static inline bool is_dir(const WUP_FST_Entry *fst_entry)
 	{
-		return ((be32_to_cpu(fst_entry->file_type_name_offset) >> 24) == 1);
+		return ((be32_to_cpu(fst_entry->file_type_name_offset) >> 24) == WUP_FST_ENTRY_TYPE_DIRECTORY);
 	}
 
 	/**
