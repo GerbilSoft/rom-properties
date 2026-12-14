@@ -52,7 +52,8 @@ int rp_download_do_security_options(void)
 		SCMP_SYS(gettimeofday),	// 32-bit only?
 		SCMP_SYS(lseek), SCMP_SYS(_llseek),
 		SCMP_SYS(lstat), SCMP_SYS(lstat64),	// Needed by Alpine Linux (musl libc)
-		SCMP_SYS(mkdir), SCMP_SYS(mmap), SCMP_SYS(mmap2),
+		SCMP_SYS(mkdir), SCMP_SYS(mkdirat),
+		SCMP_SYS(mmap), SCMP_SYS(mmap2),
 		SCMP_SYS(munmap),
 		SCMP_SYS(open),		// Ubuntu 16.04
 		SCMP_SYS(openat),	// glibc-2.31

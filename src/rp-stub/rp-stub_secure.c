@@ -118,7 +118,9 @@ int rp_stub_do_security_options(bool config)
 
 		// FIXME: Child process inherits the seccomp filter...
 		// rp-download child process
-		SCMP_SYS(arch_prctl), SCMP_SYS(mkdir), SCMP_SYS(prctl),
+		SCMP_SYS(arch_prctl),
+		SCMP_SYS(mkdir), SCMP_SYS(mkdirat),
+		SCMP_SYS(prctl),
 		SCMP_SYS(pread64), SCMP_SYS(seccomp),
 
 		// Needed by cURL 8.13 for QUIC (HTTP/3).

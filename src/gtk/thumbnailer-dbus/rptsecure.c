@@ -47,6 +47,7 @@ int rpt_do_security_options(void)
 		SCMP_SYS(lseek), SCMP_SYS(_llseek),
 		SCMP_SYS(lstat), SCMP_SYS(lstat64),	// LibRpBase::FileSystem::is_symlink(), resolve_symlink()
 		SCMP_SYS(mkdir),	// g_mkdir_with_parents() [rp_thumbnailer_process()]
+		SCMP_SYS(mkdirat),	// LibRpFile::rmkdir()
 		SCMP_SYS(mmap),		// iconv_open(), dlopen()
 		SCMP_SYS(mmap2),	// iconv_open(), dlopen() [might only be needed on i386...]
 		SCMP_SYS(munmap),	// dlopen(), free() [in some cases]

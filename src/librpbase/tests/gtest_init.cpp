@@ -159,7 +159,7 @@ static constexpr int16_t syscall_wl_qt[] = {
 	SCMP_SYS(getdents), SCMP_SYS(getdents64),
 	// Qt5's QStandardPaths needs mkdir(), but we probably shouldn't allow it...
 	// TODO: Stubs that simply return success or failure?
-	SCMP_SYS(mkdir),
+	SCMP_SYS(mkdir), SCMP_SYS(mkdirat),
 	SCMP_SYS(socket),
 	SCMP_SYS(eventfd2),
 	SCMP_SYS(prctl),
@@ -236,7 +236,7 @@ static constexpr int16_t syscall_wl_gtk[] = {
 	SCMP_SYS(poll), SCMP_SYS(ppoll),
 
 	// dconf initialization
-	SCMP_SYS(mkdir),	// FIXME: Is this actually needed? Stub it?
+	SCMP_SYS(mkdir), SCMP_SYS(mkdirat),	// FIXME: Is this actually needed? Stub it?
 	SCMP_SYS(memfd_create),
 	SCMP_SYS(fallocate),
 	SCMP_SYS(getsockname),
