@@ -119,7 +119,9 @@ ASSERT_STRUCT(WUP_FST_Header, 32);
 /**
  * Wii U FST: Secondary header
  * There's usually one per TMD content entry.
- * Reference: https://wiiubrew.org/wiki/FST
+ * References:
+ * - https://wiiubrew.org/wiki/FST
+ * - https://github.com/ihaveamac/wiiu-things/wiki/FST
  *
  * All fields are big-endian.
  */
@@ -128,10 +130,19 @@ typedef struct _WUP_FST_SecondaryHeader {
 	uint32_t size;				// [0x004] Size, in sectors
 	Nintendo_TitleID_BE_t owner_tid;	// [0x008] Owner title ID (sometimes zero)
 	uint32_t group_id;			// [0x010] Group ID (sometimes zero)
-	uint16_t unknown;			// [0x014] Unknown (0x0100 or 0x0200?)
+	uint16_t flags;				// [0x014] Flags (see WUP_FST_SecondaryHeader_Flags_e)
 	uint8_t reserved[10];			// [0x016] Zeroes
 } WUP_FST_SecondaryHeader;
 ASSERT_STRUCT(WUP_FST_SecondaryHeader, 32);
+
+/**
+ * Wii U FST: Secondary header: Flags
+ */
+typedef enum {
+	WUP_FST_SECONDARYHEADER_FLAG_FIRST_CONTENT	= 0x0000,	// (usually)
+	WUP_FST_SECONDARYHEADER_FLAG_NO_HASH_TREE	= 0x0100,	// content has no hash tree
+	WUP_FST_SECONDARYHEADER_FLAG_HAS_HASH_TREE	= 0x0200,	// content has a hash tree
+} WUP_FST_SecondaryHeader_Flags_e;
 
 /**
  * Wii U FST: File/directory entry
@@ -163,7 +174,7 @@ typedef struct _WUP_FST_Entry {
 ASSERT_STRUCT(WUP_FST_Entry, 16);
 
 /**
- * Wii U FST Entry: Type (high byte of file_type_name_offset)
+ * Wii U FST: File/directory entry: Type (high byte of file_type_name_offset)
  */
 typedef enum {
 	WUP_FST_ENTRY_TYPE_FILE		= 0x00,
@@ -173,7 +184,7 @@ typedef enum {
 } WUP_FST_Entry_Type_e;
 
 /**
- * Wii U FST Entry: Flags
+ * Wii U FST: File/directory entry: Flags
  */
 typedef enum {
 	// NOTE: Some documents refer to these as "permission" values,
