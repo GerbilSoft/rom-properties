@@ -248,6 +248,14 @@ IF(UNIX AND NOT APPLE)
 	ENDIF(HAVE_DT_RELR)
 ENDIF(UNIX AND NOT APPLE)
 
+# Android on ARM: Use 16 KB page sizes.
+# NOTE: This is done by default with Android NDK r28 and later.
+# Reference: https://developer.android.com/guide/practices/page-sizes
+INCLUDE(CPUInstructionSetFlags)
+IF(ANDROID AND (CPU_arm OR CPU_arm64))
+	SET(RP_EXE_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON} -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
+ENDIF(ANDROID AND (CPU_arm OR CPU_arm64))
+
 SET(RP_SHARED_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON}")
 SET(RP_MODULE_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON}")
 
