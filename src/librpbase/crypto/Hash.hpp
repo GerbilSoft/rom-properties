@@ -19,7 +19,6 @@
 
 namespace LibRpBase {
 
-class HashPrivate;
 class RP_LIBROMDATA_PUBLIC Hash
 {
 public:

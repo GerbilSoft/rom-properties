@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class Nintendo3DS_SMDH_Private;
 ROMDATA_DECL_BEGIN(Nintendo3DS_SMDH)
 ROMDATA_DECL_METADATA()
 ROMDATA_DECL_IMGSUPPORT()

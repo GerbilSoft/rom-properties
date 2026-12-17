@@ -10,7 +10,6 @@
 
 #include "ITab.hpp"
 
-class ImageTypesTabPrivate;
 class ImageTypesTab final : public ITab
 {
 public:

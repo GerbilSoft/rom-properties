@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class Xbox360_XEX_Private;
 ROMDATA_DECL_BEGIN(Xbox360_XEX)
 ROMDATA_DECL_CLOSE()
 ROMDATA_DECL_METADATA()

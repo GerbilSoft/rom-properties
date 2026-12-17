@@ -15,7 +15,6 @@
 
 namespace LibRomData {
 
-class Xbox360_XDBF_Private;
 ROMDATA_DECL_BEGIN_NO_CTOR(Xbox360_XDBF)
 
 public:

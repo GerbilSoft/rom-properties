@@ -13,7 +13,6 @@
 
 namespace LibRomData {
 
-class NintendoDS_BNR_Private;
 ROMDATA_DECL_BEGIN(NintendoDS_BNR)
 ROMDATA_DECL_METADATA()
 ROMDATA_DECL_IMGSUPPORT()
