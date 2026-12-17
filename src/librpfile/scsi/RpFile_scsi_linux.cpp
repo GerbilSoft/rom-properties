@@ -22,6 +22,16 @@
 #include <linux/cdrom.h>
 #include <linux/fs.h>
 
+// NOTE: Termux on Android renamed SG_FLAG_LUN_INHIBIT to SG_FLAG_UNUSED_LUN_INHIBIT.
+// (Upstream Android source still has SG_FLAG_LUN_INHIBIT intact...)
+#ifndef SG_FLAG_LUN_INHIBIT
+#  ifdef SG_FLAG_UNUSED_LUN_INHIBIT
+#    define SG_FLAG_LUN_INHIBIT SG_FLAG_UNUSED_LUN_INHIBIT
+#  else /* !SG_FLAG_UNUSED_LUN_INHIBIT */
+#    define SG_FLAG_LUN_INHIBIT 2
+#  endif /* SG_FLAG_UNUSED_LUN_INHIBIT */
+#endif /* !SG_FLAG_LUN_INHIBIT */
+
 // C includes (C++ namespace)
 #include <cstring>
 

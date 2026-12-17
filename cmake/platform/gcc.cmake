@@ -252,9 +252,9 @@ ENDIF(UNIX AND NOT APPLE)
 # NOTE: This is done by default with Android NDK r28 and later.
 # Reference: https://developer.android.com/guide/practices/page-sizes
 INCLUDE(CPUInstructionSetFlags)
-IF(CMAKE_SYSTEM_NAME MATCHES "Android" AND (CPU_arm OR CPU_arm64))
+IF(CMAKE_SYSTEM_NAME STREQUAL "Android" AND (CPU_arm OR CPU_arm64))
 	SET(RP_EXE_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON} -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
-ENDIF(CMAKE_SYSTEM_NAME MATCHES "Android" AND (CPU_arm OR CPU_arm64))
+ENDIF(CMAKE_SYSTEM_NAME STREQUAL "Android" AND (CPU_arm OR CPU_arm64))
 
 SET(RP_SHARED_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON}")
 SET(RP_MODULE_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON}")
@@ -263,7 +263,7 @@ SET(RP_MODULE_LINKER_FLAGS_COMMON "${RP_EXE_LINKER_FLAGS_COMMON}")
 # "--no-allow-shlib-undefined" from SHARED and MODULE linker flags.
 # On FreeBSD 13.2, `environ` and `__progname` are intentionally undefined,
 # so this *always* fails when building a shared library.
-IF(NOT CMAKE_SYSTEM_NAME MATCHES "Linux")
+IF(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	FOREACH(FLAG_REMOVE "--no-undefined" "--no-allow-shlib-undefined")
 		STRING(REPLACE "-Wl,${FLAG_REMOVE}" "" RP_SHARED_LINKER_FLAGS_COMMON "${RP_SHARED_LINKER_FLAGS_COMMON}")
 		STRING(REPLACE "-Wl,${FLAG_REMOVE}" "" RP_MODULE_LINKER_FLAGS_COMMON "${RP_MODULE_LINKER_FLAGS_COMMON}")
