@@ -141,6 +141,33 @@ public:
 	WiiPartition *gamePartition;
 
 	/**
+	 * Is this a GameCube disc image?
+	 * @return True if GameCube; false if not.
+	 */
+	bool isGameCube(void) const
+	{
+		return ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_GCN);
+	}
+
+	/**
+	 * Is this a Triforce disc image?
+	 * @return True if Triforce; false if not.
+	 */
+	bool isTriforce(void) const
+	{
+		return ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_TRIFORCE);
+	}
+
+	/**
+	 * Is this a Wii disc image?
+	 * @return True if Wii; false if not.
+	 */
+	bool isWii(void) const
+	{
+		return ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_WII);
+	}
+
+	/**
 	 * Is this a NASOS format disc image?
 	 *
 	 * RomDataFactory handles SparseDiscReader subclasses itself now,
@@ -332,7 +359,7 @@ int GameCube::Private::loadWiiPartitionTables(void)
 	} else if (!this->file || !this->file->isOpen() || !this->discReader) {
 		// File isn't open.
 		return -EBADF;
-	} else if ((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_WII) {
+	} else if (!isWii()) {
 		// Unsupported disc type.
 		return -EIO;
 	}
@@ -505,10 +532,10 @@ int GameCube::Private::loadOpeningBnr(void)
 	}
 
 	assert((bool)discReader);
-	assert((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_TRIFORCE);
+	assert(!isTriforce());
 	if (!discReader) {
 		return -EIO;
-	} else if ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_TRIFORCE) {
+	} else if (isTriforce()) {
 		// Not supported.
 		// TODO: Do Triforce games have an equivalent to opening.bnr?
 		return -ENOTSUP;
@@ -602,8 +629,8 @@ int GameCube::Private::loadOpeningBnr(void)
  */
 int GameCube::Private::addGameInfo(void)
 {
-	assert((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_TRIFORCE);
-	if ((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_TRIFORCE) {
+	assert(!isTriforce());
+	if (isTriforce()) {
 		// Not supported.
 		// TODO: Do Triforce games have opening.bnr?
 		return -ENOENT;
@@ -716,7 +743,7 @@ string GameCube::Private::getRegionCode(void) const
 
 	bool isDefault = true;	// assuming the ID4 represents the disc region if nothing else says otherwise
 	const char *region;
-	if ((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_WII) {
+	if (!isWii()) {
 		// GameCube: Only 0 (JPN), 1 (USA), and 2 (EUR) are valid.
 		// 3 (ALL) is valid only when using certain debugging hardware.
 		if (gcnRegion <= GCN_REGION_EUR) {
@@ -762,9 +789,9 @@ string GameCube::Private::getRegionCode(void) const
  */
 string GameCube::Private::wii_getTitleID(void) const
 {
-	assert((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_WII);
+	assert(isWii());
 	assert(gamePartition != nullptr);
-	if ((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_WII || !gamePartition) {
+	if (!isWii() || !gamePartition) {
 		return {};
 	}
 
@@ -787,9 +814,9 @@ string GameCube::Private::wii_getTitleID(void) const
  */
 string GameCube::Private::wii_getIOSVersion(void) const
 {
-	assert((discType & DISC_SYSTEM_MASK) == DISC_SYSTEM_WII);
+	assert(isWii());
 	assert(gamePartition != nullptr);
-	if ((discType & DISC_SYSTEM_MASK) != DISC_SYSTEM_WII || !gamePartition) {
+	if (!isWii() || !gamePartition) {
 		return {};
 	}
 
@@ -1371,7 +1398,7 @@ const char *GameCube::systemName(unsigned int type) const
 	// Special check for GCN abbreviation in Japan.
 	if ((type & SYSNAME_REGION_MASK) == SYSNAME_REGION_ROM_LOCAL) {
 		// Localized system name.
-		if (((d->discType & 3) == Private::DISC_SYSTEM_GCN) &&
+		if (d->isGameCube() &&
 		    ((type & SYSNAME_TYPE_MASK) == SYSNAME_TYPE_ABBREVIATION))
 		{
 			// GameCube abbreviation.
@@ -1547,7 +1574,7 @@ int GameCube::loadFieldData(void)
 			d->fields.addField_string(C_("RomData", "Region Code"), s_region);
 		}
 
-		if ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_WII) {
+		if (!d->isWii()) {
 			// GameCube-specific fields.
 
 			// Add the Game Info field from opening.bnr.
@@ -1921,8 +1948,9 @@ int GameCube::loadMetaData(void)
 	// Add opening.bnr metadata if it's available.
 	bool addedBnrMetaData = false;
 	do {
-		if ((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_TRIFORCE)
+		if (d->isTriforce()) {
 			break;
+		}
 
 		if (!d->opening_bnr.romData) {
 			d->loadOpeningBnr();
@@ -1990,7 +2018,7 @@ int GameCube::loadMetaData(void)
 	}
 
 	// IOS version
-	if ((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_WII) {
+	if (d->isWii()) {
 		d->metaData.addMetaData_string(Property::OSVersion, d->wii_getIOSVersion());
 	}
 
@@ -2036,7 +2064,7 @@ int GameCube::loadInternalImage(ImageType imageType, rp_image_const_ptr &pImage)
 	}
 
 	// Internal images are currently only supported for GCN.
-	if ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_GCN) {
+	if (!d->isGameCube()) {
 		// opening.bnr doesn't have an image.
 		pImage.reset();
 		return -ENOENT;
@@ -2172,7 +2200,7 @@ int GameCube::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) co
 	// Replace any non-printable characters with underscores.
 	// (NDDEMO has ID6 "00\0E01".)
 	char id6[7];
-	if (((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_GCN) && !memcmp(discHeader->id6, "GNHE5d", 6)) {
+	if (d->isGameCube() && !memcmp(discHeader->id6, "GNHE5d", 6)) {
 		// Special case: Action Replay
 		// GameTDB has custom boxart available.
 		// Note the lowercase 'd'; publisher codes usually don't use lowercase.
@@ -2251,7 +2279,7 @@ int GameCube::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) co
 int GameCube::checkViewedAchievements(void) const
 {
 	RP_D(const GameCube);
-	if (!d->isValid || ((d->discType & Private::DISC_SYSTEM_MASK) != Private::DISC_SYSTEM_WII)) {
+	if (!d->isValid || !d->isWii()) {
 		// Disc is either not valid or is not Wii.
 		return 0;
 	}
