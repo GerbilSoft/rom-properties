@@ -28,6 +28,10 @@
   * WiiTicket: Check the common key index when determining the encryption key.
     * Needed in order to identify Korean and vWii keys.
   * WiiWAD: vWii WADs now show "Wii U" instead of "Wii" as the console name.
+  * GameCube: Special-case exception for GCN Action Replay discs for external
+    image URLs.
+    * See #271: Add a special case to detect Datel shenanigans in Gamecube and Wii stuff
+      * Reported by @Masamune3210.
 
 * New features:
   * Transparent gzip decompression has been moved out of RpFile and into a separate
