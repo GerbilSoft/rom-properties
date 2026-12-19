@@ -11,6 +11,7 @@
 #include <cstdio>
 // C includes (C++ namespace)
 #include <cstddef>	// for size_t
+#include <cstdlib>	// for strtoul()
 #include <cstring>
 
 // C++ STL classes
