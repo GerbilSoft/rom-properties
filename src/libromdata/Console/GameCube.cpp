@@ -2172,12 +2172,19 @@ int GameCube::extURLs(ImageType imageType, vector<ExtURL> &extURLs, int size) co
 	// Replace any non-printable characters with underscores.
 	// (NDDEMO has ID6 "00\0E01".)
 	char id6[7];
-	for (unsigned int i = 0; i < 6; i++) {
-		id6[i] = (rp_ascii_isprint(discHeader->id6[i]))
-			? d->discHeader.id6[i]
-			: '_';
+	if (((d->discType & Private::DISC_SYSTEM_MASK) == Private::DISC_SYSTEM_GCN) && !memcmp(discHeader->id6, "GNHE5d", 6)) {
+		// Special case: Action Replay
+		// GameTDB has custom boxart available.
+		// Note the lowercase 'd'; publisher codes usually don't use lowercase.
+		memcpy(id6, "DTLX01", 7);
+	} else {
+		for (unsigned int i = 0; i < 6; i++) {
+			id6[i] = (rp_ascii_isprint(discHeader->id6[i]))
+				? d->discHeader.id6[i]
+				: '_';
+		}
+		id6[6] = 0;
 	}
-	id6[6] = 0;
 
 	const unsigned int disc_number = discHeader->disc_number;
 
