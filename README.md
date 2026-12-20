@@ -415,6 +415,7 @@ Some bundled components have other licenses:
 * rapidjson: MIT
 * unice68: GPL-3
 * uniwidth: LPGL-2.1+
+* ZArchive: MIT-0
 * zlib-ng: zlib
 * zstd: BSD 3-clause
 
