@@ -274,6 +274,8 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 	static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t is not 16-bit!");
 	RP_UNUSED(mode);
 
+	wprintf(L"rmkdir_int_NT(): Creating directory recursively: '%s'\n", path.c_str());
+
 	// NtOpenFile() requires "\\??\\", whereas
 	// Win32 extended paths use "\\\\?\\".
 	// We'll need to copy the path and adjust it.
@@ -326,6 +328,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 		&iosb,			// IoStatusBlock
 		FILE_SHARE_VALID_FLAGS,	// ShareAccess [TODO]
 		FILE_DIRECTORY_FILE);	// OpenOptions
+	wprintf(L"Create root directory: '%.7s' -> 0x%08X\n", ws_path.c_str(), status);
 	if (!NT_SUCCESS(status)) {
 		// Failed to open the root directory...
 		return -NTSTATUS_to_posix(status);
@@ -385,6 +388,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 			FILE_DIRECTORY_FILE,		// CreateOptions
 			nullptr,			// EaBuffer
 			0);				// EaLength
+		wprintf(L"Create subdirectory: '%s' -> 0x%08X\n", token, status);
 		if (!NT_SUCCESS(status)) {
 			// Failed to open the subdirectory.
 			ntDllDlopen.pfn_NtClose(hDir);
@@ -400,6 +404,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 	}
 
 	// rmkdir() succeeded.
+	wprintf(L"rmkdir_int_NT() succeeded.\n");
 	ntDllDlopen.pfn_NtClose(hDir);
 	return 0;
 }
