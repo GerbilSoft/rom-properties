@@ -305,12 +305,31 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 		}
 	}
 
-	// Open the root directory.
-	UNICODE_STRING us_path = {
-		static_cast<USHORT>(7 * sizeof(WCHAR)),	// Length
-		static_cast<USHORT>(7 * sizeof(WCHAR)),	// MaximumLength
-		const_cast<PWSTR>(ws_path.c_str())	// Buffer
-	};
+	UNICODE_STRING us_path;
+	us_path.Buffer = const_cast<PWSTR>(ws_path.c_str());
+
+	// FIXME: If running as low-integrity, sometimes opening "C:\\Users\\User" on
+	// Windows 11 fails with 0xC0000022 (STATUS_ACCESS_DENIED).
+	// Check for "Roaming", "Local", or "LocalLow" in the path, and if found,
+	// use it as the root directory.
+	size_t dirpos;
+	if ((dirpos = ws_path.find(L"\\Roaming\\")) != string::npos) {
+		us_path.Length = static_cast<USHORT>((dirpos + 8) * sizeof(WCHAR));
+		dirpos += 9;
+	} else if ((dirpos = ws_path.find(L"\\Local\\")) != string::npos) {
+		us_path.Length = static_cast<USHORT>((dirpos + 6) * sizeof(WCHAR));
+		dirpos += 7;
+	} else if ((dirpos = ws_path.find(L"\\LocalLow\\")) != string::npos) {
+		us_path.Length = static_cast<USHORT>((dirpos + 9) * sizeof(WCHAR));
+		dirpos += 10;
+	} else {
+		// Use the root as-is.
+		// FIXME: Restrict rmkdir() to Roaming/Local/LocalLow?
+		// FIXME: Specify a "base path" parameter that uses those directories?
+		us_path.Length = 7 * sizeof(WCHAR);
+		dirpos = 7;
+	}
+	us_path.MaximumLength = us_path.Length;
 
 	OBJECT_ATTRIBUTES oa;
 	InitializeObjectAttributes(&oa, &us_path, OBJ_CASE_INSENSITIVE, nullptr, nullptr);
@@ -344,7 +363,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 	// Find all backslashes and ensure the directory component exists.
 	// (Skip the drive letter and root backslash.)
 	wchar_t *saveptr = nullptr;
-	const wchar_t *token = wcstok_s(&ws_path[7], RP_DIR_SEPARATOR_WS, &saveptr);
+	const wchar_t *token = wcstok_s(&ws_path[dirpos], RP_DIR_SEPARATOR_WS, &saveptr);
 	while (token) {
 		// Get the next token in advance.
 		const wchar_t *next_token = wcstok_s(nullptr, RP_DIR_SEPARATOR_WS, &saveptr);
