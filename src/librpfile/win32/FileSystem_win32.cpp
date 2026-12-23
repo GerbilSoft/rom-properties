@@ -313,13 +313,13 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 	// Check for "Roaming", "Local", or "LocalLow" in the path, and if found,
 	// use it as the root directory.
 	size_t dirpos;
-	if ((dirpos = ws_path.find(L"\\Roaming\\")) != string::npos) {
+	if ((dirpos = ws_path.find(L"\\Roaming\\")) != wstring::npos) {
 		us_path.Length = static_cast<USHORT>((dirpos + 8) * sizeof(WCHAR));
 		dirpos += 9;
-	} else if ((dirpos = ws_path.find(L"\\Local\\")) != string::npos) {
+	} else if ((dirpos = ws_path.find(L"\\Local\\")) != wstring::npos) {
 		us_path.Length = static_cast<USHORT>((dirpos + 6) * sizeof(WCHAR));
 		dirpos += 7;
-	} else if ((dirpos = ws_path.find(L"\\LocalLow\\")) != string::npos) {
+	} else if ((dirpos = ws_path.find(L"\\LocalLow\\")) != wstring::npos) {
 		us_path.Length = static_cast<USHORT>((dirpos + 9) * sizeof(WCHAR));
 		dirpos += 10;
 	} else {
