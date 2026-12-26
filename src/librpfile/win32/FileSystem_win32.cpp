@@ -350,7 +350,7 @@ static int rmkdir_int_NT(const wstring &path, int mode)
 		return -NTSTATUS_to_posix(status);
 	}
 
-	if (ws_path.size() <= 7) {
+	if (ws_path.size() <= (us_path.Length / sizeof(WCHAR))) {
 		// Only has a root directory?
 		ntDllDlopen.pfn_NtClose(hDir);
 		return 0;
