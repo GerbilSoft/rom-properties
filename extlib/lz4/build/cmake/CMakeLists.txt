@@ -197,8 +197,12 @@ if(BUILD_STATIC_LIBS)
     OUTPUT_NAME ${STATIC_LIB_NAME}
     POSITION_INDEPENDENT_CODE ${LZ4_POSITION_INDEPENDENT_LIB})
   list(APPEND LZ4_LIBRARIES_BUILT lz4_static)
-  # rom-properties: Hide all symbols so they're not exported by libromdata.
-  target_compile_definitions(lz4_static PUBLIC LZ4LIB_VISIBILITY=)
+  # rom-properties:
+  # - Hide all symbols so they're not exported by libromdata.
+  # - Disable obsolete functions.
+  target_compile_definitions(lz4_static
+    PUBLIC LZ4LIB_VISIBILITY= LZ4_STATIC_LINKING_ONLY_DISABLE_DECOMPRESS_FAST=1
+    )
 endif()
 
 # Add unified target.
