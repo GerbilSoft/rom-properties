@@ -37,13 +37,15 @@ using std::vector;
 #include "fileformat/PlayStationTIM.hpp"
 #include "fileformat/PowerVR3.hpp"
 #include "fileformat/Qoi.hpp"
+#include "fileformat/SegaDigitizer.hpp"
 #include "fileformat/SegaPVR.hpp"
 #include "fileformat/TGA.hpp"
 #include "fileformat/ValveVTF.hpp"
 #include "fileformat/ValveVTF3.hpp"
 #include "fileformat/XboxXPR.hpp"
 
-// TGA structs.
+// Struct definitions for unusual headers
+#include "fileformat/dgt_structs.h"
 #include "fileformat/tga_structs.h"
 
 namespace LibRpTexture { namespace FileFormatFactory {
@@ -114,10 +116,11 @@ const array<FileFormatFns, 12> FileFormatFns_magic = {{
 
 // FileFormat subclasses that have special checks.
 // This array is for file extensions and MIME types only.
-const array<FileFormatFns, 4> FileFormatFns_mime = {{
+const array<FileFormatFns, 5> FileFormatFns_mime = {{
 	GetFileFormatFns(KhronosKTX,		P99_PROTECT({{0, 0}})),
 	GetFileFormatFns(KhronosKTX2,		P99_PROTECT({{0, 0}})),
 	GetFileFormatFns(PlayStationTIM,	P99_PROTECT({{0, 0}})),
+	GetFileFormatFns(SegaDigitizer,		P99_PROTECT({{0, 0}})),
 	GetFileFormatFns(TGA,			P99_PROTECT({{0, 0}})),
 }};
 
@@ -280,6 +283,16 @@ FileFormatPtr create(const IRpFilePtr &file)
 	if (is_tim) {
 		// This might be a PlayStation TIM texture.
 		fileFormat = std::make_shared<PlayStationTIM>(file);
+		if (fileFormat->isValid()) {
+			// FileFormat subclass obtained.
+			return fileFormat;
+		}
+	}
+
+	// Check for Sega Digitizer. (signature is at 16, not 0)
+	if (!memcmp(&magic.u8[16], DGT_SIGNATURE, 16)) {
+		// Found Sega Digitizer.
+		fileFormat = std::make_shared<SegaDigitizer>(file);
 		if (fileFormat->isValid()) {
 			// FileFormat subclass obtained.
 			return fileFormat;

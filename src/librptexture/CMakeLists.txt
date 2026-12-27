@@ -55,6 +55,7 @@ SET(${PROJECT_NAME}_SRCS
 	fileformat/PlayStationTIM.cpp
 	fileformat/PowerVR3.cpp
 	fileformat/Qoi.cpp
+	fileformat/SegaDigitizer.cpp
 	fileformat/SegaPVR.cpp
 	fileformat/TGA.cpp
 	fileformat/ValveVTF.cpp
@@ -105,6 +106,7 @@ SET(${PROJECT_NAME}_H
 	fileformat/PlayStationTIM.hpp
 	fileformat/PowerVR3.hpp
 	fileformat/Qoi.hpp
+	fileformat/SegaDigitizer.hpp
 	fileformat/SegaPVR.hpp
 	fileformat/TGA.hpp
 	fileformat/ValveVTF.hpp
@@ -113,6 +115,7 @@ SET(${PROJECT_NAME}_H
 
 	fileformat/astc_structs.h
 	fileformat/dds_structs.h
+	fileformat/dgt_structs.h
 	fileformat/didj_tex_structs.h
 	fileformat/godot_stex_structs.h
 	fileformat/ico_structs.h
