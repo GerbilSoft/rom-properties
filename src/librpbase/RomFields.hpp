@@ -23,6 +23,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "rp-string_view.hpp"
 
 // Other rom-properties libraries
 #include "librptexture/img/rp_image.hpp"
@@ -731,22 +732,31 @@ public:
 	/**
 	 * Add string field data.
 	 * @param name Field name
-	 * @param str String
+	 * @param str String (must be NULL-terminated)
 	 * @param flags Formatting flags
 	 * @return Field index, or -1 on error.
 	 */
 	int addField_string(const char *name, const char *str, unsigned int flags = 0);
 
 	/**
-	 * Add string field data.
+	 * Add string field data. (std::string_view version)
 	 * @param name Field name
 	 * @param str String
 	 * @param flags Formatting flags
 	 * @return Field index, or -1 on error.
 	 */
-	int addField_string(const char *name, const std::string &str, unsigned int flags = 0)
+	int addField_string_sv(const char *name, std::string_view sv, unsigned int flags = 0);
+
+	/**
+	 * Add string field data. (std::string version)
+	 * @param name Field name
+	 * @param str String
+	 * @param flags Formatting flags
+	 * @return Field index, or -1 on error.
+	 */
+	inline int addField_string(const char *name, const std::string &str, unsigned int flags = 0)
 	{
-		return addField_string(name, str.c_str(), flags);
+		return addField_string_sv(name, str, flags);
 	}
 
 	enum class Base {

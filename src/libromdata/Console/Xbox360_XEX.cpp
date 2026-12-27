@@ -1908,8 +1908,17 @@ int Xbox360_XEX::loadFieldData(void)
 			}
 		}
 
-		d->fields.addField_string(C_("Xbox360_XEX", "Media Types"),
+		const char *const media_types_title = C_("Xbox360_XEX", "Media Types");
+#ifdef HAVE_STD_OSTRINGSTREAM_VIEW
+		if (found) {
+			d->fields.addField_string_sv(media_types_title, oss.view());
+		} else {
+			d->fields.addField_string(media_types_title, C_("RomData", "None"));
+		}
+#else /* !HAVE_STD_OSTRINGSTREAM_VIEW */
+		d->fields.addField_string(media_types_title,
 			found ? oss.str().c_str() : C_("RomData", "None"));
+#endif /* HAVE_STD_OSTRINGSTREAM_VIEW */
 	}
 
 	// Region code

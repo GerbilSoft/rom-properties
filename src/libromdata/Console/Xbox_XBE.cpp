@@ -824,8 +824,17 @@ int Xbox_XBE::loadFieldData(void)
 		}
 	}
 
-	d->fields.addField_string(C_("Xbox_XBE", "Media Types"),
-		found ? oss.str() : C_("RomData", "None"));
+	const char *const media_types_title = C_("Xbox_XBE", "Media Types");
+#ifdef HAVE_STD_OSTRINGSTREAM_VIEW
+	if (found) {
+		d->fields.addField_string_sv(media_types_title, oss.view());
+	} else {
+		d->fields.addField_string(media_types_title, C_("RomData", "None"));
+	}
+#else /* !HAVE_STD_OSTRINGSTREAM_VIEW */
+	d->fields.addField_string(media_types_title,
+		found ? oss.str().c_str() : C_("RomData", "None"));
+#endif /* HAVE_STD_OSTRINGSTREAM_VIEW */
 
 	// Initialization flags
 	const uint32_t init_flags = le32_to_cpu(xbeHeader->init_flags);
