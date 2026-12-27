@@ -45,6 +45,16 @@ public:
 	// Set by the first call to addField_string_multi()
 	// and/or addField_listData with RFT_LISTDATA_MULTI.
 	uint32_t def_lc;
+
+public:
+	/**
+	 * Internal addField_string() called by both public functions.
+	 * @param name
+	 * @param nstr strdup()'d string value, or nullptr
+	 * @param flags
+	 * @return Metadata index, or -1 on error.
+	 */
+	int addField_string_int(const char *name, char *nstr, unsigned int flags);
 };
 
 /** RomFields::Private **/
@@ -909,6 +919,31 @@ int RomFields::addFields_romFields(const RomFields *other, int tabOffset)
 }
 
 /**
+ * Internal addField_string() called by both public functions.
+ * @param name
+ * @param nstr strdup()'d string value, or nullptr
+ * @param flags
+ * @return Metadata index, or -1 on error.
+ */
+int RomFields::Private::addField_string_int(const char *name, char *nstr, unsigned int flags)
+{
+	// Trim the string if requested.
+	if (nstr && (flags & STRF_TRIM_END)) {
+		trimEnd(nstr);
+		if (nstr[0] == '\0') {
+			// String is now empty. Free it and use nullptr instead.
+			free(nstr);
+			nstr = nullptr;
+		}
+	}
+
+	fields.emplace_back(name, RomFieldType::RFT_STRING, tabIdx, flags);
+	Field &field = fields.back();
+	field.data.str = nstr;
+	return static_cast<int>(fields.size() - 1);
+}
+
+/**
  * Add string field data.
  * @param name Field name
  * @param str String (must be NULL-terminated)
@@ -923,22 +958,10 @@ int RomFields::addField_string(const char *name, const char *str, unsigned int f
 	}
 
 	// RFT_STRING
-	char * nstr = (str ? strdup(str) : nullptr);
-	// Trim the string if requested.
-	if (nstr && (flags & STRF_TRIM_END)) {
-		trimEnd(nstr);
-		if (nstr[0] == '\0') {
-			// String is now empty. Free it and use nullptr instead.
-			free(nstr);
-			nstr = nullptr;
-		}
-	}
+	char *nstr = (str ? strdup(str) : nullptr);
 
 	RP_D(RomFields);
-	d->fields.emplace_back(name, RomFieldType::RFT_STRING, d->tabIdx, flags);
-	Field &field = d->fields.back();
-	field.data.str = nstr;
-	return static_cast<int>(d->fields.size() - 1);
+	return d->addField_string_int(name, nstr, flags);
 }
 
 /**
@@ -956,7 +979,7 @@ int RomFields::addField_string_sv(const char *name, std::string_view sv, unsigne
 	}
 
 	// RFT_STRING
-	char * nstr;
+	char *nstr;
 	if (unlikely(sv.empty())) {
 		nstr = nullptr;
 	} else {
@@ -968,21 +991,8 @@ int RomFields::addField_string_sv(const char *name, std::string_view sv, unsigne
 		nstr[str_size] = '\0';
 	}
 
-	// Trim the string if requested.
-	if (nstr && (flags & STRF_TRIM_END)) {
-		trimEnd(nstr);
-		if (nstr[0] == '\0') {
-			// String is now empty. Free it and use nullptr instead.
-			free(nstr);
-			nstr = nullptr;
-		}
-	}
-
 	RP_D(RomFields);
-	d->fields.emplace_back(name, RomFieldType::RFT_STRING, d->tabIdx, flags);
-	Field &field = d->fields.back();
-	field.data.str = nstr;
-	return static_cast<int>(d->fields.size() - 1);
+	return d->addField_string_int(name, nstr, flags);
 }
 
 /**
