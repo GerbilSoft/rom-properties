@@ -198,6 +198,11 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 		}
 	}
 
+	// Set the sBIT data.
+	// TODO: 4,4,4 or 3,3,3 if the palette has MD-only color values?
+	static const rp_image::sBIT_t sBIT = {5,5,5,0,0};
+	img->set_sBIT(sBIT);
+
 	img_dgt = img;
 	return img;
 }
