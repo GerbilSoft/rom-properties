@@ -86,6 +86,11 @@ enum class PixelFormat : uint8_t {
 	BGR555,
 	BGR555_PS1,	// Special transparency handling.
 
+	// Sega-specific 15-bit
+	SegaSystemC,	// Special format used on Sega System C,
+			// backwards-compatible with Sega Mega Drive:
+			// xbgr BBBB GGGG RRRR
+
 	// 24-bit
 	RGB888,
 	BGR888,

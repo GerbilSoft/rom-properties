@@ -19,6 +19,7 @@ using LibRpBase::RomFields;
 #include "ImageSizeCalc.hpp"
 #include "img/rp_image.hpp"
 #include "decoder/ImageDecoder_Linear.hpp"
+#include "decoder/PixelConversion.hpp"
 
 // C++ STL classes
 #include <string>
@@ -155,8 +156,7 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 		return img;
 	}
 
-	// Convert the palette from indexed to an actual palette.
-	// NOTE: Some known DGT images do use indexes over 256, so we have to use a 64k palette.
+	// Remap the input data to use the correct indexes, with byteswapping.
 	vector<uint32_t> palette;
 	palette.resize(65536);
 	for (auto p : dgt_palette) {
@@ -167,20 +167,7 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 			return img;
 		}
 
-		// Sega Digitizer uses a custom 15-bit color palette format.
-		// Possibly the same as the Sega System C, and backwards-compatible
-		// with Sega Mega Drive.
-		// TODO: Make this an inline function.
-		// TODO: Verify the results.
-		//    DGT: xbgr BBBB GGGG RRRR
-		// ARGB32: 00000000 RRRRrRRR GGGGgGGG BBBBbBBB
-		const uint16_t src_color = be16_to_cpu(p.color);
-		uint32_t color = 0xFF000000U;
-		color |= ((src_color & 0x000F) << 20) | ((src_color & 0x1000) <<  7) | ((src_color & 0x000E) << 15);	// R
-		color |= ((src_color & 0x00F0) <<  8) | ((src_color & 0x2000) >>  2) | ((src_color & 0x00E0) <<  3);	// G
-		color |= ((src_color & 0x0F00) >>  4) | ((src_color & 0x4000) >> 11) | ((src_color & 0x0E00) >>  9);	// B
-
-		palette[index] = color;
+		palette[index] = PixelConversion::SegaSystemC_to_ARGB32(be16_to_cpu(p.color));
 	}
 
 	// Calculate the expected size.
@@ -192,21 +179,26 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 	}
 
 	// Read the image data.
-	auto buf = aligned_uptr<uint8_t>(16, expected_size);
+	auto buf = aligned_uptr<uint16_t>(16, expected_size / sizeof(uint16_t));
 	size = file->seekAndRead(texDataStartAddr, buf.get(), expected_size);
 	if (size != expected_size) {
 		// Read error.
 		return img;
 	}
 
-	// Decode the image.
-	// FIXME: Image data is 16-bit palette indexes, not 8-bit!
-	img = ImageDecoder::fromLinearCI8(ImageDecoder::PixelFormat::Host_xRGB32,
-		imageHeader.width, imageHeader.height,
-		buf.get(), expected_size,
-		palette.data(), palette.size() * sizeof(uint32_t));
-	img_dgt = img;
+	// FIXME: Add fromLinearCI16().
+	// Cannot use fromLinear16() because it doesn't take a palette parameter.
+	const uint16_t *pSrc = buf.get();
+	img = std::make_shared<rp_image>(imageHeader.width, imageHeader.height, rp_image::Format::ARGB32);
+	for (int y = 0; y < imageHeader.height; y++) {
+		// TODO: Optimize by using pointer arithmetic. (probably after adding fromLinearCI16())
+		uint32_t *pDest = static_cast<uint32_t*>(img->scanLine(y));
+		for (int x = 0; x < imageHeader.width; x++, pSrc++, pDest++) {
+			*pDest = palette[be16_to_cpu(*pSrc)];
+		}
+	}
 
+	img_dgt = img;
 	return img;
 }
 
