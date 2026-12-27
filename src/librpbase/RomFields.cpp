@@ -962,7 +962,7 @@ int RomFields::addField_string_sv(const char *name, std::string_view sv, unsigne
 	} else {
 		// std::string_view is not necessarily NULL-terminated,
 		// so we have to memcpy() the string and add a NULL terminator.
-		size_t str_size = sv.size();
+		const size_t str_size = sv.size();
 		nstr = static_cast<char*>(malloc(str_size + 1));
 		memcpy(nstr, sv.data(), str_size);
 		nstr[str_size] = '\0';
