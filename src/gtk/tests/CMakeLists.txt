@@ -61,6 +61,10 @@ IF(BUILD_XFCE)
 		${SortFuncsTest_GTK_COMMON_SRCS} ${SortFuncsTest_GTK_COMMON_H}
 		${SortFuncsTest_GTK3_SRCS} ${SortFuncsTest_GTK3_H}
 		)
+	DO_SPLIT_DEBUG(SortFuncsTest_gtk2)
+	SET_WINDOWS_SUBSYSTEM(SortFuncsTest_gtk2 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(SortFuncsTest_gtk2 wmain OFF)
+
 	ADD_DEPENDENCIES(SortFuncsTest_gtk2 rom-properties-glib_mkenums)
 	TARGET_LINK_LIBRARIES(SortFuncsTest_gtk2 PRIVATE rptest)
 	#TARGET_LINK_LIBRARIES(SortFuncsTest_gtk2 PRIVATE GdkPixbuf2::gdkpixbuf2)
@@ -69,6 +73,10 @@ IF(BUILD_XFCE)
 	LIST(APPEND GTK_TESTS SortFuncsTest_gtk2)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk2 RomDataViewTest.cpp)
+	DO_SPLIT_DEBUG(RomDataViewTest_gtk2)
+	SET_WINDOWS_SUBSYSTEM(RomDataViewTest_gtk2 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(RomDataViewTest_gtk2 wmain OFF)
+
 	SET(RomDataViewTest_gtk2_XVFB ON)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk2 PRIVATE rptest romdata)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk2 PUBLIC GTK2::gtk GTK2::gdk GTK2::pango)
@@ -80,6 +88,10 @@ IF(BUILD_GTK3)
 		${SortFuncsTest_GTK_COMMON_SRCS} ${SortFuncsTest_GTK_COMMON_H}
 		${SortFuncsTest_GTK3_SRCS} ${SortFuncsTest_GTK3_H}
 		)
+	DO_SPLIT_DEBUG(SortFuncsTest_gtk3)
+	SET_WINDOWS_SUBSYSTEM(SortFuncsTest_gtk3 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(SortFuncsTest_gtk3 wmain OFF)
+
 	ADD_DEPENDENCIES(SortFuncsTest_gtk3 rom-properties-glib_mkenums)
 	TARGET_LINK_LIBRARIES(SortFuncsTest_gtk3 PRIVATE rptest)
 	#TARGET_LINK_LIBRARIES(SortFuncsTest_gtk3 PRIVATE Cairo::gobject)
@@ -88,6 +100,10 @@ IF(BUILD_GTK3)
 	LIST(APPEND GTK_TESTS SortFuncsTest_gtk3)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk3 RomDataViewTest.cpp)
+	DO_SPLIT_DEBUG(RomDataViewTest_gtk3)
+	SET_WINDOWS_SUBSYSTEM(RomDataViewTest_gtk3 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(RomDataViewTest_gtk3 wmain OFF)
+
 	SET(RomDataViewTest_gtk3_XVFB ON)
 	SET(RomDataViewTest_gtk3_XVFB_ARGS -s "-extension MIT-SHM")
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk3 PRIVATE rptest romdata)
@@ -99,6 +115,10 @@ IF(BUILD_GTK4)
 		${SortFuncsTest_GTK_COMMON_SRCS} ${SortFuncsTest_GTK_COMMON_H}
 		${SortFuncsTest_GTK4_SRCS} ${SortFuncsTest_GTK4_H}
 		)
+	DO_SPLIT_DEBUG(SortFuncsTest_gtk4)
+	SET_WINDOWS_SUBSYSTEM(SortFuncsTest_gtk4 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(SortFuncsTest_gtk4 wmain OFF)
+
 	ADD_DEPENDENCIES(SortFuncsTest_gtk4 rom-properties-glib_mkenums)
 	TARGET_LINK_LIBRARIES(SortFuncsTest_gtk4 PRIVATE rptest)
 	#TARGET_LINK_LIBRARIES(SortFuncsTest_gtk4 PRIVATE Cairo::gobject)
@@ -107,6 +127,10 @@ IF(BUILD_GTK4)
 	LIST(APPEND GTK_TESTS SortFuncsTest_gtk4)
 
 	ADD_EXECUTABLE(RomDataViewTest_gtk4 RomDataViewTest.cpp)
+	DO_SPLIT_DEBUG(RomDataViewTest_gtk4)
+	SET_WINDOWS_SUBSYSTEM(RomDataViewTest_gtk4 CONSOLE)
+	SET_WINDOWS_ENTRYPOINT(RomDataViewTest_gtk4 wmain OFF)
+
 	SET(RomDataViewTest_gtk4_XVFB ON)
 	SET(RomDataViewTest_gtk4_XVFB_ARGS -s "-extension MIT-SHM")
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk4 PRIVATE rptest romdata)
@@ -115,10 +139,6 @@ IF(BUILD_GTK4)
 ENDIF(BUILD_GTK4)
 
 FOREACH(_target ${GTK_TESTS})
-	DO_SPLIT_DEBUG(${_target})
-	SET_WINDOWS_SUBSYSTEM(${_target} CONSOLE)
-	SET_WINDOWS_ENTRYPOINT(${_target} wmain OFF)
-
 	IF(USE_XVFB AND ${_target}_XVFB)
 		# Use Xvfb for this test.
 		ADD_TEST(NAME ${_target} COMMAND ${XVFB_RUN} -a ${${_target}_XVFB_ARGS} $<TARGET_FILE:${_target}> --gtest_brief)
