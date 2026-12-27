@@ -599,7 +599,7 @@ int RomMetaData::addMetaData_uint(Property name, unsigned int value)
  * it will be overwritten.
  *
  * @param name Property name
- * @param str String value
+ * @param str String value (must be NULL-terminated)
  * @param flags Formatting flags
  * @return Metadata index, or -1 on error.
  */
@@ -611,6 +611,60 @@ int RomMetaData::addMetaData_string(Property name, const char *str, unsigned int
 	}
 
 	char *const nstr = strdup(str);
+	// Trim the string if requested.
+	if (nstr && (flags & STRF_TRIM_END)) {
+		trimEnd(nstr);
+		if (nstr[0] == '\0') {
+			// String is now empty. Ignore it.
+			free(nstr);
+			return -1;
+		}
+	}
+
+	RP_D(RomMetaData);
+	MetaData *const pMetaData = d->addProperty(name);
+	assert(pMetaData != nullptr);
+	if (!pMetaData) {
+		free(nstr);
+		return -1;
+	}
+
+	// Make sure this is a string property.
+	assert(pMetaData->type == PropertyType::String);
+	if (pMetaData->type != PropertyType::String) {
+		// TODO: Delete the property in this case?
+		pMetaData->data.str = nullptr;
+		free(nstr);
+		return -1;
+	}
+
+	pMetaData->data.str = nstr;
+	return d->map_metaData[static_cast<size_t>(name)];
+}
+
+/**
+ * Add a string metadata property. (std::string_view version)
+ *
+ * If a metadata property with the same name already exists,
+ * it will be overwritten.
+ *
+ * @param name Property name
+ * @param str String value
+ * @param flags Formatting flags
+ * @return Metadata index, or -1 on error.
+ */
+int RomMetaData::addMetaData_string_sv(Property name, std::string_view sv, unsigned int flags)
+{
+	if (sv.empty()) {
+		// Ignore empty strings.
+		return -1;
+	}
+
+	const size_t str_size = sv.size();
+	char *const nstr = static_cast<char*>(malloc(str_size + 1));
+	memcpy(nstr, sv.data(), str_size);
+	nstr[str_size] = '\0';
+
 	// Trim the string if requested.
 	if (nstr && (flags & STRF_TRIM_END)) {
 		trimEnd(nstr);

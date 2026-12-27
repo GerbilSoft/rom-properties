@@ -23,6 +23,7 @@
 // C++ includes
 #include <string>
 #include <vector>
+#include "rp-string_view.hpp"
 
 namespace LibRpBase {
 
@@ -339,14 +340,27 @@ public:
 	 * it will be overwritten.
 	 *
 	 * @param name Property name
-	 * @param str String value
+	 * @param str String value (must be NULL-terminated)
 	 * @param flags Formatting flags
 	 * @return Metadata index, or -1 on error.
 	 */
 	int addMetaData_string(Property name, const char *str, unsigned int flags = 0);
 
 	/**
-	 * Add a string metadata property.
+	 * Add a string metadata property. (std::string_view version)
+	 *
+	 * If a metadata property with the same name already exists,
+	 * it will be overwritten.
+	 *
+	 * @param name Property name
+	 * @param str String value
+	 * @param flags Formatting flags
+	 * @return Metadata index, or -1 on error.
+	 */
+	int addMetaData_string_sv(Property name, std::string_view sv, unsigned int flags = 0);
+
+	/**
+	 * Add a string metadata property. (std::string version)
 	 *
 	 * If a metadata property with the same name already exists,
 	 * it will be overwritten.
@@ -362,7 +376,7 @@ public:
 			// Ignore empty strings.
 			return -1;
 		}
-		return addMetaData_string(name, str.c_str(), flags);
+		return addMetaData_string_sv(name, str, flags);
 	}
 
 	// NOTE: This is the same as RomFields::Base.
