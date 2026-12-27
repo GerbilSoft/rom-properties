@@ -306,7 +306,7 @@ TEST_F(RomDataViewTest, RFT_STRING)
 	static const char s_field_value[] = "Test string! omgwtflolbbq";
 
 	RomFields *const fields = m_romData->getWritableFields();
-	fields->addField_string(s_field_desc, s_field_value);
+	fields->addField_string_sv(s_field_desc, s_field_value);
 
 	/** Verify the GTK widgets. **/
 
