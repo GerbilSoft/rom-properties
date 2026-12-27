@@ -222,6 +222,7 @@ so administrator access is required.
 | Microsoft Xbox XPR       |       Yes      |    Yes   |
 | PowerVR 3.0.0            |       Yes      |    Yes   |
 | Quite OK Image Format    |       Yes      |    Yes   |
+| Sega Digitizer 3         |       Yes      |    Yes   |
 | Sega PVR/GVR/SVR         |       Yes      |    Yes   |
 | Sony PlayStation TIM     |       Yes      |    Yes   |
 | TrueVision TGA           |       Yes      |    Yes   |
@@ -551,3 +552,5 @@ under CC-BY 4.0.
   NES-related formats, including NSF, NSF2, and NSFe.
 * [vgmrips.net](https://vgmrips.net/) for test files and .ay file format information.
 * [ocremix.org](https://ocremix.org/) for test files and .kss file format information.
+* [MorsGames/DeDigitizer](https://github.com/MorsGames/DeDigitizer) for Sega Digitizer
+  file format information.
