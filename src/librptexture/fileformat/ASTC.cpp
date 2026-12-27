@@ -1,6 +1,6 @@
 /***************************************************************************
  * ROM Properties Page shell extension. (librptexture)                     *
- * ASTC.hpp: ASTC image reader.                                            *
+ * ASTC.cpp: ASTC image reader.                                            *
  *                                                                         *
  * Copyright (c) 2017-2026 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
@@ -153,18 +153,11 @@ rp_image_const_ptr ASTC::Private::loadImage(void)
 	// The texture data is located directly after the header.
 	const unsigned int texDataStartAddr = static_cast<unsigned int>(sizeof(astcHeader));
 
-	// Seek to the start of the texture data.
-	int ret = file->seek(texDataStartAddr);
-	if (ret != 0) {
-		// Seek error.
-		return img;
-	}
-
 	// Read the texture data.
 	auto buf = aligned_uptr<uint8_t>(16, expected_size);
-	size_t size = file->read(buf.get(), expected_size);
+	size_t size = file->seekAndRead(texDataStartAddr, buf.get(), expected_size);
 	if (size != expected_size) {
-		// Read error.
+		// Seek and/or read error.
 		return img;
 	}
 

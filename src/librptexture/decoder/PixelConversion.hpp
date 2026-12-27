@@ -481,6 +481,29 @@ static inline CONSTEXPR_MULTILINE uint32_t BGR555_to_ARGB32(uint16_t px16)
 	return px32;
 }
 
+/**
+ * Convert a Sega System C pixel to ARGB32.
+ * Similar to 4-bit color, but has an extra bit in the high nybble.
+ * (Backwards-compatible with Sega Mega Drive.)
+ * @param px16 Sega System C pixel (Must be host-endian.)
+ * @return ARGB32 pixel
+ */
+static inline CONSTEXPR_MULTILINE uint32_t SegaSystemC_to_ARGB32(uint16_t px16)
+{
+	// Sega Digitizer uses a custom 15-bit color palette format.
+	// Possibly the same as the Sega System C, and backwards-compatible
+	// with Sega Mega Drive.
+	// TODO: Verify the results.
+
+	//    DGT: xbgrBBBB GGGGRRRR
+	// ARGB32: 00000000 RRRRrRRR GGGGgGGG BBBBbBBB
+	uint32_t px32 = 0xFF000000U;
+	px32 |= ((px16 & 0x000F) << 20) | ((px16 & 0x1000) <<  7) | ((px16 & 0x000E) << 15);	// R
+	px32 |= ((px16 & 0x00F0) <<  8) | ((px16 & 0x2000) >>  2) | ((px16 & 0x00E0) <<  3);	// G
+	px32 |= ((px16 & 0x0F00) >>  4) | ((px16 & 0x4000) >> 11) | ((px16 & 0x0E00) >>  9);	// B
+	return px32;
+}
+
 /** 32-bit RGB **/
 
 /**

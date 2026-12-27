@@ -143,6 +143,7 @@ image/x-ps1-tim				# PlayStationTIM
 image/x-pvr				# PowerVR3
 image/x-qoi				# Qoi
 image/qoi				# Qoi
+image/x-sega-digitizer-3		# SegaDigitizer
 image/x-sega-pvr			# SegaPVR
 image/x-sega-gvr			# SegaPVR
 image/x-sega-svr			# SegaPVR
