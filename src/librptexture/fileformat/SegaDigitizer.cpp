@@ -175,8 +175,8 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 		//    DGT: xbgr BBBB GGGG RRRR
 		// ARGB32: 00000000 RRRRrRRR GGGGgGGG BBBBbBBB
 		const uint16_t src_color = be16_to_cpu(p.color);
-		uint32_t color = 0;
-		color  = ((src_color & 0x000F) << 20) | ((src_color & 0x1000) <<  7) | ((src_color & 0x000E) << 15);	// R
+		uint32_t color = 0xFF000000U;
+		color |= ((src_color & 0x000F) << 20) | ((src_color & 0x1000) <<  7) | ((src_color & 0x000E) << 15);	// R
 		color |= ((src_color & 0x00F0) <<  8) | ((src_color & 0x2000) >>  2) | ((src_color & 0x00E0) <<  3);	// G
 		color |= ((src_color & 0x0F00) >>  4) | ((src_color & 0x4000) >> 11) | ((src_color & 0x0E00) >>  9);	// B
 
