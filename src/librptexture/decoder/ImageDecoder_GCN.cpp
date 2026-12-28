@@ -687,4 +687,153 @@ rp_image_ptr fromGcnRGBA8(int width, int height,
 	return img;
 }
 
+/**
+ * Convert a GameCube CI14x2 image to rp_image.
+ * @param px_format 16-bit pixel format
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf CI14x2 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)*2]
+ * @param pal_buf Palette buffer
+ * @param pal_siz Size of palette data [must be >= 16384*2]
+ * @return rp_image, or nullptr on error.
+ */
+rp_image_ptr fromGcnCI14x2(PixelFormat px_format,
+	int width, int height,
+	const uint8_t *RESTRICT img_buf, size_t img_siz,
+	const uint16_t *RESTRICT pal_buf, size_t pal_siz)
+{
+	rp_image_ptr img;
+
+	// Verify parameters.
+	assert(img_buf != nullptr);
+	assert(pal_buf != nullptr);
+	assert(width > 0);
+	assert(height > 0);
+	assert(img_siz >= (((size_t)width * (size_t)height) * 2));
+	assert(pal_siz >= 16384*2);
+	if (!img_buf || !pal_buf || width <= 0 || height <= 0 ||
+	    img_siz < (((size_t)width * (size_t)height) * 2) || pal_siz < 16384*2)
+	{
+		return img;
+	}
+
+	// NOTE: Not using BlitTile<> here due to BlitTile<> not supporting CI14x2.
+	// We'll set up constants similar to BlitTile<> to prevent confusion.
+	static constexpr unsigned int tileW = 4;
+	static constexpr unsigned int tileH = 4;
+
+	// GameCube CI14x2 uses 4x4 tiles.
+	assert(width % tileW == 0);
+	assert(height % tileH == 0);
+	if (width % tileW != 0 || height % tileH != 0) {
+		return img;
+	}
+
+	// Create an rp_image.
+	// NOTE: CI14x2 exceeds the 256-color palette used by CI8,
+	// so we'll have to convert it to ARGB32 instead of using
+	// a CI8 destination buffer.
+	img = std::make_shared<rp_image>(width, height, rp_image::Format::ARGB32);
+	if (!img->isValid()) {
+		// Could not allocate the image.
+		img.reset();
+		return img;
+	}
+
+	// Convert the palette.
+	// TODO: Optimize using pointers instead of indexes?
+	// NOTE: No tr_idx since we're using ARGB32.
+	array<uint32_t, 16384> palette;
+
+	switch (px_format) {
+		default:
+			assert(!"Palette format not supported!");
+			return img;
+
+		case PixelFormat::RGB5A3:
+			for (unsigned int i = 0; i < palette.size(); i += 2) {
+				palette[i] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i+1] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+			}
+			break;
+
+		case PixelFormat::RGB565:
+			for (unsigned int i = 0; i < palette.size(); i += 2) {
+				palette[i] = RGB565_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i+1] = RGB565_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+			}
+			break;
+
+		case PixelFormat::A8L8:	// IA8
+			for (unsigned int i = 0; i < palette.size(); i += 2) {
+				palette[i] = A8L8_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i+1] = A8L8_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+			}
+			break;
+	}
+
+	// Calculate the total number of tiles.
+	const unsigned int tilesX = static_cast<unsigned int>(width / 4);
+	const unsigned int tilesY = static_cast<unsigned int>(height / 4);
+
+	// Tile pointer
+	// NOTE: BlitTile<> only works with CI8 or CI4, so we'll have to
+	// reimplement it ourselves here.
+	const array<uint16_t, tileW*tileH> *pTileBuf = reinterpret_cast<const array<uint16_t, tileW*tileH>*>(img_buf);
+
+	for (unsigned int y = 0; y < tilesY; y++) {
+		for (unsigned int x = 0; x < tilesX; x++) {
+			// Go to the first pixel for this tile.
+			const int stride_px = (img->stride() / sizeof(uint32_t));
+			uint32_t *pImgBuf = static_cast<uint32_t*>(img->bits());
+			pImgBuf += (y * tileW) * stride_px;
+			pImgBuf += (x * tileH);
+			const uint16_t *p = pTileBuf->data();
+			for (unsigned int yy = tileW; yy > 0; yy--) {
+				// Unrolling 4 pixels per tile here.
+				pImgBuf[0] = palette[be16_to_cpu(p[0]) & 0x3FFF];
+				pImgBuf[1] = palette[be16_to_cpu(p[1]) & 0x3FFF];
+				pImgBuf[2] = palette[be16_to_cpu(p[2]) & 0x3FFF];
+				pImgBuf[3] = palette[be16_to_cpu(p[3]) & 0x3FFF];
+
+				pImgBuf += stride_px;
+			}
+
+			// Next tile.
+			pTileBuf++;
+		}
+	}
+
+	// Set the sBIT metadata.
+	// NOTE: Pixels may be RGB555 or ARGB4444.
+	// We'll use 555 for RGB, and 4 for alpha.
+	// TODO: Check for alpha?
+	static const rp_image::sBIT_t sBIT = {5,5,5,0,4};
+	img->set_sBIT(sBIT);
+
+#if 0
+	// Tile pointer
+	const array<uint8_t, 8*4> *pTileBuf = reinterpret_cast<const array<uint8_t, 8*4>*>(img_buf);
+
+	for (unsigned int y = 0; y < tilesY; y++) {
+		for (unsigned int x = 0; x < tilesX; x++) {
+			// Decode the current tile.
+			ImageDecoderPrivate::BlitTile<uint8_t, 8, 4>(img.get(), *pTileBuf, x, y);
+			pTileBuf++;
+		}
+	}
+
+	// Set the sBIT metadata.
+	// NOTE: Pixels may be RGB555 or ARGB4444.
+	// We'll use 555 for RGB, and 4 for alpha.
+	// TODO: Set alpha to 0 if no translucent pixels were found.
+	static const rp_image::sBIT_t sBIT = {5,5,5,0,4};
+	img->set_sBIT(sBIT);
+#endif
+
+	// Image has been converted.
+	return img;
+}
+
 } }

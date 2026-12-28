@@ -453,6 +453,18 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
+		case TPL_TEXTUREFORMAT_CI14x2:	// CI14x2, 4x4 tiles
+			assert(!palette.empty());
+			if (palette.empty()) {
+				return img;
+			}
+
+			img = ImageDecoder::fromGcnCI14x2(px_format,
+				tiled_width, tiled_height,
+				buf.get(), expected_size,
+				palette.data(), palette.size() * sizeof(uint16_t));
+			break;
+
 		case TPL_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			img = ImageDecoder::fromDXT1_GCN(
 				tiled_width, tiled_height,

@@ -112,4 +112,22 @@ ATTR_ACCESS_SIZE(read_only, 3, 4)
 rp_image_ptr fromGcnRGBA8(int width, int height,
 	const uint8_t *img_buf, size_t img_siz);
 
+/**
+ * Convert a GameCube CI14x2 image to rp_image.
+ * @param px_format 16-bit pixel format
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf CI14x2 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)*2]
+ * @param pal_buf Palette buffer
+ * @param pal_siz Size of palette data [must be >= 16384*2]
+ * @return rp_image, or nullptr on error.
+ */
+ATTR_ACCESS_SIZE(read_only, 4, 5)
+//ATTR_ACCESS_SIZE(read_only, 6, 7)	// FIXME: Causes a false-positive stringop-overread
+rp_image_ptr fromGcnCI14x2(PixelFormat px_format,
+	int width, int height,
+	const uint8_t *RESTRICT img_buf, size_t img_siz,
+	const uint16_t *RESTRICT pal_buf, size_t pal_siz);
+
 } }
