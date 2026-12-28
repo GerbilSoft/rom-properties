@@ -658,8 +658,8 @@ rp_image_ptr fromGcnRGBA8(int width, int height,
 			pImgBuf += (x * tileH);
 			const uint8_t *pAR = pTileBufAR->data();
 			const uint8_t *pGB = pTileBufGB->data();
-			for (unsigned int yy = tileW; yy > 0; yy--) {
-				for (unsigned int xx = tileH; xx > 0; xx--) {
+			for (unsigned int yy = tileH; yy > 0; yy--) {
+				for (unsigned int xx = tileW; xx > 0; xx--) {
 					pImgBuf->a = pAR[0];
 					pImgBuf->r = pAR[1];
 					pImgBuf->g = pGB[0];
