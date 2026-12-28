@@ -310,6 +310,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 	// Read the palette, if necessary.
 	rp::uvector<uint16_t> palette;
+	ImageDecoder::PixelFormat px_format = ImageDecoder::PixelFormat::Unknown;
 	if (tex->paletteHeader.data_offset != 0) {
 		// Sanity check: Verify number of palette entries.
 		unsigned int max_palette_entries;
@@ -326,6 +327,23 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				break;
 			case TPL_TEXTUREFORMAT_CI14x2:
 				max_palette_entries = (1U << 14);
+				break;
+		}
+
+		// Determine the pixel format.
+		switch (tex->paletteHeader.format) {
+			default:
+				assert(!"Not a supported palette format!");
+				return img;
+
+			case TPL_PALETTEFORMAT_IA8:
+				px_format = ImageDecoder::PixelFormat::L8A8;
+				break;
+			case TPL_PALETTEFORMAT_RGB565:
+				px_format = ImageDecoder::PixelFormat::RGB565;
+				break;
+			case TPL_PALETTEFORMAT_RGB5A3:
+				px_format = ImageDecoder::PixelFormat::RGB5A3;
 				break;
 		}
 
@@ -404,8 +422,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				return img;
 			}
 
-			// TODO: Specify the palette format?
-			img = ImageDecoder::fromGcnCI4(
+			img = ImageDecoder::fromGcnCI4(px_format,
 				tiled_width, tiled_height,
 				buf.get(), expected_size,
 				palette.data(), palette.size() * sizeof(uint16_t));
@@ -417,8 +434,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				return img;
 			}
 
-			// TODO: Specify the palette format?
-			img = ImageDecoder::fromGcnCI8(
+			img = ImageDecoder::fromGcnCI8(px_format,
 				tiled_width, tiled_height,
 				buf.get(), expected_size,
 				palette.data(), palette.size() * sizeof(uint16_t));

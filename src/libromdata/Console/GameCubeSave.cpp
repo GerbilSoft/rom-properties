@@ -483,7 +483,7 @@ rp_image_const_ptr GameCubeSave::Private::loadIcon(void)
 				// CI8 with a unique palette.
 				// Palette is located immediately after the icon.
 				static constexpr size_t iconsize = CARD_ICON_W * CARD_ICON_H * 1;
-				iconAnimData->frames[i] = ImageDecoder::fromGcnCI8(
+				iconAnimData->frames[i] = ImageDecoder::fromGcnCI8(ImageDecoder::PixelFormat::RGB5A3,
 					CARD_ICON_W, CARD_ICON_H,
 					icondata.get() + iconaddr_cur, iconsize,
 					reinterpret_cast<const uint16_t*>(icondata.get() + iconaddr_cur + iconsize), 256*2);
@@ -504,7 +504,7 @@ rp_image_const_ptr GameCubeSave::Private::loadIcon(void)
 					icondata.get() + (iconsizetotal - (256*2)));
 
 				static constexpr size_t iconsize = CARD_ICON_W * CARD_ICON_H * 1;
-				iconAnimData->frames[i] = ImageDecoder::fromGcnCI8(
+				iconAnimData->frames[i] = ImageDecoder::fromGcnCI8(ImageDecoder::PixelFormat::RGB5A3,
 					CARD_ICON_W, CARD_ICON_H,
 					icondata.get() + iconaddr_cur, iconsize,
 					pal_CI8_shared, 256*2);
@@ -594,8 +594,8 @@ rp_image_const_ptr GameCubeSave::Private::loadBanner(void)
 
 	if ((direntry.bannerfmt & CARD_BANNER_MASK) == CARD_BANNER_RGB) {
 		// Convert the banner from GCN RGB5A3 format to ARGB32.
-		banner = ImageDecoder::fromGcn16(
-			ImageDecoder::PixelFormat::RGB5A3, CARD_BANNER_W, CARD_BANNER_H,
+		banner = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB5A3,
+			CARD_BANNER_W, CARD_BANNER_H,
 			reinterpret_cast<const uint16_t*>(bannerbuf), bannersize);
 	} else {
 		// Read the palette data.
@@ -608,8 +608,10 @@ rp_image_const_ptr GameCubeSave::Private::loadBanner(void)
 		}
 
 		// Convert the banner from GCN CI8 format to CI8.
-		banner = ImageDecoder::fromGcnCI8(CARD_BANNER_W, CARD_BANNER_H,
-			bannerbuf, bannersize, palbuf, sizeof(palbuf));
+		banner = ImageDecoder::fromGcnCI8(ImageDecoder::PixelFormat::RGB5A3,
+			CARD_BANNER_W, CARD_BANNER_H,
+			bannerbuf, bannersize,
+			palbuf, sizeof(palbuf));
 	}
 
 	img_banner = banner;

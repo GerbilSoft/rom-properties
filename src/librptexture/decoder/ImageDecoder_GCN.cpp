@@ -19,11 +19,11 @@ namespace LibRpTexture { namespace ImageDecoder {
 
 /**
  * Convert a GameCube 16-bit image to rp_image.
- * @param px_format 16-bit pixel format.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf RGB5A3 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)*2]
+ * @param px_format 16-bit pixel format
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf RGB5A3 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)*2]
  * @return rp_image, or nullptr on error.
  */
 rp_image_ptr fromGcn16(PixelFormat px_format,
@@ -110,15 +110,17 @@ rp_image_ptr fromGcn16(PixelFormat px_format,
 
 /**
  * Convert a GameCube CI8 image to rp_image.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf CI8 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)]
- * @param pal_buf Palette buffer.
- * @param pal_siz Size of palette data. [must be >= 256*2]
+ * @param px_format 16-bit pixel format
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf CI8 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)]
+ * @param pal_buf Palette buffer
+ * @param pal_siz Size of palette data [must be >= 256*2]
  * @return rp_image, or nullptr on error.
  */
-rp_image_ptr fromGcnCI8(int width, int height,
+rp_image_ptr fromGcnCI8(PixelFormat px_format,
+	int width, int height,
 	const uint8_t *RESTRICT img_buf, size_t img_siz,
 	const uint16_t *RESTRICT pal_buf, size_t pal_siz)
 {
@@ -163,18 +165,47 @@ rp_image_ptr fromGcnCI8(int width, int height,
 	}
 
 	int tr_idx = -1;
-	for (unsigned int i = 0; i < 256; i += 2) {
-		// GCN color format is RGB5A3.
-		palette[i] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i]));
-		if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
-			// Found the transparent color.
-			tr_idx = static_cast<int>(i);
-		}
-		palette[i+1] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
-		if (tr_idx < 0 && ((palette[i+1] >> 24) == 0)) {
-			// Found the transparent color.
-			tr_idx = static_cast<int>(i+1);
-		}
+	switch (px_format) {
+		default:
+			assert(!"Palette format not supported!");
+			return img;
+
+		case PixelFormat::RGB5A3:
+			for (unsigned int i = 0; i < 256; i += 2) {
+				palette[i] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = static_cast<int>(i);
+				}
+				palette[i+1] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+				if (tr_idx < 0 && ((palette[i+1] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = static_cast<int>(i+1);
+				}
+			}
+			break;
+
+		case PixelFormat::RGB565:
+			for (unsigned int i = 0; i < 256; i += 2) {
+				palette[i] = RGB565_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i+1] = RGB565_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+			}
+			break;
+
+		case PixelFormat::L8A8:	// IA8
+			for (unsigned int i = 0; i < 256; i += 2) {
+				palette[i] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = static_cast<int>(i);
+				}
+				palette[i+1] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+				if (tr_idx < 0 && ((palette[i+1] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = static_cast<int>(i+1);
+				}
+			}
+			break;
 	}
 	img->set_tr_idx(tr_idx);
 
@@ -208,10 +239,10 @@ rp_image_ptr fromGcnCI8(int width, int height,
  * Convert a GameCube I8 image to rp_image.
  * NOTE: Uses a grayscale palette.
  * FIXME: Needs verification.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf I8 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)]
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf I8 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)]
  * @return rp_image, or nullptr on error.
  */
 rp_image_ptr fromGcnI8(int width, int height,
@@ -289,15 +320,17 @@ rp_image_ptr fromGcnI8(int width, int height,
 
 /**
  * Convert a GameCube CI4 image to rp_image.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf CI8 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)/2]
- * @param pal_buf Palette buffer.
- * @param pal_siz Size of palette data. [must be >= 16*2]
+ * @param px_format 16-bit pixel format
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf CI8 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)/2]
+ * @param pal_buf Palette buffer
+ * @param pal_siz Size of palette data [must be >= 16*2]
  * @return rp_image, or nullptr on error.
  */
-rp_image_ptr fromGcnCI4(int width, int height,
+rp_image_ptr fromGcnCI4(PixelFormat px_format,
+	int width, int height,
 	const uint8_t *RESTRICT img_buf, size_t img_siz,
 	const uint16_t *RESTRICT pal_buf, size_t pal_siz)
 {
@@ -346,14 +379,38 @@ rp_image_ptr fromGcnCI4(int width, int height,
 	}
 
 	int tr_idx = -1;
-	for (int i = 0; i < 16; i++) {
-		// GCN color format is RGB5A3.
-		palette[i] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i]));
-		if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
-			// Found the transparent color.
-			tr_idx = i;
-		}
+	switch (px_format) {
+		default:
+			assert(!"Palette format not supported!");
+			return img;
+
+		case PixelFormat::RGB5A3:
+			for (int i = 0; i < 16; i++) {
+				palette[i] = RGB5A3_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = i;
+				}
+			}
+			break;
+
+		case PixelFormat::RGB565:
+			for (int i = 0; i < 16; i++) {
+				palette[i] = RGB565_to_ARGB32(be16_to_cpu(pal_buf[i]));
+			}
+			break;
+
+		case PixelFormat::L8A8:	// IA8
+			for (int i = 0; i < 16; i++) {
+				palette[i] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
+					// Found the transparent color.
+					tr_idx = i;
+				}
+			}
+			break;
 	}
+
 	img->set_tr_idx(tr_idx);
 
 	// NOTE: rp_image initializes the palette to 0,
@@ -377,10 +434,10 @@ rp_image_ptr fromGcnCI4(int width, int height,
 /**
  * Convert a GameCube I4 image to rp_image.
  * NOTE: Uses a grayscale palette.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf I8 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)/2]
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf I8 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)/2]
  * @return rp_image, or nullptr on error.
  */
 rp_image_ptr fromGcnI4(int width, int height,
@@ -457,10 +514,10 @@ rp_image_ptr fromGcnI4(int width, int height,
 
 /**
  * Convert a GameCube RGBA8 image to rp_image.
- * @param width Image width.
- * @param height Image height.
- * @param img_buf I8 image buffer.
- * @param img_siz Size of image data. [must be >= (w*h)*4]
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf I8 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)*4]
  * @return rp_image, or nullptr on error.
  */
 rp_image_ptr fromGcnRGBA8(int width, int height,
