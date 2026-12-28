@@ -257,7 +257,6 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 	    tex->textureHeader.width > 32768 || tex->textureHeader.height > 32768)
 	{
 		// Invalid image dimensions.
-		printf("C\n");
 		return img;
 	}
 
