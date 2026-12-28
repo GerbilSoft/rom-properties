@@ -2103,7 +2103,13 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 	::testing::Values(
 		TPL_IMAGE_TEST("RGB565", "RGB565"),
 		TPL_IMAGE_TEST("RGB5A3", "RGB5A3"),
-		ImageDecoderTest_mode("TPL/RGBA8.tpl.gz", "argb-reference.png", "RGBA8"))
+		ImageDecoderTest_mode("TPL/RGBA8.tpl.gz", "argb-reference.png", "RGBA8"),
+		TPL_IMAGE_TEST("CI4-IA8", "CI4"),
+		TPL_IMAGE_TEST("CI4-RGB565", "CI4"),
+		TPL_IMAGE_TEST("CI4-RGB5A3", "CI4"),
+		TPL_IMAGE_TEST("CI8-IA8", "CI8"),
+		TPL_IMAGE_TEST("CI8-RGB565", "CI8"),
+		TPL_IMAGE_TEST("CI8-RGB5A3", "CI8"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
 
