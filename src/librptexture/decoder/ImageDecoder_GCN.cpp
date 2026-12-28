@@ -238,7 +238,6 @@ rp_image_ptr fromGcnCI8(PixelFormat px_format,
 /**
  * Convert a GameCube I8 image to rp_image.
  * NOTE: Uses a grayscale palette.
- * FIXME: Needs verification.
  * @param width Image width
  * @param height Image height
  * @param img_buf I8 image buffer
@@ -262,7 +261,6 @@ rp_image_ptr fromGcnI8(int width, int height,
 	}
 
 	// GameCube I8 uses 8x4 tiles.
-	// FIXME: Verify!
 	assert(width % 8 == 0);
 	assert(height % 4 == 0);
 	if (width % 8 != 0 || height % 4 != 0) {
@@ -436,7 +434,7 @@ rp_image_ptr fromGcnCI4(PixelFormat px_format,
  * NOTE: Uses a grayscale palette.
  * @param width Image width
  * @param height Image height
- * @param img_buf I8 image buffer
+ * @param img_buf I4 image buffer
  * @param img_siz Size of image data [must be >= (w*h)/2]
  * @return rp_image, or nullptr on error.
  */
@@ -506,6 +504,91 @@ rp_image_ptr fromGcnI4(int width, int height,
 	// Set the sBIT metadata.
 	// TODO: Use grayscale instead of RGB.
 	static const rp_image::sBIT_t sBIT = {8,8,8,0,0};
+	img->set_sBIT(sBIT);
+
+	// Image has been converted.
+	return img;
+}
+
+/**
+ * Convert a GameCube IA4 image to rp_image.
+ * NOTE: Uses a grayscale palette.
+ * @param width Image width
+ * @param height Image height
+ * @param img_buf IA4 image buffer
+ * @param img_siz Size of image data [must be >= (w*h)]
+ * @return rp_image, or nullptr on error.
+ */
+rp_image_ptr fromGcnIA4(int width, int height,
+	const uint8_t *img_buf, size_t img_siz)
+{
+	rp_image_ptr img;
+
+	// Verify parameters.
+	assert(img_buf != nullptr);
+	assert(width > 0);
+	assert(height > 0);
+	assert(img_siz >= ((size_t)width * (size_t)height));
+	if (!img_buf || width <= 0 || height <= 0 ||
+	    img_siz < ((size_t)width * (size_t)height))
+	{
+		return img;
+	}
+
+	// GameCube IA4 uses 8x4 tiles.
+	assert(width % 8 == 0);
+	assert(height % 4 == 0);
+	if (width % 8 != 0 || height % 4 != 0) {
+		return img;
+	}
+
+	// Calculate the total number of tiles.
+	const unsigned int tilesX = (unsigned int)(width / 8);
+	const unsigned int tilesY = (unsigned int)(height / 4);
+
+	// Create an rp_image.
+	img = std::make_shared<rp_image>(width, height, rp_image::Format::CI8);
+	if (!img->isValid()) {
+		// Could not allocate the image.
+		img.reset();
+		return img;
+	}
+
+	// Initialize a grayscale+alpha palette.
+	// TODO: Optimize using pointers instead of indexes?
+	uint32_t *const palette = img->palette();
+	assert(img->palette_len() >= 256);
+	if (img->palette_len() < 256) {
+		// Not enough colors...
+		img.reset();
+		return img;
+	}
+
+	// TODO: Combine with fromGcnI8()? The function is virtually identical,
+	// except for the palette and sBIT values.
+	unsigned int i = 0;
+	for (unsigned int A = 0x00000000U; i < 256; A += 0x11000000U) {
+		for (unsigned int L = 0x000000U; L <= 0xFFFFFFU; L += 0x111111U, i++) {
+			palette[i] = A | L;
+		}
+	}
+	// Assume index 0 is the transparent index.
+	img->set_tr_idx(0);
+
+	// Tile pointer.
+	const array<uint8_t, 8*4> *pTileBuf = reinterpret_cast<const array<uint8_t, 8*4>*>(img_buf);
+
+	for (unsigned int y = 0; y < tilesY; y++) {
+		for (unsigned int x = 0; x < tilesX; x++) {
+			// Decode the current tile.
+			ImageDecoderPrivate::BlitTile<uint8_t, 8, 4>(img.get(), *pTileBuf, x, y);
+			pTileBuf++;
+		}
+	}
+
+	// Set the sBIT metadata.
+	// TODO: Use grayscale instead of RGB.
+	static const rp_image::sBIT_t sBIT = {4,4,4,0,4};
 	img->set_sBIT(sBIT);
 
 	// Image has been converted.
