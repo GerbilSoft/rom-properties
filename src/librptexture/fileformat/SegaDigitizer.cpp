@@ -81,7 +81,7 @@ const array<const char*, 1+1> SegaDigitizer::Private::exts = {{
 const array<const char*, 1+1> SegaDigitizer::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
-	"image/astc",
+	"image/x-sega-digitizer-3",
 
 	nullptr
 }};
