@@ -56,9 +56,10 @@ public:
 public:
 	// NintendoTPL headers
 	// TODO: Add support for multiple images?
-	// NOTE: Byteswapped on load.
+	// NOTE: The not-rp::uvector structs are byteswapped on load.
+	// The rp::uvector structs must be byteswapped on access.
 	TPL_FileHeader_t fileHeader;
-	TPL_TextureOffset_t textureOffset;
+	rp::uvector<TPL_TextureOffset_t> textureOffset;
 	TPL_TextureHeader_t textureHeader;
 	TPL_PaletteHeader_t paletteHeader;
 
@@ -101,7 +102,6 @@ NintendoTPL::Private::Private(NintendoTPL *q, const IRpFilePtr &file)
 {
 	// Clear the structs and arrays.
 	memset(&fileHeader, 0, sizeof(fileHeader));
-	memset(&textureOffset, 0, sizeof(textureOffset));
 	memset(&textureHeader, 0, sizeof(textureHeader));
 	memset(&paletteHeader, 0, sizeof(paletteHeader));
 }
@@ -294,24 +294,24 @@ NintendoTPL::NintendoTPL(const IRpFilePtr &file)
 		return;
 	}
 
+	// Assume a maximum of 1,024 images.
+	assert(d->fileHeader.num_textures <= 1024);
+	const unsigned int num_textures = std::min(1024U, d->fileHeader.num_textures);
+	d->textureOffset.resize(num_textures);
+
 	// Texture offset table is immediately after the header.
-	// We only want to read the first image.
-	// (TODO: Support multiple images?)
-	size = d->file->seekAndRead(d->fileHeader.header_size, &d->textureOffset, sizeof(d->textureOffset));
-	if (size != sizeof(d->textureOffset)) {
+	const size_t textureOffset_expected_size = static_cast<size_t>(num_textures) * sizeof(TPL_TextureOffset_t);
+	size = d->file->seekAndRead(d->fileHeader.header_size, d->textureOffset.data(), textureOffset_expected_size);
+	if (size != textureOffset_expected_size) {
 		// Seek and/or read error.
+		d->textureOffset.clear();
 		d->file.reset();
 		return;
 	}
 
-#if SYS_BYTEORDER != SYS_BIG_ENDIAN
-	// Byteswap the texture offset values.
-	d->textureOffset.header_offset = be32_to_cpu(d->textureOffset.header_offset);
-	d->textureOffset.palette_offset = be32_to_cpu(d->textureOffset.palette_offset);
-#endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
-
-	// Read the texture header.
-	size = d->file->seekAndRead(d->textureOffset.header_offset, &d->textureHeader, sizeof(d->textureHeader));
+	// Read the first texture header.
+	const uint32_t tex0_header_offset = be32_to_cpu(d->textureOffset[0].header_offset);
+	size = d->file->seekAndRead(tex0_header_offset, &d->textureHeader, sizeof(d->textureHeader));
 	if (size != sizeof(d->textureHeader)) {
 		// Seek and/or read error.
 		d->file.reset();
@@ -332,7 +332,7 @@ NintendoTPL::NintendoTPL(const IRpFilePtr &file)
 #endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
 
 	// Verify the data offset is after the texture header.
-	if (d->textureHeader.data_offset < d->textureOffset.header_offset) {
+	if (d->textureHeader.data_offset < tex0_header_offset) {
 		// Invalid data offset.
 		d->file.reset();
 		return;
@@ -346,9 +346,10 @@ NintendoTPL::NintendoTPL(const IRpFilePtr &file)
 		return;
 	}
 
-	// Read the palette header if it's present.
-	if (d->textureOffset.palette_offset != 0) {
-		size = d->file->seekAndRead(d->textureOffset.palette_offset, &d->paletteHeader, sizeof(d->paletteHeader));
+	// Read the first texture's palette header if it's present.
+	const uint32_t tex0_palette_offset = be32_to_cpu(d->textureOffset[0].palette_offset);
+	if (tex0_palette_offset != 0) {
+		size = d->file->seekAndRead(tex0_palette_offset, &d->paletteHeader, sizeof(d->paletteHeader));
 		if (size != sizeof(d->paletteHeader)) {
 			// Seek and/or read error.
 			d->file.reset();
@@ -363,7 +364,7 @@ NintendoTPL::NintendoTPL(const IRpFilePtr &file)
 #endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
 
 		// Verify the data offset is after the palette header.
-		if (d->paletteHeader.data_offset < d->textureOffset.palette_offset) {
+		if (d->paletteHeader.data_offset < tex0_palette_offset) {
 			// Invalid data offset.
 			d->file.reset();
 			return;
