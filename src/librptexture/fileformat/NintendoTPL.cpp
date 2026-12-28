@@ -308,7 +308,51 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			break;
 	}
 
-	// TODO: Read the palette, if necessary.
+	// Read the palette, if necessary.
+	rp::uvector<uint16_t> palette;
+	if (tex->paletteHeader.data_offset != 0) {
+		// Sanity check: Verify number of palette entries.
+		unsigned int max_palette_entries;
+		switch (tex->textureHeader.format) {
+			default:
+				assert(!"Not a paletted format!");
+				return img;
+
+			case TPL_TEXTUREFORMAT_CI4:
+				max_palette_entries = 16;
+				break;
+			case TPL_TEXTUREFORMAT_CI8:
+				max_palette_entries = 256;
+				break;
+			case TPL_TEXTUREFORMAT_CI14x2:
+				max_palette_entries = (1U << 14);
+				break;
+		}
+
+		assert(tex->paletteHeader.n_items <= max_palette_entries);
+		if (tex->paletteHeader.n_items > max_palette_entries) {
+			// Too many palette entries.
+			return img;
+		}
+
+		// Read the palette.
+		palette.resize(max_palette_entries);
+		size_t size = file->seekAndRead(tex->paletteHeader.data_offset, palette.data(), max_palette_entries * sizeof(uint16_t));
+		if (size != max_palette_entries * sizeof(uint16_t)) {
+			// Seek and/or read error.
+			return img;
+		}
+
+		// If the specified palette was smaller than the maximum size.
+		// zero out the rest of the palette.
+		if (tex->paletteHeader.n_items < max_palette_entries) {
+			std::fill(palette.begin() + tex->paletteHeader.n_items, palette.end(), 0);
+		}
+
+		// NOTE: The GameCube CI4/CI8 decoder functions automatically
+		// byteswap the palette from big-endian, so we don't need to
+		// do that here.
+	}
 
 	// Read the image data.
 	auto buf = aligned_uptr<uint8_t>(16, expected_size);
@@ -352,6 +396,32 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			img = ImageDecoder::fromGcnRGBA8(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
+			break;
+
+		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
+			assert(!palette.empty());
+			if (palette.empty()) {
+				return img;
+			}
+
+			// TODO: Specify the palette format?
+			img = ImageDecoder::fromGcnCI4(
+				tiled_width, tiled_height,
+				buf.get(), expected_size,
+				palette.data(), palette.size() * sizeof(uint16_t));
+			break;
+
+		case TPL_TEXTUREFORMAT_CI8:	// CI8, 8x8 tiles
+			assert(!palette.empty());
+			if (palette.empty()) {
+				return img;
+			}
+
+			// TODO: Specify the palette format?
+			img = ImageDecoder::fromGcnCI8(
+				tiled_width, tiled_height,
+				buf.get(), expected_size,
+				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
 		case TPL_TEXTUREFORMAT_CMPR:	// S3TC, 2x2 blocks of 4x4 tiles
