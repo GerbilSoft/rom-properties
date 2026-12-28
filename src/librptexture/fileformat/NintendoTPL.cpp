@@ -13,6 +13,7 @@
 
 // Other rom-properties libraries
 #include "libi18n/i18n.hpp"
+#include "librpbase/RomFields.hpp"
 using namespace LibRpFile;
 using LibRpBase::RomFields;
 
@@ -619,8 +620,32 @@ int NintendoTPL::getFields(RomFields *fields) const
 		return -EIO;
 	}
 
-	// TODO: Add fields?
-	return 0;
+	const int initial_count = fields->count();
+	fields->reserve(initial_count + 1);	// Maximum of 1 fiels
+
+	// Does texture 0 have a palette?
+	const Private::TextureHeaders_t *const tex = const_cast<NintendoTPL::Private*>(d)->loadTextureInfo(0);
+	if (tex && tex->paletteHeader.data_offset != 0) {
+		// Palette format
+		static const char paletteFormat_tbl[3][8] = {
+			"IA8",
+			"RGB565",
+			"RGB5A3",
+		};
+
+		const char *const palette_format_title = C_("NintendoTPL", "Palette Format");
+		if (tex->paletteHeader.format < ARRAY_SIZE(paletteFormat_tbl)) {
+			fields->addField_string(palette_format_title,
+				paletteFormat_tbl[tex->paletteHeader.format]);
+		} else {
+			fields->addField_string(palette_format_title,
+				fmt::format(FSTR("{:s} ({:d})"), C_("RomData", "Unknown"), tex->paletteHeader.format));
+		}
+	}
+
+	// Finished reading the field data.
+	// TODO: Add more fields?
+	return (fields->count() - initial_count);
 }
 #endif /* ENABLE_LIBRPBASE_ROMFIELDS */
 
