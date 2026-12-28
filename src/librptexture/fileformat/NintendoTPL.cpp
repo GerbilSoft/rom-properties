@@ -20,6 +20,7 @@ using LibRpBase::RomFields;
 #include "ImageSizeCalc.hpp"
 #include "img/rp_image.hpp"
 #include "decoder/ImageDecoder_GCN.hpp"
+#include "decoder/ImageDecoder_S3TC.hpp"
 #include "decoder/PixelConversion.hpp"
 
 // C++ STL classes
@@ -225,6 +226,12 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
 			img = ImageDecoder::fromGcnRGBA8(
+				tiled_width, tiled_height,
+				buf.get(), expected_size);
+			break;
+
+		case TPL_TEXTUREFORMAT_CMP:	// S3TC, 2x2 blocks of 4x4 tiles
+			img = ImageDecoder::fromDXT1_GCN(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
 			break;
