@@ -100,6 +100,10 @@
   * GTK: Fix potential crashes when using the "Convert to PNG" menu item.
   * GTK2: Fix assertions and saving issues in rp-config.
     * May affect: v2.0 - v2.9?
+  * XboxDisc: Fix a memory leak when viewing Original Xbox ISO images.
+    * Affects: v2.8 - v2.9
+    * Fixes #529: [BUG] Windows Explorer freezing with XISOs
+      * Reported by @20Phoenix.
 
 * Other changes:
   * 64-bit time_t (using the rp_time_t typedef) is now used regardless of

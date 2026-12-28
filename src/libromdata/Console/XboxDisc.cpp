@@ -363,7 +363,7 @@ RomData *XboxDisc::Private::openDefaultExe(ExeType *pExeType)
 			if (pExeType) {
 				*pExeType = ExeType::XBE;
 			}
-			return defaultExeData.release();
+			return defaultExeData.get();
 		}
 	}
 
