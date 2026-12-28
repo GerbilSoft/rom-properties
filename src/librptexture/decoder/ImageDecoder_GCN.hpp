@@ -68,4 +68,17 @@ rp_image_ptr fromGcnCI4(int width, int height,
 	const uint8_t *RESTRICT img_buf, size_t img_siz,
 	const uint16_t *RESTRICT pal_buf, size_t pal_siz);
 
+/**
+ * Convert a GameCube I4 image to rp_image.
+ * NOTE: Uses a grayscale palette.
+ * @param width Image width.
+ * @param height Image height.
+ * @param img_buf I8 image buffer.
+ * @param img_siz Size of image data. [must be >= (w*h)/2]
+ * @return rp_image, or nullptr on error.
+ */
+ATTR_ACCESS_SIZE(read_only, 3, 4)
+rp_image_ptr fromGcnI4(int width, int height,
+	const uint8_t *img_buf, size_t img_siz);
+
 } }

@@ -197,6 +197,18 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			assert(!"Format not supported!");
 			return img;
 
+		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
+			img = ImageDecoder::fromGcnI4(
+				tiled_width, tiled_height,
+				buf.get(), expected_size);
+			break;
+
+		case TPL_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
+			img = ImageDecoder::fromGcnI8(
+				tiled_width, tiled_height,
+				buf.get(), expected_size);
+			break;
+
 		case TPL_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB565,
 				tiled_width, tiled_height,
