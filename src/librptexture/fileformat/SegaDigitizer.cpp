@@ -1,6 +1,6 @@
 /***************************************************************************
  * ROM Properties Page shell extension. (librptexture)                     *
- * SegaDigitizer.cpp: Sega SegaDigitizer 3 image reader.                   *
+ * SegaDigitizer.cpp: Sega Digitizer 3 image reader.                       *
  *                                                                         *
  * Copyright (c) 2017-2026 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
@@ -81,7 +81,7 @@ const array<const char*, 1+1> SegaDigitizer::Private::exts = {{
 const array<const char*, 1+1> SegaDigitizer::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
-	"image/astc",
+	"image/x-sega-digitizer-3",
 
 	nullptr
 }};
@@ -210,7 +210,7 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 /** SegaDigitizer **/
 
 /**
- * Read a Sega Digitizer 3 image image file.
+ * Read a Sega Digitizer 3 image file.
  *
  * A ROM image must be opened by the caller. The file handle
  * will be ref()'d and must be kept open in order to load

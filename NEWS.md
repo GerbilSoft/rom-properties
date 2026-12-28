@@ -9,6 +9,8 @@
       * Requested by @korbosoft.
   * KSS: Konami Sound System format.
   * ZXAY: ZX Spectrum AY-file format.
+  * TPL: Nintendo TPL format for GameCube and Wii. Currently only supports a
+    single texture; multi-texture files will show the first texture.
 
 * New parser features:
   * KhronosKTX2: Add more Vulkan formats. (up to date with 1.4.357)

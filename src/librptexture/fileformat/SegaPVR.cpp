@@ -973,7 +973,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 			for (unsigned int i = 0; i < rgb5a3.size(); i++) {
 				rgb5a3[i] = cpu_to_be16(0x8000 | (i*2) | ((i*2)<<5) | ((i*2)<<10));
 			}
-			img = ImageDecoder::fromGcnCI4(
+			img = ImageDecoder::fromGcnCI4(ImageDecoder::PixelFormat::RGB5A3,
 				pvrHeader.width, pvrHeader.height,
 				buf.get(), expected_size,
 				rgb5a3.data(), rgb5a3.size() * sizeof(uint16_t));
@@ -989,7 +989,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 				rgb5a3[i] = cpu_to_be16(0x8000 | val | (val<<5) | (val<<10));
 			}
 			// FIXME: Untested.
-			img = ImageDecoder::fromGcnCI8(
+			img = ImageDecoder::fromGcnCI8(ImageDecoder::PixelFormat::RGB5A3,
 				pvrHeader.width, pvrHeader.height,
 				buf.get(), expected_size,
 				rgb5a3.data(), rgb5a3.size() * sizeof(uint16_t));

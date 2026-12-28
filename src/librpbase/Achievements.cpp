@@ -20,6 +20,7 @@ using namespace LibRpFile;
 
 // C includes (C++ namespace)
 #include <cassert>
+#include <cstring>
 
 // C++ STL classes
 #include <array>

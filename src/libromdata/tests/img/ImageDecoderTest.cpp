@@ -2095,6 +2095,33 @@ INSTANTIATE_TEST_SUITE_P(TIM, ImageDecoderTest,
 		TIM_IMAGE_TEST("sceap", "CI4"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
+// TPL tests
+#define TPL_IMAGE_TEST(file, format) ImageDecoderTest_mode( \
+			"TPL/" file ".tpl.gz", \
+			"TPL/" file ".png", (format))
+INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
+	::testing::Values(
+		TPL_IMAGE_TEST("I4", "I4"),
+		TPL_IMAGE_TEST("I8", "I8"),
+		TPL_IMAGE_TEST("IA4", "IA4"),
+		TPL_IMAGE_TEST("IA8", "IA8"),
+		TPL_IMAGE_TEST("RGB565", "RGB565"),
+		TPL_IMAGE_TEST("RGB5A3", "RGB5A3"),
+		ImageDecoderTest_mode("TPL/RGBA8.tpl.gz", "argb-reference.png", "RGBA8"),
+		TPL_IMAGE_TEST("CI4-IA8", "CI4"),
+		TPL_IMAGE_TEST("CI4-RGB565", "CI4"),
+		TPL_IMAGE_TEST("CI4-RGB5A3", "CI4"),
+		ImageDecoderTest_mode("TPL/CI8-IA8.tpl.gz", "gray-reference.png", "CI8"),
+		TPL_IMAGE_TEST("CI8-RGB565", "CI8"),
+		TPL_IMAGE_TEST("CI8-RGB5A3", "CI8"),
+		// FIXME: Should be the same as gray-reference.png, but wimgt's encoder made it blocky...
+		TPL_IMAGE_TEST("CI14x2-IA8", "CI14x2"),
+		TPL_IMAGE_TEST("CI14x2-RGB565", "CI14x2"),
+		TPL_IMAGE_TEST("CI14x2-RGB5A3", "CI14x2"),
+		TPL_IMAGE_TEST("CMPR", "DXT1"))
+	, ImageDecoderTest::test_case_suffix_generator);
+
+
 // TODO: NPOT tests for compressed formats. (partial block sizes)
 
 } }

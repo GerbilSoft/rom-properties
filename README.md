@@ -220,6 +220,7 @@ so administrator access is required.
 | Khronos KTX2             |       Yes      |    Yes   |
 | Microsoft DirectDraw DDS |       Yes      |    Yes   |
 | Microsoft Xbox XPR       |       Yes      |    Yes   |
+| Nintendo TPL             |       Yes      |    Yes   |
 | PowerVR 3.0.0            |       Yes      |    Yes   |
 | Quite OK Image Format    |       Yes      |    Yes   |
 | Sega Digitizer 3         |       Yes      |    Yes   |
