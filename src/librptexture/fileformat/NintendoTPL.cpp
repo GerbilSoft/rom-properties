@@ -337,7 +337,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				return img;
 
 			case TPL_PALETTEFORMAT_IA8:
-				px_format = ImageDecoder::PixelFormat::L8A8;
+				px_format = ImageDecoder::PixelFormat::A8L8;
 				break;
 			case TPL_PALETTEFORMAT_RGB565:
 				px_format = ImageDecoder::PixelFormat::RGB565;

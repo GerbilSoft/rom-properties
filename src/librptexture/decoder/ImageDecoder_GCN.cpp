@@ -96,7 +96,7 @@ rp_image_ptr fromGcn16(PixelFormat px_format,
 	switch (px_format) {
 		GCN_16(PixelFormat::RGB5A3, RGB5A3_to_ARGB32, sBIT_5A3)
 		GCN_16(PixelFormat::RGB565, RGB565_to_ARGB32, sBIT_565)
-		GCN_16(PixelFormat::L8A8,   L8A8_to_ARGB32,   sBIT_IA8)
+		GCN_16(PixelFormat::A8L8,   A8L8_to_ARGB32,   sBIT_IA8)
 
 		default:
 			assert(!"Invalid pixel format for this function.");
@@ -192,14 +192,14 @@ rp_image_ptr fromGcnCI8(PixelFormat px_format,
 			}
 			break;
 
-		case PixelFormat::L8A8:	// IA8
+		case PixelFormat::A8L8:	// IA8
 			for (unsigned int i = 0; i < 256; i += 2) {
-				palette[i] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i] = A8L8_to_ARGB32(be16_to_cpu(pal_buf[i]));
 				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
 					// Found the transparent color.
 					tr_idx = static_cast<int>(i);
 				}
-				palette[i+1] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
+				palette[i+1] = A8L8_to_ARGB32(be16_to_cpu(pal_buf[i+1]));
 				if (tr_idx < 0 && ((palette[i+1] >> 24) == 0)) {
 					// Found the transparent color.
 					tr_idx = static_cast<int>(i+1);
@@ -400,9 +400,9 @@ rp_image_ptr fromGcnCI4(PixelFormat px_format,
 			}
 			break;
 
-		case PixelFormat::L8A8:	// IA8
+		case PixelFormat::A8L8:	// IA8
 			for (int i = 0; i < 16; i++) {
-				palette[i] = L8A8_to_ARGB32(be16_to_cpu(pal_buf[i]));
+				palette[i] = A8L8_to_ARGB32(be16_to_cpu(pal_buf[i]));
 				if (tr_idx < 0 && ((palette[i] >> 24) == 0)) {
 					// Found the transparent color.
 					tr_idx = i;
