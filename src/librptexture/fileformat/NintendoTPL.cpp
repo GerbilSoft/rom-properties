@@ -278,7 +278,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
 		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
-		case TPL_TEXTUREFORMAT_CMPR:	// S3TC, 2x2 blocks of 4x4 tiles
+		case TPL_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			tiled_width = ALIGN_BYTES(8, width);
 			tiled_height = ALIGN_BYTES(8, height);
 			expected_size = tiled_width * tiled_height / 2;
@@ -452,7 +452,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
-		case TPL_TEXTUREFORMAT_CMPR:	// S3TC, 2x2 blocks of 4x4 tiles
+		case TPL_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			img = ImageDecoder::fromDXT1_GCN(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
@@ -574,7 +574,7 @@ const char *NintendoTPL::pixelFormat(void) const
 		"I4", "I8", "IA4", "IA8",
 		"RGB565", "RGB5A3", "RGBA8", nullptr,
 		"CI4", "CI8", "CI14x2", nullptr,
-		nullptr, nullptr, "S3TC",
+		nullptr, nullptr, "DXT1",
 	}};
 
 	// Get the pixel format for the first texture.
