@@ -2114,6 +2114,7 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 		ImageDecoderTest_mode("TPL/CI8-IA8.tpl.gz", "gray-reference.png", "CI8"),
 		TPL_IMAGE_TEST("CI8-RGB565", "CI8"),
 		TPL_IMAGE_TEST("CI8-RGB5A3", "CI8"),
+		// FIXME: Should be the same as gray-reference.png, but wimgt's encoder made it blocky...
 		TPL_IMAGE_TEST("CI14x2-IA8", "CI14x2"),
 		TPL_IMAGE_TEST("CI14x2-RGB565", "CI14x2"),
 		TPL_IMAGE_TEST("CI14x2-RGB5A3", "CI14x2"),
