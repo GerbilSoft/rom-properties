@@ -174,7 +174,6 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			break;
 
 		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
-			// TODO
 			tiled_width = ALIGN_BYTES(4, textureHeader.width);
 			tiled_height = ALIGN_BYTES(4, textureHeader.height);
 			expected_size = tiled_width * tiled_height * 4;
@@ -219,6 +218,12 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB5A3,
 				tiled_width, tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), expected_size);
+			break;
+
+		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
+			img = ImageDecoder::fromGcnRGBA8(
+				tiled_width, tiled_height,
+				buf.get(), expected_size);
 			break;
 	}
 

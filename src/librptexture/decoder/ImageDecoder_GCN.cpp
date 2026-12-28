@@ -455,4 +455,96 @@ rp_image_ptr fromGcnI4(int width, int height,
 	return img;
 }
 
+/**
+ * Convert a GameCube RGBA8 image to rp_image.
+ * @param width Image width.
+ * @param height Image height.
+ * @param img_buf I8 image buffer.
+ * @param img_siz Size of image data. [must be >= (w*h)*4]
+ * @return rp_image, or nullptr on error.
+ */
+rp_image_ptr fromGcnRGBA8(int width, int height,
+	const uint8_t *img_buf, size_t img_siz)
+{
+	rp_image_ptr img;
+
+	// Verify parameters.
+	assert(img_buf != nullptr);
+	assert(width > 0);
+	assert(height > 0);
+	assert(img_siz >= (((size_t)width * (size_t)height) * 4));
+	if (!img_buf || width <= 0 || height <= 0 ||
+	    img_siz < (((size_t)width * (size_t)height) * 4))
+	{
+		return img;
+	}
+
+	// NOTE: Not using BlitTile<> here due to the AR/GB split.
+	// We'll set up constants similar to BlitTile<> to prevent confusion.
+	static constexpr unsigned int tileW = 4;
+	static constexpr unsigned int tileH = 4;
+
+	// GameCube ARGB8 uses 4x4 tiles.
+	assert(width % tileW == 0);
+	assert(height % tileH == 0);
+	if (width % tileW != 0 || height % tileH != 0) {
+		return img;
+	}
+
+	// Calculate the total number of tiles.
+	const unsigned int tilesX = (unsigned int)(width / 4);
+	const unsigned int tilesY = (unsigned int)(height / 4);
+
+	// Create an rp_image.
+	img = std::make_shared<rp_image>(width, height, rp_image::Format::ARGB32);
+	if (!img->isValid()) {
+		// Could not allocate the image.
+		img.reset();
+		return img;
+	}
+
+	// Tile pointer
+	// NOTE: ARGB8 uses 64 bytes per 4x4 tile block.
+	// AA RR comes first, followed by GG BB.
+	const array<uint8_t, 32> *pTileBufAR = reinterpret_cast<const array<uint8_t, 32>*>(img_buf);
+	const array<uint8_t, 32> *pTileBufGB = pTileBufAR + 1;
+
+	for (unsigned int y = 0; y < tilesY; y++) {
+		for (unsigned int x = 0; x < tilesX; x++) {
+			// Go to the first pixel for this tile.
+			const int stride_px = (img->stride() / sizeof(uint32_t));
+			argb32_t *pImgBuf = static_cast<argb32_t*>(img->bits());
+			pImgBuf += (y * tileW) * stride_px;
+			pImgBuf += (x * tileH);
+			const uint8_t *pAR = pTileBufAR->data();
+			const uint8_t *pGB = pTileBufGB->data();
+			for (unsigned int yy = tileW; yy > 0; yy--) {
+				for (unsigned int xx = tileH; xx > 0; xx--) {
+					pImgBuf->a = pAR[0];
+					pImgBuf->r = pAR[1];
+					pImgBuf->g = pGB[0];
+					pImgBuf->b = pGB[1];
+
+					pImgBuf++;
+					pAR += 2;
+					pGB += 2;
+				}
+				pImgBuf += (stride_px - tileW);
+			}
+
+			// Next tile.
+			pTileBufAR += 2;
+			pTileBufGB += 2;
+		}
+	}
+
+	// Set the sBIT metadata.
+	// TODO: Check for alpha?
+	static const rp_image::sBIT_t sBIT = {8,8,8,0,8};
+	img->set_sBIT(sBIT);
+
+	// Image has been converted.
+	return img;
+}
+
 } }
