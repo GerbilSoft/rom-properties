@@ -24,9 +24,11 @@ using LibRpBase::RomFields;
 #include "decoder/PixelConversion.hpp"
 
 // C++ STL classes
+#include <map>
 #include <string>
 #include <vector>
 using std::array;
+using std::map;
 using std::string;
 using std::vector;
 
@@ -55,20 +57,31 @@ public:
 	static const TextureInfo textureInfo;
 
 public:
-	// NintendoTPL headers
-	// TODO: Add support for multiple images?
-	// NOTE: The not-rp::uvector structs are byteswapped on load.
-	// The rp::uvector structs must be byteswapped on access.
+	// NintendoTPL file header (byteswapped in the constructor)
 	TPL_FileHeader_t fileHeader;
+	// Texture offset table (*not* byteswapped; byteswap on access!!)
 	rp::uvector<TPL_TextureOffset_t> textureOffset;
-	TPL_TextureHeader_t textureHeader;
-	TPL_PaletteHeader_t paletteHeader;
+
+	// NintendoTPL per-texture headers
+	// Loaded and byteswapped on demand via loadTextureInfo().
+	struct TextureHeaders_t {
+		TPL_TextureHeader_t textureHeader;
+		TPL_PaletteHeader_t paletteHeader;
+	};
+	map<unsigned int, TextureHeaders_t> map_textureHeaders;
 
 	// Decoded image
 	rp_image_ptr img_tpl;
 
 	// Invalid pixel format message
 	mutable string invalid_pixel_format;
+
+	/**
+	 * Load texture information for the specified texture number.
+	 * @param num Texture number
+	 * @return Pointer to TextureHeaders_t on success; nullptr if out of range.
+	 */
+	const TextureHeaders_t *loadTextureInfo(unsigned int num);
 
 	/**
 	 * Load the image.
@@ -103,8 +116,108 @@ NintendoTPL::Private::Private(NintendoTPL *q, const IRpFilePtr &file)
 {
 	// Clear the structs and arrays.
 	memset(&fileHeader, 0, sizeof(fileHeader));
-	memset(&textureHeader, 0, sizeof(textureHeader));
-	memset(&paletteHeader, 0, sizeof(paletteHeader));
+}
+
+/**
+ * Load texture information for the specified texture number.
+ * @param num Texture number
+ * @return Pointer to TextureHeaders_t on success; nullptr if out of range.
+ */
+const NintendoTPL::Private::TextureHeaders_t *NintendoTPL::Private::loadTextureInfo(unsigned int num)
+{
+	// fileHeader must have already been loaded and byteswapped.
+	assert(num < fileHeader.num_textures);
+	if (num >= fileHeader.num_textures) {
+		// Texture number is out of range.
+		return nullptr;
+	}
+
+	// Did we already load this texture's information?
+	auto iter = map_textureHeaders.find(num);
+	if (iter != map_textureHeaders.end()) {
+		// We did! Return it.
+		return &(iter->second);
+	}
+
+	// Initialize the textureHeaders struct for this texture number.
+	TextureHeaders_t &tex = map_textureHeaders[num];
+
+	const uint32_t tex_header_offset = be32_to_cpu(textureOffset[num].header_offset);
+	size_t size = file->seekAndRead(tex_header_offset, &tex.textureHeader, sizeof(tex.textureHeader));
+	if (size != sizeof(tex.textureHeader)) {
+		// Seek and/or read error.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+#if SYS_BYTEORDER != SYS_BIG_ENDIAN
+	// Byteswap the texture header values.
+	tex.textureHeader.height = be16_to_cpu(tex.textureHeader.height);
+	tex.textureHeader.width = be16_to_cpu(tex.textureHeader.width);
+	tex.textureHeader.format = be32_to_cpu(tex.textureHeader.format);
+	tex.textureHeader.data_offset = be32_to_cpu(tex.textureHeader.data_offset);
+	tex.textureHeader.wrap_s = be32_to_cpu(tex.textureHeader.wrap_s);
+	tex.textureHeader.wrap_t = be32_to_cpu(tex.textureHeader.wrap_t);
+	tex.textureHeader.min_filter = be32_to_cpu(tex.textureHeader.min_filter);
+	tex.textureHeader.mag_filter = be32_to_cpu(tex.textureHeader.mag_filter);
+	tex.textureHeader.lod_bias = bef32_to_cpu(tex.textureHeader.lod_bias);
+#endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
+
+	// Verify the data offset is after the texture header.
+	if (tex.textureHeader.data_offset < tex_header_offset) {
+		// Invalid data offset.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+	// Verify the data offset is not past the file size.
+	// TODO: Calculate expected data size.
+	const off64_t file_size = file->size();
+	if (static_cast<off64_t>(tex.textureHeader.data_offset) >= file_size) {
+		// File is too small.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+	// Read the first texture's palette header if it's present.
+	const uint32_t tex_palette_offset = be32_to_cpu(textureOffset[num].palette_offset);
+	if (tex_palette_offset == 0) {
+		// No palette. Zero out the header and return.
+		memset(&tex.paletteHeader, 0, sizeof(tex.paletteHeader));
+		return &tex;
+	}
+
+	size = file->seekAndRead(tex_palette_offset, &tex.paletteHeader, sizeof(tex.paletteHeader));
+	if (size != sizeof(tex.paletteHeader)) {
+		// Seek and/or read error.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+#if SYS_BYTEORDER != SYS_BIG_ENDIAN
+	// Byteswap the palette header values.
+	tex.paletteHeader.n_items = be16_to_cpu(tex.paletteHeader.n_items);
+	tex.paletteHeader.format = be32_to_cpu(tex.paletteHeader.format);
+	tex.paletteHeader.data_offset = be32_to_cpu(tex.paletteHeader.data_offset);
+#endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
+
+	// Verify the data offset is after the palette header.
+	if (tex.paletteHeader.data_offset < tex_palette_offset) {
+		// Invalid data offset.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+	// Verify the data offset is not past the file size.
+	// TODO: Calculate expected data size.
+	if (static_cast<off64_t>(tex.paletteHeader.data_offset) >= file_size) {
+		// File is too small.
+		map_textureHeaders.erase(num);
+		return nullptr;
+	}
+
+	// Headers loaded.
+	return &tex;
 }
 
 /**
@@ -125,13 +238,23 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 		return img;
 	}
 
+	// TODO: Handle more than texture number 0.
+
+	// Get the texture headers for texture number 0.
+	const TextureHeaders_t *const tex = loadTextureInfo(0);
+	assert(tex != nullptr);
+	if (!tex) {
+		// Unable to load the texture headers...
+		return img;
+	}
+
 	// Sanity check: Maximum image dimensions of 32768x32768.
-	assert(textureHeader.width > 0);
-	assert(textureHeader.height > 0);
-	assert(textureHeader.width <= 32768);
-	assert(textureHeader.height <= 32768);
-	if (textureHeader.width == 0 || textureHeader.height == 0 ||
-	    textureHeader.width > 32768 || textureHeader.height > 32768)
+	assert(tex->textureHeader.width > 0);
+	assert(tex->textureHeader.height > 0);
+	assert(tex->textureHeader.width <= 32768);
+	assert(tex->textureHeader.height <= 32768);
+	if (tex->textureHeader.width == 0 || tex->textureHeader.height == 0 ||
+	    tex->textureHeader.width > 32768 || tex->textureHeader.height > 32768)
 	{
 		// Invalid image dimensions.
 		printf("C\n");
@@ -146,8 +269,10 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 	// Calculate the expected size based on the data format.
 	// NOTE: File size may be smaller if it doesn't have the full vertical size.
 	unsigned int expected_size;
+	int width = tex->textureHeader.width;
+	int height = tex->textureHeader.height;
 	int tiled_width, tiled_height;
-	switch (textureHeader.format) {
+	switch (tex->textureHeader.format) {
 		default:
 			assert(!"Format not supported!");
 			return img;
@@ -155,16 +280,16 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
 		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
 		case TPL_TEXTUREFORMAT_CMP:	// S3TC, 2x2 blocks of 4x4 tiles
-			tiled_width = ALIGN_BYTES(8, textureHeader.width);
-			tiled_height = ALIGN_BYTES(8, textureHeader.height);
+			tiled_width = ALIGN_BYTES(8, width);
+			tiled_height = ALIGN_BYTES(8, height);
 			expected_size = tiled_width * tiled_height / 2;
 			break;
 
 		case TPL_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
 		case TPL_TEXTUREFORMAT_IA4:	// IA4, 8x4 tiles
 		case TPL_TEXTUREFORMAT_CI8:	// CI8, 8x4 tiles
-			tiled_width = ALIGN_BYTES(8, textureHeader.width);
-			tiled_height = ALIGN_BYTES(4, textureHeader.height);
+			tiled_width = ALIGN_BYTES(8, width);
+			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height;
 			break;
 
@@ -172,14 +297,14 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 		case TPL_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
 		case TPL_TEXTUREFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
 		case TPL_TEXTUREFORMAT_CI14x2:	// CI14x2, 4x4 tiles
-			tiled_width = ALIGN_BYTES(4, textureHeader.width);
-			tiled_height = ALIGN_BYTES(4, textureHeader.height);
+			tiled_width = ALIGN_BYTES(4, width);
+			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height * 2;
 			break;
 
 		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
-			tiled_width = ALIGN_BYTES(4, textureHeader.width);
-			tiled_height = ALIGN_BYTES(4, textureHeader.height);
+			tiled_width = ALIGN_BYTES(4, width);
+			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height * 4;
 			break;
 	}
@@ -188,14 +313,14 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 	// Read the image data.
 	auto buf = aligned_uptr<uint8_t>(16, expected_size);
-	size_t size = file->seekAndRead(textureHeader.data_offset, buf.get(), expected_size);
+	size_t size = file->seekAndRead(tex->textureHeader.data_offset, buf.get(), expected_size);
 	if (size != expected_size) {
 		// Read error.
 		return img;
 	}
 
 	// Decode the image.
-	switch (textureHeader.format) {
+	switch (tex->textureHeader.format) {
 		default:
 			assert(!"Format not supported!");
 			return img;
@@ -238,8 +363,8 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 	}
 
 	// Crop the image if it isn't tile-aligned.
-	if (textureHeader.width != tiled_width || textureHeader.height != tiled_height) {
-		img->shrink(textureHeader.width, textureHeader.height);
+	if (width != tiled_width || height != tiled_height) {
+		img->shrink(width, height);
 	}
 
 	img_tpl = img;
@@ -317,81 +442,21 @@ NintendoTPL::NintendoTPL(const IRpFilePtr &file)
 	}
 
 	// Read the first texture header.
-	const uint32_t tex0_header_offset = be32_to_cpu(d->textureOffset[0].header_offset);
-	size = d->file->seekAndRead(tex0_header_offset, &d->textureHeader, sizeof(d->textureHeader));
-	if (size != sizeof(d->textureHeader)) {
-		// Seek and/or read error.
+	const Private::TextureHeaders_t *const tex = d->loadTextureInfo(0);
+	if (!tex) {
+		// Unable to load the first texture header...
+		d->map_textureHeaders.clear();
+		d->textureOffset.clear();
 		d->file.reset();
 		return;
-	}
-
-#if SYS_BYTEORDER != SYS_BIG_ENDIAN
-	// Byteswap the texture header values.
-	d->textureHeader.height = be16_to_cpu(d->textureHeader.height);
-	d->textureHeader.width = be16_to_cpu(d->textureHeader.width);
-	d->textureHeader.format = be32_to_cpu(d->textureHeader.format);
-	d->textureHeader.data_offset = be32_to_cpu(d->textureHeader.data_offset);
-	d->textureHeader.wrap_s = be32_to_cpu(d->textureHeader.wrap_s);
-	d->textureHeader.wrap_t = be32_to_cpu(d->textureHeader.wrap_t);
-	d->textureHeader.min_filter = be32_to_cpu(d->textureHeader.min_filter);
-	d->textureHeader.mag_filter = be32_to_cpu(d->textureHeader.mag_filter);
-	d->textureHeader.lod_bias = bef32_to_cpu(d->textureHeader.lod_bias);
-#endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
-
-	// Verify the data offset is after the texture header.
-	if (d->textureHeader.data_offset < tex0_header_offset) {
-		// Invalid data offset.
-		d->file.reset();
-		return;
-	}
-
-	// Verify the data offset is not past the file size.
-	// TODO: Calculate expected data size.
-	if (static_cast<off64_t>(d->textureHeader.data_offset) >= d->file->size()) {
-		// File is too small.
-		d->file.reset();
-		return;
-	}
-
-	// Read the first texture's palette header if it's present.
-	const uint32_t tex0_palette_offset = be32_to_cpu(d->textureOffset[0].palette_offset);
-	if (tex0_palette_offset != 0) {
-		size = d->file->seekAndRead(tex0_palette_offset, &d->paletteHeader, sizeof(d->paletteHeader));
-		if (size != sizeof(d->paletteHeader)) {
-			// Seek and/or read error.
-			d->file.reset();
-			return;
-		}
-
-#if SYS_BYTEORDER != SYS_BIG_ENDIAN
-		// Byteswap the palette header values.
-		d->paletteHeader.n_items = be16_to_cpu(d->paletteHeader.n_items);
-		d->paletteHeader.format = be32_to_cpu(d->paletteHeader.format);
-		d->paletteHeader.data_offset = be32_to_cpu(d->paletteHeader.data_offset);
-#endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
-
-		// Verify the data offset is after the palette header.
-		if (d->paletteHeader.data_offset < tex0_palette_offset) {
-			// Invalid data offset.
-			d->file.reset();
-			return;
-		}
-
-		// Verify the data offset is not past the file size.
-		// TODO: Calculate expected data size.
-		if (static_cast<off64_t>(d->paletteHeader.data_offset) >= d->file->size()) {
-			// File is too small.
-			d->file.reset();
-			return;
-		}
 	}
 
 	// File is valid.
 	d->isValid = true;
 
 	// Cache the dimensions for the FileFormat base class.
-	d->dimensions[0] = d->textureHeader.width;
-	d->dimensions[1] = d->textureHeader.height;
+	d->dimensions[0] = tex->textureHeader.width;
+	d->dimensions[1] = tex->textureHeader.height;
 }
 
 /** Property accessors **/
@@ -415,8 +480,16 @@ const char *NintendoTPL::pixelFormat(void) const
 		nullptr, nullptr, "S3TC",
 	}};
 
-	if (d->textureHeader.format < tpl_pixelFormat.size()) {
-		const char *const fmt = tpl_pixelFormat[d->textureHeader.format];
+	// Get the pixel format for the first texture.
+	const Private::TextureHeaders_t *const tex = const_cast<NintendoTPL::Private*>(d)->loadTextureInfo(0);
+	if (!tex) {
+		// No texture???
+		// TODO: Check for *any* texture.
+		return C_("RomData", "Unknown");
+	}
+
+	if (tex->textureHeader.format < tpl_pixelFormat.size()) {
+		const char *const fmt = tpl_pixelFormat[tex->textureHeader.format];
 		if (fmt) {
 			return fmt;
 		}
@@ -426,7 +499,7 @@ const char *NintendoTPL::pixelFormat(void) const
 	// Store an error message instead.
 	if (d->invalid_pixel_format.empty()) {
 		fmt::format_to(std::back_inserter(d->invalid_pixel_format),
-			FSTR("{:s} (0x{:0>2X})"), C_("RomData", "Unknown"), d->textureHeader.format);
+			FSTR("{:s} (0x{:0>2X})"), C_("RomData", "Unknown"), tex->textureHeader.format);
 	}
 	return d->invalid_pixel_format.c_str();
 }
