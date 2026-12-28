@@ -279,7 +279,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
 		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
-		case TPL_TEXTUREFORMAT_CMP:	// S3TC, 2x2 blocks of 4x4 tiles
+		case TPL_TEXTUREFORMAT_CMPR:	// S3TC, 2x2 blocks of 4x4 tiles
 			tiled_width = ALIGN_BYTES(8, width);
 			tiled_height = ALIGN_BYTES(8, height);
 			expected_size = tiled_width * tiled_height / 2;
@@ -355,7 +355,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				buf.get(), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_CMP:	// S3TC, 2x2 blocks of 4x4 tiles
+		case TPL_TEXTUREFORMAT_CMPR:	// S3TC, 2x2 blocks of 4x4 tiles
 			img = ImageDecoder::fromDXT1_GCN(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);

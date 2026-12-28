@@ -86,7 +86,7 @@ typedef enum {
 	TPL_TEXTUREFORMAT_CI4		= 8,	// CI4, 8x8 tiles
 	TPL_TEXTUREFORMAT_CI8		= 9,	// CI8, 8x4 tiles
 	TPL_TEXTUREFORMAT_CI14x2	= 10,	// CI14x2, 4x4 tiles
-	TPL_TEXTUREFORMAT_CMP		= 14,	// S3TC, 2x2 blocks of 4x4 tiles
+	TPL_TEXTUREFORMAT_CMPR		= 14,	// S3TC, 2x2 blocks of 4x4 tiles
 } TPL_TextureFormat_e;
 
 /**
