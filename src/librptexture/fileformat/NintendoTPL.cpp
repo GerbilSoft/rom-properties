@@ -633,7 +633,7 @@ int NintendoTPL::getFields(RomFields *fields) const
 	}
 
 	const int initial_count = fields->count();
-	fields->reserve(initial_count + 1);	// Maximum of 1 fiels
+	fields->reserve(initial_count + 2);	// Maximum of 2 fields
 
 	// Does texture 0 have a palette?
 	const Private::TextureHeaders_t *const tex = const_cast<NintendoTPL::Private*>(d)->loadTextureInfo(0);
@@ -654,6 +654,9 @@ int NintendoTPL::getFields(RomFields *fields) const
 				fmt::format(FSTR("{:s} ({:d})"), C_("RomData", "Unknown"), tex->paletteHeader.format));
 		}
 	}
+
+	// Number of textures
+	fields->addField_string_numeric(C_("FileFormat", "# of Textures"), d->fileHeader.num_textures);
 
 	// Finished reading the field data.
 	// TODO: Add more fields?

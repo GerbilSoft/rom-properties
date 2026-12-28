@@ -12,6 +12,8 @@
 #include "dgt_structs.h"
 
 // Other rom-properties libraries
+#include "libi18n/i18n.hpp"
+#include "librpbase/RomFields.hpp"
 using namespace LibRpFile;
 using LibRpBase::RomFields;
 
@@ -342,6 +344,12 @@ int SegaDigitizer::getFields(RomFields *fields) const
 		// Unknown file type.
 		return -EIO;
 	}
+
+	const int initial_count = fields->count();
+	fields->reserve(initial_count + 1);	// Maximum of 1 field
+
+	// Number of images
+	fields->addField_string_numeric(C_("FileFormat", "# of Images"), d->fileHeader.imageCount);
 
 	// TODO: Add fields?
 	return 0;
