@@ -2101,6 +2101,10 @@ INSTANTIATE_TEST_SUITE_P(TIM, ImageDecoderTest,
 			"TPL/" file ".png", (format))
 INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 	::testing::Values(
+		TPL_IMAGE_TEST("I4", "I4"),
+		TPL_IMAGE_TEST("I8", "I8"),
+		TPL_IMAGE_TEST("IA4", "IA4"),
+		TPL_IMAGE_TEST("IA8", "IA8"),
 		TPL_IMAGE_TEST("RGB565", "RGB565"),
 		TPL_IMAGE_TEST("RGB5A3", "RGB5A3"),
 		ImageDecoderTest_mode("TPL/RGBA8.tpl.gz", "argb-reference.png", "RGBA8"),
