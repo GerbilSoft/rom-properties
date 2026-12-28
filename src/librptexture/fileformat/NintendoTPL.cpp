@@ -398,6 +398,12 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				buf.get(), expected_size);
 			break;
 
+		case TPL_TEXTUREFORMAT_IA8:	// IA8, 4x4 tiles
+			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::A8L8,
+				tiled_width, tiled_height,
+				reinterpret_cast<const uint16_t*>(buf.get()), expected_size);
+			break;
+
 		case TPL_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB565,
 				tiled_width, tiled_height,
