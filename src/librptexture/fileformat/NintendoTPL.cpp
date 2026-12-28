@@ -65,6 +65,9 @@ public:
 	// Decoded image
 	rp_image_ptr img_tpl;
 
+	// Invalid pixel format message
+	mutable string invalid_pixel_format;
+
 	/**
 	 * Load the image.
 	 * @return Image, or nullptr on error.
@@ -399,15 +402,25 @@ const char *NintendoTPL::pixelFormat(void) const
 	// TODO: Use an `invalid_pixel_format` field for "Unknown"?
 	static const array<const char*, 15> tpl_pixelFormat = {{
 		"I4", "I8", "IA4", "IA8",
-		"RGB565", "RGB5A3", "RGBA8", "Unknown (7)",
-		"CI4", "CI8", "CI14x2", "Unknown (11)",
-		"Unknown (12)", "Unknown (13)", "S3TC",
+		"RGB565", "RGB5A3", "RGBA8", nullptr,
+		"CI4", "CI8", "CI14x2", nullptr,
+		nullptr, nullptr, "S3TC",
 	}};
-	
+
 	if (d->textureHeader.format < tpl_pixelFormat.size()) {
-		return tpl_pixelFormat[d->textureHeader.format];
+		const char *const fmt = tpl_pixelFormat[d->textureHeader.format];
+		if (fmt) {
+			return fmt;
+		}
 	}
-	return C_("RomData", "Unknown");
+
+	// Invalid pixel format.
+	// Store an error message instead.
+	if (d->invalid_pixel_format.empty()) {
+		fmt::format_to(std::back_inserter(d->invalid_pixel_format),
+			FSTR("{:s} (0x{:0>2X})"), C_("RomData", "Unknown"), d->textureHeader.format);
+	}
+	return d->invalid_pixel_format.c_str();
 }
 
 #ifdef ENABLE_LIBRPBASE_ROMFIELDS
