@@ -2095,6 +2095,18 @@ INSTANTIATE_TEST_SUITE_P(TIM, ImageDecoderTest,
 		TIM_IMAGE_TEST("sceap", "CI4"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
+// TPL tests
+#define TPL_IMAGE_TEST(file, format) ImageDecoderTest_mode( \
+			"TPL/" file ".tpl.gz", \
+			"TPL/" file ".png", (format))
+INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
+	::testing::Values(
+		TPL_IMAGE_TEST("RGB565", "RGB565"),
+		TPL_IMAGE_TEST("RGB5A3", "RGB5A3"),
+		ImageDecoderTest_mode("TPL/RGBA8.tpl.gz", "argb-reference.png", "RGBA8"))
+	, ImageDecoderTest::test_case_suffix_generator);
+
+
 // TODO: NPOT tests for compressed formats. (partial block sizes)
 
 } }
