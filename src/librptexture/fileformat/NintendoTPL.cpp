@@ -96,14 +96,14 @@ FILEFORMAT_IMPL(NintendoTPL)
 
 /* TextureInfo */
 const array<const char*, 1+1> NintendoTPL::Private::exts = {{
-	".dgt",
+	".tpl",
 
 	nullptr
 }};
 const array<const char*, 1+1> NintendoTPL::Private::mimeTypes = {{
 	// Unofficial MIME types.
 	// TODO: Get these upstreamed on FreeDesktop.org.
-	"image/astc",
+	"image/x-nintendo-tpl",
 
 	nullptr
 }};
