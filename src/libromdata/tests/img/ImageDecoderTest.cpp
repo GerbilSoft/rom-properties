@@ -2113,7 +2113,8 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 		TPL_IMAGE_TEST("CI4-RGB5A3", "CI4"),
 		TPL_IMAGE_TEST("CI8-IA8", "CI8"),
 		TPL_IMAGE_TEST("CI8-RGB565", "CI8"),
-		TPL_IMAGE_TEST("CI8-RGB5A3", "CI8"))
+		TPL_IMAGE_TEST("CI8-RGB5A3", "CI8"),
+		TPL_IMAGE_TEST("CMPR", "DXT1"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
 
