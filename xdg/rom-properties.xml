@@ -1419,6 +1419,19 @@
     </magic>
   </mime-type>
 
+  <!-- NintendoTPL -->
+  <mime-type type="image/x-nintendo-tpl">
+    <comment>Nintendo TPL texture file</comment>
+    <acronym>TPL</acronym>
+    <expanded-acronym>Texture Palette</expanded-acronym>
+    <sub-class-of type="image/x-generic"/>
+    <glob pattern="*.tpl"/>
+    <generic-icon name="image-x-generic"/>
+    <magic priority="50">
+      <match type="big32" value="0x0020AF30" offset="0"/>
+    </magic>
+  </mime-type>
+
   <!-- PlayStationTIM -->
   <mime-type type="image/x-ps1-tim">
     <comment>Sony PlayStation TIM texture file</comment>
