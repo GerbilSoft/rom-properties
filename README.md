@@ -13,31 +13,34 @@ video game ROM and disc images.
 
 ###### no vibes, no bevis
 
-## v2.9
+## v3.0
 
 ![rom-properties (rpcli) showing graphics in KDE Konsole using the Kitty protocol.](doc/img/rp-v2.8-konsole-rpcli-kitty.png)
 
-Major additions in v2.9 include:
+Major additions in v3.0 include:
 
-* Game Maker Studio data.win parser. (Contributed by @InvoxiPlayGames)
+* Parsers for Flipnote Studio files, Nintendo TPL textures, and
+  KSS and ZXAY audio files.
 
-* PlayStation PARAM.SFO parser. (Contributed by @InvoxiPlayGames)
+* Support for Wii U Archive (.wua) format.
 
-* rpcli now has a `-P` option to list CPU features detected on the
-  current system. Currently supports x86 and ARM.
+* Support for new amiibo files using NT3H2111 and NT3H2211 tag formats.
 
-* On Windows, the icon and banner on the ROM Properties tab can now be
-  dragged and dropped into a folder window to extract it in PNG format.
+* Nintendo Sound Fomrat: Support for NSF2 and NSFe extensions.
 
-* Added Georgian translations from temuri.doghonadze .
+* Transparent gzip and zstd decompression in all UI frontends.
 
-* EXE: Games for Windows Live and XNA executables now show an Xbox 360-style
-  XDBF tab for Achievements.
+* Refactored directory scanning (e.g. for "clear cache") to be more
+  robust when unrecognized files are found in the cache directories.
 
-* KDE Frameworks 6: The system-wide file size unit dialect setting is now used
-  instead of assuming IEC-style (KiB, MiB).
-
-* Lots and lots of tiny bug fixes and improvements.
+* Lots of bug fixes, including:
+  * Various crash fixes, including in Nautilus and certain versions of
+    localsearch (formerly tracker).
+  * Better handling of "bad" filesystems, especially in the GTK UI frontend.
+  * Fixes for handling extracted Xbox and Wii U filesystems on Windows.
+  * SNES: ExHiROM detection fix.
+  * Big-endian fixes in multiple places.
+  * Memory leak fix when handling Original Xbox disc images.
 
 Translators wanted; if you can translate rom-properties from English to another
 language, check out the [Crowdin project](https://crowdin.com/project/rom-properties).
@@ -45,7 +48,7 @@ language, check out the [Crowdin project](https://crowdin.com/project/rom-proper
 Crowdin project page, file an issue here on GitHub with the requested
 language.)
 
-See [`NEWS.md`](NEWS.md) for a full list of changes in v2.9.
+See [`NEWS.md`](NEWS.md) for a full list of changes in v3.0.
 
 ## Feedback
 

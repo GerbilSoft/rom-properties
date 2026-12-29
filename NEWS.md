@@ -1,6 +1,6 @@
 # Changes
 
-## v3.0 (released 2026/??/??)
+## v3.0 (released 2026/12/29)
 
 * New parsers:
   * FlipnoteStudio: Flipnote Studio (DSi) .ppm and Flipnote Studio 3D (3DS) .kwz
