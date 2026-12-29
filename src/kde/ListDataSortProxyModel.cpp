@@ -50,11 +50,15 @@ qlonglong ListDataSortProxyModel::parseQString(const QStringRef &str, bool *pbAl
 
 	if (isAllNumeric) {
 		// Entire string is numeric.
-#if QT_VERSION >= QT_VERSION_CHECK(5, 1, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 2)
+		// QStringView::toLongLong() was added in Qt 5.15.2.
+		return str.toLongLong();
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 1, 0) && QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
+		// QStringRef::toLongLong() was added in Qt 5.1.
 		return str.toLongLong();
 #else /* QT_VERSION < QT_VERSION_CHECK(5, 1, 0) */
 		return str.toString().toLongLong();
-#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 1, 0) */
+#endif
 	} else if (pos == 0) {
 		// None of the string is numeric.
 		return 0;
