@@ -26,7 +26,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rom-properties 2.7.1\n"
 "Report-Msgid-Bugs-To: gerbilsoft@gerbilsoft.com\n"
-"POT-Creation-Date: 2026-11-29 17:19-0500\n"
+"POT-Creation-Date: 2026-12-29 12:54-0500\n"
 "PO-Revision-Date: 2018-04-13 04:36+0200\n"
 "Last-Translator: Egor <egor@opensrc.club>\n"
 "Language-Team: none\n"
@@ -55,14 +55,14 @@ msgstr "Тех&підтримка"
 
 #: ../build/src/kde/kf6/ui_AchievementsTab.h:51
 #: ../src/gtk/config/AchievementsTab.cpp:220
-#: ../src/win32/config/AchievementsTab.cpp:561
+#: ../src/win32/config/AchievementsTab.cpp:563
 msgctxt "AchievementsTab"
 msgid "Unlock Time"
 msgstr ""
 
 #: ../build/src/kde/kf6/ui_AchievementsTab.h:52
 #: ../src/gtk/config/AchievementsTab.cpp:219
-#: ../src/win32/config/AchievementsTab.cpp:555
+#: ../src/win32/config/AchievementsTab.cpp:557
 msgctxt "AchievementsTab"
 msgid "Achievement"
 msgstr ""
@@ -421,34 +421,34 @@ msgstr ""
 
 #: ../src/gtk/config/AboutTab.cpp:475 ../src/gtk/config/AboutTab.cpp:483
 #: ../src/kde/config/AboutTab.cpp:225 ../src/kde/config/AboutTab.cpp:233
-#: ../src/win32/config/AboutTab.cpp:909
+#: ../src/win32/config/AboutTab.cpp:911
 msgctxt "AboutTab"
 msgid "ROM Properties Page"
 msgstr "ROM Properties Page"
 
 #: ../src/gtk/config/AboutTab.cpp:476 ../src/gtk/config/AboutTab.cpp:482
 #: ../src/kde/config/AboutTab.cpp:226 ../src/kde/config/AboutTab.cpp:232
-#: ../src/win32/config/AboutTab.cpp:910
+#: ../src/win32/config/AboutTab.cpp:912
 msgctxt "AboutTab"
 msgid "Shell Extension"
 msgstr "Розширення оболонки"
 
 #: ../src/gtk/config/AboutTab.cpp:488 ../src/kde/config/AboutTab.cpp:238
-#: ../src/win32/config/AboutTab.cpp:919
+#: ../src/win32/config/AboutTab.cpp:921
 #, c++-format
 msgctxt "AboutTab"
 msgid "Version {:s}"
 msgstr "Версія {:s}"
 
 #: ../src/gtk/config/AboutTab.cpp:512 ../src/kde/config/AboutTab.cpp:260
-#: ../src/win32/config/AboutTab.cpp:1036
+#: ../src/win32/config/AboutTab.cpp:1038
 msgctxt "AboutTab|Credits"
 msgid "GNU GPL v2"
 msgstr "GNU GPL v2"
 
 #. tr: {:s} is the name of the license.
 #: ../src/gtk/config/AboutTab.cpp:523 ../src/kde/config/AboutTab.cpp:270
-#: ../src/win32/config/AboutTab.cpp:1033
+#: ../src/win32/config/AboutTab.cpp:1035
 #, c++-format
 msgctxt "AboutTab|Credits"
 msgid "This program is licensed under the {:s} or later."
@@ -457,27 +457,27 @@ msgstr ""
 "версією."
 
 #: ../src/gtk/config/AboutTab.cpp:537 ../src/kde/config/AboutTab.cpp:284
-#: ../src/win32/config/AboutTab.cpp:1054
+#: ../src/win32/config/AboutTab.cpp:1056
 msgctxt "AboutTab|Credits"
 msgid "Developers:"
 msgstr "Розробники:"
 
 # Anglicism
 #: ../src/gtk/config/AboutTab.cpp:540 ../src/kde/config/AboutTab.cpp:287
-#: ../src/win32/config/AboutTab.cpp:1057
+#: ../src/win32/config/AboutTab.cpp:1059
 msgctxt "AboutTab|Credits"
 msgid "Contributors:"
 msgstr "Контріб'ютор:"
 
 #: ../src/gtk/config/AboutTab.cpp:543 ../src/kde/config/AboutTab.cpp:290
-#: ../src/win32/config/AboutTab.cpp:1060
+#: ../src/win32/config/AboutTab.cpp:1062
 msgctxt "AboutTab|Credits"
 msgid "Translators:"
 msgstr "Перекладачі:"
 
 #. tr: Sub-credit
 #: ../src/gtk/config/AboutTab.cpp:567 ../src/kde/config/AboutTab.cpp:314
-#: ../src/win32/config/AboutTab.cpp:1087
+#: ../src/win32/config/AboutTab.cpp:1089
 #, c++-format
 msgctxt "AboutTab|Credits"
 msgid " ({:s})"
@@ -485,7 +485,7 @@ msgstr " ({:s})"
 
 #. tr: Using an internal copy of a library.
 #: ../src/gtk/config/AboutTab.cpp:591 ../src/kde/config/AboutTab.cpp:334
-#: ../src/win32/config/AboutTab.cpp:1119
+#: ../src/win32/config/AboutTab.cpp:1121
 #, c++-format
 msgctxt "AboutTab|Libraries"
 msgid "Internal copy of {:s}."
@@ -494,7 +494,7 @@ msgstr "Вбудована копія бібліотеки {:s}."
 # "бібліотекою" is inserted there to avoid problems with spelling of з depending on the library name. (з Qt vs зі zlib)
 #. tr: Compiled with a specific version of an external library.
 #: ../src/gtk/config/AboutTab.cpp:593 ../src/kde/config/AboutTab.cpp:336
-#: ../src/win32/config/AboutTab.cpp:1121
+#: ../src/win32/config/AboutTab.cpp:1123
 #, c++-format
 msgctxt "AboutTab|Libraries"
 msgid "Compiled with {:s}."
@@ -502,7 +502,7 @@ msgstr "Скомпільовано з бібліотекою {:s}."
 
 #. tr: Using an external library, e.g. libpcre.so
 #: ../src/gtk/config/AboutTab.cpp:595 ../src/kde/config/AboutTab.cpp:338
-#: ../src/win32/config/AboutTab.cpp:1123
+#: ../src/win32/config/AboutTab.cpp:1125
 #, c++-format
 msgctxt "AboutTab|Libraries"
 msgid "Using {:s}."
@@ -510,7 +510,7 @@ msgstr "Використовується: {:s}."
 
 #. tr: License: (libraries with only a single license)
 #: ../src/gtk/config/AboutTab.cpp:597 ../src/kde/config/AboutTab.cpp:340
-#: ../src/win32/config/AboutTab.cpp:1125
+#: ../src/win32/config/AboutTab.cpp:1127
 #, c++-format
 msgctxt "AboutTab|Libraries"
 msgid "License: {:s}"
@@ -518,32 +518,32 @@ msgstr "Ліцензія: {:s}"
 
 #. tr: Licenses: (libraries with multiple licenses)
 #: ../src/gtk/config/AboutTab.cpp:599 ../src/kde/config/AboutTab.cpp:342
-#: ../src/win32/config/AboutTab.cpp:1127
+#: ../src/win32/config/AboutTab.cpp:1129
 #, c++-format
 msgctxt "AboutTab|Libraries"
 msgid "Licenses: {:s}"
 msgstr "Ліцензії: {:s}"
 
 #: ../src/gtk/config/AboutTab.cpp:708 ../src/kde/config/AboutTab.cpp:475
-#: ../src/win32/config/AboutTab.cpp:1217
+#: ../src/win32/config/AboutTab.cpp:1219
 msgctxt "AboutTab|Libraries"
 msgid "APNG patch:"
 msgstr ""
 
 #: ../src/gtk/config/AboutTab.cpp:852 ../src/kde/config/AboutTab.cpp:616
-#: ../src/win32/config/AboutTab.cpp:1323
+#: ../src/win32/config/AboutTab.cpp:1325
 msgctxt "AboutTab|Support"
 msgid "For technical support, you can visit the following websites:"
 msgstr "Для отримання технічної підтримки, відвідуйте наступні веб-сайти:"
 
 #: ../src/gtk/config/AboutTab.cpp:865 ../src/kde/config/AboutTab.cpp:629
-#: ../src/win32/config/AboutTab.cpp:1336
+#: ../src/win32/config/AboutTab.cpp:1338
 msgctxt "AboutTab|Support"
 msgid "You can also email the developer directly:"
 msgstr "Ви також можете зв'язатися з розробником безпосередньо:"
 
 #: ../src/gtk/config/AboutTab.cpp:891 ../src/kde/config/AboutTab.cpp:657
-#: ../src/win32/config/AboutTab.cpp:610
+#: ../src/win32/config/AboutTab.cpp:612
 msgctxt "AboutTab"
 msgid "Checking for updates..."
 msgstr ""
@@ -558,20 +558,20 @@ msgid "<b>ERROR:</b> {:s}"
 msgstr ""
 
 #: ../src/gtk/config/AboutTab.cpp:943 ../src/kde/config/AboutTab.cpp:775
-#: ../src/win32/config/AboutTab.cpp:713
+#: ../src/win32/config/AboutTab.cpp:715
 #, c++-format
 msgctxt "AboutTab"
 msgid "Latest version: {:s}"
 msgstr ""
 
 #: ../src/gtk/config/AboutTab.cpp:946 ../src/kde/config/AboutTab.cpp:778
-#: ../src/win32/config/AboutTab.cpp:717
+#: ../src/win32/config/AboutTab.cpp:719
 msgctxt "AboutTab"
 msgid "New version available!"
 msgstr ""
 
 #: ../src/gtk/config/AboutTab.cpp:949 ../src/kde/config/AboutTab.cpp:781
-#: ../src/win32/config/AboutTab.cpp:719
+#: ../src/win32/config/AboutTab.cpp:721
 msgctxt "AboutTab"
 msgid "Download at GitHub"
 msgstr ""
@@ -592,82 +592,82 @@ msgid "System thumbnail cache"
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:292 ../src/kde/config/CacheCleaner.cpp:79
-#: ../src/win32/config/CacheTab.cpp:623
+#: ../src/win32/config/CacheTab.cpp:627
 msgctxt "CacheCleaner"
 msgid "Unable to get the rom-properties cache directory."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:304 ../src/kde/config/CacheCleaner.cpp:92
-#: ../src/win32/config/CacheTab.cpp:672
+#: ../src/win32/config/CacheTab.cpp:677
 msgctxt "CacheCleaner"
 msgid "rom-properties cache"
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:325
-#: ../src/kde/config/CacheCleaner.cpp:113 ../src/win32/config/CacheTab.cpp:683
+#: ../src/kde/config/CacheCleaner.cpp:113 ../src/win32/config/CacheTab.cpp:688
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has non-regular files. Not clearing it."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:329
-#: ../src/kde/config/CacheCleaner.cpp:117 ../src/win32/config/CacheTab.cpp:687
+#: ../src/kde/config/CacheCleaner.cpp:117 ../src/win32/config/CacheTab.cpp:692
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has a symbolic link. Not clearing it."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:333
-#: ../src/kde/config/CacheCleaner.cpp:121 ../src/win32/config/CacheTab.cpp:691
+#: ../src/kde/config/CacheCleaner.cpp:121 ../src/win32/config/CacheTab.cpp:696
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has unexpected files. Not clearing it."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:337
-#: ../src/kde/config/CacheCleaner.cpp:125 ../src/win32/config/CacheTab.cpp:695
+#: ../src/kde/config/CacheCleaner.cpp:125 ../src/win32/config/CacheTab.cpp:700
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "Initial scan failed: {:s}"
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:339
-#: ../src/kde/config/CacheCleaner.cpp:127 ../src/win32/config/CacheTab.cpp:697
+#: ../src/kde/config/CacheCleaner.cpp:127 ../src/win32/config/CacheTab.cpp:702
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "Initial scan failed: error code {:d}"
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:384
-#: ../src/kde/config/CacheCleaner.cpp:172 ../src/win32/config/CacheTab.cpp:755
+#: ../src/kde/config/CacheCleaner.cpp:172 ../src/win32/config/CacheTab.cpp:762
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has non-regular files. Cache clearing aborted."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:388
-#: ../src/kde/config/CacheCleaner.cpp:176 ../src/win32/config/CacheTab.cpp:759
+#: ../src/kde/config/CacheCleaner.cpp:176 ../src/win32/config/CacheTab.cpp:766
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has a symbolic link. Cache clearing aborted."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:392
-#: ../src/kde/config/CacheCleaner.cpp:180 ../src/win32/config/CacheTab.cpp:763
+#: ../src/kde/config/CacheCleaner.cpp:180 ../src/win32/config/CacheTab.cpp:770
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "{:s} has unexpected files. Cache clearing aborted."
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:396
-#: ../src/kde/config/CacheCleaner.cpp:184 ../src/win32/config/CacheTab.cpp:767
+#: ../src/kde/config/CacheCleaner.cpp:184 ../src/win32/config/CacheTab.cpp:774
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "Secondary scan failed: {:s}"
 msgstr ""
 
 #: ../src/gtk/config/CacheCleaner.cpp:398
-#: ../src/kde/config/CacheCleaner.cpp:186 ../src/win32/config/CacheTab.cpp:769
+#: ../src/kde/config/CacheCleaner.cpp:186 ../src/win32/config/CacheTab.cpp:776
 #, c++-format
 msgctxt "CacheCleaner"
 msgid "Secondary scan failed: error code {:d}"
@@ -686,7 +686,7 @@ msgid "Clearing the system thumbnail cache..."
 msgstr ""
 
 #: ../src/gtk/config/CacheTab.cpp:373 ../src/kde/config/CacheTab.cpp:173
-#: ../src/win32/config/CacheTab.cpp:648
+#: ../src/win32/config/CacheTab.cpp:652
 msgctxt "CacheTab"
 msgid "Clearing the ROM Properties Page cache..."
 msgstr ""
@@ -697,26 +697,26 @@ msgid "System thumbnail cache is empty. Nothing to do."
 msgstr ""
 
 #: ../src/gtk/config/CacheTab.cpp:504 ../src/kde/config/CacheTab.cpp:304
-#: ../src/win32/config/CacheTab.cpp:660 ../src/win32/config/CacheTab.cpp:713
+#: ../src/win32/config/CacheTab.cpp:664 ../src/win32/config/CacheTab.cpp:719
 msgctxt "CacheTab"
 msgid "rom-properties cache is empty. Nothing to do."
 msgstr ""
 
 #: ../src/gtk/config/CacheTab.cpp:529 ../src/kde/config/CacheTab.cpp:326
-#: ../src/win32/config/CacheTab.cpp:779
+#: ../src/win32/config/CacheTab.cpp:786
 #, c++-format
 msgctxt "CacheTab"
 msgid "Unable to delete {0:Ld} file(s) and/or {1:Ld} dir(s)."
 msgstr ""
 
 #: ../src/gtk/config/CacheTab.cpp:550 ../src/kde/config/CacheTab.cpp:347
-#: ../src/win32/config/CacheTab.cpp:585
+#: ../src/win32/config/CacheTab.cpp:588
 msgctxt "CacheTab"
 msgid "System thumbnail cache cleared successfully."
 msgstr ""
 
 #: ../src/gtk/config/CacheTab.cpp:554 ../src/kde/config/CacheTab.cpp:351
-#: ../src/win32/config/CacheTab.cpp:784
+#: ../src/win32/config/CacheTab.cpp:791
 msgctxt "CacheTab"
 msgid "rom-properties cache cleared successfully."
 msgstr ""
@@ -767,7 +767,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:495
 #: ../src/kde/config/KeyManagerTab.cpp:332
-#: ../src/win32/config/KeyManagerTab.cpp:1830
+#: ../src/win32/config/KeyManagerTab.cpp:1835
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "Select {:s} File"
@@ -776,7 +776,7 @@ msgstr ""
 #. tr: "Binary Files" filter (RP format)
 #: ../src/gtk/config/KeyManagerTab.cpp:509
 #: ../src/kde/config/KeyManagerTab.cpp:346
-#: ../src/win32/config/KeyManagerTab.cpp:1844
+#: ../src/win32/config/KeyManagerTab.cpp:1849
 msgctxt "KeyManagerTab"
 msgid "Binary Files|*.bin|-"
 msgstr ""
@@ -784,14 +784,14 @@ msgstr ""
 #. tr: "All Files" filter (RP format)
 #: ../src/gtk/config/KeyManagerTab.cpp:511
 #: ../src/kde/config/KeyManagerTab.cpp:348
-#: ../src/win32/config/KeyManagerTab.cpp:1846
+#: ../src/win32/config/KeyManagerTab.cpp:1851
 msgctxt "KeyManagerTab"
 msgid "All Files|*|-"
 msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:569
 #: ../src/kde/config/KeyManagerTab.cpp:160
-#: ../src/win32/config/KeyManagerTab.cpp:1613
+#: ../src/win32/config/KeyManagerTab.cpp:1618
 msgctxt "KeyManagerTab"
 msgid ""
 "An invalid parameter was passed to the key importer.\n"
@@ -800,7 +800,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:576
 #: ../src/kde/config/KeyManagerTab.cpp:168
-#: ../src/win32/config/KeyManagerTab.cpp:1620
+#: ../src/win32/config/KeyManagerTab.cpp:1625
 msgctxt "KeyManagerTab"
 msgid ""
 "An unknown key ID was passed to the key importer.\n"
@@ -809,7 +809,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:585
 #: ../src/kde/config/KeyManagerTab.cpp:178
-#: ../src/win32/config/KeyManagerTab.cpp:1629
+#: ../src/win32/config/KeyManagerTab.cpp:1634
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "An error occurred while opening '{0:s}': {1:s}"
@@ -817,7 +817,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:590
 #: ../src/kde/config/KeyManagerTab.cpp:184
-#: ../src/win32/config/KeyManagerTab.cpp:1634
+#: ../src/win32/config/KeyManagerTab.cpp:1639
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "An error occurred while opening '{:s}'."
@@ -825,7 +825,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:601
 #: ../src/kde/config/KeyManagerTab.cpp:196
-#: ../src/win32/config/KeyManagerTab.cpp:1645
+#: ../src/win32/config/KeyManagerTab.cpp:1650
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "An error occurred while reading '{0:s}': {1:s}"
@@ -833,7 +833,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:606
 #: ../src/kde/config/KeyManagerTab.cpp:202
-#: ../src/win32/config/KeyManagerTab.cpp:1650
+#: ../src/win32/config/KeyManagerTab.cpp:1655
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "An error occurred while reading '{:s}'."
@@ -841,7 +841,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:615
 #: ../src/kde/config/KeyManagerTab.cpp:212
-#: ../src/win32/config/KeyManagerTab.cpp:1659
+#: ../src/win32/config/KeyManagerTab.cpp:1664
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "The file '{0:s}' is not a valid {1:s} file."
@@ -849,7 +849,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:623
 #: ../src/kde/config/KeyManagerTab.cpp:221
-#: ../src/win32/config/KeyManagerTab.cpp:1667
+#: ../src/win32/config/KeyManagerTab.cpp:1672
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "No keys were imported from '{:s}'."
@@ -857,7 +857,7 @@ msgstr ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:633
 #: ../src/kde/config/KeyManagerTab.cpp:232
-#: ../src/win32/config/KeyManagerTab.cpp:1677
+#: ../src/win32/config/KeyManagerTab.cpp:1682
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{0:Ld} key was imported from '{1:s}'."
@@ -868,7 +868,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:651
 #: ../src/kde/config/KeyManagerTab.cpp:251
-#: ../src/win32/config/KeyManagerTab.cpp:1700
+#: ../src/win32/config/KeyManagerTab.cpp:1705
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{:Ld} key already exists in the Key Manager."
@@ -879,7 +879,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:660
 #: ../src/kde/config/KeyManagerTab.cpp:260
-#: ../src/win32/config/KeyManagerTab.cpp:1709
+#: ../src/win32/config/KeyManagerTab.cpp:1714
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{:Ld} key was not imported because it is incorrect."
@@ -890,7 +890,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:669
 #: ../src/kde/config/KeyManagerTab.cpp:269
-#: ../src/win32/config/KeyManagerTab.cpp:1718
+#: ../src/win32/config/KeyManagerTab.cpp:1723
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{:Ld} key was not imported because it isn't used by rom-properties."
@@ -902,7 +902,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:678
 #: ../src/kde/config/KeyManagerTab.cpp:278
-#: ../src/win32/config/KeyManagerTab.cpp:1727
+#: ../src/win32/config/KeyManagerTab.cpp:1732
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid ""
@@ -917,7 +917,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:687
 #: ../src/kde/config/KeyManagerTab.cpp:287
-#: ../src/win32/config/KeyManagerTab.cpp:1736
+#: ../src/win32/config/KeyManagerTab.cpp:1741
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{:Ld} key has been imported and verified as correct."
@@ -928,7 +928,7 @@ msgstr[2] ""
 
 #: ../src/gtk/config/KeyManagerTab.cpp:696
 #: ../src/kde/config/KeyManagerTab.cpp:296
-#: ../src/win32/config/KeyManagerTab.cpp:1744
+#: ../src/win32/config/KeyManagerTab.cpp:1749
 #, c++-format
 msgctxt "KeyManagerTab"
 msgid "{:Ld} key has been imported without verification."
@@ -974,7 +974,7 @@ msgid "Downloads"
 msgstr "&Завантаження"
 
 #. tr: Tab title.
-#: ../src/gtk/config/OptionsTab.cpp:269 ../src/win32/config/OptionsTab.cpp:731
+#: ../src/gtk/config/OptionsTab.cpp:269 ../src/win32/config/OptionsTab.cpp:733
 msgctxt "OptionsTab"
 msgid "Options"
 msgstr ""
@@ -998,7 +998,7 @@ msgctxt "UpdateChecker"
 msgid "Failed to open version file."
 msgstr ""
 
-#: ../src/gtk/config/UpdateChecker.cpp:183
+#: ../src/gtk/config/UpdateChecker.cpp:182
 #: ../src/gtk/config/UpdateChecker.cpp:196
 #: ../src/gtk/config/UpdateChecker.cpp:209
 #: ../src/kde/config/UpdateChecker.cpp:84
@@ -1080,13 +1080,13 @@ msgstr ""
 #: ../src/libromdata/Console/CBMCart.cpp:394
 #: ../src/libromdata/Console/DreamcastSave.cpp:1396
 #: ../src/libromdata/Console/DreamcastSave.cpp:1420
-#: ../src/libromdata/Console/GameCube.cpp:478
-#: ../src/libromdata/Console/GameCube.cpp:482
-#: ../src/libromdata/Console/GameCube.cpp:753
-#: ../src/libromdata/Console/GameCube.cpp:1651
-#: ../src/libromdata/Console/GameCube.cpp:1852
-#: ../src/libromdata/Console/GameCube.cpp:1862
-#: ../src/libromdata/Console/GameCubeSave.cpp:1035
+#: ../src/libromdata/Console/GameCube.cpp:505
+#: ../src/libromdata/Console/GameCube.cpp:509
+#: ../src/libromdata/Console/GameCube.cpp:780
+#: ../src/libromdata/Console/GameCube.cpp:1678
+#: ../src/libromdata/Console/GameCube.cpp:1879
+#: ../src/libromdata/Console/GameCube.cpp:1889
+#: ../src/libromdata/Console/GameCubeSave.cpp:1037
 #: ../src/libromdata/Console/MegaDrive.cpp:740
 #: ../src/libromdata/Console/NES.cpp:1430
 #: ../src/libromdata/Console/NES.cpp:1587
@@ -1112,28 +1112,29 @@ msgstr ""
 #: ../src/libromdata/Console/WiiUAncast.cpp:611
 #: ../src/libromdata/Console/WiiU.cpp:347
 #: ../src/libromdata/Console/WiiU.cpp:350
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:373
+#: ../src/libromdata/Console/WiiUPackage.cpp:1281
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:378
 #: ../src/libromdata/Console/WiiWAD.cpp:1016
 #: ../src/libromdata/Console/WiiWAD.cpp:1078
 #: ../src/libromdata/Console/WiiWAD.cpp:1165
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1017
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1053
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1064
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1129
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:955
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:965
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1446
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1235
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1463
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1468
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1811
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1998
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1014
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1050
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1061
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1126
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:952
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:962
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1443
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1236
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1464
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1469
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1812
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:2008
 #: ../src/libromdata/Console/XboxDisc.cpp:1030
 #: ../src/libromdata/Console/XboxDisc.cpp:1061
-#: ../src/libromdata/Console/Xbox_XBE.cpp:435
-#: ../src/libromdata/Console/Xbox_XBE.cpp:440
-#: ../src/libromdata/Console/Xbox_XBE.cpp:749
-#: ../src/libromdata/Console/Xbox_XBE.cpp:753
+#: ../src/libromdata/Console/Xbox_XBE.cpp:432
+#: ../src/libromdata/Console/Xbox_XBE.cpp:437
+#: ../src/libromdata/Console/Xbox_XBE.cpp:746
+#: ../src/libromdata/Console/Xbox_XBE.cpp:750
 #: ../src/libromdata/Handheld/DMG.cpp:556
 #: ../src/libromdata/Handheld/DMG.cpp:559
 #: ../src/libromdata/Handheld/DMG.cpp:571
@@ -1151,17 +1152,17 @@ msgstr ""
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1970
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:2006
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:492
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:518
-#: ../src/libromdata/Handheld/NintendoDS.cpp:186
-#: ../src/libromdata/Handheld/NintendoDS.cpp:190
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1017
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:515
+#: ../src/libromdata/Handheld/NintendoDS.cpp:185
+#: ../src/libromdata/Handheld/NintendoDS.cpp:189
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1016
 #: ../src/libromdata/Handheld/NintendoDS_ops.cpp:173
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:194
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:198
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:426
 #: ../src/libromdata/Handheld/WonderSwan.cpp:555
 #: ../src/libromdata/Handheld/WonderSwan.cpp:582
-#: ../src/libromdata/Media/Wim.cpp:249 ../src/libromdata/Media/Wim_xml.cpp:368
+#: ../src/libromdata/Media/Wim.cpp:253 ../src/libromdata/Media/Wim_xml.cpp:368
 #: ../src/libromdata/Other/Amiibo.cpp:410
 #: ../src/libromdata/Other/Amiibo.cpp:477
 #: ../src/libromdata/Other/Amiibo.cpp:486
@@ -1192,6 +1193,9 @@ msgstr ""
 #: ../src/librptexture/fileformat/KhronosKTX2.cpp:956
 #: ../src/librptexture/fileformat/KhronosKTX2.cpp:997
 #: ../src/librptexture/fileformat/KhronosKTX.cpp:1014
+#: ../src/librptexture/fileformat/NintendoTPL.cpp:599
+#: ../src/librptexture/fileformat/NintendoTPL.cpp:613
+#: ../src/librptexture/fileformat/NintendoTPL.cpp:655
 #: ../src/librptexture/fileformat/PowerVR3.cpp:1271
 #: ../src/librptexture/fileformat/PowerVR3.cpp:1306
 #: ../src/librptexture/fileformat/SegaPVR.cpp:1501
@@ -1455,15 +1459,15 @@ msgstr ""
 #: ../src/libromdata/Audio/SAP.cpp:593 ../src/libromdata/Audio/SID.cpp:196
 #: ../src/libromdata/Audio/ZXAY.cpp:314
 #: ../src/libromdata/Console/CBMCart.cpp:389
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:456
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:461
 #: ../src/libromdata/Console/WiiWAD.cpp:1019
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:964
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:961
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1930
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:2351
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:496
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:599
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:614
-#: ../src/libromdata/Handheld/NintendoDS.cpp:819
+#: ../src/libromdata/Handheld/NintendoDS.cpp:818
 #: ../src/libromdata/Handheld/PalmOS.cpp:624
 #: ../src/libromdata/Other/EXE.cpp:1158
 #: ../src/libromdata/Other/NintendoBadge.cpp:693
@@ -1611,7 +1615,7 @@ msgstr ""
 #: ../src/libromdata/Console/Sega8Bit.cpp:573
 #: ../src/libromdata/Console/SegaSaturn.cpp:519
 #: ../src/libromdata/Console/WiiU.cpp:361
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1083
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1080
 #: ../src/libromdata/Handheld/AndroidCommon.cpp:132
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:2149
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:608
@@ -1662,10 +1666,10 @@ msgstr ""
 
 #: ../src/libromdata/Audio/NSF.cpp:1303 ../src/libromdata/Audio/ZXAY.cpp:334
 #: ../src/libromdata/Console/GameCubeBNR.cpp:628
-#: ../src/libromdata/Console/GameCubeSave.cpp:1049
+#: ../src/libromdata/Console/GameCubeSave.cpp:1051
 #: ../src/libromdata/Console/PlayStationSave.cpp:484
 #: ../src/libromdata/Console/Sega8Bit.cpp:654
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1020
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1017
 #: ../src/libromdata/Handheld/AndroidCommon.cpp:93
 #: ../src/libromdata/Other/EXE_manifest.cpp:262
 msgctxt "RomData"
@@ -1900,9 +1904,9 @@ msgstr ""
 #: ../src/libromdata/Audio/SAP.cpp:588
 #: ../src/libromdata/Console/Intellivision.cpp:290
 #: ../src/libromdata/Console/WiiWIBN.cpp:462
-#: ../src/libromdata/Handheld/NintendoDS.cpp:919
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1141
-#: ../src/libromdata/Media/Wim.cpp:221 ../src/libromdata/Other/MachO.cpp:547
+#: ../src/libromdata/Handheld/NintendoDS.cpp:918
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1140
+#: ../src/libromdata/Media/Wim.cpp:225 ../src/libromdata/Other/MachO.cpp:547
 msgctxt "RomData"
 msgid "Flags"
 msgstr ""
@@ -2009,7 +2013,7 @@ msgid "Dump Date"
 msgstr ""
 
 #: ../src/libromdata/Audio/SPC.cpp:842
-#: ../src/librptexture/fileformat/TGA.cpp:931
+#: ../src/librptexture/fileformat/TGA.cpp:942
 msgctxt "RomData"
 msgid "Comments"
 msgstr ""
@@ -2359,19 +2363,19 @@ msgstr ""
 #: ../src/libromdata/Console/CBMCart.cpp:302
 #: ../src/libromdata/Console/ColecoVision.cpp:417
 #: ../src/libromdata/Console/Dreamcast.cpp:662
-#: ../src/libromdata/Console/GameCube.cpp:1498
+#: ../src/libromdata/Console/GameCube.cpp:1525
 #: ../src/libromdata/Console/Intellivision.cpp:264
 #: ../src/libromdata/Console/iQuePlayer.cpp:630
 #: ../src/libromdata/Console/N64.cpp:313
 #: ../src/libromdata/Console/SegaSaturn.cpp:504
 #: ../src/libromdata/Console/SNES.cpp:1540
 #: ../src/libromdata/Console/SufamiTurbo.cpp:327
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:370
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:375
 #: ../src/libromdata/Console/WiiWIBN.cpp:445
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1034
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:949
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1441
-#: ../src/libromdata/Console/Xbox_XBE.cpp:731
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1031
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:946
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1438
+#: ../src/libromdata/Console/Xbox_XBE.cpp:728
 #: ../src/libromdata/Handheld/AndroidCommon.cpp:88
 #: ../src/libromdata/Handheld/DMG.cpp:657
 #: ../src/libromdata/Handheld/GameBoyAdvance.cpp:357
@@ -2379,8 +2383,8 @@ msgstr ""
 #: ../src/libromdata/Handheld/Lynx.cpp:181
 #: ../src/libromdata/Handheld/NGPC.cpp:321
 #: ../src/libromdata/Handheld/Nintendo3DSFirm.cpp:603
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:515
-#: ../src/libromdata/Handheld/NintendoDS.cpp:822
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:512
+#: ../src/libromdata/Handheld/NintendoDS.cpp:821
 #: ../src/libromdata/Handheld/PalmOS.cpp:614
 #: ../src/libromdata/Handheld/PokemonMini.cpp:242
 #: ../src/libromdata/Handheld/PSP.cpp:631
@@ -2477,8 +2481,8 @@ msgstr ""
 #: ../src/libromdata/Console/SegaSaturn.cpp:182
 #: ../src/libromdata/Console/SNES.cpp:813
 #: ../src/libromdata/Console/WiiCommon.cpp:181
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:301
-#: ../src/libromdata/Console/Xbox_XBE.cpp:160
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:298
+#: ../src/libromdata/Console/Xbox_XBE.cpp:157
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:413
 msgctxt "Region"
 msgid "Japan"
@@ -2489,7 +2493,7 @@ msgstr ""
 #: ../src/libromdata/Console/MegaDrive.cpp:255
 #: ../src/libromdata/Console/SegaSaturn.cpp:184
 #: ../src/libromdata/Console/WiiCommon.cpp:182
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:300
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:297
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:416
 msgctxt "Region"
 msgid "USA"
@@ -2501,7 +2505,7 @@ msgstr ""
 #: ../src/libromdata/Console/SegaSaturn.cpp:185
 #: ../src/libromdata/Console/SNES.cpp:815
 #: ../src/libromdata/Console/WiiCommon.cpp:183
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:304
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:301
 msgctxt "Region"
 msgid "Europe"
 msgstr ""
@@ -2512,22 +2516,22 @@ msgid "Dreamcast"
 msgstr ""
 
 #: ../src/libromdata/Console/Dreamcast.cpp:667
-#: ../src/libromdata/Console/GameCube.cpp:1523
-#: ../src/libromdata/Console/GameCubeSave.cpp:1034
+#: ../src/libromdata/Console/GameCube.cpp:1550
+#: ../src/libromdata/Console/GameCubeSave.cpp:1036
 #: ../src/libromdata/Console/MegaDrive.cpp:454
 #: ../src/libromdata/Console/NES.cpp:1580
 #: ../src/libromdata/Console/NES.cpp:1834
 #: ../src/libromdata/Console/SegaSaturn.cpp:509
 #: ../src/libromdata/Console/SNES.cpp:1553
 #: ../src/libromdata/Console/WiiU.cpp:357
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:372
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1027
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1962
-#: ../src/libromdata/Console/Xbox_XBE.cpp:769
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:377
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1024
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1972
+#: ../src/libromdata/Console/Xbox_XBE.cpp:766
 #: ../src/libromdata/Handheld/DMG.cpp:705
 #: ../src/libromdata/Handheld/GameBoyAdvance.cpp:364
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:517
-#: ../src/libromdata/Handheld/NintendoDS.cpp:844
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:514
+#: ../src/libromdata/Handheld/NintendoDS.cpp:843
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:402
 #: ../src/libromdata/Handheld/WonderSwan.cpp:557
 #: ../src/libromdata/Media/ISO.cpp:581
@@ -2541,9 +2545,9 @@ msgid "Product #"
 msgstr ""
 
 #: ../src/libromdata/Console/Dreamcast.cpp:693
-#: ../src/libromdata/Console/GameCube.cpp:1526
+#: ../src/libromdata/Console/GameCube.cpp:1553
 #: ../src/libromdata/Console/SegaSaturn.cpp:545
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1968
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1978
 #: ../src/libromdata/Media/ISO.cpp:568
 msgctxt "RomData"
 msgid "Disc #"
@@ -2552,7 +2556,7 @@ msgstr ""
 #. tr: Disc X of Y (for multi-disc games)
 #: ../src/libromdata/Console/Dreamcast.cpp:696
 #: ../src/libromdata/Console/SegaSaturn.cpp:548
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1970
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1980
 #: ../src/libromdata/Media/ISO.cpp:571
 #, c++-format
 msgctxt "RomData|Disc"
@@ -2560,19 +2564,19 @@ msgid "{0:d} of {1:d}"
 msgstr ""
 
 #: ../src/libromdata/Console/Dreamcast.cpp:704
-#: ../src/libromdata/Console/GameCube.cpp:1547
+#: ../src/libromdata/Console/GameCube.cpp:1574
 #: ../src/libromdata/Console/MegaDrive.cpp:589
 #: ../src/libromdata/Console/Sega8Bit.cpp:581
 #: ../src/libromdata/Console/SegaSaturn.cpp:538
 #: ../src/libromdata/Console/SNES.cpp:1616
 #: ../src/libromdata/Console/WiiU.cpp:378
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:474
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:479
 #: ../src/libromdata/Console/WiiWAD.cpp:1058
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1924
-#: ../src/libromdata/Console/Xbox_XBE.cpp:849
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1934
+#: ../src/libromdata/Console/Xbox_XBE.cpp:855
 #: ../src/libromdata/Handheld/DMG.cpp:767
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:544
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1039
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:541
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1038
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:423
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:425
 msgctxt "RomData"
@@ -2751,18 +2755,18 @@ msgstr ""
 #: ../src/libromdata/Console/DreamcastSave.cpp:1322
 #: ../src/libromdata/Console/DreamcastSave.cpp:1330
 #: ../src/libromdata/Console/WiiTicket.cpp:586
-#: ../src/libromdata/Console/WiiUPackage.cpp:1142
-#: ../src/libromdata/Console/WiiUPackage.cpp:1164
-#: ../src/libromdata/Console/WiiUPackage.cpp:1170
+#: ../src/libromdata/Console/WiiUPackage.cpp:1168
+#: ../src/libromdata/Console/WiiUPackage.cpp:1190
+#: ../src/libromdata/Console/WiiUPackage.cpp:1196
 #: ../src/libromdata/Console/WiiWAD.cpp:981
 #: ../src/libromdata/Console/WiiWAD.cpp:1218
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1769
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1770
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1748
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1765
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1844
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1858
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1866
-#: ../src/libromdata/Media/Wim.cpp:262 ../src/libromdata/Media/Wim.cpp:267
+#: ../src/libromdata/Media/Wim.cpp:266 ../src/libromdata/Media/Wim.cpp:271
 #: ../src/libromdata/Other/EXE.cpp:414 ../src/libromdata/Other/EXE.cpp:418
 #: ../src/libromdata/Other/EXE.cpp:458 ../src/libromdata/Other/EXE_PE.cpp:851
 #: ../src/libromdata/Other/EXE_PE.cpp:857 ../src/libromdata/Other/Lua.cpp:783
@@ -2814,15 +2818,17 @@ msgstr ""
 #: ../src/libromdata/Console/MegaDrive.cpp:559
 #: ../src/libromdata/Console/WiiTicket.cpp:824
 #: ../src/libromdata/Console/WiiWAD.cpp:1121
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1225
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1915
-#: ../src/libromdata/Console/Xbox_XBE.cpp:831
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1226
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1920
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1924
+#: ../src/libromdata/Console/Xbox_XBE.cpp:832
+#: ../src/libromdata/Console/Xbox_XBE.cpp:836
 #: ../src/libromdata/Handheld/PokemonMini.cpp:331
 #: ../src/libromdata/Handheld/WonderSwan.cpp:542
-#: ../src/libromdata/Media/Wim.cpp:250 ../src/libromdata/Other/EXE_PE.cpp:1048
+#: ../src/libromdata/Media/Wim.cpp:254 ../src/libromdata/Other/EXE_PE.cpp:1048
 #: ../src/libromdata/Other/NintendoBadge.cpp:736
-#: ../src/librpbase/RomFields.cpp:521
-#: ../src/librptexture/fileformat/TGA.cpp:890
+#: ../src/librpbase/RomFields.cpp:531
+#: ../src/librptexture/fileformat/TGA.cpp:901
 #: ../src/librptexture/fileformat/ValveVTF.cpp:743
 #: ../src/win32/RP_XAttrView.cpp:330
 msgctxt "RomData"
@@ -2864,7 +2870,7 @@ msgid "Copy Protect"
 msgstr ""
 
 #: ../src/libromdata/Console/DreamcastSave.cpp:1425
-#: ../src/libromdata/Console/GameCubeSave.cpp:1044
+#: ../src/libromdata/Console/GameCubeSave.cpp:1046
 #: ../src/libromdata/Console/PlayStationSave.cpp:479
 #: ../src/libromdata/Other/NintendoBadge.cpp:719
 msgctxt "RomData"
@@ -2899,24 +2905,24 @@ msgid "Company"
 msgstr ""
 
 #: ../src/libromdata/Console/GameCubeBNR.cpp:875
-#: ../src/libromdata/Console/GameCube.cpp:1639
+#: ../src/libromdata/Console/GameCube.cpp:1666
 #: ../src/libromdata/Console/WiiBNR.cpp:218
 msgctxt "GameCube"
 msgid "Game Info"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:670
+#: ../src/libromdata/Console/GameCube.cpp:697
 msgctxt "Wii"
 msgid "Invalid common key index."
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:677
+#: ../src/libromdata/Console/GameCube.cpp:704
 msgctxt "Wii"
 msgid "Incrementing values"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:682
-#: ../src/libromdata/Console/WiiUPackage.cpp:1140
+#: ../src/libromdata/Console/GameCube.cpp:709
+#: ../src/libromdata/Console/WiiUPackage.cpp:1166
 #: ../src/libromdata/Console/WiiWAD.cpp:979
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1763
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1856
@@ -2924,21 +2930,21 @@ msgctxt "RomData"
 msgid "Unknown error. (THIS IS A BUG!)"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:725
+#: ../src/libromdata/Console/GameCube.cpp:752
 msgctxt "GameCube"
 msgid "Region-Free (debug)"
 msgstr ""
 
 #. tr: {0:s} == full region name, {1:s} == abbreviation
-#: ../src/libromdata/Console/GameCube.cpp:746
+#: ../src/libromdata/Console/GameCube.cpp:773
 #: ../src/libromdata/Console/WiiWAD.cpp:1070
 #, c++-format
 msgctxt "Wii"
 msgid "{0:s} ({1:s})"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1520
-#: ../src/libromdata/Console/GameCubeSave.cpp:1030
+#: ../src/libromdata/Console/GameCube.cpp:1547
+#: ../src/libromdata/Console/GameCubeSave.cpp:1032
 #: ../src/libromdata/Console/N64.cpp:318 ../src/libromdata/Console/NES.cpp:1574
 #: ../src/libromdata/Console/SNES.cpp:1543
 #: ../src/libromdata/Console/SufamiTurbo.cpp:332
@@ -2948,7 +2954,7 @@ msgstr ""
 #: ../src/libromdata/Handheld/DMG.cpp:658
 #: ../src/libromdata/Handheld/GameBoyAdvance.cpp:361
 #: ../src/libromdata/Handheld/GameCom.cpp:714
-#: ../src/libromdata/Handheld/NintendoDS.cpp:840
+#: ../src/libromdata/Handheld/NintendoDS.cpp:839
 #: ../src/libromdata/Handheld/PokemonMini.cpp:245
 #: ../src/libromdata/Handheld/PSP.cpp:620
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:397
@@ -2957,112 +2963,112 @@ msgctxt "RomData"
 msgid "Game ID"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1528
+#: ../src/libromdata/Console/GameCube.cpp:1555
 #: ../src/libromdata/Console/N64.cpp:321 ../src/libromdata/Console/NES.cpp:1591
 #: ../src/libromdata/Handheld/DMG.cpp:778
 #: ../src/libromdata/Handheld/GameBoyAdvance.cpp:367
 #: ../src/libromdata/Handheld/NGPC.cpp:329
-#: ../src/libromdata/Handheld/NintendoDS.cpp:847
+#: ../src/libromdata/Handheld/NintendoDS.cpp:846
 #: ../src/libromdata/Handheld/VirtualBoy.cpp:406
 #: ../src/libromdata/Handheld/WonderSwan.cpp:546
 msgctxt "RomData"
 msgid "Revision"
 msgstr "Версія"
 
-#: ../src/libromdata/Console/GameCube.cpp:1573
+#: ../src/libromdata/Console/GameCube.cpp:1600
 #: ../src/libromdata/Console/WiiTicket.cpp:561
 #: ../src/libromdata/Console/WiiTMD.cpp:349
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:420
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:425
 #: ../src/libromdata/Console/WiiWAD.cpp:1030
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1075
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:991
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1948
-#: ../src/libromdata/Console/Xbox_XBE.cpp:757
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1072
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:988
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1958
+#: ../src/libromdata/Console/Xbox_XBE.cpp:754
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:686
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:690
-#: ../src/libromdata/Handheld/NintendoDS.cpp:976
+#: ../src/libromdata/Handheld/NintendoDS.cpp:975
 msgctxt "RomData"
 msgid "Title ID"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1580
+#: ../src/libromdata/Console/GameCube.cpp:1607
 #: ../src/libromdata/Console/WiiTMD.cpp:470
 #: ../src/libromdata/Console/WiiWAD.cpp:1097
 msgctxt "Wii"
 msgid "DVD Video"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1582
+#: ../src/libromdata/Console/GameCube.cpp:1609
 #: ../src/libromdata/Console/WiiTMD.cpp:472
 #: ../src/libromdata/Console/WiiWAD.cpp:1099
 msgctxt "Wii"
 msgid "Access Rights"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1589
+#: ../src/libromdata/Console/GameCube.cpp:1616
 #: ../src/libromdata/Console/WiiWAD.cpp:1085
 msgctxt "Wii"
 msgid "IOS Version"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1629
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:526
+#: ../src/libromdata/Console/GameCube.cpp:1656
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:531
 #: ../src/libromdata/Console/WiiWAD.cpp:1210
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:2015
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:582
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1086
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:2025
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:579
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1085
 msgctxt "RomData"
 msgid "Age Ratings"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1644
+#: ../src/libromdata/Console/GameCube.cpp:1671
 msgctxt "GameCube"
 msgid "ERROR: No game partition was found."
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1650
+#: ../src/libromdata/Console/GameCube.cpp:1677
 #, c++-format
 msgctxt "GameCube"
 msgid "ERROR: {:s}"
 msgstr ""
 
 #. tr: Update version included on this disc
-#: ../src/libromdata/Console/GameCube.cpp:1760
+#: ../src/libromdata/Console/GameCube.cpp:1787
 msgctxt "Nintendo"
 msgid "Update"
 msgstr ""
 
 #. tr: No update partition is on the disc.
-#: ../src/libromdata/Console/GameCube.cpp:1784
+#: ../src/libromdata/Console/GameCube.cpp:1811
 msgctxt "Nintendo"
 msgid "None"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1793
+#: ../src/libromdata/Console/GameCube.cpp:1820
 msgctxt "Nintendo"
 msgid "Update Date"
 msgstr ""
 
-#. tr: GameCubePrivate::RVL_PT_GAME (Game partition)
-#: ../src/libromdata/Console/GameCube.cpp:1818
+#. tr: RVL_PT_GAME (Game partition)
+#: ../src/libromdata/Console/GameCube.cpp:1845
 msgctxt "Wii|Partition"
 msgid "Game"
 msgstr ""
 
-#. tr: GameCubePrivate::RVL_PT_UPDATE (Update partition)
-#: ../src/libromdata/Console/GameCube.cpp:1820
+#. tr: RVL_PT_UPDATE (Update partition)
+#: ../src/libromdata/Console/GameCube.cpp:1847
 msgctxt "Wii|Partition"
 msgid "Update"
 msgstr ""
 
-#. tr: GameCubePrivate::RVL_PT_CHANNEL (Channel partition)
-#: ../src/libromdata/Console/GameCube.cpp:1822
+#. tr: RVL_PT_CHANNEL (Channel partition)
+#: ../src/libromdata/Console/GameCube.cpp:1849
 msgctxt "Wii|Partition"
 msgid "Channel"
 msgstr ""
 
 #. tr: Partition number.
-#: ../src/libromdata/Console/GameCube.cpp:1872
+#: ../src/libromdata/Console/GameCube.cpp:1899
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1916
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1942
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:2314
@@ -3071,7 +3077,7 @@ msgid "#"
 msgstr ""
 
 #. tr: Partition type.
-#: ../src/libromdata/Console/GameCube.cpp:1874
+#: ../src/libromdata/Console/GameCube.cpp:1901
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1917
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:1943
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:2315
@@ -3080,24 +3086,24 @@ msgid "Type"
 msgstr ""
 
 #. tr: Encryption key.
-#: ../src/libromdata/Console/GameCube.cpp:1876
+#: ../src/libromdata/Console/GameCube.cpp:1903
 msgctxt "PartitionTable"
 msgid "Key"
 msgstr ""
 
 #. tr: Actual data used within the partition.
-#: ../src/libromdata/Console/GameCube.cpp:1878
+#: ../src/libromdata/Console/GameCube.cpp:1905
 msgctxt "PartitionTable"
 msgid "Used Size"
 msgstr ""
 
 #. tr: Total size of the partition.
-#: ../src/libromdata/Console/GameCube.cpp:1880
+#: ../src/libromdata/Console/GameCube.cpp:1907
 msgctxt "PartitionTable"
 msgid "Total Size"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCube.cpp:1888
+#: ../src/libromdata/Console/GameCube.cpp:1915
 msgctxt "Wii"
 msgid "Partitions"
 msgstr ""
@@ -3114,8 +3120,8 @@ msgstr ""
 #: ../src/libromdata/Console/GameCubeRegions.cpp:129
 #: ../src/libromdata/Console/SNES.cpp:826
 #: ../src/libromdata/Console/WiiCommon.cpp:186
-#: ../src/libromdata/Handheld/NintendoDS.cpp:901
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1227
+#: ../src/libromdata/Handheld/NintendoDS.cpp:900
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1226
 msgctxt "Region"
 msgid "South Korea"
 msgstr ""
@@ -3124,9 +3130,9 @@ msgstr ""
 #: ../src/libromdata/Console/GameCubeRegions.cpp:137
 #: ../src/libromdata/Console/SNES.cpp:824
 #: ../src/libromdata/Console/WiiCommon.cpp:185
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:302
-#: ../src/libromdata/Handheld/NintendoDS.cpp:902
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1224
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:299
+#: ../src/libromdata/Handheld/NintendoDS.cpp:901
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1223
 msgctxt "Region"
 msgid "China"
 msgstr ""
@@ -3173,34 +3179,34 @@ msgstr ""
 
 #: ../src/libromdata/Console/GameCubeRegions.cpp:104
 #: ../src/libromdata/Console/SNES.cpp:830
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:305
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:302
 msgctxt "Region"
 msgid "Australia"
 msgstr ""
 
 #: ../src/libromdata/Console/GameCubeRegions.cpp:153
-#: ../src/libromdata/Handheld/NintendoDS.cpp:900
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1236
+#: ../src/libromdata/Handheld/NintendoDS.cpp:899
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1235
 msgctxt "Region"
 msgid "Region-Free"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCubeSave.cpp:1053
+#: ../src/libromdata/Console/GameCubeSave.cpp:1055
 msgctxt "GameCubeSave"
 msgid "Last Modified"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCubeSave.cpp:1067
+#: ../src/libromdata/Console/GameCubeSave.cpp:1069
 msgctxt "GameCubeSave"
 msgid "Mode"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCubeSave.cpp:1070
+#: ../src/libromdata/Console/GameCubeSave.cpp:1072
 msgctxt "GameCubeSave"
 msgid "Copy Count"
 msgstr ""
 
-#: ../src/libromdata/Console/GameCubeSave.cpp:1072
+#: ../src/libromdata/Console/GameCubeSave.cpp:1074
 msgctxt "GameCubeSave"
 msgid "Blocks"
 msgstr ""
@@ -3221,7 +3227,7 @@ msgid "Skip ECS title screen"
 msgstr ""
 
 #: ../src/libromdata/Console/iQuePlayer.cpp:635
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:601
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:598
 msgctxt "RomData"
 msgid "ISBN"
 msgstr ""
@@ -3245,7 +3251,7 @@ msgid "HW Access"
 msgstr ""
 
 #: ../src/libromdata/Console/MegaDrive.cpp:254
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:303
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:300
 msgctxt "Region"
 msgid "Asia"
 msgstr ""
@@ -3632,7 +3638,7 @@ msgstr ""
 
 #: ../src/libromdata/Console/NES.cpp:1736
 #: ../src/libromdata/Console/WiiUAncast.cpp:600
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1124
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1121
 msgctxt "RomData"
 msgid "Console Type"
 msgstr ""
@@ -3765,7 +3771,7 @@ msgstr ""
 
 #: ../src/libromdata/Console/PlayStationEXE.cpp:228
 #: ../src/libromdata/Console/SNES.cpp:814
-#: ../src/libromdata/Console/Xbox_XBE.cpp:159
+#: ../src/libromdata/Console/Xbox_XBE.cpp:156
 msgctxt "Region"
 msgid "North America"
 msgstr ""
@@ -3837,14 +3843,14 @@ msgid "Build Date"
 msgstr ""
 
 #: ../src/libromdata/Console/Sega8Bit.cpp:650
-#: ../src/librptexture/fileformat/TGA.cpp:914
+#: ../src/librptexture/fileformat/TGA.cpp:925
 msgctxt "RomData"
 msgid "Author"
 msgstr ""
 
 #: ../src/libromdata/Console/Sega8Bit.cpp:652
 #: ../src/libromdata/Console/WiiWAD.cpp:1024
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1012
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1009
 msgctxt "RomData"
 msgid "Name"
 msgstr ""
@@ -4082,14 +4088,14 @@ msgid "Issuer"
 msgstr ""
 
 #: ../src/libromdata/Console/WiiTicket.cpp:575
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1036
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1035
 msgctxt "Nintendo"
 msgid "Key Index"
 msgstr ""
 
 #: ../src/libromdata/Console/WiiTicket.cpp:580
 #: ../src/libromdata/Console/WiiWAD.cpp:1216
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1982
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1992
 msgctxt "RomData"
 msgid "Encryption Key"
 msgstr ""
@@ -4180,7 +4186,7 @@ msgstr ""
 
 #: ../src/libromdata/Console/WiiTMD.cpp:360
 #: ../src/libromdata/Console/WiiWAD.cpp:1044
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:968
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:965
 msgctxt "RomData"
 msgid "Title Version"
 msgstr ""
@@ -4217,78 +4223,103 @@ msgid "Factory"
 msgstr ""
 
 #: ../src/libromdata/Console/WiiUAncast.cpp:603
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1115
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1112
 msgctxt "RomData|ConsoleType"
 msgid "Debug"
 msgstr ""
 
 #: ../src/libromdata/Console/WiiUAncast.cpp:604
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1118
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1115
 msgctxt "RomData|ConsoleType"
 msgid "Retail"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage.cpp:1165
-#: ../src/libromdata/Media/Wim.cpp:263 ../src/libromdata/Other/EXE_PE.cpp:852
+#: ../src/libromdata/Console/WiiUPackage.cpp:1191
+#: ../src/libromdata/Media/Wim.cpp:267 ../src/libromdata/Other/EXE_PE.cpp:852
 msgctxt "RomData"
 msgid "XML parsing failed."
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage.cpp:1171
-#: ../src/libromdata/Media/Wim.cpp:268 ../src/libromdata/Other/EXE_PE.cpp:858
+#: ../src/libromdata/Console/WiiUPackage.cpp:1197
+#: ../src/libromdata/Media/Wim.cpp:272 ../src/libromdata/Other/EXE_PE.cpp:858
 msgctxt "RomData"
 msgid "XML parsing is disabled in this build."
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:371
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:516
-#: ../src/libromdata/Handheld/NintendoDS_BNR.cpp:655
+#: ../src/libromdata/Console/WiiUPackage.cpp:1305
+msgctxt "WiiU|WUATitleList"
+msgid "Type"
+msgstr ""
+
+#: ../src/libromdata/Console/WiiUPackage.cpp:1306
+msgctxt "WiiU|WUATitleList"
+msgid "Title ID"
+msgstr ""
+
+#: ../src/libromdata/Console/WiiUPackage.cpp:1307
+msgctxt "WiiU|WUATitleList"
+msgid "Version"
+msgstr "Версія"
+
+#: ../src/libromdata/Console/WiiUPackage.cpp:1308
+msgctxt "WiiU|WUATitleList"
+msgid "Directory"
+msgstr ""
+
+#: ../src/libromdata/Console/WiiUPackage.cpp:1322
+msgctxt "WiiU"
+msgid "Title List"
+msgstr ""
+
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:376
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:513
+#: ../src/libromdata/Handheld/NintendoDS_BNR.cpp:652
 msgctxt "Nintendo"
 msgid "Full Title"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:416
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:421
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:716
 msgctxt "Nintendo"
 msgid "Product Code"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:445
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:450
 msgctxt "WiiU"
 msgid "SDK Version"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:549
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:554
 msgctxt "WiiU|Controller"
 msgid "Nunchuk"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:550
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:555
 msgctxt "WiiU|Controller"
 msgid "Classic"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:551
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:556
 msgctxt "WiiU|Controller"
 msgid "Pro"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:552
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:557
 msgctxt "WiiU|Controller"
 msgid "Balance Board"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:553
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:558
 msgctxt "WiiU|Controller"
 msgid "USB Keyboard"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:554
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:559
 msgctxt "WiiU|Controller"
 msgid "Gamepad"
 msgstr ""
 
-#: ../src/libromdata/Console/WiiUPackage_xml.cpp:558
+#: ../src/libromdata/Console/WiiUPackage_xml.cpp:563
 msgctxt "WiiU"
 msgid "Controllers"
 msgstr ""
@@ -4405,306 +4436,306 @@ msgid "No Copy"
 msgstr ""
 
 #. tr: Xbox 360 title ID (32-bit hex, then two letters followed by a 4-digit decimal number)
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:656
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:993
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1945
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1427
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:653
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:990
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1942
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1428
 #, c++-format
 msgctxt "Xbox360_XEX"
 msgid "{0:0>8X} ({1:s}-{2:0>4d})"
 msgstr "{0:0>8X} ({1:s}-{2:0>4d})"
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1039
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1036
 msgctxt "Xbox360_STFS"
 msgid "Package Type"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1041
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1038
 msgctxt "Xbox360_STFS|FileType"
 msgid "Console-Specific Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1042
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1039
 msgctxt "Xbox360_STFS|FileType"
 msgid "Non-Xbox Live Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1043
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1040
 msgctxt "Xbox360_STFS|FileType"
 msgid "Xbox Live Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1057
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1054
 msgctxt "Xbox360_STFS"
 msgid "Content Type"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1069
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1928
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1066
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1938
 #: ../src/libromdata/Handheld/Nintendo3DS.cpp:682
 msgctxt "RomData"
 msgid "Media ID"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1089
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1086
 msgctxt "Xbox360_XEX"
 msgid "Base Version"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1100
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1097
 msgctxt "Xbox360_XEX"
 msgid "Console ID"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_STFS.cpp:1107
+#: ../src/libromdata/Console/Xbox360_STFS.cpp:1104
 msgctxt "Xbox360_XEX"
 msgid "Part Number"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:879
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:876
 msgctxt "Xbox360_XDBF|TitleType"
 msgid "System Title"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:880
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:877
 msgctxt "Xbox360_XDBF|TitleType"
 msgid "Full Game"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:881
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:878
 msgctxt "Xbox360_XDBF|TitleType"
 msgid "Demo"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:882
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:879
 msgctxt "Xbox360_XDBF|TitleType"
 msgid "Download"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1088
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1480
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1085
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1477
 msgctxt "Xbox360_XDBF|Achievements"
 msgid "ID"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1089
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1481
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1086
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1478
 msgctxt "Xbox360_XDBF|Achievements"
 msgid "Description"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1090
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1482
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1087
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1479
 msgctxt "Xbox360_XDBF|Achievements"
 msgid "Gamerscore"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1208
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1617
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1205
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1614
 msgctxt "Xbox360_XDBF"
 msgid "Achievements"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1302
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1299
 msgctxt "Xbox360_XDBF|AvatarAwards"
 msgid "ID"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1303
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1300
 msgctxt "Xbox360_XDBF|AvatarAwards"
 msgid "Description"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1414
+#: ../src/libromdata/Console/Xbox360_XDBF.cpp:1411
 msgctxt "Xbox360_XDBF"
 msgid "Avatar Awards"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:306
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:303
 msgctxt "Region"
 msgid "New Zealand"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1237
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1238
 msgctxt "Xbox360_XEX|EncKey"
 msgid "Cannot Determine"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1242
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1243
 msgctxt "Xbox360_XEX|EncKey"
 msgid "Retail"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1245
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1246
 msgctxt "Xbox360_XEX|EncKey"
 msgid "Debug"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1770
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1771
 #, c++-format
 msgctxt "Xbox360_XEX"
 msgid "The Xbox 360 {:s} encryption key is not available."
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1794
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1795
 msgctxt "Xbox360_XEX"
 msgid "PE Filename"
 msgstr ""
 
 #. tr: Minimum kernel version (i.e. dashboard)
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1818
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1819
 msgctxt "Xbox360_XEX"
 msgid "Min. Kernel"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1822
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1823
 msgctxt "Xbox360_XEX"
 msgid "Title"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1823
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1824
 msgctxt "Xbox360_XEX"
 msgid "Exports"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1824
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1825
 msgctxt "Xbox360_XEX"
 msgid "Debugger"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1825
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1826
 msgctxt "Xbox360_XEX"
 msgid "DLL"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1826
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1827
 msgctxt "Xbox360_XEX"
 msgid "Module Patch"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1827
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1828
 msgctxt "Xbox360_XEX"
 msgid "Full Patch"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1828
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1829
 msgctxt "Xbox360_XEX"
 msgid "Delta Patch"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1829
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1830
 msgctxt "Xbox360_XEX"
 msgid "User Mode"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1832
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1833
 msgctxt "Xbox360_XEX"
 msgid "Module Flags"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1844
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1914
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1845
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1915
 msgctxt "Xbox360_XEX"
 msgid "Media Types"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1845
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1846
 msgctxt "Xbox360_XEX"
 msgid "Xbox Game Disc only"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1851
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1852
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Hard Disk"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1857
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1858
 msgctxt "Xbox360_XEX|MediaType"
 msgid "System Flash Memory"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1859
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1860
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Memory Unit"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1861
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1862
 msgctxt "Xbox360_XEX|MediaType"
 msgid "USB Mass Storage Device"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1862
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1863
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Network"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1863
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1864
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Direct from RAM"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1864
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1865
 msgctxt "Xbox360_XEX|MediaType"
 msgid "RAM Drive"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1866
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1867
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Secure Virtual Optical Device"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1873
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1874
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Insecure Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1874
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1875
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Savegame Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1875
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1876
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Locally Signed Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1876
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1877
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Xbox Live Signed Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1878
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1879
 msgctxt "Xbox360_XEX|MediaType"
 msgid "Xbox Package"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1938
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1948
 msgctxt "Xbox360_XEX"
 msgid "Disc Profile ID"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1987
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1997
 msgctxt "Xbox360_XEX|Compression"
 msgid "None"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1988
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1998
 msgctxt "Xbox360_XEX|Compression"
 msgid "Basic (Sparse)"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1989
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:1999
 msgctxt "Xbox360_XEX|Compression"
 msgid "Normal (LZX)"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1990
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:2000
 msgctxt "Xbox360_XEX|Compression"
 msgid "Delta"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1993
-#: ../src/libromdata/Console/Xbox360_XEX.cpp:1997
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:2003
+#: ../src/libromdata/Console/Xbox360_XEX.cpp:2007
 msgctxt "Xbox360_XEX"
 msgid "Compression"
 msgstr ""
@@ -4729,29 +4760,29 @@ msgctxt "XboxDisc"
 msgid "Disc Timestamp"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:161
+#: ../src/libromdata/Console/Xbox_XBE.cpp:158
 msgctxt "Region"
 msgid "Rest of World"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:162
+#: ../src/libromdata/Console/Xbox_XBE.cpp:159
 msgctxt "Region"
 msgid "Manufacturing"
 msgstr ""
 
 #. tr: Xbox title ID (32-bit hex, then two letters followed by a 3-digit decimal number)
-#: ../src/libromdata/Console/Xbox_XBE.cpp:407
+#: ../src/libromdata/Console/Xbox_XBE.cpp:404
 #, c++-format
 msgctxt "Xbox_XBE"
 msgid "{0:0>8X} ({1:s}-{2:0>3d})"
 msgstr "{0:0>8X} ({1:s}-{2:0>3d})"
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:737
+#: ../src/libromdata/Console/Xbox_XBE.cpp:734
 msgctxt "Xbox_XBE"
 msgid "PE Filename"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:772
+#: ../src/libromdata/Console/Xbox_XBE.cpp:769
 #: ../src/libromdata/Handheld/FlipnoteStudio.cpp:512
 #: ../src/libromdata/Other/EXE_NE.cpp:528
 #: ../src/libromdata/Other/EXE_PE.cpp:805
@@ -4759,52 +4790,52 @@ msgctxt "RomData"
 msgid "Timestamp"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:779
+#: ../src/libromdata/Console/Xbox_XBE.cpp:776
 msgctxt "Xbox_XBE"
 msgid "Not set"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:789
+#: ../src/libromdata/Console/Xbox_XBE.cpp:786
 msgctxt "Xbox_XBE|MediaType"
 msgid "Hard Disk"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:799
+#: ../src/libromdata/Console/Xbox_XBE.cpp:796
 msgctxt "Xbox_XBE|MediaType"
 msgid "Dongle"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:800
+#: ../src/libromdata/Console/Xbox_XBE.cpp:797
 msgctxt "Xbox_XBE|MediaType"
 msgid "Media Board"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:830
+#: ../src/libromdata/Console/Xbox_XBE.cpp:827
 msgctxt "Xbox_XBE"
 msgid "Media Types"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:836
+#: ../src/libromdata/Console/Xbox_XBE.cpp:842
 msgctxt "Xbox_XBE|InitFlags"
 msgid "Mount Utility Drive"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:837
+#: ../src/libromdata/Console/Xbox_XBE.cpp:843
 msgctxt "Xbox_XBE|InitFlags"
 msgid "Format Utility Drive"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:838
+#: ../src/libromdata/Console/Xbox_XBE.cpp:844
 msgctxt "Xbox_XBE|InitFlags"
 msgid "Limit RAM to 64 MB"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:839
+#: ../src/libromdata/Console/Xbox_XBE.cpp:845
 msgctxt "Xbox_XBE|InitFlags"
 msgid "Don't Setup HDD"
 msgstr ""
 
-#: ../src/libromdata/Console/Xbox_XBE.cpp:842
+#: ../src/libromdata/Console/Xbox_XBE.cpp:848
 msgctxt "Xbox_XBE"
 msgid "Init Flags"
 msgstr ""
@@ -5807,227 +5838,227 @@ msgctxt "Nintendo3DSFirm"
 msgid "ARM9 Entry Point"
 msgstr ""
 
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:605
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:602
 msgctxt "RomData"
 msgid "Contract Reg. No."
 msgstr ""
 
-#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:612
+#: ../src/libromdata/Handheld/Nintendo3DS_SMDH.cpp:609
 msgctxt "RomData"
 msgid "Publishing Approval No."
 msgstr ""
 
 #. tr: Uses the DSi-specific touchscreen protocol.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:390
+#: ../src/libromdata/Handheld/NintendoDS.cpp:389
 msgctxt "NintendoDS|DSi_Flags"
 msgid "DSi Touchscreen"
 msgstr ""
 
 #. tr: Game requires agreeing to the Nintendo online services agreement.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:392
+#: ../src/libromdata/Handheld/NintendoDS.cpp:391
 msgctxt "NintendoDS|DSi_Flags"
 msgid "Require EULA"
 msgstr ""
 
 #. tr: Custom icon is used from the save file.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:394
+#: ../src/libromdata/Handheld/NintendoDS.cpp:393
 msgctxt "NintendoDS|DSi_Flags"
 msgid "Custom Icon"
 msgstr ""
 
 #. tr: Game supports Nintendo Wi-Fi Connection.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:396
+#: ../src/libromdata/Handheld/NintendoDS.cpp:395
 msgctxt "NintendoDS|DSi_Flags"
 msgid "Nintendo WFC"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:397
+#: ../src/libromdata/Handheld/NintendoDS.cpp:396
 msgctxt "NintendoDS|DSi_Flags"
 msgid "DS Wireless"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:398
+#: ../src/libromdata/Handheld/NintendoDS.cpp:397
 msgctxt "NintendoDS|DSi_Flags"
 msgid "NDS Icon SHA-1"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:399
+#: ../src/libromdata/Handheld/NintendoDS.cpp:398
 msgctxt "NintendoDS|DSi_Flags"
 msgid "NDS Header RSA"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:400
+#: ../src/libromdata/Handheld/NintendoDS.cpp:399
 msgctxt "NintendoDS|DSi_Flags"
 msgid "Developer"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:852
+#: ../src/libromdata/Handheld/NintendoDS.cpp:851
 msgctxt "NintendoDS|SecurityData"
 msgid "Blowfish Tables"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:853
+#: ../src/libromdata/Handheld/NintendoDS.cpp:852
 msgctxt "NintendoDS|SecurityData"
 msgid "Static Data"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:854
+#: ../src/libromdata/Handheld/NintendoDS.cpp:853
 msgctxt "NintendoDS|SecurityData"
 msgid "Random Data"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:858
+#: ../src/libromdata/Handheld/NintendoDS.cpp:857
 msgctxt "NintendoDS"
 msgid "Security Data"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:864
+#: ../src/libromdata/Handheld/NintendoDS.cpp:863
 msgctxt "NintendoDS"
 msgid "Secure Area"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:880
+#: ../src/libromdata/Handheld/NintendoDS.cpp:879
 msgctxt "NintendoDS"
 msgid "Hardware"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:905
+#: ../src/libromdata/Handheld/NintendoDS.cpp:904
 msgctxt "NintendoDS"
 msgid "DS Region Code"
 msgstr ""
 
 #. tr: DSi-enhanced or DSi-exclusive cartridge.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:986
+#: ../src/libromdata/Handheld/NintendoDS.cpp:985
 msgctxt "NintendoDS|DSiFileType"
 msgid "Cartridge"
 msgstr ""
 
 #. tr: DSiWare (download-only title)
-#: ../src/libromdata/Handheld/NintendoDS.cpp:988
+#: ../src/libromdata/Handheld/NintendoDS.cpp:987
 msgctxt "NintendoDS|DSiFileType"
 msgid "DSiWare"
 msgstr ""
 
 #. tr: DSi_FTYPE_SYSTEM_FUN_TOOL
-#: ../src/libromdata/Handheld/NintendoDS.cpp:990
+#: ../src/libromdata/Handheld/NintendoDS.cpp:989
 msgctxt "NintendoDS|DSiFileType"
 msgid "System Fun Tool"
 msgstr ""
 
 #. tr: Data file, e.g. DS cartridge whitelist.
-#: ../src/libromdata/Handheld/NintendoDS.cpp:992
+#: ../src/libromdata/Handheld/NintendoDS.cpp:991
 msgctxt "NintendoDS|DSiFileType"
 msgid "Non-Executable Data File"
 msgstr ""
 
 #. tr: DSi_FTYPE_SYSTEM_BASE_TOOL
-#: ../src/libromdata/Handheld/NintendoDS.cpp:994
+#: ../src/libromdata/Handheld/NintendoDS.cpp:993
 msgctxt "NintendoDS|DSiFileType"
 msgid "System Base Tool"
 msgstr ""
 
 #. tr: System Menu
-#: ../src/libromdata/Handheld/NintendoDS.cpp:996
+#: ../src/libromdata/Handheld/NintendoDS.cpp:995
 msgctxt "NintendoDS|DSiFileType"
 msgid "System Menu"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1010
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1009
 msgctxt "NintendoDS"
 msgid "DSi ROM Type"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1040
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1039
 msgctxt "NintendoDS"
 msgid "DSi Region Code"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1093
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1092
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Common Key"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1094
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1093
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "AES Slot B"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1095
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1094
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "AES Slot C"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1096
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1095
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "SD Card"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1097
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1096
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "eMMC Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1098
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1097
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Game Card Power On"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1099
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1098
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Shared2 File"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1100
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1099
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Sign JPEG for Launcher"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1101
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1100
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Game Card NTR Mode"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1102
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1101
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "SSL Client Cert"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1103
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1102
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Sign JPEG for User"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1104
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1103
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Photo Read Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1105
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1104
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Photo Write Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1106
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1105
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "SD Card Read Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1107
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1106
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "SD Card Write Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1108
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1107
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Game Card Save Read Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1109
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1108
 msgctxt "NintendoDS|DSi_Permissions"
 msgid "Game Card Save Write Access"
 msgstr ""
 
-#: ../src/libromdata/Handheld/NintendoDS.cpp:1134
+#: ../src/libromdata/Handheld/NintendoDS.cpp:1133
 msgctxt "NintendoDS"
 msgid "Permissions"
 msgstr ""
@@ -6449,52 +6480,52 @@ msgctxt "ISO"
 msgid "UDF Version"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:197
+#: ../src/libromdata/Media/Wim.cpp:201
 msgctxt "Wim"
 msgid "WIM Version"
 msgstr "WIM Версія"
 
-#: ../src/libromdata/Media/Wim.cpp:210
+#: ../src/libromdata/Media/Wim.cpp:214
 msgctxt "Wim|Flags"
 msgid "Compressed"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:211
+#: ../src/libromdata/Media/Wim.cpp:215
 msgctxt "Wim|Flags"
 msgid "Read-only"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:212
+#: ../src/libromdata/Media/Wim.cpp:216
 msgctxt "Wim|Flags"
 msgid "Spanned"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:213
+#: ../src/libromdata/Media/Wim.cpp:217
 msgctxt "Wim|Flags"
 msgid "Resource Only"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:214
+#: ../src/libromdata/Media/Wim.cpp:218
 msgctxt "Wim|Flags"
 msgid "Metadata Only"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:215
+#: ../src/libromdata/Media/Wim.cpp:219
 msgctxt "Wim|Flags"
 msgid "Write in progress"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:253
+#: ../src/libromdata/Media/Wim.cpp:257
 msgctxt "Wim"
 msgid "Compression Method"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:254
+#: ../src/libromdata/Media/Wim.cpp:258
 msgctxt "Wim"
 msgid "Part Number"
 msgstr ""
 
-#: ../src/libromdata/Media/Wim.cpp:256
+#: ../src/libromdata/Media/Wim.cpp:260
 msgctxt "Wim"
 msgid "Total Images"
 msgstr ""
@@ -8121,62 +8152,62 @@ msgctxt "WiiUFstPrint"
 msgid "*** ERROR: Could not parse '{:s}' as WiiUFst."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:207
+#: ../src/librpbase/Achievements.cpp:208
 msgctxt "Achievements"
 msgid "You are now a developer!"
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:208
+#: ../src/librpbase/Achievements.cpp:209
 msgctxt "Achievements"
 msgid "Viewed a debug-encrypted file."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:212
+#: ../src/librpbase/Achievements.cpp:213
 msgctxt "Achievements"
 msgid "Now you're playing with POWER!"
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:213
+#: ../src/librpbase/Achievements.cpp:214
 msgctxt "Achievements"
 msgid "Viewed a non-x86/x64/ARM Windows PE executable."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:217
+#: ../src/librpbase/Achievements.cpp:218
 msgctxt "Achievements"
 msgid "Insert Startup Disc"
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:218
+#: ../src/librpbase/Achievements.cpp:219
 msgctxt "Achievements"
 msgid "Viewed a BroadOn format Wii WAD file."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:222
+#: ../src/librpbase/Achievements.cpp:223
 msgctxt "Achievements"
 msgid "Knuckles & Knuckles"
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:223
+#: ../src/librpbase/Achievements.cpp:224
 msgctxt "Achievements"
 msgid "Viewed a copy of Sonic & Knuckles locked on to Sonic & Knuckles."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:227
+#: ../src/librpbase/Achievements.cpp:228
 msgctxt "Achievements"
 msgid "Link, mah boi..."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:228
+#: ../src/librpbase/Achievements.cpp:229
 msgctxt "Achievements"
 msgid "Viewed a CD-i disc image."
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:232
+#: ../src/librpbase/Achievements.cpp:233
 msgctxt "Achievements"
 msgid "Paid The Beak"
 msgstr ""
 
-#: ../src/librpbase/Achievements.cpp:233
+#: ../src/librpbase/Achievements.cpp:234
 msgctxt "Achievements"
 msgid "Viewed a Wii U sdboot firmware image."
 msgstr ""
@@ -8540,13 +8571,13 @@ msgid "RomData object does not support any ROM operations."
 msgstr ""
 
 #. tr: Prohibited.
-#: ../src/librpbase/RomFields.cpp:339
+#: ../src/librpbase/RomFields.cpp:349
 msgctxt "RomFields|AgeRating"
 msgid "No"
 msgstr ""
 
 #. tr: No age restriction.
-#: ../src/librpbase/RomFields.cpp:345
+#: ../src/librpbase/RomFields.cpp:355
 msgctxt "RomFields|AgeRating"
 msgid "All"
 msgstr ""
@@ -9412,6 +9443,16 @@ msgctxt "KhronosKTX"
 msgid "# of Array Elements"
 msgstr ""
 
+#: ../src/librptexture/fileformat/NintendoTPL.cpp:649
+msgctxt "NintendoTPL"
+msgid "Palette Format"
+msgstr ""
+
+#: ../src/librptexture/fileformat/NintendoTPL.cpp:660
+msgctxt "FileFormat"
+msgid "# of Textures"
+msgstr ""
+
 #: ../src/librptexture/fileformat/PlayStationTIM.cpp:481
 msgctxt "PlayStationTIM"
 msgid "Image Position"
@@ -9527,6 +9568,11 @@ msgctxt "Qoi|Colorspace"
 msgid "all channels linear"
 msgstr ""
 
+#: ../src/librptexture/fileformat/SegaDigitizer.cpp:352
+msgctxt "FileFormat"
+msgid "# of Images"
+msgstr ""
+
 #: ../src/librptexture/fileformat/SegaPVR.cpp:1532
 msgctxt "SegaPVR"
 msgid "Image Data Type"
@@ -9537,97 +9583,97 @@ msgctxt "SegaPVR"
 msgid "Global Index"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:870
+#: ../src/librptexture/fileformat/TGA.cpp:881
 msgctxt "TGA"
 msgid "Image ID"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:879
+#: ../src/librptexture/fileformat/TGA.cpp:890
 msgctxt "TGA"
 msgid "Orientation"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:884
+#: ../src/librptexture/fileformat/TGA.cpp:895
 msgctxt "TGA|Compression"
 msgid "Huffman+Delta"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:886
+#: ../src/librptexture/fileformat/TGA.cpp:897
 msgctxt "TGA|Compression"
 msgid "Huffman+Delta, 4-pass"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:892
+#: ../src/librptexture/fileformat/TGA.cpp:903
 msgctxt "TGA"
 msgid "Compression"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:898
+#: ../src/librptexture/fileformat/TGA.cpp:909
 msgctxt "TGA|AlphaType"
 msgid "None"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:899
+#: ../src/librptexture/fileformat/TGA.cpp:910
 msgctxt "TGA|AlphaType"
 msgid "Undefined (ignore)"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:900
+#: ../src/librptexture/fileformat/TGA.cpp:911
 msgctxt "TGA|AlphaType"
 msgid "Undefined (retain)"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:901
+#: ../src/librptexture/fileformat/TGA.cpp:912
 msgctxt "TGA|AlphaType"
 msgid "Present"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:902
+#: ../src/librptexture/fileformat/TGA.cpp:913
 msgctxt "TGA|AlphaType"
 msgid "Premultiplied"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:906
+#: ../src/librptexture/fileformat/TGA.cpp:917
 msgctxt "TGA"
 msgid "Alpha Type"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:939
+#: ../src/librptexture/fileformat/TGA.cpp:950
 msgctxt "TGA"
 msgid "Last Saved Time"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:947
+#: ../src/librptexture/fileformat/TGA.cpp:958
 msgctxt "TGA"
 msgid "Job Name/ID"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:957
+#: ../src/librptexture/fileformat/TGA.cpp:968
 msgctxt "TGA"
 msgid "Job Time"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:966
+#: ../src/librptexture/fileformat/TGA.cpp:977
 msgctxt "TGA"
 msgid "Software ID"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:978
+#: ../src/librptexture/fileformat/TGA.cpp:989
 msgctxt "TGA"
 msgid "Software Version"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:987
+#: ../src/librptexture/fileformat/TGA.cpp:998
 msgctxt "TGA"
 msgid "Key Color"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:994
+#: ../src/librptexture/fileformat/TGA.cpp:1005
 msgctxt "TGA"
 msgid "Pixel Aspect Ratio"
 msgstr ""
 
-#: ../src/librptexture/fileformat/TGA.cpp:1005
+#: ../src/librptexture/fileformat/TGA.cpp:1016
 msgctxt "TGA"
 msgid "Gamma Value"
 msgstr ""
@@ -10262,40 +10308,40 @@ msgctxt "rp-stub"
 msgid "*** ERROR: %1$s() returned %2$d."
 msgstr ""
 
-#: ../src/win32/config/AboutTab.cpp:631
+#: ../src/win32/config/AboutTab.cpp:633
 msgctxt "AboutTab"
 msgid "Update check failed!"
 msgstr ""
 
 #. tr: Error message template. (Windows version, without formatting)
-#: ../src/win32/config/AboutTab.cpp:664
+#: ../src/win32/config/AboutTab.cpp:666
 msgctxt "AboutTab"
 msgid "ERROR:"
 msgstr ""
 
-#: ../src/win32/config/AboutTab.cpp:1097
+#: ../src/win32/config/AboutTab.cpp:1099
 msgctxt "AboutTab"
 msgid "Credits"
 msgstr "Автори"
 
-#: ../src/win32/config/AboutTab.cpp:1305
+#: ../src/win32/config/AboutTab.cpp:1307
 msgctxt "AboutTab"
 msgid "Libraries"
 msgstr "Бібліотеки"
 
-#: ../src/win32/config/AboutTab.cpp:1342
+#: ../src/win32/config/AboutTab.cpp:1344
 msgctxt "AboutTab"
 msgid "Support"
 msgstr "Техпідтримка"
 
 #. tr: Tab title.
-#: ../src/win32/config/AboutTab.cpp:1651
+#: ../src/win32/config/AboutTab.cpp:1653
 msgctxt "AboutTab"
 msgid "About"
 msgstr "Про програму"
 
 #. tr: Tab title.
-#: ../src/win32/config/AchievementsTab.cpp:666
+#: ../src/win32/config/AchievementsTab.cpp:668
 msgctxt "AchievementsTab"
 msgid "Achievements"
 msgstr ""
@@ -10370,7 +10416,7 @@ msgctxt "CacheTab|Win32"
 msgid "ERROR: CoCreateInstance() failed. (hr == 0x{:0>8X})"
 msgstr ""
 
-#: ../src/win32/config/CacheTab.cpp:549
+#: ../src/win32/config/CacheTab.cpp:550
 #, c++-format
 msgctxt "CacheTab|Win32"
 msgid ""
@@ -10378,32 +10424,32 @@ msgid ""
 "0x{:0>8X})"
 msgstr ""
 
-#: ../src/win32/config/CacheTab.cpp:565
+#: ../src/win32/config/CacheTab.cpp:567
 #, c++-format
 msgctxt "CacheTab|Win32"
 msgid ""
 "ERROR: IEmptyVolumeCache::Purge() failed on drive {:c}. (hr == 0x{:0>8X})"
 msgstr ""
 
-#: ../src/win32/config/CacheTab.cpp:587
+#: ../src/win32/config/CacheTab.cpp:590
 msgctxt "CacheTab"
 msgid "System thumbnail cache is already empty. Nothing to do here."
 msgstr ""
 
-#: ../src/win32/config/CacheTab.cpp:622 ../src/win32/config/CacheTab.cpp:778
+#: ../src/win32/config/CacheTab.cpp:626 ../src/win32/config/CacheTab.cpp:785
 #, c++-format
 msgctxt "CacheTab"
 msgid "ERROR: {:s}"
 msgstr ""
 
 #. tr: Tab title.
-#: ../src/win32/config/CacheTab.cpp:1079
+#: ../src/win32/config/CacheTab.cpp:1089
 msgctxt "CacheTab"
 msgid "Thumbnail Cache"
 msgstr ""
 
 #. tr: Tab title.
-#: ../src/win32/config/ImageTypesTab.cpp:824
+#: ../src/win32/config/ImageTypesTab.cpp:828
 msgctxt "ImageTypesTab"
 msgid "Image Types"
 msgstr "Типи зображень"
@@ -10414,13 +10460,13 @@ msgid "I&mport..."
 msgstr ""
 
 #. tr: Tab title.
-#: ../src/win32/config/KeyManagerTab.cpp:1890
+#: ../src/win32/config/KeyManagerTab.cpp:1895
 msgctxt "KeyManagerTab"
 msgid "Key Manager"
 msgstr "Менеджер ключів"
 
 #. tr: Tab title.
-#: ../src/win32/config/SystemsTab.cpp:523
+#: ../src/win32/config/SystemsTab.cpp:524
 msgctxt "SystemsTab"
 msgid "Systems"
 msgstr ""
