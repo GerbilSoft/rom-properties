@@ -20,8 +20,8 @@ usr/lib/*/qt5/plugins/kf5/overlayicon/overlayiconplugin_rom-properties-kf5.so
 # Ubuntu 21.04: 5.80.0
 # Ubuntu 21.10: 5.86.0
 # Ubuntu 22.04: 5.92.0
-usr/share/kservices5/rom-properties-kf5.KPropertiesDialog.desktop
-usr/share/kservices5/xattrview-kf5.desktop
+#usr/share/kservices5/rom-properties-kf5.KPropertiesDialog.desktop
+#usr/share/kservices5/xattrview-kf5.desktop
 
 # NOTE: Disable or remove these .desktop lines if the target system has KF5 5.100 or later.
 # NOTE: JSON loading of the old ThumbCreator interface is supported as of KF5 5.89, but

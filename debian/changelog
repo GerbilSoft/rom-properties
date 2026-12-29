@@ -1,3 +1,10 @@
+rom-properties (3.0-1ppa2~jammy2) jammy; urgency=medium
+
+  * Disable more KF5 .desktop files, since they're no longer needed
+    as of KF5 5.74.
+
+ -- David Korth <gerbilsoft@gerbilsoft.com>  Tue, 29 Dec 2026 18:22:01 -0500
+
 rom-properties (3.0-1ppa2~jammy1) jammy; urgency=medium
 
   * Build for Ubuntu 22.04 "Jammy" Jellyfish.
