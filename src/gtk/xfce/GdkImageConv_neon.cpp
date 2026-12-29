@@ -15,6 +15,9 @@
 #include "librptexture/img/rp_image.hpp"
 using namespace LibRpTexture;
 
+// C includes (C++ namespace)
+#include <cstring>
+
 // C++ STL classes
 #include <algorithm>
 using std::array;
