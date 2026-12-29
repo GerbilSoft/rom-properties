@@ -51,6 +51,7 @@ protected:
 	 *
 	 * @param d RomData::Private subclass.
 	 */
+	RP_LIBROMDATA_LOCAL
 	explicit RomData(Private *d);
 public:
 	RP_LIBROMDATA_PUBLIC

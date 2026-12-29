@@ -43,6 +43,7 @@ protected:
 	// NOTE: Private class must be declared before the constructor.
 	class Private;
 
+	RP_LIBROMDATA_LOCAL
 	explicit FileFormat(Private *d);
 
 public:
