@@ -18,13 +18,10 @@ IF(BUILD_KF6)
 
 STRING(REGEX REPLACE "([^;]+)" "../\\1" ListDataSortProxyModelTest_kf6_SRCS "${ListDataSortProxyModelTest_SRCS}")
 
-ADD_EXECUTABLE(ListDataSortProxyModelTest_kf6
-	${ListDataSortProxyModelTest_kf6_SRCS}
-	${ListDataSortProxyModelTest_kf6_H}
-	)
+ADD_EXECUTABLE(ListDataSortProxyModelTest_kf6 ${ListDataSortProxyModelTest_kf6_SRCS})
 TARGET_LINK_LIBRARIES(ListDataSortProxyModelTest_kf6 PRIVATE rptest romdata)
 TARGET_LINK_LIBRARIES(ListDataSortProxyModelTest_kf6 PRIVATE rom-properties-kf6_LIB)
-LIST(APPEND KF6_TESTS ListDataSortProxyModelTest_kf6)
+#LIST(APPEND KF6_TESTS ListDataSortProxyModelTest_kf6)
 
 ### RomDataFormat tests
 

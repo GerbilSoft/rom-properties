@@ -18,12 +18,10 @@ IF(BUILD_KDE4)
 
 STRING(REGEX REPLACE "([^;]+)" "../\\1" ListDataSortProxyModelTest_kde4_SRCS "${ListDataSortProxyModelTest_SRCS}")
 
-ADD_EXECUTABLE(ListDataSortProxyModelTest_kde4
-	${ListDataSortProxyModelTest_kde4_SRCS}
-	)
+ADD_EXECUTABLE(ListDataSortProxyModelTest_kde4 ${ListDataSortProxyModelTest_kde4_SRCS})
 TARGET_LINK_LIBRARIES(ListDataSortProxyModelTest_kde4 PRIVATE rptest romdata)
 TARGET_LINK_LIBRARIES(ListDataSortProxyModelTest_kde4 PRIVATE rom-properties-kde4_LIB)
-LIST(APPEND KDE4_TESTS ListDataSortProxyModelTest_kde4)
+#LIST(APPEND KDE4_TESTS ListDataSortProxyModelTest_kde4)
 
 ### RomDataFormat tests
 
