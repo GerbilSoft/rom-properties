@@ -1,3 +1,13 @@
+rom-properties (3.0-1ppa2~focal2) focal; urgency=medium
+
+  * QStringView::toLongLong() was added in Qt 5.15.2.
+
+  * QStringRef::toLongLong() was added in Qt 5.1, so use it between
+    Qt versions [5.1, 5.9]. 5.10 added QStringView, so we switch to
+    QStringView in 5.10.
+
+ -- David Korth <gerbilsoft@gerbilsoft.com>  Tue, 29 Dec 2026 17:01:18 -0500
+
 rom-properties (3.0-1ppa2~focal1) focal; urgency=medium
 
   * Build for Ubuntu 20.04 Focal Fossa.
