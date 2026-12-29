@@ -345,9 +345,9 @@ SPC::Private::spc_tags_t SPC::Private::parseTags(void)
 
 		struct tm ymdtime;
 		char chr;
-		int s = sscanf("%02u/%02u/%04u%c", dump_date, &ymdtime.tm_mon, &ymdtime.tm_mday, &ymdtime.tm_year, &chr);
+		int s = sscanf(dump_date, "%02d/%02d/%04d%c", &ymdtime.tm_mon, &ymdtime.tm_mday, &ymdtime.tm_year, &chr);
 		if (s != 3) {
-			s = sscanf("%02u-%02u-%04u%c", dump_date, &ymdtime.tm_mon, &ymdtime.tm_mday, &ymdtime.tm_year, &chr);
+			s = sscanf(dump_date, "%02d-%02d-%04d%c", &ymdtime.tm_mon, &ymdtime.tm_mday, &ymdtime.tm_year, &chr);
 		}
 		if (s == 3) {
 			ymdtime.tm_year -= 1900;	// year - 1900

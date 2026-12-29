@@ -104,6 +104,9 @@
     * Affects: v2.8 - v2.9
     * Fixes #529: [BUG] Windows Explorer freezing with XISOs
       * Reported by @20Phoenix.
+  * GTK: rp-thumbnailer-dbus: Fix an incorrect "assertion 'G_IS_OBJECT (gobject)' failed"
+    warning due to an overzealous g_signal_connect_object() conversion.
+    * Affects: v2.9
 
 * Other changes:
   * 64-bit time_t (using the rp_time_t typedef) is now used regardless of
