@@ -533,6 +533,8 @@ GOTO :doPackage
 
 :buildARM64EC
 :: Compile the arm64ec version.
+:: FIXME: ARM64X isn't working properly, so skip this for now.
+GOTO :doPackage
 SET BUILD_arm64ec=1
 SET BUILD_AS_ARM64X=ARM64EC
 ECHO.
