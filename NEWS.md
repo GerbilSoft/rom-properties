@@ -145,6 +145,9 @@
     KF6 6.13.0 or later.
   * rp-config: Refactored the "clear cache" functionality to be more robust
     when unrecognized files are found in the cache directories.
+  * Reworked case-insensitive filename functions to only check the ASCII subset
+    for performance reasons. (...and because most case-insensitive filesystems
+    only check the ASCII subset!)
 
 ## v2.9 (released 2026/09/13)
 
