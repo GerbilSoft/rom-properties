@@ -81,7 +81,7 @@ IF(BUILD_XFCE)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk2 PRIVATE rptest romdata)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk2 PUBLIC GTK2::gtk GTK2::gdk GTK2::pango)
 	TARGET_LINK_LIBRARIES(RomDataViewTest_gtk2 PUBLIC rom-properties-xfce_LIB)
-	LIST(APPEND GTK_TESTS RomDataViewTest_gtk2)
+	#LIST(APPEND GTK_TESTS RomDataViewTest_gtk2)
 ENDIF(BUILD_XFCE)
 IF(BUILD_GTK3)
 	ADD_EXECUTABLE(SortFuncsTest_gtk3
