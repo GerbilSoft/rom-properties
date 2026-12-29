@@ -356,8 +356,9 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 
 		// Read the palette.
 		palette.resize(max_palette_entries);
-		size_t size = file->seekAndRead(tex->paletteHeader.data_offset, palette.data(), max_palette_entries * sizeof(uint16_t));
-		if (size != max_palette_entries * sizeof(uint16_t)) {
+		const size_t n_items_bytes = tex->paletteHeader.n_items * sizeof(uint16_t);
+		size_t size = file->seekAndRead(tex->paletteHeader.data_offset, palette.data(), n_items_bytes);
+		if (size != n_items_bytes) {
 			// Seek and/or read error.
 			return img;
 		}
