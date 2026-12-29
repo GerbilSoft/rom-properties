@@ -188,6 +188,10 @@ static constexpr int16_t syscall_wl_qt[] = {
 	// Needed for RomDataFormatTest_kf5 and RomDataViewTest_kf5 on Ubuntu 26.04 for armhf/arm64.
 	// (...but not kf6?)
 	SCMP_SYS(getrandom),
+
+	// Seemingly needed on my Xubuntu 16.04 (64-bit) VM now for KDE4.
+	// FIXME: Is this actually needed? Stub it?
+	SCMP_SYS(ftruncate), SCMP_SYS(ftruncate64),
 };
 
 // for GTK tests
