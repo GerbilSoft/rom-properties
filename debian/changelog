@@ -1,3 +1,18 @@
+rom-properties (3.0-1ppa2~focal1) focal; urgency=medium
+
+  * Build for Ubuntu 20.04 Focal Fossa.
+
+    * Disable GTK+ 2.x builds. (XFCE)
+    * Disable KDE 4.x builds.
+    * Enable system libzstd.
+    * Enable system fmt.
+    * Tracker API version increased to 3.
+    * libwebp SO version: 6
+
+  * PPA version bumped to ensure it updates from previous versions.
+
+ -- David Korth <gerbilsoft@gerbilsoft.com>  Tue, 29 Dec 2026 16:30:13 -0500
+
 rom-properties (3.0-1ppa2~bionic1) bionic; urgency=medium
 
   * Build for Ubuntu 18.04 "Bionic" Beaver.
