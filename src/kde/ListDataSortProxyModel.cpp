@@ -65,12 +65,17 @@ qlonglong ListDataSortProxyModel::parseQString(const QStringRef &str, bool *pbAl
 	}
 
 	// Only part of the string is numeric.
-#if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 2)
+	// QStringView::toLongLong() was added in Qt 5.15.2.
+	return str.toLongLong();
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 2, 0) && QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
+	// QStringRef::toLongLong() was added in Qt 5.1.
+	// QStringRef::mid() was added in Qt 5.2.
 	return str.mid(0, pos).toLongLong();
 #else /* QT_VERSION < QT_VERSION_CHECK(5, 2, 0) */
 	// TODO: Optimize this?
 	return str.toString().mid(0, pos).toLongLong();
-#endif /* QT_VERSION >= QT_VERSION_CHECK(5, 2, 0) */
+#endif
 }
 
 /**
