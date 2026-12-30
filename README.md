@@ -26,7 +26,7 @@ Major additions in v3.0 include:
 
 * Support for new amiibo files using NT3H2111 and NT3H2211 tag formats.
 
-* Nintendo Sound Fomrat: Support for NSF2 and NSFe extensions.
+* Nintendo Sound Format: Support for NSF2 and NSFe extensions.
 
 * Transparent gzip and zstd decompression in all UI frontends.
 
