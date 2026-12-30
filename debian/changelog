@@ -1,3 +1,14 @@
+rom-properties (3.0-1ppa2~resolute1) resolute; urgency=medium
+
+  * Build for Ubuntu 26.04 Resolute Raccoon.
+
+    * Enable KF6 builds.
+    * Tracker API version increased to 3L.
+
+  * PPA version bumped to ensure it updates from previous versions.
+
+ -- David Korth <gerbilsoft@gerbilsoft.com>  Wed, 30 Dec 2026 10:03:52 -0500
+
 rom-properties (3.0-1ppa2~noble2) noble; urgency=medium
 
   * Forgot to commit the gtk4 package files...
