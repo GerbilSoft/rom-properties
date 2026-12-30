@@ -1,5 +1,15 @@
 # Changes
 
+## v3.0.1 (released 2026/12/30)
+
+* Bug fixes:
+  * Don't require a writable ROM file when doing a read-only operation,
+    e.g. extracting an SRL from a .cia file.
+  * Windows: Fix an issue where writable ROM operations, e.g. NDS trim/encrypt,
+    always claimed the file was read-only.
+    * Fixes #536: [BUG] ... NDS files can't be trimmed/encrypted/decrypted in Win10 on 3.0
+      * Reported by @ApacheThunder.
+
 ## v3.0 (released 2026/12/29)
 
 * New parsers:

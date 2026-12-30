@@ -13,9 +13,11 @@ video game ROM and disc images.
 
 ###### no vibes, no bevis
 
-## v3.0
+## v3.0.1
 
 ![rom-properties (rpcli) showing graphics in KDE Konsole using the Kitty protocol.](doc/img/rp-v2.8-konsole-rpcli-kitty.png)
+
+v3.0.1 is a minor bugfix release to fix writable ROM operations on Windows.
 
 Major additions in v3.0 include:
 

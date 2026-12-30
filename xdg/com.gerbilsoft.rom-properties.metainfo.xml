@@ -41,6 +41,7 @@
 	<icon type="stock">media-flash</icon>
 	<translation type="gettext">rom-properties</translation>
 	<releases>
+		<release version="3.0.1" date="2026-12-30"/>
 		<release version="3.0" date="2026-12-29"/>
 		<release version="2.9" date="2026-09-13"/>
 		<release version="2.8" date="2026-06-20"/>
