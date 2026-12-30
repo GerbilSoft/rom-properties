@@ -19,8 +19,8 @@ video game ROM and disc images.
 
 Major additions in v3.0 include:
 
-* Parsers for Flipnote Studio files, Nintendo TPL textures, and
-  KSS and ZXAY audio files.
+* Parsers for Flipnote Studio files, Sega Digitizer 3 images,
+  Nintendo TPL textures, and KSS and ZXAY audio files.
 
 * Support for Wii U Archive (.wua) format.
 
