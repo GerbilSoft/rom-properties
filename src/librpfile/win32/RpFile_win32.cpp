@@ -266,7 +266,9 @@ HANDLE RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, i
 		return nullptr;
 	}
 
-	// Return the file handle.
+	if (mode & IRpFile::FileMode::FM_WRITE) {
+		*p_isWritable = true;
+	}
 	return f_new;
 }
 
