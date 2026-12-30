@@ -1,3 +1,9 @@
+rom-properties (3.0-1ppa2~stonking1) stonking; urgency=medium
+
+  * Build for Ubuntu 26.10 Stonking Stingray.
+
+ -- David Korth <gerbilsoft@gerbilsoft.com>  Wed, 30 Dec 2026 10:34:02 -0500
+
 rom-properties (3.0-1ppa2~resolute1) resolute; urgency=medium
 
   * Build for Ubuntu 26.04 Resolute Raccoon.
