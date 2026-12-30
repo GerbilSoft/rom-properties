@@ -10,6 +10,10 @@
     * Fixes #536: [BUG] ... NDS files can't be trimmed/encrypted/decrypted in Win10 on 3.0
       * Reported by @ApacheThunder.
 
+* Other changes:
+  * Add OS-specific version update URLs for Windows and Linux to make it easier
+    to handle OS-specific bugfix releases, e.g. this v3.0.1 release.
+
 ## v3.0 (released 2026/12/29)
 
 * New parsers:
