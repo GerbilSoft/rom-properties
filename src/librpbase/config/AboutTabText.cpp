@@ -63,10 +63,16 @@ static const array<const char*, (int)ProgramInfoStringID::Max> ProgramInfoString
 	nullptr,
 #endif /* RP_GIT_VERSION && RP_GIT_DESCRIBE */
 
-	// UpdateVersionUrl
-	"https://rpdb.gerbilsoft.com/sys/version.txt",
-	// UpdateVersionCacheKey
-	"sys/version.txt",
+#if defined(_WIN32)
+	"https://rpdb.gerbilsoft.com/sys/version-windows.txt",	// UpdateVersionUrl
+	"sys/version-windows.txt",				// UpdateVersionCacheKey
+#elif defined(__linux__)
+	"https://rpdb.gerbilsoft.com/sys/version-linux.txt",	// UpdateVersionUrl
+	"sys/version-linux.txt",				// UpdateVersionCacheKey
+#else
+	"https://rpdb.gerbilsoft.com/sys/version.txt",		// UpdateVersionUrl
+	"sys/version.txt",					// UpdateVersionCacheKey
+#endif
 }};
 
 /**
