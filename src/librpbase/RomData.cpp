@@ -1184,6 +1184,9 @@ int RomData::doRomOp(int id, RomOpParams *pParams)
 		return -EINVAL;
 	}
 
+	// Is a writable file needed?
+	const bool isReqWritable = !!(v_ops[id].flags & RomOp::ROF_REQ_WRITABLE);
+
 	bool closeFileAfter;
 	if (d->file) {
 		closeFileAfter = false;
@@ -1192,31 +1195,47 @@ int RomData::doRomOp(int id, RomOpParams *pParams)
 		// FIXME: This won't work if the file wasn't an RpFile! (RpFileGio, RpFile_IStream, etc.)
 		closeFileAfter = true;
 		IRpFilePtr file;
+		IRpFile::FileMode fm = (isReqWritable)
+			? RpFile::FM_OPEN_WRITE
+			: RpFile::FM_OPEN_READ;
 #ifdef _WIN32
 		if (likely(!d->filenameW.empty())) {
-			file = std::make_shared<RpFile>(d->filenameW, RpFile::FM_OPEN_WRITE);
+			file = std::make_shared<RpFile>(d->filenameW, fm);
 		} else
 #endif /* _WIN32 */
 		{
-			file = std::make_shared<RpFile>(d->filename, RpFile::FM_OPEN_WRITE);
+			file = std::make_shared<RpFile>(d->filename, fm);
 		}
 
 		if (!file->isOpen()) {
 			// Error opening the file.
-			int ret = -file->lastError();
-			if (ret == 0) {
-				ret = -EIO;
+			int err = file->lastError();
+			if (err == 0) {
+				err = EIO;
+			} else if (err == EACCES && isReqWritable) {
+				// Check if the file is read-only.
+#ifdef _WIN32
+				if (FileSystem::access(d->filenameW.c_str(), R_OK) == 0 && FileSystem::access(d->filenameW.c_str(), W_OK) != 0)
+#else /* !_WIN32 */
+				if (FileSystem::access(d->filename.c_str(), R_OK) == 0 && FileSystem::access(d->filename.c_str(), W_OK) != 0)
+#endif /* _WIN32 */
+				{
+					pParams->msg = C_("RomData", "Cannot perform this ROM operation on a read-only file.");
+				}
 			}
-			pParams->status = ret;
-			pParams->msg = C_("RomData", "Unable to reopen the file for writing.");
-			return ret;
+
+			pParams->status = -err;
+			if (pParams->msg.empty()) {
+				pParams->msg = C_("RomData", "Unable to reopen the file for writing.");
+			}
+			return -err;
 		}
 		d->file = std::move(file);
 	}
 
 	// If the ROM operation requires a writable file,
 	// make sure it's writable.
-	if (v_ops[id].flags & RomOp::ROF_REQ_WRITABLE) {
+	if (isReqWritable) {
 		// Writable file is required.
 		if (d->file->isCompressed()) {
 			// Cannot write to a compressed file.
