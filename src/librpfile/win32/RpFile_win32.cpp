@@ -45,7 +45,7 @@ RpFile::Private::Private(RpFile *q, wstring_view filenameW, IRpFile::FileMode mo
 
 RpFile::Private::~Private()
 {
-	if (file) {
+	if (file && file != INVALID_HANDLE_VALUE) {
 		CloseHandle(file);
 	}
 }
@@ -98,6 +98,8 @@ static constexpr inline bool isBackslashOrSlash(CharType c)
 
 /**
  * (Re-)Open the main file.
+ * Returns a newly-opened file *without* touching d->file.
+ *
  * @param mode		[in] Requested file mode
  * @param p_isWritable	[out] Indicates if the opened stream is writable
  * @param p_err		[out] 0 on success; positive POSIX error code on error
@@ -237,10 +239,7 @@ HANDLE RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, i
 	}
 
 	// Open the file.
-	if (file) {
-		CloseHandle(file);
-	}
-	file = CreateFile(
+	HANDLE f_new = CreateFile(
 		tfilename.c_str(),	// lpFileName
 		dwDesiredAccess,	// dwDesiredAccess
 		dwShareMode,		// dwShareMode
@@ -249,9 +248,9 @@ HANDLE RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, i
 		FILE_ATTRIBUTE_NORMAL,	// dwFlagsAndAttributes
 		nullptr);		// hTemplateFile
 	if (fileType == DT_BLK) {
-		if (!file || file == INVALID_HANDLE_VALUE) {
+		if (!f_new || f_new == INVALID_HANDLE_VALUE) {
 			// Try again without WRITE permission.
-			file = CreateFile(
+			f_new = CreateFile(
 				tfilename.c_str(),	// lpFileName
 				GENERIC_READ,		// dwDesiredAccess
 				FILE_SHARE_READ,	// dwShareMode
@@ -261,14 +260,14 @@ HANDLE RpFile::Private::reOpenFile(IRpFile::FileMode mode, bool *p_isWritable, i
 				nullptr);		// hTemplateFile
 		}
 	}
-	if (!file || file == INVALID_HANDLE_VALUE) {
+	if (!f_new || f_new == INVALID_HANDLE_VALUE) {
 		// Error opening the file.
 		*p_err = w32err_to_posix(GetLastError());
 		return nullptr;
 	}
 
 	// Return the file handle.
-	return file;
+	return f_new;
 }
 
 /** RpFile **/

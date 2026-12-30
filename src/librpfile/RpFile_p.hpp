@@ -165,6 +165,8 @@ public:
 
 	/**
 	 * (Re-)Open the main file.
+	 * Returns a newly-opened file *without* touching d->file.
+	 *
 	 * @param mode		[in] Requested file mode
 	 * @param p_isWritable	[out] Indicates if the opened stream is writable
 	 * @param p_err		[out] 0 on success; positive POSIX error code on error
