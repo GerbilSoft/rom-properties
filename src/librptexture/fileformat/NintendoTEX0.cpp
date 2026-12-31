@@ -502,8 +502,9 @@ const char *NintendoTEX0::pixelFormat(void) const
 int NintendoTEX0::getFields(RomFields *fields) const
 {
 	assert(fields != nullptr);
-	if (!fields)
+	if (!fields) {
 		return 0;
+	}
 
 	RP_D(const NintendoTEX0);
 	if (!d->isValid) {
@@ -511,6 +512,37 @@ int NintendoTEX0::getFields(RomFields *fields) const
 		return -EIO;
 	}
 
+	const int initial_count = fields->count();
+
+	// File header is read in the constructor.
+	const TEX0_FileHeader_t *const fileHeader = &d->fileHeader;
+	fields->reserve(initial_count + 2);	// Maximum of 2 fields
+
+	// TEX0 version
+	fields->addField_string_numeric(C_("NintendoTEX0", "TEX0 Version"), fileHeader->version);
+
+	// Texture name (if available)
+	if (d->file && fileHeader->name_offset >= sizeof(*fileHeader) + sizeof(d->textureHeader)) {
+		// Read up to 256 bytes at the name offset,
+		// then trim it at the first NULL byte.
+		string s_name;
+		s_name.resize(256);
+		size_t size = d->file->seekAndRead(fileHeader->name_offset, s_name.data(), s_name.size());
+		if (size > 0) {
+			// Find the first NULL, then trim the string.
+			size_t nul_pos = s_name.find_first_of('\0');
+			if (nul_pos != string::npos) {
+				// Shrink the string.
+				s_name.resize(nul_pos);
+				s_name.shrink_to_fit();
+			}
+
+			if (!s_name.empty()) {
+				fields->addField_string(C_("NintendoTEX0", "Name"), s_name);
+			}
+		}
+	}
+	
 	// TODO: Add fields?
 	return fields->count();
 }
