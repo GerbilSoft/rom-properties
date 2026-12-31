@@ -2121,6 +2121,22 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 		TPL_IMAGE_TEST("CMPR", "DXT1"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
+// TEX0 tests
+#define TEX0_IMAGE_TEST(file, format) ImageDecoderTest_mode( \
+			"TEX0/" file ".tex0.gz", \
+			"TEX0/" file ".png", (format))
+INSTANTIATE_TEST_SUITE_P(TEX0, ImageDecoderTest,
+	::testing::Values(
+		TEX0_IMAGE_TEST("I4", "I4"),
+		TEX0_IMAGE_TEST("I8", "I8"),
+		TEX0_IMAGE_TEST("IA4", "IA4"),
+		TEX0_IMAGE_TEST("IA8", "IA8"),
+		TEX0_IMAGE_TEST("RGB565", "RGB565"),
+		TEX0_IMAGE_TEST("RGB5A3", "RGB5A3"),
+		ImageDecoderTest_mode("TEX0/RGBA8.tex0.gz", "argb-reference.png", "RGBA8"),
+		TEX0_IMAGE_TEST("CMPR", "DXT1"))
+	, ImageDecoderTest::test_case_suffix_generator);
+
 
 // TODO: NPOT tests for compressed formats. (partial block sizes)
 
