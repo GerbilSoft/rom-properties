@@ -105,6 +105,18 @@ int main(int argc, char *argv[])
 	CHECK_UID_RET(EXIT_FAILURE);
 	rpt_do_security_options();
 
+	// glibc's OUTPUT_CHARSET functionality is not supported.
+	// NOTE: Also present in libintl and GNU gettext, not just glibc.
+	unsetenv("OUTPUT_CHARSET");
+
+	// Set the C locale.
+	setlocale(LC_ALL, "");
+#ifdef _WIN32
+	// NOTE: Revert LC_CTYPE to "C" to fix UTF-8 output.
+	// (Needed for MSVC 2022; does nothing for MinGW-w64 11.0.0)
+	setlocale(LC_CTYPE, "C");
+#endif /* _WIN32 */
+
 #if !GLIB_CHECK_VERSION(2, 35, 1)
 	// g_type_init() is automatic as of glib-2.35.1
 	// and is marked deprecated.

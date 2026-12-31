@@ -245,6 +245,10 @@ int main(int argc, char *argv[])
 		return EXIT_FAILURE;
 	}
 
+	// glibc's OUTPUT_CHARSET functionality is not supported.
+	// NOTE: Also present in libintl and GNU gettext, not just glibc.
+	unsetenv("OUTPUT_CHARSET");
+
 	// Set the C locale.
 	// TODO: Stub may need to set the C++ locale.
 	setlocale(LC_ALL, "");

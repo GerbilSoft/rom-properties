@@ -704,6 +704,10 @@ int RP_C_API _tmain(int argc, TCHAR *argv[])
 	setenv("TZ", ":/etc/localtime", 0);
 #endif /* __GLIBC__ */
 
+	// glibc's OUTPUT_CHARSET functionality is not supported.
+	// NOTE: Also present in libintl and GNU gettext, not just glibc.
+	unsetenv("OUTPUT_CHARSET");
+
 	// Set the C and C++ locales.
 #if defined(_WIN32) && defined(__MINGW32__)
 	// FIXME: MinGW-w64 12.0.0 doesn't like setting the C++ locale to "".
