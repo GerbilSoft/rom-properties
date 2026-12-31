@@ -693,6 +693,14 @@ static void ShowUsage(void)
 
 int RP_C_API _tmain(int argc, TCHAR *argv[])
 {
+#ifndef _WIN32
+	// glibc's OUTPUT_CHARSET functionality is not supported.
+	// NOTE: Also present in libintl and GNU gettext, not just glibc.
+	// NOTE: Windows doesn't have unsetenv(), but on Windows, we're using
+	// our own version of gettext, which has OUTPUT_CHARSET disabled.
+	unsetenv("OUTPUT_CHARSET");
+#endif /* _WIN32 */
+
 	// Enable security options.
 	rpcli_do_security_options();
 
@@ -703,14 +711,6 @@ int RP_C_API _tmain(int argc, TCHAR *argv[])
 	// - https://gitlab.com/procps-ng/procps/-/merge_requests/119
 	setenv("TZ", ":/etc/localtime", 0);
 #endif /* __GLIBC__ */
-
-#ifndef _WIN32
-	// glibc's OUTPUT_CHARSET functionality is not supported.
-	// NOTE: Also present in libintl and GNU gettext, not just glibc.
-	// NOTE: Windows doesn't have unsetenv(), but on Windows, we're using
-	// our own version of gettext, which has OUTPUT_CHARSET disabled.
-	unsetenv("OUTPUT_CHARSET");
-#endif /* _WIN32 */
 
 	// Set the C and C++ locales.
 #if defined(_WIN32) && defined(__MINGW32__)

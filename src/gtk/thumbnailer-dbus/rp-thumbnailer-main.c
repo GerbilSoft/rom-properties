@@ -101,13 +101,13 @@ int main(int argc, char *argv[])
 	RP_UNUSED(argc);
 	RP_UNUSED(argv);
 
-	// Enable security options.
-	CHECK_UID_RET(EXIT_FAILURE);
-	rpt_do_security_options();
-
 	// glibc's OUTPUT_CHARSET functionality is not supported.
 	// NOTE: Also present in libintl and GNU gettext, not just glibc.
 	unsetenv("OUTPUT_CHARSET");
+
+	// Enable security options.
+	CHECK_UID_RET(EXIT_FAILURE);
+	rpt_do_security_options();
 
 	// Set the C locale.
 	setlocale(LC_ALL, "");

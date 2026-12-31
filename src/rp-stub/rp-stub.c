@@ -240,14 +240,14 @@ int main(int argc, char *argv[])
 	 * TODO: Support URIs in addition to paths?
 	 */
 
+	// glibc's OUTPUT_CHARSET functionality is not supported.
+	// NOTE: Also present in libintl and GNU gettext, not just glibc.
+	unsetenv("OUTPUT_CHARSET");
+
 	if (getuid() == 0 || geteuid() == 0) {
 		fprintf(stderr, "*** %s does not support running as root.\n", argv[0]);
 		return EXIT_FAILURE;
 	}
-
-	// glibc's OUTPUT_CHARSET functionality is not supported.
-	// NOTE: Also present in libintl and GNU gettext, not just glibc.
-	unsetenv("OUTPUT_CHARSET");
 
 	// Set the C locale.
 	// TODO: Stub may need to set the C++ locale.
