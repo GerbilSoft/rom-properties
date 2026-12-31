@@ -9,6 +9,10 @@
     always claimed the file was read-only.
     * Fixes #536: [BUG] ... NDS files can't be trimmed/encrypted/decrypted in Win10 on 3.0
       * Reported by @ApacheThunder.
+  * KDE: KFileMetaData::Property::AssistiveAlternateDescription was added
+    in KF6 6.16, not KF6 6.13.
+    * Fixes #538: [BUG] Unable to build on Debian 13 KDE
+      * Reported by @piegit.
 
 * Other changes:
   * Add OS-specific version update URLs for Windows and Linux to make it easier

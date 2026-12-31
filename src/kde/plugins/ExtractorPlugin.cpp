@@ -163,8 +163,12 @@ static const uint8_t kfmd_PropIdxMap[] = {
 	KFileMetaData::Property::AudioCodec,		// string
 	KFileMetaData::Property::PixelFormat,		// string
 	KFileMetaData::Property::ColorSpace,		// string
-	KFileMetaData::Property::AssistiveAlternateDescription,	// string
 #endif /* KCOREADDONS_VERSION >= QT_VERSION_CHECK(6, 13, 0) */
+
+	// Added in KF6 6.16
+#if KCOREADDONS_VERSION >= QT_VERSION_CHECK(6, 16, 0)
+	KFileMetaData::Property::AssistiveAlternateDescription,	// string
+#endif /* KCOREADDONS_VERSION >= QT_VERSION_CHECK(6, 16, 0) */
 };
 
 ExtractorPlugin::ExtractorPlugin(QObject *parent)
