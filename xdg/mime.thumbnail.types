@@ -139,6 +139,7 @@ image/x-godot-stex			# Godot STEX (v3)
 image/x-godot-ctex			# Godot CTEX (v4)
 image/ktx				# KhronosKTX
 image/ktx2				# KhronosKTX2
+image/x-nintendo-tex0			# NintendoTEX0
 image/x-nintendo-tpl			# NintendoTPL
 image/x-ps1-tim				# PlayStationTIM
 image/x-pvr				# PowerVR3

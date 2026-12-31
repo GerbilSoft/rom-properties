@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librptexture)                     *
  * pvr_structs.h: Sega PVR image format data structures.                   *
  *                                                                         *
- * Copyright (c) 2017-2023 by David Korth.                                 *
+ * Copyright (c) 2017-2026 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -10,6 +10,8 @@
 
 #include <stdint.h>
 #include "common.h"
+
+#include "gcn_image_formats.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -88,7 +90,7 @@ typedef enum {
 
 	SVR_PX_MIN = SVR_PX_BGR5A3,
 	SVR_PX_MAX = SVR_PX_BGR888_ABGR7888,
-} PVR_Pixel_Format_t;
+} PVR_Pixel_Format_e;
 
 /**
  * PVR image data types.
@@ -126,34 +128,7 @@ typedef enum {
 
 	SVR_IMG_MIN = SVR_IMG_RECTANGLE,
 	SVR_IMG_MAX = SVR_IMG_INDEX8_ABGR8_SQUARE,
-} PVR_Image_Data_Type_t;
-
-/**
- * GVR pixel formats.
- * FIXME: Not sure if this is valid for GVR.
- */
-typedef enum {
-	GVR_PX_IA8	= 0x00,
-	GVR_PX_RGB565	= 0x01,
-	GVR_PX_RGB5A3	= 0x02,
-	GVR_PX_UNKNOWN	= 0xFF,
-} GVR_Pixel_Format_t;
-
-/**
- * GVR image data types.
- */
-typedef enum {
-	GVR_IMG_I4		= 0x00,
-	GVR_IMG_I8		= 0x01,
-	GVR_IMG_IA4		= 0x02,
-	GVR_IMG_IA8		= 0x03,
-	GVR_IMG_RGB565		= 0x04,
-	GVR_IMG_RGB5A3		= 0x05,
-	GVR_IMG_ARGB8888	= 0x06,
-	GVR_IMG_CI4		= 0x08,
-	GVR_IMG_CI8		= 0x09,
-	GVR_IMG_DXT1		= 0x0E,
-} GVR_Image_Data_Type_t;
+} PVR_Image_Data_Type_e;
 
 #ifdef __cplusplus
 }

@@ -34,6 +34,7 @@ using std::vector;
 #include "fileformat/ICO.hpp"
 #include "fileformat/KhronosKTX.hpp"
 #include "fileformat/KhronosKTX2.hpp"
+#include "fileformat/NintendoTEX0.hpp"
 #include "fileformat/NintendoTPL.hpp"
 #include "fileformat/PlayStationTIM.hpp"
 #include "fileformat/PowerVR3.hpp"
@@ -98,10 +99,11 @@ static std::once_flag once_mimeTypes;
 
 // FileFormat subclasses that use a header at 0 and
 // definitely have a 32-bit magic number at address 0.
-const array<FileFormatFns, 13> FileFormatFns_magic = {{
+const array<FileFormatFns, 14> FileFormatFns_magic = {{
 	GetFileFormatFns(ASTC,			P99_PROTECT({{0x13ABA15C, 0}})),	// Needs to be in multi-char constant format
 	GetFileFormatFns(DirectDrawSurface,	P99_PROTECT({{'DDS ', 0}})),
 	GetFileFormatFns(GodotSTEX,		P99_PROTECT({{'GDST', 'GST2'}})),
+	GetFileFormatFns(NintendoTEX0,		P99_PROTECT({{'TEX0', 0}})),
 	GetFileFormatFns(NintendoTPL,		P99_PROTECT({{0x0020AF30, 0}})),
 	GetFileFormatFns(PowerVR3,		P99_PROTECT({{'PVR\x03', '\x03RVP'}})),
 	GetFileFormatFns(Qoi	,		P99_PROTECT({{'qoif', 0}})),

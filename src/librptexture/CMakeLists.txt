@@ -51,6 +51,7 @@ SET(${PROJECT_NAME}_SRCS
 	fileformat/ICO.cpp
 	fileformat/KhronosKTX.cpp
 	fileformat/KhronosKTX2.cpp
+	fileformat/NintendoTEX0.cpp
 	fileformat/NintendoTPL.cpp
 	fileformat/PalmOS_Tbmp.cpp
 	fileformat/PlayStationTIM.cpp
@@ -103,6 +104,7 @@ SET(${PROJECT_NAME}_H
 	fileformat/ICO.hpp
 	fileformat/KhronosKTX.hpp
 	fileformat/KhronosKTX2.hpp
+	fileformat/NintendoTEX0.hpp
 	fileformat/NintendoTPL.hpp
 	fileformat/PalmOS_Tbmp.hpp
 	fileformat/PlayStationTIM.hpp
@@ -119,6 +121,7 @@ SET(${PROJECT_NAME}_H
 	fileformat/dds_structs.h
 	fileformat/dgt_structs.h
 	fileformat/didj_tex_structs.h
+	fileformat/gcn_image_formats.h
 	fileformat/godot_stex_structs.h
 	fileformat/ico_structs.h
 	fileformat/ktx_structs.h
@@ -128,6 +131,7 @@ SET(${PROJECT_NAME}_H
 	fileformat/ps1_tim_structs.h
 	fileformat/pvr_structs.h
 	fileformat/pvr3_structs.h
+	fileformat/tex0_structs.h
 	fileformat/tpl_structs.h
 	fileformat/vtf_structs.h
 	fileformat/vtf3_structs.h

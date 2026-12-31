@@ -99,6 +99,7 @@ public:
 
 	/**
 	 * Get mipmap information.
+	 * Called by loadImage().
 	 * @return 0 on success; negative POSIX error code on error.
 	 */
 	int getMipmapInfo(void);
@@ -255,7 +256,8 @@ unsigned int ValveVTF::Private::getMinBlockSize(VTF_IMAGE_FORMAT format)
 
 /**
  * Get mipmap information.
- * @return 0 on success; non-zero on error.
+ * Called by loadImage().
+ * @return 0 on success; negative POSIX error code on error.
  */
 int ValveVTF::Private::getMipmapInfo(void)
 {
@@ -308,7 +310,7 @@ int ValveVTF::Private::getMipmapInfo(void)
 		return -EIO;
 	}
 
-	// Set up mipmap arrays.
+	// Set up the mipmap arrays.
 	mipmaps.resize(mipmapCount > 0 ? mipmapCount : 1);
 	mipmap_data.resize(mipmaps.size());
 
@@ -404,7 +406,7 @@ rp_image_const_ptr ValveVTF::Private::loadImage(int mip)
 	const uint32_t file_sz = static_cast<uint32_t>(file->size());
 
 	// Mipmap data for this mipmap level
-	const auto &mdata = mipmap_data[mip];
+	const mipmap_data_t &mdata = mipmap_data[mip];
 
 	// TODO: Handle environment maps (6-faced cube map) and volumetric textures.
 

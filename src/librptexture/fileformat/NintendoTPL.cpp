@@ -277,32 +277,32 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			assert(!"Format not supported!");
 			return img;
 
-		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
-		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
-		case TPL_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
+		case GCN_PIXELFORMAT_I4:	// I4, 8x8 tiles
+		case GCN_PIXELFORMAT_CI4:	// CI4, 8x8 tiles
+		case GCN_PIXELFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			tiled_width = ALIGN_BYTES(8, width);
 			tiled_height = ALIGN_BYTES(8, height);
 			expected_size = tiled_width * tiled_height / 2;
 			break;
 
-		case TPL_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
-		case TPL_TEXTUREFORMAT_IA4:	// IA4, 8x4 tiles
-		case TPL_TEXTUREFORMAT_CI8:	// CI8, 8x4 tiles
+		case GCN_PIXELFORMAT_I8:	// I8, 8x4 tiles
+		case GCN_PIXELFORMAT_IA4:	// IA4, 8x4 tiles
+		case GCN_PIXELFORMAT_CI8:	// CI8, 8x4 tiles
 			tiled_width = ALIGN_BYTES(8, width);
 			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height;
 			break;
 
-		case TPL_TEXTUREFORMAT_IA8:	// IA8, 4x4 tiles
-		case TPL_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
-		case TPL_TEXTUREFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
-		case TPL_TEXTUREFORMAT_CI14x2:	// CI14x2, 4x4 tiles
+		case GCN_PIXELFORMAT_IA8:	// IA8, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB565:	// RGB565, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
+		case GCN_PIXELFORMAT_CI14x2:	// CI14x2, 4x4 tiles
 			tiled_width = ALIGN_BYTES(4, width);
 			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height * 2;
 			break;
 
-		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
+		case GCN_PIXELFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
 			tiled_width = ALIGN_BYTES(4, width);
 			tiled_height = ALIGN_BYTES(4, height);
 			expected_size = tiled_width * tiled_height * 4;
@@ -320,13 +320,13 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				assert(!"Not a paletted format!");
 				return img;
 
-			case TPL_TEXTUREFORMAT_CI4:
+			case GCN_PIXELFORMAT_CI4:
 				max_palette_entries = 16;
 				break;
-			case TPL_TEXTUREFORMAT_CI8:
+			case GCN_PIXELFORMAT_CI8:
 				max_palette_entries = 256;
 				break;
-			case TPL_TEXTUREFORMAT_CI14x2:
+			case GCN_PIXELFORMAT_CI14x2:
 				max_palette_entries = (1U << 14);
 				break;
 		}
@@ -337,13 +337,13 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				assert(!"Not a supported palette format!");
 				return img;
 
-			case TPL_PALETTEFORMAT_IA8:
+			case GCN_PALETTEFORMAT_IA8:
 				px_format = ImageDecoder::PixelFormat::A8L8;
 				break;
-			case TPL_PALETTEFORMAT_RGB565:
+			case GCN_PALETTEFORMAT_RGB565:
 				px_format = ImageDecoder::PixelFormat::RGB565;
 				break;
-			case TPL_PALETTEFORMAT_RGB5A3:
+			case GCN_PALETTEFORMAT_RGB5A3:
 				px_format = ImageDecoder::PixelFormat::RGB5A3;
 				break;
 		}
@@ -388,49 +388,49 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 			assert(!"Format not supported!");
 			return img;
 
-		case TPL_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
+		case GCN_PIXELFORMAT_I4:	// I4, 8x8 tiles
 			img = ImageDecoder::fromGcnI4(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
+		case GCN_PIXELFORMAT_I8:	// I8, 8x4 tiles
 			img = ImageDecoder::fromGcnI8(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_IA4:	// IA4, 4x8 tiles
+		case GCN_PIXELFORMAT_IA4:	// IA4, 4x8 tiles
 			img = ImageDecoder::fromGcnIA4(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_IA8:	// IA8, 4x4 tiles
+		case GCN_PIXELFORMAT_IA8:	// IA8, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::A8L8,
 				tiled_width, tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB565:	// RGB565, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB565,
 				tiled_width, tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB5A3,
 				tiled_width, tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
+		case GCN_PIXELFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
 			img = ImageDecoder::fromGcnRGBA8(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);
 			break;
 
-		case TPL_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
+		case GCN_PIXELFORMAT_CI4:	// CI4, 8x8 tiles
 			assert(!palette.empty());
 			if (palette.empty()) {
 				return img;
@@ -442,7 +442,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
-		case TPL_TEXTUREFORMAT_CI8:	// CI8, 8x8 tiles
+		case GCN_PIXELFORMAT_CI8:	// CI8, 8x8 tiles
 			assert(!palette.empty());
 			if (palette.empty()) {
 				return img;
@@ -454,7 +454,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
-		case TPL_TEXTUREFORMAT_CI14x2:	// CI14x2, 4x4 tiles
+		case GCN_PIXELFORMAT_CI14x2:	// CI14x2, 4x4 tiles
 			assert(!palette.empty());
 			if (palette.empty()) {
 				return img;
@@ -466,7 +466,7 @@ rp_image_const_ptr NintendoTPL::Private::loadImage(void)
 				palette.data(), palette.size() * sizeof(uint16_t));
 			break;
 
-		case TPL_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
+		case GCN_PIXELFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			img = ImageDecoder::fromDXT1_GCN(
 				tiled_width, tiled_height,
 				buf.get(), expected_size);

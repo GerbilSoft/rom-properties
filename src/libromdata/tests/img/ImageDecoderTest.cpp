@@ -2121,6 +2121,62 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 		TPL_IMAGE_TEST("CMPR", "DXT1"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
+// TEX0 tests
+#define TEX0_IMAGE_TEST(file, format) ImageDecoderTest_mode( \
+			"TEX0/" file ".tex0.gz", \
+			"TEX0/" file ".png", (format))
+#define TEX0_MIPMAP_TEST(file, mipmapLevel, format) ImageDecoderTest_mode( \
+			"TEX0/" file ".tex0.gz", \
+			"TEX0/" file ".mm" #mipmapLevel ".png", (format), \
+			RomData::IMG_INT_IMAGE, (mipmapLevel))
+INSTANTIATE_TEST_SUITE_P(TEX0, ImageDecoderTest,
+	::testing::Values(
+		TEX0_IMAGE_TEST("I4", "I4"),
+		TEX0_MIPMAP_TEST("I4", 1, "I4"),
+		TEX0_MIPMAP_TEST("I4", 2, "I4"),
+		TEX0_MIPMAP_TEST("I4", 3, "I4"),
+		TEX0_MIPMAP_TEST("I4", 4, "I4"),
+		TEX0_IMAGE_TEST("I8", "I8"),
+		TEX0_MIPMAP_TEST("I8", 1, "I8"),
+		TEX0_MIPMAP_TEST("I8", 2, "I8"),
+		TEX0_MIPMAP_TEST("I8", 3, "I8"),
+		TEX0_MIPMAP_TEST("I8", 4, "I8"),
+		TEX0_IMAGE_TEST("IA4", "IA4"),
+		TEX0_MIPMAP_TEST("IA4", 1, "IA4"),
+		TEX0_MIPMAP_TEST("IA4", 2, "IA4"),
+		TEX0_MIPMAP_TEST("IA4", 3, "IA4"),
+		TEX0_MIPMAP_TEST("IA4", 4, "IA4"),
+		TEX0_IMAGE_TEST("IA8", "IA8"),
+		TEX0_MIPMAP_TEST("IA8", 1, "IA8"),
+		TEX0_MIPMAP_TEST("IA8", 2, "IA8"),
+		TEX0_MIPMAP_TEST("IA8", 3, "IA8"),
+		TEX0_MIPMAP_TEST("IA8", 4, "IA8"),
+		TEX0_IMAGE_TEST("RGB565", "RGB565"),
+		TEX0_MIPMAP_TEST("RGB565", 1, "RGB565"),
+		TEX0_MIPMAP_TEST("RGB565", 2, "RGB565"),
+		TEX0_MIPMAP_TEST("RGB565", 3, "RGB565"),
+		TEX0_MIPMAP_TEST("RGB565", 4, "RGB565"),
+		TEX0_IMAGE_TEST("RGB5A3", "RGB5A3"),
+		TEX0_MIPMAP_TEST("RGB5A3", 1, "RGB5A3"),
+		TEX0_MIPMAP_TEST("RGB5A3", 2, "RGB5A3"),
+		TEX0_MIPMAP_TEST("RGB5A3", 3, "RGB5A3"),
+		TEX0_MIPMAP_TEST("RGB5A3", 4, "RGB5A3"),
+		ImageDecoderTest_mode("TEX0/RGBA8.tex0.gz", "argb-reference.png", "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8", 1, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8", 2, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8", 3, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8", 4, "RGBA8"),
+		ImageDecoderTest_mode("TEX0/RGBA8-251x251.tex0.gz", "argb-reference.251x251.png", "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 1, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 2, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 3, "RGBA8"),
+		TEX0_IMAGE_TEST("CMPR", "DXT1"),
+		TEX0_MIPMAP_TEST("CMPR", 1, "DXT1"),
+		TEX0_MIPMAP_TEST("CMPR", 2, "DXT1"),
+		TEX0_MIPMAP_TEST("CMPR", 3, "DXT1"),
+		TEX0_MIPMAP_TEST("CMPR", 4, "DXT1"))
+	, ImageDecoderTest::test_case_suffix_generator);
+
 
 // TODO: NPOT tests for compressed formats. (partial block sizes)
 

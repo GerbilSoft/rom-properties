@@ -2,6 +2,12 @@
 
 ## v3.0.1 (released 2026/12/30)
 
+* New parsers:
+  * TEX0: Nintendo TEX0 format for GameCube and Wii. Supports mipmaps and
+    non-paletted formats. (TEX0 doesn't support internal palettes, so we
+    can't easily add support for paletted formats at the moment, unless
+    we simply generate a grayscale palette.)
+
 * Bug fixes:
   * Don't require a writable ROM file when doing a read-only operation,
     e.g. extracting an SRL from a .cia file.
@@ -48,6 +54,9 @@
   * WiiTicket: Check the common key index when determining the encryption key.
     * Needed in order to identify Korean and vWii keys.
   * WiiWAD: vWii WADs now show "Wii U" instead of "Wii" as the console name.
+  * SPC: Fix parsing the dump date in text ID666 tags.
+    * Affects: v1.4 - v2.9
+    * Reported by @dev-camo.
   * GameCube: Special-case exception for GCN Action Replay discs for external
     image URLs.
     * See #271: Add a special case to detect Datel shenanigans in Gamecube and Wii stuff
