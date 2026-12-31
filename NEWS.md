@@ -2,6 +2,12 @@
 
 ## v3.0.1 (released 2026/12/30)
 
+* New parsers:
+  * TEX0: Nintendo TEX0 format for GameCube and Wii. Supports mipmaps and
+    non-paletted formats. (TEX0 doesn't support internal palettes, so we
+    can't easily add support for paletted formats at the moment, unless
+    we simply generate a grayscale palette.)
+
 * Bug fixes:
   * Don't require a writable ROM file when doing a read-only operation,
     e.g. extracting an SRL from a .cia file.
