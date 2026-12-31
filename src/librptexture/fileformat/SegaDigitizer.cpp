@@ -174,7 +174,9 @@ rp_image_const_ptr SegaDigitizer::Private::loadImage(void)
 
 	// Calculate the expected size.
 	// NOTE: Already checked the first image size in the constructor.
-	const unsigned int expected_size = imageHeader.width * imageHeader.height * sizeof(uint16_t);
+	const unsigned int expected_size =
+		static_cast<unsigned int>(imageHeader.width) *
+		static_cast<unsigned int>(imageHeader.height) * 2U;
 	if (expected_size == 0 || expected_size > file_sz) {
 		// Invalid image size.
 		return img;
