@@ -167,32 +167,32 @@ int NintendoTEX0::Private::getMipmapInfo(void)
 				mipmap_data.clear();
 				return -EINVAL;
 
-			case TEX0_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
-			//case TEX0_TEXTUREFORMAT_CI4:	// CI4, 8x8 tiles
-			case TEX0_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
+			case GCN_PIXELFORMAT_I4:	// I4, 8x8 tiles
+			//case GCN_PIXELFORMAT_CI4:	// CI4, 8x8 tiles
+			case GCN_PIXELFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 				tiled_width = ALIGN_BYTES(8, width);
 				tiled_height = ALIGN_BYTES(8, height);
 				mdata.size = tiled_width * tiled_height / 2U;
 				break;
 
-			case TEX0_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
-			case TEX0_TEXTUREFORMAT_IA4:	// IA4, 8x4 tiles
-			//case TEX0_TEXTUREFORMAT_CI8:	// CI8, 8x4 tiles
+			case GCN_PIXELFORMAT_I8:	// I8, 8x4 tiles
+			case GCN_PIXELFORMAT_IA4:	// IA4, 8x4 tiles
+			//case GCN_PIXELFORMAT_CI8:	// CI8, 8x4 tiles
 				tiled_width = ALIGN_BYTES(8, width);
 				tiled_height = ALIGN_BYTES(4, height);
 				mdata.size = tiled_width * tiled_height;
 				break;
 
-			case TEX0_TEXTUREFORMAT_IA8:	// IA8, 4x4 tiles
-			case TEX0_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
-			case TEX0_TEXTUREFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
-			//case TEX0_TEXTUREFORMAT_CI14x2:	// CI14x2, 4x4 tiles
+			case GCN_PIXELFORMAT_IA8:	// IA8, 4x4 tiles
+			case GCN_PIXELFORMAT_RGB565:	// RGB565, 4x4 tiles
+			case GCN_PIXELFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
+			//case GCN_PIXELFORMAT_CI14x2:	// CI14x2, 4x4 tiles
 				tiled_width = ALIGN_BYTES(4, width);
 				tiled_height = ALIGN_BYTES(4, height);
 				mdata.size = tiled_width * tiled_height * 2U;
 				break;
 
-			case TEX0_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
+			case GCN_PIXELFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
 				tiled_width = ALIGN_BYTES(4, width);
 				tiled_height = ALIGN_BYTES(4, height);
 				mdata.size = tiled_width * tiled_height * 4U;
@@ -286,49 +286,49 @@ rp_image_const_ptr NintendoTEX0::Private::loadImage(int mip)
 			assert(!"Format not supported!");
 			return img;
 
-		case TEX0_TEXTUREFORMAT_I4:	// I4, 8x8 tiles
+		case GCN_PIXELFORMAT_I4:	// I4, 8x8 tiles
 			img = ImageDecoder::fromGcnI4(
 				mdata.tiled_width, mdata.tiled_height,
 				buf.get(), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_I8:	// I8, 8x4 tiles
+		case GCN_PIXELFORMAT_I8:	// I8, 8x4 tiles
 			img = ImageDecoder::fromGcnI8(
 				mdata.tiled_width, mdata.tiled_height,
 				buf.get(), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_IA4:	// IA4, 4x8 tiles
+		case GCN_PIXELFORMAT_IA4:	// IA4, 4x8 tiles
 			img = ImageDecoder::fromGcnIA4(
 				mdata.tiled_width, mdata.tiled_height,
 				buf.get(), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_IA8:	// IA8, 4x4 tiles
+		case GCN_PIXELFORMAT_IA8:	// IA8, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::A8L8,
 				mdata.tiled_width, mdata.tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_RGB565:	// RGB565, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB565:	// RGB565, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB565,
 				mdata.tiled_width, mdata.tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
+		case GCN_PIXELFORMAT_RGB5A3:	// RGB5A3, 4x4 tiles
 			img = ImageDecoder::fromGcn16(ImageDecoder::PixelFormat::RGB5A3,
 				mdata.tiled_width, mdata.tiled_height,
 				reinterpret_cast<const uint16_t*>(buf.get()), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
+		case GCN_PIXELFORMAT_RGBA8:	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
 			img = ImageDecoder::fromGcnRGBA8(
 				mdata.tiled_width, mdata.tiled_height,
 				buf.get(), mdata.size);
 			break;
 
-		case TEX0_TEXTUREFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
+		case GCN_PIXELFORMAT_CMPR:	// DXT1, 2x2 blocks of 4x4 tiles
 			img = ImageDecoder::fromDXT1_GCN(
 				mdata.tiled_width, mdata.tiled_height,
 				buf.get(), mdata.size);

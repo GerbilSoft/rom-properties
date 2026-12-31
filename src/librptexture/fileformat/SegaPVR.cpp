@@ -890,36 +890,37 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 	unsigned int expected_size = (static_cast<unsigned int>(pvrHeader.width) * static_cast<unsigned int>(pvrHeader.height));
 
 	switch (pvrHeader.gvr.img_data_type) {
-		case GVR_IMG_I4:
-		case GVR_IMG_DXT1:
+		default:
+			assert(!"Unsupported GVR image data type!");
+			return img;
+
+		case GCN_PIXELFORMAT_I4:
+		case GCN_PIXELFORMAT_CMPR:
 			// 4bpp
 			expected_size /= 2;
 			break;
-		case GVR_IMG_I8:
-		case GVR_IMG_IA4:
+		case GCN_PIXELFORMAT_I8:
+		case GCN_PIXELFORMAT_IA4:
 			// 8bpp; no adjustments needed.
 			break;
-		case GVR_IMG_IA8:
-		case GVR_IMG_RGB565:
-		case GVR_IMG_RGB5A3:
+		case GCN_PIXELFORMAT_IA8:
+		case GCN_PIXELFORMAT_RGB565:
+		case GCN_PIXELFORMAT_RGB5A3:
 			// 16bpp
 			expected_size *= 2;
 			break;
-		case GVR_IMG_ARGB8888:
+		case GCN_PIXELFORMAT_RGBA8:
 			// 32bpp
 			expected_size *= 4;
 			break;
 
-		case GVR_IMG_CI4:
+		case GCN_PIXELFORMAT_CI4:
 			expected_size /= 2;
 			//expected_size += 16;	// palette?
 			break;
-		case GVR_IMG_CI8:
+		case GCN_PIXELFORMAT_CI8:
 			// 8bpp; no adjustments needed.
 			break;
-
-		default:
-			return img;
 	}
 
 	if ((expected_size + pvrDataStart) > file_sz) {
@@ -935,15 +936,16 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 		return img;
 	}
 
+	// TODO: Is GCN tile alignment required for GVR?
 	switch (pvrHeader.gvr.img_data_type) {
-		case GVR_IMG_I8:
+		case GCN_PIXELFORMAT_I8:
 			// FIXME: Untested.
 			img = ImageDecoder::fromGcnI8(
 				pvrHeader.width, pvrHeader.height,
 				buf.get(), expected_size);
 			break;
 
-		case GVR_IMG_IA8:
+		case GCN_PIXELFORMAT_IA8:
 			// FIXME: Untested.
 			img = ImageDecoder::fromGcn16(
 				ImageDecoder::PixelFormat::L8A8,
@@ -951,7 +953,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 				reinterpret_cast<uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case GVR_IMG_RGB565:
+		case GCN_PIXELFORMAT_RGB565:
 			// FIXME: Untested.
 			img = ImageDecoder::fromGcn16(
 				ImageDecoder::PixelFormat::RGB565,
@@ -959,14 +961,14 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 				reinterpret_cast<uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case GVR_IMG_RGB5A3:
+		case GCN_PIXELFORMAT_RGB5A3:
 			img = ImageDecoder::fromGcn16(
 				ImageDecoder::PixelFormat::RGB5A3,
 				pvrHeader.width, pvrHeader.height,
 				reinterpret_cast<uint16_t*>(buf.get()), expected_size);
 			break;
 
-		case GVR_IMG_CI4: {
+		case GCN_PIXELFORMAT_CI4: {
 			// TODO: Figure out the palette location.
 			// For now, use a grayscale RGB5A3 palette.
 			array<uint16_t, 16> rgb5a3;
@@ -980,7 +982,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 			break;
 		}
 
-		case GVR_IMG_CI8: {
+		case GCN_PIXELFORMAT_CI8: {
 			// TODO: Figure out the palette location.
 			// For now, use a grayscale RGB5A3 palette.
 			array<uint16_t, 256> rgb5a3;
@@ -996,7 +998,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 			break;
 		}
 
-		case GVR_IMG_DXT1:
+		case GCN_PIXELFORMAT_CMPR:
 			// TODO: Determine if color 3 should be black or transparent.
 			img = ImageDecoder::fromDXT1_GCN(
 				pvrHeader.width, pvrHeader.height,
@@ -1005,6 +1007,7 @@ rp_image_const_ptr SegaPVR::Private::loadGvrImage(void)
 
 		default:
 			// TODO: Other types.
+			assert(!"Unsupported GVR image data type!");
 			break;
 	}
 

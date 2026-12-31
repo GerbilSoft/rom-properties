@@ -121,6 +121,7 @@ SET(${PROJECT_NAME}_H
 	fileformat/dds_structs.h
 	fileformat/dgt_structs.h
 	fileformat/didj_tex_structs.h
+	fileformat/gcn_image_formats.h
 	fileformat/godot_stex_structs.h
 	fileformat/ico_structs.h
 	fileformat/ktx_structs.h

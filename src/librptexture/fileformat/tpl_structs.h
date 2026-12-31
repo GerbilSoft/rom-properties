@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include "common.h"
 
+#include "gcn_image_formats.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -58,7 +60,7 @@ ASSERT_STRUCT(TPL_TextureOffset_t, 8);
 typedef struct _TPL_TextureHeader_t {
 	uint16_t height;	// [0x000] Texture height
 	uint16_t width;		// [0x002] Texture width
-	uint32_t format;	// [0x004] Texture format (see TPL_TextureFormat_e)
+	uint32_t format;	// [0x004] Texture format (see GCN_PixelFormat_e)
 	uint32_t data_offset;	// [0x008] Offset to texture data (absolute address)
 	uint32_t wrap_s;	// [0x00C]
 	uint32_t wrap_t;	// [0x010]
@@ -73,23 +75,6 @@ typedef struct _TPL_TextureHeader_t {
 ASSERT_STRUCT(TPL_TextureHeader_t, 0x24);
 
 /**
- * Nintendo TPL texture: Texture format
- */
-typedef enum {
-	TPL_TEXTUREFORMAT_I4		= 0,	// I4, 8x8 tiles
-	TPL_TEXTUREFORMAT_I8		= 1,	// I8, 8x4 tiles
-	TPL_TEXTUREFORMAT_IA4		= 2,	// IA4, 8x4 tiles
-	TPL_TEXTUREFORMAT_IA8		= 3,	// IA8, 4x4 tiles
-	TPL_TEXTUREFORMAT_RGB565	= 4,	// RGB565, 4x4 tiles
-	TPL_TEXTUREFORMAT_RGB5A3	= 5,	// RGB5A3, 4x4 tiles
-	TPL_TEXTUREFORMAT_RGBA8		= 6,	// RGBA8 (4x4 tiles in two cache lines; first is AR, second is GB)
-	TPL_TEXTUREFORMAT_CI4		= 8,	// CI4, 8x8 tiles
-	TPL_TEXTUREFORMAT_CI8		= 9,	// CI8, 8x4 tiles
-	TPL_TEXTUREFORMAT_CI14x2	= 10,	// CI14x2, 4x4 tiles
-	TPL_TEXTUREFORMAT_CMPR		= 14,	// S3TC, 2x2 blocks of 4x4 tiles
-} TPL_TextureFormat_e;
-
-/**
  * Nintendo TPL texture: Palette header struct
  * Reference: https://hitmen.c02.at/files/yagcd/yagcd/chap15.html#sec15.35
  *
@@ -99,19 +84,10 @@ typedef struct _TPL_PaletteHeader_t {
 	uint16_t n_items;	// [0x000]
 	uint8_t unpacked;	// [0x002]
 	uint8_t pad;		// [0x003]
-	uint32_t format;	// [0x004] Palette format (see TPL_PaletteFormat_e)
+	uint32_t format;	// [0x004] Palette format (see GCN_PaletteFormat_e)
 	uint32_t data_offset;	// [0x008] Offset to palette data (absolute address)
 } TPL_PaletteHeader_t;
 ASSERT_STRUCT(TPL_PaletteHeader_t, 12);
-
-/**
- * Nintendo TPL texture: Palette format
- */
-typedef enum {
-	TPL_PALETTEFORMAT_IA8		= 0,
-	TPL_PALETTEFORMAT_RGB565	= 1,
-	TPL_PALETTEFORMAT_RGB5A3	= 2,
-} TPL_PaletteFormat_e;
 
 #ifdef __cplusplus
 }
