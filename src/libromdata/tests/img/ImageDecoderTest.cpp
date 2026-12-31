@@ -2125,6 +2125,10 @@ INSTANTIATE_TEST_SUITE_P(TPL, ImageDecoderTest,
 #define TEX0_IMAGE_TEST(file, format) ImageDecoderTest_mode( \
 			"TEX0/" file ".tex0.gz", \
 			"TEX0/" file ".png", (format))
+#define TEX0_MIPMAP_TEST(file, mipmapLevel, format) ImageDecoderTest_mode( \
+			"TEX0/" file ".tex0.gz", \
+			"TEX0/" file ".mm" #mipmapLevel ".png", (format), \
+			RomData::IMG_INT_IMAGE, (mipmapLevel))
 INSTANTIATE_TEST_SUITE_P(TEX0, ImageDecoderTest,
 	::testing::Values(
 		TEX0_IMAGE_TEST("I4", "I4"),
@@ -2134,6 +2138,10 @@ INSTANTIATE_TEST_SUITE_P(TEX0, ImageDecoderTest,
 		TEX0_IMAGE_TEST("RGB565", "RGB565"),
 		TEX0_IMAGE_TEST("RGB5A3", "RGB5A3"),
 		ImageDecoderTest_mode("TEX0/RGBA8.tex0.gz", "argb-reference.png", "RGBA8"),
+		ImageDecoderTest_mode("TEX0/RGBA8-251x251.tex0.gz", "argb-reference.251x251.png", "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 1, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 2, "RGBA8"),
+		TEX0_MIPMAP_TEST("RGBA8-251x251", 3, "RGBA8"),
 		TEX0_IMAGE_TEST("CMPR", "DXT1"))
 	, ImageDecoderTest::test_case_suffix_generator);
 
