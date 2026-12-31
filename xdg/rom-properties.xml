@@ -1419,6 +1419,18 @@
     </magic>
   </mime-type>
 
+  <!-- NintendoTEX0 -->
+  <mime-type type="image/x-nintendo-tex0">
+    <comment>Nintendo TEX0 texture file</comment>
+    <sub-class-of type="image/x-generic"/>
+    <!--<glob pattern="*.tex"/>-->
+    <glob pattern="*.tex0"/>
+    <generic-icon name="image-x-generic"/>
+    <magic priority="50">
+      <match type="string" value="TEX0" offset="0"/>
+    </magic>
+  </mime-type>
+
   <!-- NintendoTPL -->
   <mime-type type="image/x-nintendo-tpl">
     <comment>Nintendo TPL texture file</comment>
