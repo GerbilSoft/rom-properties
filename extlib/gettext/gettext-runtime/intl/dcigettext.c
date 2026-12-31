@@ -1559,6 +1559,8 @@ get_output_charset (struct binding *domainbinding)
       /* For speed reasons, we look at the value of OUTPUT_CHARSET only
 	 once.  This is a user variable that is not supposed to change
 	 during a program run.  */
+      /* rom-properties: Disable due to potential security issues. */
+#if 0
       static char *output_charset_cache;
       static int output_charset_cached;
 
@@ -1581,6 +1583,7 @@ get_output_charset (struct binding *domainbinding)
       if (output_charset_cache != NULL)
 	return output_charset_cache;
       else
+#endif
 	{
 # ifdef _LIBC
 	  return _NL_CURRENT (LC_CTYPE, CODESET);
