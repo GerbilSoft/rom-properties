@@ -90,7 +90,7 @@ typedef enum {
 
 	SVR_PX_MIN = SVR_PX_BGR5A3,
 	SVR_PX_MAX = SVR_PX_BGR888_ABGR7888,
-} PVR_Pixel_Format_t;
+} PVR_Pixel_Format_e;
 
 /**
  * PVR image data types.
@@ -128,7 +128,7 @@ typedef enum {
 
 	SVR_IMG_MIN = SVR_IMG_RECTANGLE,
 	SVR_IMG_MAX = SVR_IMG_INDEX8_ABGR8_SQUARE,
-} PVR_Image_Data_Type_t;
+} PVR_Image_Data_Type_e;
 
 #ifdef __cplusplus
 }
