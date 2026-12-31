@@ -397,9 +397,12 @@ NintendoTEX0::NintendoTEX0(const IRpFilePtr &file)
 	d->fileHeader.name_offset = be32_to_cpu(d->fileHeader.name_offset);
 #endif /* SYS_BYTEORDER != SYS_BIG_ENDIAN */
 
-	assert(d->fileHeader.version == 3);
-	if (d->fileHeader.version != 3) {
-		// Not TEX0 version 3???
+	// TEX0 v1 and v3 both have a single section.
+	// TEX0 v2 has two sections, so we can't handle it right now.
+	// TODO: Find an example file and add support for v2?
+	assert(d->fileHeader.version == 3 || d->fileHeader.version == 1);
+	if (d->fileHeader.version != 3 && d->fileHeader.version != 1) {
+		// Not TEX0 v1 or v3.
 		d->file.reset();
 		return;
 	}
