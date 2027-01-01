@@ -455,7 +455,10 @@ ENDIF(CMAKE_VERSION VERSION_GREATER 3.6.99)
 setup_target(fmt-header-only INTERFACE)
 
 add_library(fmt-c STATIC src/fmt-c.cc)
-target_compile_features(fmt-c INTERFACE c_std_11)
+# rom-properties: c_std_xx features were added in CMake 3.8.
+IF(CMAKE_VERSION VERSION_GREATER 3.7.99)
+  target_compile_features(fmt-c INTERFACE c_std_11)
+ENDIF(CMAKE_VERSION VERSION_GREATER 3.7.99)
 if (MSVC)
   target_compile_options(fmt-c PUBLIC /Zc:preprocessor)
 endif ()

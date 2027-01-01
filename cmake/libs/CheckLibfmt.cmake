@@ -27,7 +27,7 @@ IF(NOT USE_INTERNAL_FMT)
 	IF(Fmt_FOUND)
 		# Found system libfmt.
 		SET(HAVE_Fmt 1)
-		SET(Fmt_LIBRARY "fmt::fmt")
+		SET(Fmt_LIBRARY fmt::fmt)
 	ELSE()
 		# System libfmt was not found.
 		MESSAGE(STATUS "Using the internal copy of libfmt since a system version was not found.")
@@ -59,17 +59,13 @@ IF(USE_INTERNAL_FMT)
 ELSE(USE_INTERNAL_FMT)
 	SET(USE_INTERNAL_FMT_DLL OFF)
 
-	# fmt-c was added in 12.2.0.
-	# If the system version is older, we'll build an fmt-c static library
-	# that wraps the system version.
-	IF(Fmt_VERSION VERSION_LESS 12.2.0)
-		SET(USE_INTERNAL_FMT_C ON)
-
-		# fmt-c is part of fmt in 12.2.0.
-		# The separate static library is only needed for older versions.
-		SET(Fmt_C_LIBRARY fmt::fmt-c)
-	ENDIF(Fmt_VERSION VERSION_LESS 12.2.0)
+	# FIXME: Determine if libfmt-c.a is installed.
+	# For now, always use our version of fmt-c if using the system libfmt.
+	SET(USE_INTERNAL_FMT_C ON)
 ENDIF(USE_INTERNAL_FMT)
+
+# fmt-c is always built as a separate static library.
+SET(Fmt_C_LIBRARY fmt::fmt-c)
 
 # WORKAROUND: fmt sets INTERFACE_COMPILE_DEFINITIONS=FMT_SHARED.
 # This causes parts of `class format_error` to be exported from

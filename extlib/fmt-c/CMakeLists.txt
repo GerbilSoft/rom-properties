@@ -61,7 +61,10 @@ target_include_directories(fmt-c
   PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/include
   PRIVATE ${Fmt_INCLUDE_DIRS}
   )
-target_compile_features(fmt-c INTERFACE c_std_11)
+# rom-properties: c_std_xx features were added in CMake 3.8.
+IF(CMAKE_VERSION VERSION_GREATER 3.7.99)
+  target_compile_features(fmt-c INTERFACE c_std_11)
+ENDIF(CMAKE_VERSION VERSION_GREATER 3.7.99)
 if (MSVC)
   target_compile_options(fmt-c PUBLIC /Zc:preprocessor)
 endif ()
