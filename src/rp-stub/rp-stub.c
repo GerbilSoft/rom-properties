@@ -204,25 +204,43 @@ static int ATTR_PRINTF(2, 3) fnDebug(int level, const char *format, ...)
 }
 
 /**
- * Show an option parser error message.
+ * Show an option parser error message, with no format arguments.
  * @param argv0 argv[0]
- * @param format Format string (If NULL, only prints the "more information" line)
- * @param ... Format arguments
+ * @param msg Error message (If NULL, only prints the "more information" line)
  * @return vfprintf() return value.
  */
-static int ATTR_PRINTF(2, 3) print_opt_error(const char *argv0, const char *format, ...)
+static int print_opt_error(const char *argv0, const char *msg)
+{
+	int ret = 0;
+
+	if (msg) {
+		// NOTE: Not translating the program name formatting.
+		fprintf(stderr, "%s: ", argv0);
+		fputs(msg, stderr);
+		fputc('\n', stderr);
+	}
+
+	fmt_print(stderr, C_("rp-stub", "Try '{:s} --help' for more information."), argv0);
+	fputc('\n', stderr);
+	return ret;
+}
+
+/**
+ * Show an option parser error message, with one string format argument.
+ * @param argv0 argv[0]
+ * @param format fmtlib format string (If NULL, only prints the "more information" line)
+ * @param param0 Format argument 0
+ * @return vfprintf() return value.
+ */
+static int print_opt_error_1strparam(const char *argv0, const char *format, const char *param0)
 {
 	int ret = 0;
 
 	if (format) {
 		// NOTE: Not translating the program name formatting.
 		fprintf(stderr, "%s: ", argv0);
-
-		va_list args;
-		va_start(args, format);
-		ret = vfprintf(stderr, format, args);
+		fmt_print(stderr, format, param0);
 		fputc('\n', stderr);
-		va_end(args);
 	}
 
 	fmt_print(stderr, C_("rp-stub", "Try '{:s} --help' for more information."), argv0);
@@ -303,10 +321,10 @@ int main(int argc, char *argv[])
 				errno = 0;
 				long lTmp = (int)strtol(optarg, &endptr, 10);
 				if (errno == ERANGE || *endptr != 0) {
-					print_opt_error(argv[0], C_("rp-stub", "invalid size '%s'"), optarg);
+					print_opt_error_1strparam(argv[0], C_("rp-stub", "invalid size '{:s}'"), optarg);
 					return EXIT_FAILURE;
 				} else if (lTmp < 0 || lTmp > 32768) {
-					print_opt_error(argv[0], C_("rp-stub", "size '%s' is out of range"), optarg);
+					print_opt_error_1strparam(argv[0], C_("rp-stub", "size '{:s}' is out of range"), optarg);
 					return EXIT_FAILURE;
 				}
 				maximum_size = (int)lTmp;
@@ -368,16 +386,16 @@ int main(int argc, char *argv[])
 		// Thumbnailing mode.
 		// We must have 2 filenames specified.
 		if (optind == argc) {
-			print_opt_error(argv[0], "%s", C_("rp-stub", "missing source and output file parameters"));
+			print_opt_error(argv[0], C_("rp-stub", "missing source and output file parameters"));
 			return EXIT_FAILURE;
 		} else if (optind+1 == argc && !autoext) {
-			print_opt_error(argv[0], "%s", C_("rp-stub", "missing output file parameter"));
+			print_opt_error(argv[0], C_("rp-stub", "missing output file parameter"));
 			return EXIT_FAILURE;
 		} else if (optind+2 == argc && autoext) {
-			print_opt_error(argv[0], "%s", C_("rp-stub", "--autoext and output file specified"));
+			print_opt_error(argv[0], C_("rp-stub", "--autoext and output file specified"));
 			return EXIT_FAILURE;
 		} else if (optind+3 < argc) {
-			print_opt_error(argv[0], "%s", C_("rp-stub", "too many parameters specified"));
+			print_opt_error(argv[0], C_("rp-stub", "too many parameters specified"));
 			return EXIT_FAILURE;
 		}
 	}
