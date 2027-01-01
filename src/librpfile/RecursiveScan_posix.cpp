@@ -208,7 +208,7 @@ static int recursiveScan_int(RecursiveScanState_t &state,
 
 				if (mode == RecursiveScanMode::ScanAndDelete) {
 					// Remove this directory.
-					int ret = unlinkat(dfd, dirent->d_name, AT_REMOVEDIR);
+					ret = unlinkat(dfd, dirent->d_name, AT_REMOVEDIR);
 					if (ret != 0) {
 						// Error removing the directory...
 						state.dirErrs++;
