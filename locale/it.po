@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rom-properties\n"
 "Report-Msgid-Bugs-To: gerbilsoft@gerbilsoft.com\n"
-"POT-Creation-Date: 2026-12-29 12:54-0500\n"
-"PO-Revision-Date: 2026-12-30 02:12\n"
+"POT-Creation-Date: 2027-01-01 17:02-0500\n"
+"PO-Revision-Date: 2027-01-01 22:38\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
 "Language: it_IT\n"
@@ -1146,14 +1146,15 @@ msgstr "ROM Properties"
 #: ../src/librptexture/fileformat/KhronosKTX2.cpp:956
 #: ../src/librptexture/fileformat/KhronosKTX2.cpp:997
 #: ../src/librptexture/fileformat/KhronosKTX.cpp:1014
+#: ../src/librptexture/fileformat/NintendoTEX0.cpp:491
 #: ../src/librptexture/fileformat/NintendoTPL.cpp:599
 #: ../src/librptexture/fileformat/NintendoTPL.cpp:613
 #: ../src/librptexture/fileformat/NintendoTPL.cpp:655
 #: ../src/librptexture/fileformat/PowerVR3.cpp:1271
 #: ../src/librptexture/fileformat/PowerVR3.cpp:1306
-#: ../src/librptexture/fileformat/SegaPVR.cpp:1501
-#: ../src/librptexture/fileformat/ValveVTF.cpp:750
-#: ../src/librptexture/fileformat/ValveVTF.cpp:896
+#: ../src/librptexture/fileformat/SegaPVR.cpp:1504
+#: ../src/librptexture/fileformat/ValveVTF.cpp:752
+#: ../src/librptexture/fileformat/ValveVTF.cpp:898
 #: ../src/librptexture/fileformat/XboxXPR.cpp:682
 #: ../src/librptexture/fileformat/XboxXPR.cpp:719
 #: ../src/win32/RP_ShellPropSheetExt.cpp:1131
@@ -2784,7 +2785,7 @@ msgstr "Dati Icona"
 #: ../src/libromdata/Other/NintendoBadge.cpp:736
 #: ../src/librpbase/RomFields.cpp:531
 #: ../src/librptexture/fileformat/TGA.cpp:901
-#: ../src/librptexture/fileformat/ValveVTF.cpp:743
+#: ../src/librptexture/fileformat/ValveVTF.cpp:745
 #: ../src/win32/RP_XAttrView.cpp:330
 msgctxt "RomData"
 msgid "None"
@@ -3564,14 +3565,16 @@ msgstr "Programmabile"
 
 #: ../src/libromdata/Console/NES.cpp:1708
 #: ../src/libromdata/Console/NES.cpp:1811
-#: ../src/libromdata/data/NESMappers.cpp:636
+#: ../src/libromdata/data/NESMappers.cpp:645
+#: ../src/libromdata/data/NESMappers.cpp:667
 msgctxt "NES|Mirroring"
 msgid "Horizontal"
 msgstr "Orizzontale"
 
 #: ../src/libromdata/Console/NES.cpp:1711
 #: ../src/libromdata/Console/NES.cpp:1813
-#: ../src/libromdata/data/NESMappers.cpp:635
+#: ../src/libromdata/data/NESMappers.cpp:644
+#: ../src/libromdata/data/NESMappers.cpp:670
 msgctxt "NES|Mirroring"
 msgid "Vertical"
 msgstr "Verticale"
@@ -4890,27 +4893,27 @@ msgctxt "EXE|Subsystem"
 msgid "Boot Application"
 msgstr "Applicazione Avvio"
 
-#: ../src/libromdata/data/NESMappers.cpp:641
+#: ../src/libromdata/data/NESMappers.cpp:650
 msgctxt "NES|Mirroring"
 msgid "Mapper-controlled"
 msgstr "Mapper-controlled"
 
-#: ../src/libromdata/data/NESMappers.cpp:646
-#: ../src/libromdata/data/NESMappers.cpp:650
-#: ../src/libromdata/data/NESMappers.cpp:654
+#: ../src/libromdata/data/NESMappers.cpp:655
+#: ../src/libromdata/data/NESMappers.cpp:659
+#: ../src/libromdata/data/NESMappers.cpp:663
 #, c++-format
 msgctxt "NES|Mirroring"
 msgid "Mapper-controlled ({:s})"
 msgstr ""
 
-#: ../src/libromdata/data/NESMappers.cpp:659
-#: ../src/libromdata/data/NESMappers.cpp:663
+#: ../src/libromdata/data/NESMappers.cpp:674
+#: ../src/libromdata/data/NESMappers.cpp:678
 #, c++-format
 msgctxt "NES|Mirroring"
 msgid "Single Screen ({:c})"
 msgstr "Schermo Singolo ({:c})"
 
-#: ../src/libromdata/data/NESMappers.cpp:667
+#: ../src/libromdata/data/NESMappers.cpp:682
 msgctxt "NES|Mirroring"
 msgid "Four Screens"
 msgstr "Quattro Schermi"
@@ -8496,22 +8499,22 @@ msgctxt "RomData|ImageType"
 msgid "External title screen"
 msgstr ""
 
-#: ../src/librpbase/RomData.cpp:1211
-msgctxt "RomData"
-msgid "Unable to reopen the file for writing."
-msgstr ""
-
-#: ../src/librpbase/RomData.cpp:1224
-msgctxt "RomData"
-msgid "Cannot perform this ROM operation on a compressed file."
-msgstr ""
-
-#: ../src/librpbase/RomData.cpp:1237
+#: ../src/librpbase/RomData.cpp:1223 ../src/librpbase/RomData.cpp:1256
 msgctxt "RomData"
 msgid "Cannot perform this ROM operation on a read-only file."
 msgstr ""
 
-#: ../src/librpbase/RomData.cpp:1276
+#: ../src/librpbase/RomData.cpp:1229
+msgctxt "RomData"
+msgid "Unable to reopen the file for writing."
+msgstr ""
+
+#: ../src/librpbase/RomData.cpp:1243
+msgctxt "RomData"
+msgid "Cannot perform this ROM operation on a compressed file."
+msgstr ""
+
+#: ../src/librpbase/RomData.cpp:1295
 msgctxt "RomData"
 msgid "RomData object does not support any ROM operations."
 msgstr ""
@@ -9209,7 +9212,7 @@ msgstr ""
 #: ../src/librptexture/fileformat/GodotSTEX.cpp:1195
 msgctxt "GodotSTEX"
 msgid "STEX Version"
-msgstr ""
+msgstr "Versione STEX"
 
 #: ../src/librptexture/fileformat/GodotSTEX.cpp:1218
 #: ../src/librptexture/fileformat/GodotSTEX.cpp:1246
@@ -9382,6 +9385,16 @@ msgctxt "KhronosKTX"
 msgid "# of Array Elements"
 msgstr ""
 
+#: ../src/librptexture/fileformat/NintendoTEX0.cpp:522
+msgctxt "NintendoTEX0"
+msgid "TEX0 Version"
+msgstr "Versione TEX0"
+
+#: ../src/librptexture/fileformat/NintendoTEX0.cpp:541
+msgctxt "NintendoTEX0"
+msgid "Name"
+msgstr "Nome"
+
 #: ../src/librptexture/fileformat/NintendoTPL.cpp:649
 msgctxt "NintendoTPL"
 msgid "Palette Format"
@@ -9506,17 +9519,17 @@ msgctxt "Qoi|Colorspace"
 msgid "all channels linear"
 msgstr ""
 
-#: ../src/librptexture/fileformat/SegaDigitizer.cpp:352
+#: ../src/librptexture/fileformat/SegaDigitizer.cpp:354
 msgctxt "FileFormat"
 msgid "# of Images"
 msgstr ""
 
-#: ../src/librptexture/fileformat/SegaPVR.cpp:1532
+#: ../src/librptexture/fileformat/SegaPVR.cpp:1535
 msgctxt "SegaPVR"
 msgid "Image Data Type"
 msgstr ""
 
-#: ../src/librptexture/fileformat/SegaPVR.cpp:1538
+#: ../src/librptexture/fileformat/SegaPVR.cpp:1541
 msgctxt "SegaPVR"
 msgid "Global Index"
 msgstr ""
@@ -9616,52 +9629,52 @@ msgctxt "TGA"
 msgid "Gamma Value"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:789
+#: ../src/librptexture/fileformat/ValveVTF.cpp:791
 msgctxt "ValveVTF"
 msgid "VTF Version"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:853
+#: ../src/librptexture/fileformat/ValveVTF.cpp:855
 msgctxt "ValveVTF"
 msgid "Flags"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:856
+#: ../src/librptexture/fileformat/ValveVTF.cpp:858
 msgctxt "ValveVTF"
 msgid "# of Frames"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:858
+#: ../src/librptexture/fileformat/ValveVTF.cpp:860
 msgctxt "ValveVTF"
 msgid "First Frame"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:862
+#: ../src/librptexture/fileformat/ValveVTF.cpp:864
 msgctxt "ValveVTF"
 msgid "Reflectivity Vector"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:869
+#: ../src/librptexture/fileformat/ValveVTF.cpp:871
 msgctxt "ValveVTF"
 msgid "Bumpmap Scale"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:880
+#: ../src/librptexture/fileformat/ValveVTF.cpp:882
 msgctxt "ValveVTF|ImageFormat"
 msgid "None"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:886
+#: ../src/librptexture/fileformat/ValveVTF.cpp:888
 msgctxt "ValveVTF"
 msgid "Low-Res Image Format"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:891
+#: ../src/librptexture/fileformat/ValveVTF.cpp:893
 msgctxt "ValveVTF"
 msgid "Low-Res Size"
 msgstr ""
 
-#: ../src/librptexture/fileformat/ValveVTF.cpp:904
+#: ../src/librptexture/fileformat/ValveVTF.cpp:906
 msgctxt "ValveVTF"
 msgid "# of Resources"
 msgstr ""
@@ -9944,53 +9957,53 @@ msgctxt "rpcli"
 msgid "extracts icon from pokeb2.nds"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:856
+#: ../src/rpcli/rpcli.cpp:864
 msgctxt "rpcli"
 msgid "*** ERROR: GDI+ initialization failed."
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:950
+#: ../src/rpcli/rpcli.cpp:958
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: ignoring invalid language code '{:s}'"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:994
+#: ../src/rpcli/rpcli.cpp:1002
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping invalid image type '{:s}'"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1001
+#: ../src/rpcli/rpcli.cpp:1009
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping unknown image type {:d}"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1023
+#: ../src/rpcli/rpcli.cpp:1031
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping invalid mipmap level '{:s}'"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1030
+#: ../src/rpcli/rpcli.cpp:1038
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping out-of-range mipmap level {:d}"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1067
+#: ../src/rpcli/rpcli.cpp:1075
 msgctxt "rpcli"
 msgid "Warning: no inquiry request specified for '-i'"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1070
+#: ../src/rpcli/rpcli.cpp:1078
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping unknown inquiry request '{:c}'"
 msgstr ""
 
-#: ../src/rpcli/rpcli.cpp:1084
+#: ../src/rpcli/rpcli.cpp:1092
 #, c++-format
 msgctxt "rpcli"
 msgid "Warning: skipping unknown switch '{:c}'"
@@ -10045,196 +10058,196 @@ msgctxt "rpcli"
 msgid "ERROR: {:s}"
 msgstr "ERRORE: {:s}"
 
-#: ../src/rp-stub/rp-stub.c:101
+#: ../src/rp-stub/rp-stub.c:104
 msgctxt "rp_stub"
 msgid "Shared library stub program."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:102
+#: ../src/rp-stub/rp-stub.c:105
 msgctxt "rp-stub"
 msgid "Copyright (c) 2016-2026 by David Korth."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:104
-#, c-format
+#: ../src/rp-stub/rp-stub.c:107
+#, c++-format
 msgctxt "rp-stub"
-msgid "rom-properties version: %s"
+msgid "rom-properties version: {:s}"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:114
+#: ../src/rp-stub/rp-stub.c:117
 msgctxt "rp-stub"
 msgid "This program is licensed under the GNU GPL v2.\n"
 "See https://www.gnu.org/licenses/old-licenses/gpl-2.0.html for more information."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:124
-#, c-format
+#: ../src/rp-stub/rp-stub.c:127
+#, c++-format
 msgctxt "rp-stub|Help"
-msgid "Usage: %s [-s size] source_file output_file"
+msgid "Usage: {:s} [-s size] source_file output_file"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:128
+#: ../src/rp-stub/rp-stub.c:131
 msgctxt "rp-stub|Help"
 msgid "If source_file is a supported ROM image, a thumbnail is\n"
 "extracted and saved as output_file."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:137
+#: ../src/rp-stub/rp-stub.c:140
 msgctxt "rp-stub|Help"
 msgid "Maximum thumbnail size. (default is 256px) [0 for full image]"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:138
+#: ../src/rp-stub/rp-stub.c:141
 msgctxt "rp-stub|Help"
 msgid "Generate the output filename based on the source filename."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:139
+#: ../src/rp-stub/rp-stub.c:142
 msgctxt "rp-stub|Help"
 msgid "(WARNING: May overwrite an existing file without prompting.)"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:140
+#: ../src/rp-stub/rp-stub.c:143
 msgctxt "rp-stub|Help"
 msgid "Don't include XDG thumbnail metadata."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:141
+#: ../src/rp-stub/rp-stub.c:144
 msgctxt "rp-stub|Help"
 msgid "Don't check for slow (aka \"bad\") file systems."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:142
+#: ../src/rp-stub/rp-stub.c:145
 msgctxt "rp-stub|Help"
 msgid "(Also force-enables directory thumbnailing.)"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:146
+#: ../src/rp-stub/rp-stub.c:149
 msgctxt "rp-stub|Help"
 msgid "Thumbnailing options:"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:155
+#: ../src/rp-stub/rp-stub.c:158
 msgctxt "rp-stub|Help"
 msgid "Show the configuration dialog instead of thumbnailing."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:156
+#: ../src/rp-stub/rp-stub.c:159
 msgctxt "rp-stub|Help"
 msgid "Show debug output when searching for rom-properties."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:157
+#: ../src/rp-stub/rp-stub.c:160
 msgctxt "rp-stub|Help"
 msgid "Show the RomDataView test dialog. (for debugging!)"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:158
+#: ../src/rp-stub/rp-stub.c:161
 msgctxt "rp-stub|Help"
 msgid "Display this help and exit."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:159
+#: ../src/rp-stub/rp-stub.c:162
 msgctxt "rp-stub|Help"
 msgid "Output version information and exit."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:163
+#: ../src/rp-stub/rp-stub.c:166
 msgctxt "rp-stub|Help"
 msgid "Other options:"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:173
-#, c-format
+#: ../src/rp-stub/rp-stub.c:176
+#, c++-format
 msgctxt "rp-stub|Help"
-msgid "Usage: %s"
+msgid "Usage: {:s}"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:176
+#: ../src/rp-stub/rp-stub.c:179
 msgctxt "rp-stub|Help"
 msgid "When invoked as rp-config, this program will open the configuration dialog\n"
 "using an installed plugin that most closely matches the currently running\n"
 "desktop environment."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:225
-#, c-format
+#: ../src/rp-stub/rp-stub.c:223 ../src/rp-stub/rp-stub.c:246
+#, c++-format
 msgctxt "rp-stub"
-msgid "Try '%s --help' for more information."
+msgid "Try '{:s} --help' for more information."
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:299
-#, c-format
+#: ../src/rp-stub/rp-stub.c:324
+#, c++-format
 msgctxt "rp-stub"
-msgid "invalid size '%s'"
+msgid "invalid size '{:s}'"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:302
-#, c-format
+#: ../src/rp-stub/rp-stub.c:327
+#, c++-format
 msgctxt "rp-stub"
-msgid "size '%s' is out of range"
+msgid "size '{:s}' is out of range"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:364
+#: ../src/rp-stub/rp-stub.c:389
 msgctxt "rp-stub"
 msgid "missing source and output file parameters"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:367
+#: ../src/rp-stub/rp-stub.c:392
 msgctxt "rp-stub"
 msgid "missing output file parameter"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:370
+#: ../src/rp-stub/rp-stub.c:395
 msgctxt "rp-stub"
 msgid "--autoext and output file specified"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:373
+#: ../src/rp-stub/rp-stub.c:398
 msgctxt "rp-stub"
 msgid "too many parameters specified"
 msgstr ""
 
 #. tr: NOTE: Not positional. Don't change argument positions!
 #. tr: Only localize "Calling function:".
-#: ../src/rp-stub/rp-stub.c:446
-#, c-format
+#: ../src/rp-stub/rp-stub.c:471
+#, c++-format
 msgctxt "rp-stub"
-msgid "Calling function: %s(\"%s\", \"%s\", %d, %u);"
+msgid "Calling function: {:s}(\"{:s}\", \"{:s}\", {:d}, {:d});"
 msgstr ""
 
-#: ../src/rp-stub/rp-stub.c:461 ../src/rp-stub/rp-stub.c:472
-#, c-format
+#: ../src/rp-stub/rp-stub.c:486 ../src/rp-stub/rp-stub.c:497
+#, c++-format
 msgctxt "rp-stub"
-msgid "Calling function: %s();"
+msgid "Calling function: {:s}();"
 msgstr ""
 
-#. tr: %1$s == function name, %2$d == return value
-#: ../src/rp-stub/rp-stub.c:485
-#, c-format
+#. tr: {0:s} == function name, {1:d} == return value
+#: ../src/rp-stub/rp-stub.c:510
+#, c++-format
 msgctxt "rp-stub"
-msgid "%1$s() returned %2$d."
+msgid "{0:s}() returned {1:d}."
 msgstr ""
 
-#. tr: %1$s == function name, %2$d == return value, %3$s == error code name, %4$s == error code description
-#: ../src/rp-stub/rp-stub.c:498
-#, c-format
+#. tr: {0:s} == function name, {1:d} == return value, {2:s} == error code name, {3:s} == error code description
+#: ../src/rp-stub/rp-stub.c:523
+#, c++-format
 msgctxt "rp-stub"
-msgid "*** ERROR: %1$s() returned %2$d: %3$s - %4$s"
+msgid "*** ERROR: {0:s}() returned {1:d}: {2:s} - {3:s}"
 msgstr ""
 
-#. tr: %1$s == function name, %2$d == return value, %3$s == error code name
-#: ../src/rp-stub/rp-stub.c:504
-#, c-format
+#. tr: {0:s} == function name, {1:d} == return value, {2:s} == error code name
+#: ../src/rp-stub/rp-stub.c:529
+#, c++-format
 msgctxt "rp-stub"
-msgid "*** ERROR: %1$s() returned %2$d: %3$s"
+msgid "*** ERROR: {0:s}() returned {1:d}: {2:s}"
 msgstr ""
 
-#. tr: %1$s == function name, %2$d == return value
-#: ../src/rp-stub/rp-stub.c:515
-#, c-format
+#. tr: {0:s} == function name, {1:d} == return value
+#: ../src/rp-stub/rp-stub.c:540
+#, c++-format
 msgctxt "rp-stub"
-msgid "*** ERROR: %1$s() returned %2$d."
+msgid "*** ERROR: {0:s}() returned {1:d}."
 msgstr ""
 
 #: ../src/win32/config/AboutTab.cpp:633
