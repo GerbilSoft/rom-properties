@@ -527,7 +527,8 @@ int NintendoTEX0::getFields(RomFields *fields) const
 		// then trim it at the first NULL byte.
 		string s_name;
 		s_name.resize(256);
-		size_t size = d->file->seekAndRead(fileHeader->name_offset, s_name.data(), s_name.size());
+		size_t size = d->file->seekAndRead(fileHeader->name_offset,
+			const_cast<char*>(s_name.data()), s_name.size());
 		if (size > 0) {
 			// Find the first NULL, then trim the string.
 			size_t nul_pos = s_name.find_first_of('\0');
