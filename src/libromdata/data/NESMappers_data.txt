@@ -373,12 +373,12 @@
 274|Cartridge Story multicart|RCM Group|Unknown
 275|||Unknown
 276|||Unknown
-277|||Unknown
+277|BMC-09-078 / BMC-DS-201||Unknown
 278|||Unknown
 279|UNIF BMC-PC2-P3127-01||Unknown
 
 # Mappers 280-289
-280|||Unknown
+280|BMC-317 / BMC-A26-C||Unknown
 281|J.Y. Company Super HiK 3/4/5-in-1 multicart|J.Y. Company|Unknown
 282|J.Y. Company multicart|J.Y. Company|Unknown
 283|Block Family 6-in-1/7-in-1 multicart||Unknown
@@ -703,7 +703,7 @@
 559|||Unknown
 
 # Mappers 560-569
-560|||Unknown
+560|C/E BASIC||Vertical
 561|Bung Super Game Doctor 2M/4M RAM cartridge|Bung/FFE|Unknown
 562|Venus Turbo Game Doctor 4+/6+/6M RAM cartridge||Unknown
 563|||Unknown

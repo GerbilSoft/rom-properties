@@ -69,6 +69,8 @@ enum class NESMirroring : uint8_t {
 	OneScreen_A,		// fixed A
 	OneScreen_B,		// fixed B
 				// (the distinction is only relevant for Magic Floor)
+	Horizontal,		// fixed H
+	Vertical,		// fixed V (mapper 560)
 	FourScreen,		// 4 screen regardless of header (e.g. Vs. System)
 
 	// The following mappers interpret the header bits differently
@@ -318,6 +320,12 @@ static const array<NESSubmapperInfo, 2> mapper458_submappers = {{
 	{1, 0,   0, NESMirroring::MapperHV, "GN-23"},
 }};
 
+// Mapper 560: C/E BASIC
+static const array<NESSubmapperInfo, 2> mapper560_submappers = {{
+	{0, 0,   0, NESMirroring::Vertical, "Hongda"},
+	{1, 0,   0, NESMirroring::Vertical, "Subor"},
+}};
+
 /**
  * NES 2.0 submapper list.
  *
@@ -365,6 +373,7 @@ static const array<NESSubmapperEntry, 32> submappers = {{
 	NES2_SUBMAPPER(407, mapper407_submappers),		// Win, Lose, or Draw Plug-n-Play (VT03)
 	NES2_SUBMAPPER(444, mapper444_submappers),		// NC7000M multicart (MMC3-compatible)
 	NES2_SUBMAPPER(458, mapper458_submappers),		// K-3102 / GN-23 multicart (MMC3-based)
+	NES2_SUBMAPPER(560, mapper560_submappers),		// C/E BASIC
 	NES2_SUBMAPPER(561, mapper006_submappers),		// Bung Super Game Doctor
 	NES2_SUBMAPPER(562, mapper006_submappers),		// Venus Turbo Game Doctor
 }};
@@ -654,6 +663,12 @@ string lookup_ines_mirroring(int mapper, int submapper, bool vert, bool four)
 				FRUN(C_("NES|Mirroring", "Mapper-controlled ({:s})")), "A/B");
 			break;
 
+		case NESMirroring::Horizontal:
+			s_ret = C_("NES|Mirroring", "Horizontal"));
+			break;
+		case NESMirroring::Vertical:
+			s_ret = C_("NES|Mirroring", "Vertical"));
+			break;
 		case NESMirroring::OneScreen_A:
 			fmt::format_to(std::back_inserter(s_ret),
 				FRUN(C_("NES|Mirroring", "Single Screen ({:c})")), 'A');
