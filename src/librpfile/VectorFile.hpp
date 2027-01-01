@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librpfile)                        *
  * VectorFile.hpp: IRpFile implementation using an std::vector.            *
  *                                                                         *
- * Copyright (c) 2016-2026 by David Korth.                                 *
+ * Copyright (c) 2016-2027 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -23,7 +23,7 @@ public:
 	 * The resulting IRpFile is writable.
 	 * @param size Initial size
 	 */
-	VectorFile(size_t size = 0);
+	explicit VectorFile(size_t size = 0);
 public:
 	~VectorFile() final;
 

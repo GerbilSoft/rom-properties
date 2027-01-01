@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librpfile)                        *
  * ZstdFile.hpp: Transparent zstd decompression file wrapper.              *
  *                                                                         *
- * Copyright (c) 2016-2026 by David Korth.                                 *
+ * Copyright (c) 2016-2027 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -23,7 +23,7 @@ public:
 	 * Open a file for transparent zstd decompression. (read-only)
 	 * @param file Other IRpFile that was already opened
 	 */
-	ZstdFile(const IRpFilePtr &file);
+	explicit ZstdFile(const IRpFilePtr &file);
 
 	~ZstdFile() final;
 

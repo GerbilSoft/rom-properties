@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librpfile)                        *
  * GzipFile.hpp: Transparent Gzip decompression file wrapper.              *
  *                                                                         *
- * Copyright (c) 2016-2026 by David Korth.                                 *
+ * Copyright (c) 2016-2027 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -23,7 +23,7 @@ public:
 	 * Open a file for transparent Gzip decompression. (read-only)
 	 * @param file Other IRpFile that was already opened
 	 */
-	GzipFile(const IRpFilePtr &file);
+	explicit GzipFile(const IRpFilePtr &file);
 
 	~GzipFile() final;
 
