@@ -1,5 +1,13 @@
 # Changes
 
+## v3.1 (released 2027/??/??)
+
+* Bug fixes:
+  * KDE: KFileMetaData::Property::AssistiveAlternateDescription was added
+    in KF6 6.16, not KF6 6.13.
+    * Fixes #538: [BUG] Unable to build on Debian 13 KDE
+      * Reported by @piegit.
+
 ## v3.0.1 (released 2026/12/30)
 
 * New parsers:
@@ -15,10 +23,6 @@
     always claimed the file was read-only.
     * Fixes #536: [BUG] ... NDS files can't be trimmed/encrypted/decrypted in Win10 on 3.0
       * Reported by @ApacheThunder.
-  * KDE: KFileMetaData::Property::AssistiveAlternateDescription was added
-    in KF6 6.16, not KF6 6.13.
-    * Fixes #538: [BUG] Unable to build on Debian 13 KDE
-      * Reported by @piegit.
 
 * Other changes:
   * Add OS-specific version update URLs for Windows and Linux to make it easier
@@ -54,9 +58,6 @@
   * WiiTicket: Check the common key index when determining the encryption key.
     * Needed in order to identify Korean and vWii keys.
   * WiiWAD: vWii WADs now show "Wii U" instead of "Wii" as the console name.
-  * SPC: Fix parsing the dump date in text ID666 tags.
-    * Affects: v1.4 - v2.9
-    * Reported by @dev-camo.
   * GameCube: Special-case exception for GCN Action Replay discs for external
     image URLs.
     * See #271: Add a special case to detect Datel shenanigans in Gamecube and Wii stuff
