@@ -659,6 +659,9 @@ int RomMetaData::addMetaData_string(Property name, const char *str, unsigned int
 		return -1;
 	}
 	char *const nstr = strdup(str);
+	if (!nstr) {
+		return -1;	// TODO: Return -ENOMEM?
+	}
 
 	RP_D(RomMetaData);
 	return d->addMetaData_string_int(name, nstr, flags);
@@ -684,6 +687,10 @@ int RomMetaData::addMetaData_string_sv(Property name, std::string_view sv, unsig
 
 	const size_t str_size = sv.size();
 	char *const nstr = static_cast<char*>(malloc(str_size + 1));
+	assert(nstr != nullptr);
+	if (!nstr) {
+		return -1;	// TODO: Return -ENOMEM?
+	}
 	memcpy(nstr, sv.data(), str_size);
 	nstr[str_size] = '\0';
 

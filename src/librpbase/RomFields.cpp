@@ -959,6 +959,9 @@ int RomFields::addField_string(const char *name, const char *str, unsigned int f
 
 	// RFT_STRING
 	char *nstr = (str ? strdup(str) : nullptr);
+	if (!nstr) {
+		return -1;	// TODO: Return -ENOMEM?
+	}
 
 	RP_D(RomFields);
 	return d->addField_string_int(name, nstr, flags);
@@ -987,6 +990,10 @@ int RomFields::addField_string_sv(const char *name, std::string_view sv, unsigne
 		// so we have to memcpy() the string and add a NULL terminator.
 		const size_t str_size = sv.size();
 		nstr = static_cast<char*>(malloc(str_size + 1));
+		assert(nstr != nullptr);
+		if (!nstr) {
+			return -1;	// TODO: Return -ENOMEM?
+		}
 		memcpy(nstr, sv.data(), str_size);
 		nstr[str_size] = '\0';
 	}
