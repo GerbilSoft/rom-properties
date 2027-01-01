@@ -1108,10 +1108,9 @@ int RomFields::addField_string_address_range(const char *name,
 		return -1;
 
 	// Maximum number of digits is 16. (64-bit)
+	assert(digits >= 0);
 	assert(digits <= 16);
-	if (digits > 16) {
-		digits = 16;
-	}
+	digits = std::min(std::max(0, digits), 16);
 
 	// Address range
 	string str;
