@@ -615,8 +615,9 @@ void PNGCAPI RpPngWriter::Private::png_io_IRpFile_write(png_structp png_ptr, png
 {
 	// Assuming io_ptr is an IRpFile*.
 	IRpFile *file = static_cast<IRpFile*>(png_get_io_ptr(png_ptr));
-	if (!file)
+	if (!file) {
 		return;
+	}
 
 	// Write data to the IRpFile.
 	// TODO: Error handling?
@@ -631,10 +632,11 @@ void PNGCAPI RpPngWriter::Private::png_io_IRpFile_flush(png_structp png_ptr)
 {
 	// Assuming io_ptr is an IRpFile*.
 	IRpFile *const file = static_cast<IRpFile*>(png_get_io_ptr(png_ptr));
-	if (!file)
+	if (!file) {
 		return;
+	}
 
-	// TODO: IRpFile::flush()
+	file->flush();
 }
 
 /**
