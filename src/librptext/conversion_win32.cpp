@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librptext)                        *
  * conversion_win32.cpp: Text encoding functions (Win32 version)           *
  *                                                                         *
- * Copyright (c) 2009-2026 by David Korth.                                 *
+ * Copyright (c) 2009-2027 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -23,7 +23,8 @@
 // C includes (C++ namespace)
 #include <cstdint>
 
-// C++ STL classes.
+// C++ STL classes
+#include <algorithm>
 using std::string;
 using std::u16string;
 using std::wstring;
@@ -176,9 +177,10 @@ u16string cpN_to_utf16(unsigned int cp, const char *str, int len, unsigned int f
 		if (is0208) {
 			// Make the string EUC-JP compatible.
 			string eucJP(str, len);
-			for (char &c : eucJP) {
-				c |= 0x80;
-			}
+			std::transform(eucJP.begin(), eucJP.end(), eucJP.begin(),
+				[](char c) noexcept -> char {
+					return c | 0x80;
+				});
 			if (W32U_mbs_to_UTF16(s_wcs, eucJP.c_str(), static_cast<int>(eucJP.size()), 20932, dwFlags) != 0) {
 				s_wcs.clear();
 			}

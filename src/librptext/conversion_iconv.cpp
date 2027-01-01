@@ -2,7 +2,7 @@
  * ROM Properties Page shell extension. (librptext)                        *
  * conversion_iconv.cpp: Text encoding functions (iconv version)           *
  *                                                                         *
- * Copyright (c) 2009-2026 by David Korth.                                 *
+ * Copyright (c) 2009-2027 by David Korth.                                 *
  * SPDX-License-Identifier: GPL-2.0-or-later                               *
  ***************************************************************************/
 
@@ -47,6 +47,7 @@ static const char RP_ICONV_UTF16_ENCODING[] = "UTF-16LE";
 #endif /* HAVE_FEATURES_H */
 
 // C++ STL classes
+#include <algorithm>
 #include <vector>
 using std::string;
 using std::u16string;
@@ -340,9 +341,10 @@ static std::basic_string<T> T_cpN_to_unicode(const char *out_encoding, unsigned 
 		if (is0208) {
 			// Make the string EUC-JP compatible.
 			string eucJP(str, len);
-			for (char &c : eucJP) {
-				c |= 0x80;
-			}
+			std::transform(eucJP.begin(), eucJP.end(), eucJP.begin(),
+				[](char c) noexcept -> char {
+					return c | 0x80;
+				});
 			s_ret = T_rp_iconv<T>(eucJP.data(), eucJP.size(), "EUC-JP", out_encoding, ignoreErr);
 		}
 	}
