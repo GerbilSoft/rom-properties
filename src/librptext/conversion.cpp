@@ -137,8 +137,9 @@ void trimEnd(string &str)
 	size_t sz = str.size();
 	const auto iter_rend = str.rend();
 	for (auto iter = str.rbegin(); iter != iter_rend; ++iter) {
-		if (*iter != ' ')
+		if (*iter != ' ') {
 			break;
+		}
 		sz--;
 	}
 	str.resize(sz);
@@ -155,9 +156,10 @@ void trimEnd(char *str)
 	if (unlikely(!str || str[0] == '\0'))
 		return;
 	size_t sz = strlen(str);
-	for (char *p = &str[sz-1]; sz > 0; p--) {
-		if (*p != ' ')
+	for (const char *p = &str[sz-1]; sz > 0; p--) {
+		if (*p != ' ') {
 			break;
+		}
 		sz--;
 	}
 
