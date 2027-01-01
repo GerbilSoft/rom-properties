@@ -58,6 +58,17 @@ IF(USE_INTERNAL_FMT)
 	SET(Fmt_INCLUDE_DIRS ${Fmt_INCLUDE_DIR})
 ELSE(USE_INTERNAL_FMT)
 	SET(USE_INTERNAL_FMT_DLL OFF)
+
+	# fmt-c was added in 12.2.0.
+	# If the system version is older, we'll build an fmt-c static library
+	# that wraps the system version.
+	IF(Fmt_VERSION VERSION_LESS 12.2.0)
+		SET(USE_INTERNAL_FMT_C ON)
+
+		# fmt-c is part of fmt in 12.2.0.
+		# The separate static library is only needed for older versions.
+		SET(Fmt_C_LIBRARY fmt::fmt-c)
+	ENDIF(Fmt_VERSION VERSION_LESS 12.2.0)
 ENDIF(USE_INTERNAL_FMT)
 
 # WORKAROUND: fmt sets INTERFACE_COMPILE_DEFINITIONS=FMT_SHARED.

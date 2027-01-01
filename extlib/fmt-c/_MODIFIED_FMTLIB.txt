@@ -1,0 +1,16 @@
+This copy of fmtlib 12.2.1 is a modified version of the original.
+
+commit 208219daff58f2a7438f6931cc2ddc358acf33ef
+Update version
+    
+Tag: 12.2.1
+
+The following changes have been made to the original:
+
+- fmt-c/ is *only* the C11 API wrapper. The full version is in fmt/.
+
+- This version is only used if compiling with a system version of fmtlib
+  older than 12.2.0.
+
+To obtain the original fmtlib-12.2.1, visit:
+https://github.com/fmtlib/fmt
