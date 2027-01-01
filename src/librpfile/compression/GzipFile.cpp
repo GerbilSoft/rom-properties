@@ -265,7 +265,6 @@ size_t GzipFile::read(void *ptr, size_t size)
 		d->zbufLen = static_cast<unsigned int>(sz_read);
 	}
 
-	int err = Z_OK;
 	do {
 		d->zstream.next_in = &d->z_buf[d->zcurPos];
 		d->zstream.avail_in = d->zbufLen - d->zcurPos;
@@ -275,7 +274,7 @@ size_t GzipFile::read(void *ptr, size_t size)
 			break;
 		}
 
-		err = inflate(&d->zstream, Z_SYNC_FLUSH);
+		int err = inflate(&d->zstream, Z_SYNC_FLUSH);
 		if (err == Z_OK || err == Z_STREAM_END) {
 			// Data decompressed successfully.
 			// NOTE: Z_STREAM_END occurs if we reached
