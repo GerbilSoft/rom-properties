@@ -42,6 +42,9 @@
 
 #include "tcharx.h"	// for RP_DIR_SEPARATOR
 
+// libfmt
+#include "fmt/fmt-c.h"
+
 // for __GLIBC__
 #ifdef HAVE_FEATURES_H
 #  include <features.h>
@@ -101,7 +104,7 @@ static void show_version(void)
 	puts(C_("rp_stub", "Shared library stub program."));
 	puts(C_("rp-stub", "Copyright (c) 2016-2026 by David Korth."));
 	putchar('\n');
-	printf(C_("rp-stub", "rom-properties version: %s"), RP_VERSION_STRING);
+	fmt_print(stdout, C_("rp-stub", "rom-properties version: {:s}"), RP_VERSION_STRING);
 	putchar('\n');
 #ifdef RP_GIT_VERSION
 	puts(RP_GIT_VERSION);
@@ -121,7 +124,7 @@ static void show_help(const char *argv0)
 	show_version();
 	putchar('\n');
 	if (mode != MODE_CONFIG) {
-		printf(C_("rp-stub|Help", "Usage: %s [-s size] source_file output_file"), argv0);
+		fmt_print(stdout, C_("rp-stub|Help", "Usage: {:s} [-s size] source_file output_file"), argv0);
 		putchar('\n');
 		putchar('\n');
 		puts(C_("rp-stub|Help",
@@ -170,7 +173,7 @@ static void show_help(const char *argv0)
 			puts(pgettext_expr("rp-stub|Help", p->desc));
 		}
 	} else {
-		printf(C_("rp-stub|Help", "Usage: %s"), argv0);
+		fmt_print(stdout, C_("rp-stub|Help", "Usage: {:s}"), argv0);
 		fputs("\n\n", stdout);
 		puts(C_("rp-stub|Help",
 			"When invoked as rp-config, this program will open the configuration dialog\n"
@@ -222,7 +225,7 @@ static int ATTR_PRINTF(2, 3) print_opt_error(const char *argv0, const char *form
 		va_end(args);
 	}
 
-	fprintf(stderr, C_("rp-stub", "Try '%s --help' for more information."), argv0);
+	fmt_print(stderr, C_("rp-stub", "Try '{:s} --help' for more information."), argv0);
 	fputc('\n', stderr);
 	return ret;
 }
@@ -447,7 +450,7 @@ int main(int argc, char *argv[])
 			if (is_debug) {
 				// tr: NOTE: Not positional. Don't change argument positions!
 				// tr: Only localize "Calling function:".
-				fprintf(stderr, C_("rp-stub", "Calling function: %s(\"%s\", \"%s\", %d, %u);"),
+				fmt_print(stderr, C_("rp-stub", "Calling function: {:s}(\"{:s}\", \"{:s}\", {:d}, {:d});"),
 					symname, source_file, output_file, maximum_size, flags);
 				fputc('\n', stderr);
 			}
@@ -462,7 +465,7 @@ int main(int argc, char *argv[])
 		case MODE_CONFIG:
 			// Show the configuration dialog.
 			if (is_debug) {
-				fprintf(stderr, C_("rp-stub", "Calling function: %s();"), symname);
+				fmt_print(stderr, C_("rp-stub", "Calling function: {:s}();"), symname);
 				fputc('\n', stderr);
 			}
 			// NOTE: argc/argv may be manipulated by getopt().
@@ -473,7 +476,7 @@ int main(int argc, char *argv[])
 		case MODE_ROMDATAVIEW:
 			// Show the configuration dialog.
 			if (is_debug) {
-				fprintf(stderr, C_("rp-stub", "Calling function: %s();"), symname);
+				fmt_print(stderr, C_("rp-stub", "Calling function: {:s}();"), symname);
 				fputc('\n', stderr);
 			}
 			// NOTE: argc/argv may be manipulated by getopt().
@@ -485,8 +488,8 @@ int main(int argc, char *argv[])
 	dlclose(pDll);
 	if (ret == 0) {
 		if (is_debug) {
-			// tr: %1$s == function name, %2$d == return value
-			fprintf_p(stderr, C_("rp-stub", "%1$s() returned %2$d."), symname, ret);
+			// tr: {0:s} == function name, {1:d} == return value
+			fmt_print(stderr, C_("rp-stub", "{0:s}() returned {1:d}."), symname, ret);
 			fputc('\n', stderr);
 		}
 	} else {
@@ -498,14 +501,14 @@ int main(int argc, char *argv[])
 				found_error_code = true;
 
 				if (RPCT_Err_String_offtbl[ret].desc_idx != 0) {
-					// tr: %1$s == function name, %2$d == return value, %3$s == error code name, %4$s == error code description
-					fprintf_p(stderr, C_("rp-stub", "*** ERROR: %1$s() returned %2$d: %3$s - %4$s"),
+					// tr: {0:s} == function name, {1:d} == return value, {2:s} == error code name, {3:s} == error code description
+					fmt_print(stderr, C_("rp-stub", "*** ERROR: {0:s}() returned {1:d}: {2:s} - {3:s}"),
 						symname, ret,
 						&RPCT_error_code_strtbl[RPCT_Err_String_offtbl[ret].name_idx],
 						&RPCT_error_code_strtbl[RPCT_Err_String_offtbl[ret].desc_idx]);
 				} else {
-					// tr: %1$s == function name, %2$d == return value, %3$s == error code name
-					fprintf_p(stderr, C_("rp-stub", "*** ERROR: %1$s() returned %2$d: %3$s"),
+					// tr: {0:s} == function name, {1:d} == return value, {2:s} == error code name
+					fmt_print(stderr, C_("rp-stub", "*** ERROR: {0:s}() returned {1:d}: {2:s}"),
 						symname, ret,
 						&RPCT_error_code_strtbl[RPCT_Err_String_offtbl[ret].name_idx]);
 				}
@@ -515,8 +518,8 @@ int main(int argc, char *argv[])
 
 		if (!found_error_code) {
 			// No error code description found.
-			// tr: %1$s == function name, %2$d == return value
-			fprintf_p(stderr, C_("rp-stub", "*** ERROR: %1$s() returned %2$d."), symname, ret);
+			// tr: {0:s} == function name, {1:d} == return value
+			fmt_print(stderr, C_("rp-stub", "*** ERROR: {0:s}() returned {1:d}."), symname, ret);
 			fputc('\n', stderr);
 		}
 	}
