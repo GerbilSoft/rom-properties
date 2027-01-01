@@ -7,7 +7,12 @@
 
 #include "fmt/fmt-c.h"
 
-#include <fmt/base.h>
+// NOTE: fmt/base.h was added in fmt-11.0.0.
+// fmt-11.0.0: core.h redirects to format.h; base.h has version info.
+// fmt-10.0.0: core.h has version info and includes format.h.
+// In both versions, format.h includes core.h, so just include format.h.
+//#include <fmt/base.h>
+#include <fmt/format.h>
 
 constexpr size_t max_c_format_args = 16;
 
