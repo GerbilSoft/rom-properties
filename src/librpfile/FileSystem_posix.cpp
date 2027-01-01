@@ -175,7 +175,7 @@ off64_t filesize(const char *filename)
 	int ret = statx(AT_FDCWD, filename, 0, STATX_SIZE, &sbx);
 	if (ret != 0 || !(sbx.stx_mask & STATX_SIZE)) {
 		// statx() failed and/or did not return the file size.
-		int ret = -errno;
+		ret = -errno;
 		return (ret != 0 ? ret : -EIO);
 	}
 	return sbx.stx_size;
@@ -209,7 +209,7 @@ int get_mtime(const char *filename, rp_time_t *pMtime)
 	int ret = statx(AT_FDCWD, filename, 0, STATX_MTIME, &sbx);
 	if (ret != 0 || !(sbx.stx_mask & STATX_MTIME)) {
 		// statx() failed and/or did not return the modification time.
-		int ret = -errno;
+		ret = -errno;
 		return (ret != 0 ? ret : -EIO);
 	}
 	*pMtime = sbx.stx_mtime.tv_sec;
@@ -415,7 +415,7 @@ int get_file_size_and_mtime(const char *filename, off64_t *pFileSize, rp_time_t 
 	int ret = statx(AT_FDCWD, filename, 0, STATX_TYPE | STATX_MTIME | STATX_SIZE, &sbx);
 	if (ret != 0 || (sbx.stx_mask & (STATX_MTIME | STATX_SIZE)) != (STATX_MTIME | STATX_SIZE)) {
 		// statx() failed and/or did not return the modification time or file size.
-		int ret = -errno;
+		ret = -errno;
 		return (ret != 0 ? ret : -EIO);
 	}
 
