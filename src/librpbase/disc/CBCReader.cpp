@@ -345,7 +345,7 @@ size_t CBCReader::read(void *ptr, size_t size)
 
 	// Data read and decrypted successfully.
 	return total_sz_read;
-#else
+#else /* !ENABLE_DECRYPTION */
 	// Cannot decrypt data if decryption is disabled.
 	return 0;
 #endif /* ENABLE_DECRYPTION */
