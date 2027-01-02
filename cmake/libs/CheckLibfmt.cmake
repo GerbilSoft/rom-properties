@@ -11,6 +11,7 @@ IF(NOT USE_INTERNAL_FMT)
 	ENDIF()
 
 	# Check for libfmt.
+	# - libfmt-5.0.0: Added the make_arg() function.
 	# - libfmt-6.2.0: Introduced the 'L' format specifier.
 	#   - Previously, 'n' was available.
 	#   - The 'L' specifier matches C++20 std::format().
@@ -18,6 +19,7 @@ IF(NOT USE_INTERNAL_FMT)
 	#   - 'n' can be re-enabled with FMT_DEPRECATED_N_SPECIFIER.
 	# - libfmt-7.1.0: Has more fixes for the 'L' format specifier.
 	# - libfmt-8.0.0: Removes the 'n' format specifier entirely.
+	# - libfmt-11.1.0: Removes the make_arg() function. [it's no longer necessary]
 	#
 	# Since we use the 'L' specifier, we will set a minimum of libfmt-7.1.0.
 	# Ubuntu 20.04 has libfmt-6.1.2; Ubuntu 22.04 has libfmt-8.1.1.
@@ -27,7 +29,7 @@ IF(NOT USE_INTERNAL_FMT)
 	IF(Fmt_FOUND)
 		# Found system libfmt.
 		SET(HAVE_Fmt 1)
-		SET(Fmt_LIBRARY "fmt::fmt")
+		SET(Fmt_LIBRARY fmt::fmt)
 	ELSE()
 		# System libfmt was not found.
 		MESSAGE(STATUS "Using the internal copy of libfmt since a system version was not found.")
@@ -58,7 +60,14 @@ IF(USE_INTERNAL_FMT)
 	SET(Fmt_INCLUDE_DIRS ${Fmt_INCLUDE_DIR})
 ELSE(USE_INTERNAL_FMT)
 	SET(USE_INTERNAL_FMT_DLL OFF)
+
+	# FIXME: Determine if libfmt-c.a is installed.
+	# For now, always use our version of fmt-c if using the system libfmt.
+	SET(USE_INTERNAL_FMT_C ON)
 ENDIF(USE_INTERNAL_FMT)
+
+# fmt-c is always built as a separate static library.
+SET(Fmt_C_LIBRARY fmt::fmt-c)
 
 # WORKAROUND: fmt sets INTERFACE_COMPILE_DEFINITIONS=FMT_SHARED.
 # This causes parts of `class format_error` to be exported from

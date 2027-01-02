@@ -522,7 +522,17 @@ IF(USE_INTERNAL_FMT)
 	SET_EXTLIB_PROPERTIES(fmt)
 	SET_EXTLIB_PROPERTIES(fmt-c)
 	#SET_EXTLIB_PROPERTIES(fmt-header-only)
-ENDIF(USE_INTERNAL_FMT)
+ELSEIF(USE_INTERNAL_FMT_C)
+	# Using the system fmtlib, but it doesn't have the C11 API.
+	# (fmtlib's C11 API was added in v12.2.0.)
+	SET(SKIP_INSTALL_LIBRARIES ON)
+	SET(SKIP_INSTALL_ALL ON)
+	SET(BUILD_SHARED_LIBS OFF)
+	SET(BUILD_STATIC_LIBS ON)
+
+	ADD_SUBDIRECTORY(fmt-c)
+	SET_EXTLIB_PROPERTIES(fmt-c)
+ENDIF()
 
 # Detours
 # Used for handling 16-bit EXE icons on 64-bit Windows,

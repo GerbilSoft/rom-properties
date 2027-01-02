@@ -35,6 +35,16 @@ IF(CMAKE_DL_LIBS)
 	TARGET_LINK_LIBRARIES(${PROJECT_NAME} PRIVATE ${CMAKE_DL_LIBS})
 ENDIF(CMAKE_DL_LIBS)
 
+# libfmt
+IF(Fmt_FOUND)
+	TARGET_LINK_LIBRARIES(${PROJECT_NAME} PRIVATE ${Fmt_LIBRARY})
+
+	# Also link in fmt-c if the system fmtlib doesn't have the C11 API.
+	IF(Fmt_C_LIBRARY)
+		TARGET_LINK_LIBRARIES(${PROJECT_NAME} PRIVATE ${Fmt_C_LIBRARY})
+	ENDIF(Fmt_C_LIBRARY)
+ENDIF(Fmt_FOUND)
+
 ###########################
 # Install the executable. #
 ###########################
