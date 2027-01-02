@@ -19,7 +19,7 @@
 #if FMT_VERSION >= 110100
 #  define MAKE_ARG(x) x
 #else /* FMT_VERSION < 110100 */
-#  define MAKE_ARG(x) fmt::detail::make_arg(x)
+#  define MAKE_ARG(x) fmt::detail::make_arg<fmt::format_context>(x)
 #endif
 
 constexpr size_t max_c_format_args = 16;
