@@ -14,6 +14,14 @@
 //#include <fmt/base.h>
 #include <fmt/format.h>
 
+// fmt-5.0.0 added make_arg().
+// fmt-11.1.0 removed make_arg(), and likely doesn't need it.
+#if FMT_VERSION >= 110100
+#  define MAKE_ARG(x) x
+#else /* FMT_VERSION < 110100 */
+#  define MAKE_ARG(x) fmt::detail::make_arg(x)
+#endif
+
 constexpr size_t max_c_format_args = 16;
 
 static int convert_c_format_args(
@@ -23,17 +31,17 @@ static int convert_c_format_args(
 
   for (size_t i = 0; i < num_args; ++i) {
     switch (args[i].type) {
-    case fmt_int:    format_args[i] = args[i].value.int_value; break;
-    case fmt_uint:   format_args[i] = args[i].value.uint_value; break;
-    case fmt_bool:   format_args[i] = args[i].value.bool_value; break;
-    case fmt_char:   format_args[i] = args[i].value.char_value; break;
-    case fmt_float:  format_args[i] = args[i].value.float_value; break;
-    case fmt_double: format_args[i] = args[i].value.double_value; break;
+    case fmt_int:    format_args[i] = MAKE_ARG(args[i].value.int_value); break;
+    case fmt_uint:   format_args[i] = MAKE_ARG(args[i].value.uint_value); break;
+    case fmt_bool:   format_args[i] = MAKE_ARG(args[i].value.bool_value); break;
+    case fmt_char:   format_args[i] = MAKE_ARG(args[i].value.char_value); break;
+    case fmt_float:  format_args[i] = MAKE_ARG(args[i].value.float_value); break;
+    case fmt_double: format_args[i] = MAKE_ARG(args[i].value.double_value); break;
     case fmt_long_double:
-      format_args[i] = args[i].value.long_double_value;
+      format_args[i] = MAKE_ARG(args[i].value.long_double_value);
       break;
-    case fmt_cstring: format_args[i] = args[i].value.cstring; break;
-    case fmt_pointer: format_args[i] = args[i].value.pointer; break;
+    case fmt_cstring: format_args[i] = MAKE_ARG(args[i].value.cstring); break;
+    case fmt_pointer: format_args[i] = MAKE_ARG(args[i].value.pointer); break;
     default:          return fmt_error_invalid_arg;
     }
   }

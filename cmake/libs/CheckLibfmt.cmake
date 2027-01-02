@@ -11,6 +11,7 @@ IF(NOT USE_INTERNAL_FMT)
 	ENDIF()
 
 	# Check for libfmt.
+	# - libfmt-5.0.0: Added the make_arg() function.
 	# - libfmt-6.2.0: Introduced the 'L' format specifier.
 	#   - Previously, 'n' was available.
 	#   - The 'L' specifier matches C++20 std::format().
@@ -18,6 +19,7 @@ IF(NOT USE_INTERNAL_FMT)
 	#   - 'n' can be re-enabled with FMT_DEPRECATED_N_SPECIFIER.
 	# - libfmt-7.1.0: Has more fixes for the 'L' format specifier.
 	# - libfmt-8.0.0: Removes the 'n' format specifier entirely.
+	# - libfmt-11.1.0: Removes the make_arg() function. [it's no longer necessary]
 	#
 	# Since we use the 'L' specifier, we will set a minimum of libfmt-7.1.0.
 	# Ubuntu 20.04 has libfmt-6.1.2; Ubuntu 22.04 has libfmt-8.1.1.
